@@ -19,4 +19,4 @@ bb9b62b  # v2, HEAD congelado atual (marco do README)
 a93aeb1  # v2, medicao da paridade de testes (docs/plano-v3.md)
 
 # --- v3, fora da main --------------------------------------------------------
-c290fc5  # v3, tip do PR #47 (squash): material do pre-mortem de 26/11; moldura corrigida em 724e28e/a99256f
+c290fc5  # v3, tip do PR #47 (squash): material do pre-mortem de 26/11; moldura corrigida no marco c35ad2fc
