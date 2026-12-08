@@ -76,12 +76,13 @@ está em `tests/e2e/` e vira o e2e da aplicação quando a rota do mapa existir.
 | Briefing original da direção A (11/11/2026) — executado como protótipo fora do repositório; registro da decisão, não briefing vigente | `docs/v3-interface.md`, `tests/e2e/` |
 
 > **Números verificados.** As contagens que este repositório cita — 1.807 contatos, 856 nós,
-> 69 comarcas, 73 locais (72 fóruns + a Sede), 11 úteis e os 94 casos de teste do v2 — foram medidas no
+> 69 comarcas, 73 locais (72 fóruns + a Sede) e 11 úteis — foram medidas no
 > `diretorio-contatos-v2` em 24/11/2026 e conferidas no marco `bb9b62b` (mesmo seed,
 > `sha256 7ccf1a9c…3a308c`). No seed, há 70 entradas em `comarcas` (69 com IBGE + a Sede);
-> na v3, a Sede vira o local `MUN0000` e a tabela `comarcas` fica com 69. A perna `SIMULACAO_AUTO_APROVAR=1`
-> com `ADMIN_EMAILS` foi reconferida em 24/11/2026: `Ran 95`, 1 pulado, OK. O resto das contagens está em
-> `diretorio-contatos-v2/scripts/contagens.json`, que o CI confere contra o README.
+> na v3, a Sede vira o local `MUN0000` e a tabela `comarcas` fica com 69. A suíte da v2 não é
+> contagem deste repositório: o número dela — 102 casos em 07/12/2026 — fica em
+> `diretorio-contatos-v2/scripts/contagens.json`, que o CI de lá confere contra o README; a perna
+> `SIMULACAO_AUTO_APROVAR=1` com `ADMIN_EMAILS` foi medida em 24/11/2026 (`Ran 95`, 1 pulado, OK).
 
 ## Stack
 
