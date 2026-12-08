@@ -3,7 +3,7 @@
 Registro de 12/11/2026. Fecha a ideia **06** do `backlog-ideias.md`: antes de escrever
 tela, o contrato de leitura da v3 fica travado contra o do v2, que já está em uso.
 
-O v2 tem 94 casos de teste, mas nenhum deles diz o que a **API** devolve: eles testam o v2
+O v2 tem 102 casos de teste, mas nenhum deles diz o que a **API** devolve: eles testam o v2
 contra si mesmo. Este documento é a outra metade — o que a v3 tem de devolver para ser
 sucessora e não reescrita com defeito novo.
 
