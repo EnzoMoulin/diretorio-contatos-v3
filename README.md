@@ -22,8 +22,8 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   setor e folha A4 do recorte; índice reverso de ramais em `/ramais` (444 ramais); autorização por
   escopo (`DiretorioPolicy`) com testes.
 - **Em aberto** ([issues](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues)): o mapa geocodificado por CEP (#5), a
-  paridade de `contatos` e `contatos_q` com a v2 (#43) e o plano de testes com rastreabilidade (#10). A interface
-  de busca ainda não tem issue.
+  paridade de `contatos` e `contatos_q` com a v2 (#43), o plano de testes com rastreabilidade (#10) e a tela de
+  busca com resultados agrupados por tipo (#64).
 - **Adiado:** o painel Filament. **Fora de escopo:** o marco v4 (FastAPI), aposentado pelo ADR-010; a especificação fica congelada e só reabre com requisito medido.
 - **Deploy:** blueprint do Render pronto (`render.yaml`, Postgres no Neon); ainda não publicado.
 
@@ -227,7 +227,7 @@ expansão vazia antes de o `CHECK` do banco derrubar o `migrate --seed`.
 - `pontuacao` ordena, não filtra: o conjunto é o da consulta canônica, e a nota serve para o
   desempate na tela.
 - A tabela fala de linhas do banco, não de telas; agrupar contatos por nó na interface é trabalho da
-  interface de busca, que ainda não tem issue.
+  interface de busca (#64).
 
 ## Fluxo de contribuição
 
