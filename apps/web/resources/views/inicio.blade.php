@@ -23,6 +23,27 @@
         <div id="inset-mapa" aria-hidden="true"></div>
     </div>
 
+    {{-- Legenda (fatia 2, passo 3): base direita, oposta ao recorte e com o
+         mesmo pé. O conteúdo descreve o que o mapa desenha hoje; discos de
+         densidade e a hachura dos 9 sem comarca entram com os itens deles, no
+         passo 5 — legenda e mapa dizendo coisas diferentes é pior do que
+         legenda nenhuma. A nota vem do JS (window.__malha), não de constante
+         escrita à mão. --}}
+    <div class="legenda" data-mapa="legenda" role="group" aria-labelledby="legenda-titulo">
+        <span class="legenda-rotulo" id="legenda-titulo">Malha municipal</span>
+        <div class="legenda-itens">
+            <div class="legenda-item">
+                {{-- Amostra com forma de município, não quadradinho: um quadrado
+                     com rótulo ao lado lê como checkbox de filtro. --}}
+                <svg class="legenda-amostra" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M2.6 3.4 6.2 2l3.1 1.5 3.9-.4.8 3.5-1.8 3 .5 3.5-3.5 1.4-3-1.2-2.9.5-1.1-3.1 1.3-3.5z"/>
+                </svg>
+                <span>município</span>
+            </div>
+        </div>
+        <p class="legenda-nota" data-legenda-nota hidden></p>
+    </div>
+
     <p class="mapa-credito">Fonte: IBGE — malha municipal, UF 32</p>
 
     <aside class="painel-mapa" aria-labelledby="painel-titulo">

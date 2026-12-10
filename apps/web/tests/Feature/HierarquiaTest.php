@@ -41,6 +41,21 @@ it('devolve a hierarquia no formato do contrato do v2', function () {
         ->toEqualCanonicalizing(array_keys($contrato['rotas']['hierarquia']));
 });
 
+it('entrega a legenda que o enquadramento mede como obstáculo', function () {
+    Local::factory()->sede()->create();
+    Comarca::factory()->create(['codigo_ibge' => '3205309']);
+
+    $this->get('/')
+        ->assertOk()
+        // `data-mapa="legenda"` é o seletor que tests/medicoes/enquadramento.mjs
+        // procura; sem ele a régua falha antes de medir cobertura. O texto
+        // descreve o que o mapa desenha hoje — discos e hachura entram no
+        // passo 5, com os itens deles.
+        ->assertSee('data-mapa="legenda"', false)
+        ->assertSee('Malha municipal')
+        ->assertSee('data-legenda-nota', false);
+});
+
 it('mostra a capa com os totais do diretório', function () {
     Local::factory()->sede()->create();
     Comarca::factory()->create(['nome' => 'Vitória', 'codigo_ibge' => '3205309']);

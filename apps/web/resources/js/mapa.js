@@ -12,7 +12,7 @@ import urlMalha from '../malha/uf32-municipios.geojson?url';
  * meio do retângulo livre, não do meio do container.
  *
  * Contrato de medição: tests/medicoes/enquadramento.mjs lê window.__malha
- * ({ poligonos, semComarca }) e window.__mapa (getZoom, getBounds,
+ * ({ poligonos, semComarca, caixa }) e window.__mapa (getZoom, getBounds,
  * _animandoNoPrimeiroQuadro). Não renomeie sem atualizar a régua.
  */
 
@@ -20,21 +20,28 @@ const ZOOM_INSET = 9.5;
 const PASSO_ZOOM = 0.25;
 const MARGEM = { desktop: 28, movel: 10 };
 
+/** Folga entre o recorte do estado e a legenda/inset — a mesma da régua. */
+const FOLGA_OBSTACULO = 12;
+const OBSTACULOS = '[data-mapa="inset"], [data-mapa="legenda"]';
+
 /** Municípios da Grande Vitória, na ordem do IBGE — o recorte do inset. */
 const RMGV = ['3201308', '3202207', '3202405', '3205002', '3205101', '3205200', '3205309'];
 
+/** Cor do tema com reserva: o mapa e a amostra da legenda não podem divergir. */
+const cor = (nome, reserva) => getComputedStyle(document.documentElement).getPropertyValue(nome).trim() || reserva;
+
 const ESTILO_MALHA = {
-    color: '#8aa7c2',
+    color: cor('--malha-contorno', '#8aa7c2'),
     weight: 0.85,
-    fillColor: '#5e7794',
+    fillColor: cor('--malha-fill', '#5e7794'),
     fillOpacity: 0.3,
     lineJoin: 'round',
 };
 
 const ESTILO_ATIVO = {
-    color: '#5eead4',
+    color: cor('--accent-hover', '#5eead4'),
     weight: 1.6,
-    fillColor: '#5e7794',
+    fillColor: cor('--malha-fill', '#5e7794'),
     fillOpacity: 0.32,
 };
 
@@ -92,6 +99,89 @@ function areaLivre() {
 }
 
 /**
+ * Caixas de legenda e inset em pixels do container. Elemento escondido
+ * (`hidden`, `display:none`) não conta: no celular não há obstáculo nenhum.
+ */
+function caixasObstaculo() {
+    const container = elMapa.getBoundingClientRect();
+
+    return [...document.querySelectorAll(OBSTACULOS)]
+        .filter((el) => el.getClientRects().length > 0)
+        .map((el) => {
+            const r = el.getBoundingClientRect();
+            return {
+                esquerda: r.left - container.left,
+                topo: r.top - container.top,
+                direita: r.right - container.left,
+                base: r.bottom - container.top,
+            };
+        });
+}
+
+const obstrui = (caixa, obstaculo) =>
+    caixa.direita + FOLGA_OBSTACULO > obstaculo.esquerda &&
+    caixa.esquerda - FOLGA_OBSTACULO < obstaculo.direita &&
+    caixa.base + FOLGA_OBSTACULO > obstaculo.topo &&
+    caixa.topo - FOLGA_OBSTACULO < obstaculo.base;
+
+/** Tangente ao retângulo livre: o centro nunca arrasta o recorte para fora. */
+function limites(tamanho, livre, meia) {
+    const x = [livre.tl[0] + meia.x, tamanho.x - livre.br[0] - meia.x];
+    const y = [livre.tl[1] + meia.y, tamanho.y - livre.br[1] - meia.y];
+
+    return {
+        x: x[0] <= x[1] ? x : [tamanho.x / 2, tamanho.x / 2],
+        y: y[0] <= y[1] ? y : [tamanho.y / 2, tamanho.y / 2],
+    };
+}
+
+/**
+ * Desvia o recorte da legenda e do inset: primeiro no eixo horizontal — a
+ * regra do plano —, e só então no vertical, sempre com 12 px de folga. Vence o
+ * deslocamento menor que caiba no retângulo livre; sem candidato livre (estado
+ * maior que o espaço entre os obstáculos), fica o centro, que é o melhor
+ * esforço.
+ */
+function desviar(cx, cy, meia, tamanho, livre) {
+    const caixa = (x, y) => ({
+        esquerda: x - meia.x,
+        direita: x + meia.x,
+        topo: y - meia.y,
+        base: y + meia.y,
+    });
+
+    const limite = limites(tamanho, livre, meia);
+    const limitarX = (x) => Math.min(Math.max(x, limite.x[0]), limite.x[1]);
+    const limitarY = (y) => Math.min(Math.max(y, limite.y[0]), limite.y[1]);
+
+    const x0 = limitarX(cx);
+    const y0 = limitarY(cy);
+    const obstaculos = caixasObstaculo();
+
+    if (!obstaculos.some((o) => obstrui(caixa(x0, y0), o))) {
+        return [x0, y0];
+    }
+
+    const xs = [x0, ...obstaculos.flatMap((o) => [o.direita + FOLGA_OBSTACULO + meia.x, o.esquerda - FOLGA_OBSTACULO - meia.x])].map(limitarX);
+    const ys = [y0, ...obstaculos.flatMap((o) => [o.topo - FOLGA_OBSTACULO - meia.y, o.base + FOLGA_OBSTACULO + meia.y])].map(limitarY);
+
+    let melhor = null;
+    for (const x of xs) {
+        for (const y of ys) {
+            if (obstaculos.some((o) => obstrui(caixa(x, y), o))) {
+                continue;
+            }
+            const custo = Math.abs(x - x0) + Math.abs(y - y0);
+            if (!melhor || custo < melhor.custo) {
+                melhor = { x, y, custo };
+            }
+        }
+    }
+
+    return melhor ? [melhor.x, melhor.y] : [x0, y0];
+}
+
+/**
  * Enquadra `camada` no retângulo livre do `mapa`, sem animação.
  * Estado pequeno (extensão < 0,6°) ganha 14% de respiro para não colar nas bordas.
  */
@@ -114,37 +204,15 @@ function enquadrar(camada, mapa) {
     const se = mapa.project(alvo.getSouthEast(), zoom);
     const meia = L.point((se.x - nw.x) / 2, (se.y - nw.y) / 2);
 
-    // Centro do retângulo livre (não do container, que inclui painel e rail).
-    let cx = livre.tl[0] + (tamanho.x - folga.x) / 2;
-    let cy = livre.tl[1] + (tamanho.y - folga.y) / 2;
-
-    // O inset ocupa o canto inferior esquerdo: se o recorte encostar nele,
-    // desliza até 12 px para a direita — sem mexer no zoom já decidido.
-    if (!movel() && elInset && !elInset.hidden) {
-        const caixa = mapa.getContainer().getBoundingClientRect();
-        const recorte = elInset.getBoundingClientRect();
-        const direita = recorte.right - caixa.left;
-        const topo = recorte.top - caixa.top;
-        if (cy + meia.y > topo - 12 && cx - meia.x < direita + 12) {
-            cx = Math.min(direita + 12 + meia.x, tamanho.x - livre.br[0] - meia.x);
-        }
-    }
-
-    // Nunca sair do retângulo livre; se o estado for maior que ele, centraliza.
-    const minX = livre.tl[0] + meia.x;
-    const maxX = tamanho.x - livre.br[0] - meia.x;
-    if (minX <= maxX) {
-        cx = Math.min(Math.max(cx, minX), maxX);
-    } else {
-        cx = tamanho.x / 2;
-    }
-    const minY = livre.tl[1] + meia.y;
-    const maxY = tamanho.y - livre.br[1] - meia.y;
-    if (minY <= maxY) {
-        cy = Math.min(Math.max(cy, minY), maxY);
-    } else {
-        cy = tamanho.y / 2;
-    }
+    // Centro do retângulo livre (não do container, que inclui painel e rail),
+    // desviado de legenda e inset.
+    const [cx, cy] = desviar(
+        livre.tl[0] + (tamanho.x - folga.x) / 2,
+        livre.tl[1] + (tamanho.y - folga.y) / 2,
+        meia,
+        tamanho,
+        livre,
+    );
 
     const centro = L.point((nw.x + se.x) / 2, (nw.y + se.y) / 2)
         .add(L.point(tamanho.x / 2 - cx, tamanho.y / 2 - cy));
@@ -208,6 +276,36 @@ function atualizarInset(mapa, geo, estado) {
     }
 }
 
+/**
+ * Retrato do recorte desenhado, em pixels do container — é o que a régua usa
+ * para saber onde o estado está na tela. `mapa.getBounds()` devolve o viewport,
+ * não o desenho: medir por ele dá sempre 0/0/0/0.
+ */
+function publicarCaixa(mapa, camada) {
+    const caixa = camada.getBounds();
+    const nw = mapa.latLngToContainerPoint(caixa.getNorthWest());
+    const se = mapa.latLngToContainerPoint(caixa.getSouthEast());
+
+    if (window.__malha) {
+        window.__malha.caixa = {
+            esquerda: Math.round(nw.x),
+            topo: Math.round(nw.y),
+            direita: Math.round(se.x),
+            base: Math.round(se.y),
+        };
+    }
+}
+
+/** A nota da legenda conta o mesmo dado que desenha a malha. */
+function preencherLegenda(total, semComarca) {
+    const nota = document.querySelector('[data-legenda-nota]');
+
+    if (nota) {
+        nota.textContent = `${total} municípios · ${semComarca} sem comarca`;
+        nota.hidden = false;
+    }
+}
+
 async function iniciar() {
     if (!elMapa || !elDados) {
         throw new Error('mapa: faltou #mapa ou #malha-dados na página');
@@ -229,6 +327,7 @@ async function iniciar() {
     window.__malha = {
         poligonos: geo.features.length,
         semComarca: geo.features.filter((f) => !conhecidos.has(String(f.properties.codarea))).length,
+        caixa: null,
     };
 
     const mapa = L.map(elMapa, {
@@ -245,11 +344,33 @@ async function iniciar() {
     const camada = L.geoJSON(desenho, { style: ESTILO_MALHA }).addTo(mapa);
     camada.eachLayer(aoPassarMouse);
 
+    // Enquadra, decide o inset e enquadra de novo se ele apareceu: a primeira
+    // passada não pode ver um obstáculo que ainda está `hidden`.
     enquadrar(camada, mapa);
 
     const estado = { mini: null, mexido: false };
-    mapa.on('zoomend moveend', () => atualizarInset(mapa, desenho, estado));
+    const visivelAntes = elInset ? !elInset.hidden : false;
     atualizarInset(mapa, desenho, estado);
+    if ((elInset ? !elInset.hidden : false) !== visivelAntes) {
+        enquadrar(camada, mapa);
+    }
+    publicarCaixa(mapa, camada);
+    preencherLegenda(window.__malha.poligonos, window.__malha.semComarca);
+
+    // A largura da legenda depende do webfont: enquadrar antes dele mede uma
+    // caixa menor e o estado acaba encostando nela. Refaz quando a fonte chega,
+    // desde que a pessoa ainda não tenha mexido no mapa.
+    document.fonts?.ready.then(() => {
+        if (!estado.mexido) {
+            enquadrar(camada, mapa);
+            publicarCaixa(mapa, camada);
+        }
+    });
+
+    mapa.on('zoomend moveend', () => {
+        atualizarInset(mapa, desenho, estado);
+        publicarCaixa(mapa, camada);
+    });
 
     // Uma vez que a pessoa mexe no mapa, o resize não rouba mais o recorte.
     const marcarMexido = () => {
@@ -265,7 +386,8 @@ async function iniciar() {
             if (!estado.mexido) {
                 enquadrar(camada, mapa);
             }
-            atualizarInset(mapa, geo, estado);
+            atualizarInset(mapa, desenho, estado);
+            publicarCaixa(mapa, camada);
         }, 160);
     });
 

@@ -762,9 +762,9 @@ partilha agora é de **medida e comportamento**; nenhum arquivo do protótipo é
 Régua de enquadramento medida (para o v3 não regredir): o mapa enquadra no **retângulo livre** — rail
 (64 px) + 28 px à esquerda, painel + 28 px à direita, 28 px em cima e embaixo —, nunca no container
 inteiro; zoom é o maior múltiplo de 0,25 que cabe, aplicado **sem animação** no primeiro quadro
-(animar o `setView` inicial fazia o mapa ficar no zoom 7 e saltar depois); legenda e inset, que ocupam
-o canto inferior esquerdo, entram como **obstáculo**: o recorte desliza para a direita até 12 px de
-folga e nunca cobre o sudoeste do estado. Resultado medido: home **8,25** (estado com 479 × 783 px,
+(animar o `setView` inicial fazia o mapa ficar no zoom 7 e saltar depois); legenda (base direita) e
+inset (base esquerda) entram como **obstáculo**: o recorte desliza para o lado oposto ao obstáculo,
+com 12 px de folga, e nunca fica sob eles. Resultado medido: home **8,25** (estado com 479 × 783 px,
 margens 198/152 px), comarca **12,5**, celular **6,75**; município com extensão < 0,6° ganha
 `pad(0.14)` para não perder o contexto dos vizinhos.
 
