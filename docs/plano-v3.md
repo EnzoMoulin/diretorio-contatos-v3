@@ -606,6 +606,14 @@ fica em 424 px**. **Em 25/11/2026 a F-1 foi aplicada** (issue #7: `/ramais`, 444
 prefixo e folha A4). Nenhuma decisão de interface da §13 segue aberta; F-6, F-8 e F-12 entram com a v3
 e F-10 pertence ao Filament. F-2…F-4 continuam na fila de retomada, depois do deploy do v2.
 
+**Nota de 09/12/2026 — o card do v2 fica como está, fora desta anatomia.** O card de contato do v2
+mostra `tipo` (e `desc`, quando existe) à esquerda e o valor com as quatro ações à direita
+(`frontend/public.js`, `.fc-contato-main` / `.fc-contato-side`) — o inverso da anatomia que o
+wireframe fixou: **valor primeiro**, com `tipo · desc` abaixo e copiar/chevron à direita. Decisão de
+09/12/2026: **não se alinha o v2**. Ele está congelado (`README.md`, *Relação com as versões
+anteriores*) e o v3 não herda esse cartão; o "tipo à direita" do §5.5 é a **ficha A4 impressa**, não o
+card de tela. Fica registrado como diferença de geração, não como pendência.
+
 ### Testes a escrever quando a primeira rota Laravel existir (anotado em 17/11)
 
 Nada disso se escreve antes da primeira rota: quando a nota foi feita (17/11), o v3 tinha 45

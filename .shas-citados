@@ -14,7 +14,7 @@
 b93af48  # v2, base medida em 10/11 (docs/fase-3-arquitetura-e-adrs.md)
 7320a46  # v2, commit medido em 24/11 — morreu na limpeza de 26/11
 fcdb719  # v2, HEAD de 25/11 — morreu na limpeza de 26/11
-bb9b62b  # v2, HEAD congelado atual (marco do README)
+bb9b62b  # v2, marco de 28/11 citado no README (base da limpeza de 09/12; o HEAD virou 0e8e608)
 939311e  # v2, medicao do contrato publicado (docs/paridade-contrato-v2.md)
 a93aeb1  # v2, medicao da paridade de testes (docs/plano-v3.md)
 
