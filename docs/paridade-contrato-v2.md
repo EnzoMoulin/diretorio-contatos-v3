@@ -151,9 +151,10 @@ diferença escondida:
 | `hierarquia` | **completa** | `foruns_total`, `locais`, `nos_total`, `ordem`, `uteis` |
 | `comarcas` | **parcial** | `total` e `ordem`, derivados de `/api/v1/hierarquia`; `por_comarca` ainda não tem rota |
 | `busca` | **parcial** | `total` de cada uma das 16 consultas do fixture |
-| `foruns` | **pendente** | rota existe (`/api/v1/locais`); falta o comparador consumi-la |
-| `unidades` | **pendente** | rota existe (`/api/v1/locais/{chave}/nos`); falta o comparador consumi-la |
-| `contatos` / `contatos_q` | **pendente** | rota existe; falta o comparador usar `/api/v1/locais`, e o `q` do v2 lê `nome`/`cargo` |
+| `foruns` | **completa** | `ordem`, `totais` e `n_unidades` das 6 comarcas do fixture (de 69), via `/api/v1/locais` + `/nos` |
+| `unidades` | **completa** | `ordem` e `totais` dos 6 fóruns do fixture (de 72), com o "Atendimento geral" remontado |
+| `contatos` | **parcial** | `total` de 5 dos 7 filtros: `comarca_id` e `forum_id` traduzidos para chave; `unidade_id` não é comparável por nome |
+| `contatos_q` | **parcial** | `total` das 18 consultas, classe **resultado**: o `q` da v3 lê rótulo e lugar, o do v2 lia `nome`/`cargo` |
 | `setores` | **sem equivalente** | árvore única de nós no v3 |
 
 O recorte é declarado em `COBERTURA_V3`, ao lado de `CLASSES`: o comparador não pode
@@ -161,9 +162,12 @@ anunciar paridade que a v3 não tem.
 
 ### A listagem por canal, medida em 25/11/2026
 
-`GET /api/v1/contatos` existe desde a #43, mas o comparador ainda não mede `contatos` com o
-fixture: os alvos do v2 recortam por **nome** de comarca e o comparador ainda não consome
-`/api/v1/locais`, a rota que traduz nome em chave. A paridade foi medida à mão, contra o mesmo seed:
+Antes de o comparador consumir `/api/v1/locais`, `contatos` foi medido à mão, porque os alvos do v2
+recortam por **nome** de comarca e faltava a rota que traduz nome em chave. Desde 10/12/2026 o
+comparador traduz os filtros e compara 5 dos 7: `comarca_id` vira `comarca=` (e a comarca "Sede
+Administrativa" vira `local=MUN0000`, porque na v3 a Sede é local), `forum_id` vira `local=`.
+`unidade_id` fica de fora: o v2 o resolve por id interno e o nome se repete entre fóruns
+("Protocolo • Distribuição" existe em dois). A medição à mão foi:
 
 | Consulta | v2 | v3 | Leitura |
 | :--- | --: | --: | :--- |
@@ -193,11 +197,11 @@ da lista.
 | contatos | 1.807 | somando, por local, os do local e os dos nós |
 | Sede | 21 / 286 | nós de primeiro nível / contatos |
 
-O comparador ainda precisa de uma translação: o `n_unidades` do v2 vale `nos` + 1 **quando o fórum
-tem contato no nível do local** — no seed os 72 têm, de 1 a 25. O v2 contava uma unidade virtual
-("Atendimento geral") para o bloco de contatos que o catálogo imprime sem título, direto sob o
-cabeçalho do fórum; a v3 os deixa com `no_id` nulo. Fora essa translação, `n_unidades` e `totais`
-batem nos oito fóruns amostrados do fixture.
+O comparador aplica a translação: o `n_unidades` do v2 vale `nos` + 1 **quando o fórum tem contato no
+nível do local** — no seed os 72 têm, de 1 a 25. O v2 contava uma unidade virtual ("Atendimento
+geral") para o bloco de contatos que o catálogo imprime sem título, direto sob o cabeçalho do fórum;
+a v3 os deixa com `no_id` nulo. Com a translação, `n_unidades` e `totais` batem nos oito fóruns
+amostrados do fixture.
 
 ### Os nós do local, medidos em 10/12/2026
 
@@ -216,6 +220,25 @@ publicava por unidade) e `contatos_sem_no`, o bloco que o catálogo imprime sem 
 Medido contra o seed carregado: nos seis fóruns do fixture de `unidades`, nome, ordem e totais batem
 item a item — e o total por fórum fecha quando se soma `contatos_sem_no`. Nenhum contato do seed
 fica sem nó: 572 + 1.235 = 1.807.
+
+### O comparador ligado nas três rotas, em 10/12/2026
+
+O modo `--v3` passou a consumir `/api/v1/locais`, `/api/v1/locais/{chave}/nos` e `/api/v1/contatos`,
+e o job `Contrato v2 × v3` roda com `--exigir-completo` — rota que desaparecer reprova. O que ele
+compara, e o recorte que ele declara:
+
+| Rota do fixture | Classe | Recorte |
+| :--- | :--- | :--- |
+| `foruns` | estrita | 6 comarcas do fixture (de 69): `ordem`, `totais` e `n_unidades` |
+| `unidades` | estrita | 6 fóruns (de 72), com o "Atendimento geral" remontado de `contatos_sem_no` |
+| `contatos` | estrita | 5 dos 7 filtros; `unidade_id` não é comparável por nome |
+| `contatos_q` | resultado | 18 consultas por `total`; a diferença de `q` é decisão, não regressão |
+| `comarcas` | estrita | `total`/`ordem` da árvore; `por_comarca` continua sem rota |
+| `busca` | resultado | `total` saturado em 20 no v2 |
+
+Medido à mão antes de ligar, contra o seed: os oito fóruns de `foruns` batem em `totais` e em
+`n_unidades = nos + 1`; os seis de `unidades` batem em nome, ordem e total; os totais de comarca
+batem (Vitória 166, Vila Velha 92, Sede 286) e os de fórum também (85 e 81).
 
 ### Recall da busca, medido em 25/11/2026
 
