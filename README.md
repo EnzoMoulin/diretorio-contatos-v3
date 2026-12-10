@@ -62,6 +62,7 @@ está em `tests/e2e/` e vira o e2e da aplicação quando a rota do mapa existir.
 | **Índice reverso de ramais em `/ramais`** (issue #7): 444 ramais com comarca · local · unidade · setor, busca por prefixo e folha A4 de 17 páginas | `apps/web/app/Actions/ListarRamais.php`, `apps/web/resources/views/ramais.blade.php` |
 | **Listagens de contatos por canal** (issue #43): `GET /api/v1/contatos` com `tipo` (`Telefone`, `WhatsApp`, `Ramal`, `E-mail`, `Fax`), comarca, local, nó e `q`; nó inclui os filhos, paginação com teto de 200 e contagem por canal no recorte; as três telas (`/telefones`, `/whatsapp`, `/emails`) com filtro por comarca, local, unidade ou setor e busca, e a **folha A4 do recorte** (`canal.*.impressao`), o recorte inteiro e sem os controles da tela | `apps/web/app/Actions/ListarContatos.php`, `apps/web/resources/views/lista-contatos-impressao.blade.php` |
 | **Mapa nome→chave do comparador** (issue #43): `GET /api/v1/locais` com `comarca` (`MUN####`) e `tipo` (`FORUM`/`SEDE`), os 73 locais na ordem do catálogo com a Sede (`MUN0000`) primeiro, `nos` de primeiro nível e o total de `contatos` | `apps/web/app/Actions/ListarLocais.php`, `apps/web/tests/Feature/LocaisTest.php` |
+| **Nós de um local para o comparador** (issue #43): `GET /api/v1/locais/{chave}/nos` com os nós de primeiro nível ativos na ordem do catálogo, `contatos` por subárvore e `contatos_sem_no` — o bloco sem título do catálogo, que o v2 chamava de "Atendimento geral" | `apps/web/app/Actions/ListarNosDoLocal.php`, `apps/web/tests/Feature/NosDoLocalTest.php` |
 | **Escopo e autorização por nó** (item 3): `EscopoResolvido` calculado uma vez por requisição, `DiretorioPolicy`, `Contato::editaveisPor()`, `ConcederAcesso`/`RevogarAcesso` com chave validada e `auditoria` das tabelas do app | `apps/web/app/Escopo`, `apps/web/app/Policies`, `apps/web/app/Actions`, `apps/web/tests/Feature/EscopoTest.php` |
 | Direção visual escolhida: **A — mapa protagonista**, paleta slate + turquesa | `docs/identidade-visual.md` |
 | Blueprint de deploy e imagem Docker (nginx + php-fpm, migrations no entrypoint) | `render.yaml`, `apps/web/Dockerfile`, `apps/web/docker/producao/` |
@@ -180,6 +181,19 @@ Medido contra o seed em 10/12/2026: 73 locais, 69 comarcas, 244 nós de primeiro
 contatos; a Sede tem 21 nós de primeiro nível e 286 contatos. Três comarcas têm dois fóruns —
 Vitória, Vila Velha e Viana. É esta rota que dá ao comparador o mapa nome→chave da #43.
 
+### Os nós do local — o par de `/api/unidades`
+
+`GET /api/v1/locais/{chave}/nos` (chave `FOR####` ou `MUN0000`, a Sede) devolve os nós de primeiro
+nível ativos, na ordem do catálogo, cada um com `tipo`, `nome`, `nos` (filhos ativos) e `contatos` —
+a subárvore dele, que é o número que o v2 publicava por unidade. `contatos_sem_no` separa o bloco que
+o catálogo imprime sem título, direto sob o cabeçalho do fórum: são os contatos de `no_id` nulo, de 1
+a 25 por local (572 no seed), e é com eles que o comparador remonta a linha virtual "Atendimento
+geral" do v2. Chave desconhecida, chave de comarca e local arquivado respondem 404.
+
+Medido contra o seed em 10/12/2026: 244 nós de primeiro nível nos 73 locais e nenhum sem contato —
+o `HAVING COUNT>0` do v2 não descarta ninguém —, e nos seis fóruns do fixture de `unidades` nome,
+ordem e totais batem item a item.
+
 ### As telas
 
 `/telefones`, `/whatsapp` e `/emails` são a mesma listagem com o eixo trocado (`ListagemContatosController`
@@ -288,7 +302,8 @@ não em promessa de README. Duas listas se complementam:
 Com o esqueleto fechado, a prioridade seguinte é o **mapa geocodificado** (issue #5). A **#43** está
 entregue nas telas e na API: `GET /api/v1/contatos`, as três telas com os filtros do v2 — inclusive
 o nó, que inclui os filhos —, o copiar, o `tel:`/`mailto:`/`wa.me` e a folha A4 por recorte. Falta
-ligá-la ao comparador de contrato: a rota que ele precisava, `GET /api/v1/locais`, já existe.
+ligá-la ao comparador de contrato: as duas rotas que ele precisava, `GET /api/v1/locais` e
+`GET /api/v1/locais/{chave}/nos`, já existem; o que falta é o comparador consumi-las.
 
 ## Deploy
 
