@@ -403,6 +403,274 @@ body.app {
     }
 }
 
+/* ------------------------------------------------- tela do mapa (item 5) */
+/* A home da fatia 2: o mapa ocupa a área e o painel de 424 px flutua à direita.
+   Estas medidas alimentam o enquadramento — tests/medicoes/enquadramento.mjs
+   cobra zoom 8,25 em 1440×900, 7,75 em 1408×768, 6,75 em 390×844 e margens
+   não negativas. */
+.area-mapa {
+    position: relative;
+    height: calc(100vh - var(--topbar));
+    padding: 0;
+    overflow: hidden;
+}
+
+.mapa {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: var(--bg);
+}
+
+/* o Leaflet pinta o container de #ddd; aqui o oceano é o fundo do app */
+.mapa.leaflet-container {
+    background: transparent;
+    font-family: var(--fonte-texto);
+    color: var(--text);
+}
+
+.painel-mapa {
+    position: absolute;
+    z-index: 500;
+    top: 28px;
+    right: 28px;
+    bottom: 28px;
+    width: var(--painel);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px 22px 18px;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    box-shadow: 0 30px 70px -40px rgb(0 0 0 / 0.9);
+    backdrop-filter: blur(14px) saturate(130%);
+    -webkit-backdrop-filter: blur(14px) saturate(130%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.painel-olho {
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.painel-mapa h1 {
+    margin: 10px 0 10px;
+    font-size: 27px;
+    font-weight: 500;
+    line-height: 1.14;
+    letter-spacing: -0.02em;
+    color: var(--text);
+}
+
+.painel-linha {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.numeros-mapa {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    margin: 0;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--rule);
+    overflow: hidden;
+}
+
+.numeros-mapa > div {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px;
+    background: var(--surface);
+}
+
+.numeros-mapa dd {
+    order: -1;
+    margin: 0;
+    font-size: 24px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    color: var(--text);
+}
+
+.numeros-mapa dt {
+    margin-top: 4px;
+    font-size: 10.5px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.atalhos-mapa {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.atalhos-mapa a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13.5px;
+    text-decoration: none;
+}
+
+.atalhos-mapa a:hover {
+    border-color: var(--control-border);
+    background: var(--surface);
+}
+
+.atalhos-mapa small {
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.painel-fonte {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+/* Crédito da malha: texto, não controle — fora do mapa para não virar alvo de 44 px. */
+.mapa-credito {
+    position: absolute;
+    z-index: 400;
+    right: calc(var(--painel) + 40px);
+    bottom: 30px;
+    margin: 0;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+/* Inset da Grande Vitória: 144×208, 16 px à direita do rail e 24 do pé. */
+.inset {
+    position: absolute;
+    z-index: 400;
+    left: 16px;
+    bottom: 24px;
+    width: 144px;
+    height: 208px;
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.inset[hidden] {
+    display: none;
+}
+
+.inset-titulo {
+    padding: 2px 2px 6px;
+    font-family: var(--fonte-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+#inset-mapa {
+    flex: 1;
+    min-height: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg);
+}
+
+#inset-mapa.leaflet-container {
+    background: transparent;
+}
+
+@media (max-width: 767px) {
+    /* Sem a busca, a topbar do mapa fica numa linha só: a área livre do
+       enquadramento mede o que a régua espera (6,75 em 390×844). */
+    .rota-mapa .topbar {
+        flex-wrap: nowrap;
+        height: var(--topbar);
+        padding: 0 12px;
+    }
+
+    .rota-mapa .busca-topo {
+        display: none;
+    }
+
+    .area-mapa {
+        height: calc(100dvh - var(--topbar));
+    }
+
+    .painel-mapa {
+        position: fixed;
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        height: 56dvh;
+        max-height: 92dvh;
+        gap: 14px;
+        padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+        border-radius: 18px 18px 0 0;
+        border-bottom: 0;
+    }
+
+    .painel-mapa h1 {
+        font-size: 22px;
+        margin: 6px 0 6px;
+    }
+
+    .painel-linha {
+        font-size: 13px;
+    }
+
+    .numeros-mapa > div {
+        padding: 9px 12px;
+    }
+
+    .numeros-mapa dd {
+        font-size: 20px;
+    }
+
+    .inset {
+        display: none;
+    }
+
+    .mapa-credito {
+        right: 12px;
+        bottom: calc(56dvh + 10px);
+    }
+}
+
 @media print {
     .topbar,
     .rail,
