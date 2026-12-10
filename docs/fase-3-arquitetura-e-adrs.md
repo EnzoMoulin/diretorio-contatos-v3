@@ -554,6 +554,17 @@ ALTER TABLE contatos
 - `no_id IS NOT NULL` exige `nos.local_id = contatos.local_id` (validado na importação e na escrita).
 - **Não existe setor virtual.** Contato do local é seção da tela do local no Laravel, não linha de
   banco: nada de "Contatos Gerais", nada de "Atendimento geral" invisível na árvore.
+
+  **Conferido nos dois catálogos oficiais (10/12/2026).** "Atendimento geral" não aparece nenhuma
+  vez em `ramais-comarcas-junho-2026.pdf` nem em `ramais-sede-agosto-2026.pdf` — zero ocorrências
+  nos dois textos extraídos. O que o catálogo imprime é o bloco de contatos sem unidade direto sob o
+  cabeçalho do fórum, **sem título nenhum**, e "Geral" é uma das linhas desse bloco: no Fórum de
+  Guarapari vêm `Geral`, `Portaria`, `Cozinha`, `Sala de Limpeza` e `Tribunal do Juri` antes de
+  qualquer cabeçalho de vara. Na Sede, a primeira linha da página de ramais traz `Geral`,
+  `Telefonista` e `Recepção` na mesma linha, antes das seções — os mesmos rótulos dos cinco contatos
+  do local `MUN0000`. Logo "Atendimento geral" é nome do v2, não da fonte, e o bloco existe nos 72
+  fóruns (de 1 a 25 contatos cada).
+
 - Os 5 da Sede passam a ser o que são: contatos do local Sede (`MUN0000`), com `local_id` da Sede e
   `no_id` nulo — o mesmo tratamento que os 626 recebem no fórum. Nenhuma unidade precisa ser criada.
 

@@ -169,10 +169,10 @@ jobs:
           done
           cat /tmp/laravel-contrato.log
           exit 1
-      - name: Comparar o contrato (diff legível; rota pendente não falha)
+      - name: Comparar o contrato (diff legível; rota que desaparecer reprova)
         run: |
           set -o pipefail
-          python3 scripts/comparar-contrato.py --v3 http://127.0.0.1:8001 \
+          python3 scripts/comparar-contrato.py --v3 http://127.0.0.1:8001 --exigir-completo \
             docs/paridade/esperado.json | tee contrato-v3.txt
       - name: Anexar o diff
         if: always()
