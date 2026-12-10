@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\BuscaController;
 use App\Http\Controllers\Api\ContatosController;
 use App\Http\Controllers\Api\HierarquiaController;
+use App\Http\Controllers\Api\LocaisController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/v1/hierarquia', HierarquiaController::class)
@@ -13,3 +14,6 @@ Route::get('/v1/busca', BuscaController::class)
 
 Route::get('/v1/contatos', ContatosController::class)
     ->name('api.v1.contatos');
+
+Route::get('/v1/locais', LocaisController::class)
+    ->name('api.v1.locais');
