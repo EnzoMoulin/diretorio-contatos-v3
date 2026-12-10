@@ -56,7 +56,7 @@ medição. Enquanto não houver decisão, a fatia 2 expõe sempre e a régua med
 ## Ordem da fatia 2 (para não desenhar duas vezes)
 
 1. Malha do IBGE (UF 32) versionada em `apps/web/resources/malha/` com o crédito e a data de coleta;
-   `window.__malha` preenchido no load.
+   `window.__malha` preenchido no load. — **feito em 10/12/2026**: ver “Passo 1, entregue” abaixo.
 2. `enquadrar()` — retângulo livre, múltiplo de 0,25, sem animação; a régua passa a medir zoom.
 3. Inset e legenda como obstáculo; a régua passa a medir cobertura.
 4. Lista de comarcas na home e `/comarca/{chave}`; a régua passa a medir a comarca.
@@ -64,3 +64,17 @@ medição. Enquanto não houver decisão, a fatia 2 expõe sempre e a régua med
 
 Cada passo só termina quando a linha correspondente da régua fica verde. A régua não substitui o
 teste de acessibilidade: os dois rodam antes do PR.
+
+## Passo 1, entregue (10/12/2026)
+
+| O que | Onde / medida |
+| --- | --- |
+| GeoJSON da malha | `apps/web/resources/malha/uf32-municipios.geojson` — 153.934 bytes, SHA-256 `b65b4ce5…669e19`, 78 polígonos. Fonte, crédito e data de coleta (10/12/2026) em `apps/web/resources/malha/README.md`; os bytes são os da API, sem reformatar |
+| Servido ao navegador | entrada própria do Vite (`resources/js/mapa.js`, carregada só pela capa): o GeoJSON sai como asset com hash (`assets/uf32-municipios-*.geojson`) e chega por `?url` — não entra no bundle |
+| Contagem de “sem comarca” | os códigos das comarcas vêm do banco (`CodigosIbgeDasComarcas` → `#malha-dados`), não de constante no JS: 69 casam com a malha e **9 não têm comarca** no seed real |
+| Contrato | `window.__malha = { poligonos: 78, semComarca: 9 }` depois do fetch |
+| Prova | `node tests/medicoes/malha.mjs` (78 polígonos, 9 sem comarca, GeoJSON 200, sem `pageerror`) e `tests/Feature/MalhaTest.php` (malha inteira da UF 32 + códigos injetados na capa) |
+
+A régua de enquadramento continua respondendo **“mapa ausente”** até o passo 2 — o passo 1 não
+desenha nada. A geometria é byte a byte a mesma que o protótipo mediu, então o recorte do passo 2
+não muda de forma por causa da coleta.

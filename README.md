@@ -23,7 +23,10 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   escopo (`DiretorioPolicy`) com testes.
 - **Em andamento — item 5 (#75), consulta pública:** a moldura da Direção A está no ar (topbar de 56 px,
   rail de 64 px, tema escuro dos tokens do §5.2, tipografia auto-hospedada) e as quatro telas já vivem
-  dentro dela; o conteúdo segue com a paleta provisória até a repintura das próximas fatias.
+  dentro dela; o conteúdo segue com a paleta provisória até a repintura das próximas fatias. A **fatia 2**
+  começou pela malha do mapa: os 78 municípios do IBGE (UF 32) estão versionados em
+  `apps/web/resources/malha/`, com crédito e data de coleta, e a capa publica `window.__malha`
+  (78 polígonos, 9 sem comarca) — desenhar o mapa é o próximo passo.
 - **Em aberto** ([issues](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues)): o mapa geocodificado por CEP (#5), o
   plano de testes com rastreabilidade (#10) e a tela de busca com resultados agrupados por tipo (#64).
 - **Adiado:** o painel Filament. **Fora de escopo:** o marco v4 (FastAPI), aposentado pelo ADR-010; a especificação fica congelada e só reabre com requisito medido.
@@ -36,6 +39,7 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
 | Autorização por escopo e gestão de acesso | `apps/web/app/Escopo/`, `apps/web/app/Policies/DiretorioPolicy.php`, `apps/web/app/Actions/ConcederAcesso.php`, `apps/web/tests/Feature/EscopoTest.php` |
 | Leitura com filtros, paginação e contagem por canal | `apps/web/app/Actions/ListarContatos.php`, `apps/web/tests/Feature/ListagemContatosTest.php` |
 | Busca com sinônimos | `apps/web/app/Actions/Buscar.php`, `apps/web/tests/Feature/BuscaTest.php` |
+| Malha do mapa e a contagem de "sem comarca" | `apps/web/resources/malha/`, `apps/web/resources/js/mapa.js`, `apps/web/tests/Feature/MalhaTest.php` |
 | Modelo de dados e invariantes | `db/schema.sql`, `db/README.md` |
 | CI | `.github/workflows/laravel.yml` (Pint, Larastan, Pest e acessibilidade) e `testes.yml` (privacidade, DDL em Postgres 16 e contrato v2 × v3 sob demanda) |
 
@@ -63,6 +67,7 @@ está em `tests/e2e/` e vira o e2e da aplicação quando a rota do mapa existir.
 | **Esqueleto Laravel 13 em `apps/web/`**: models, factories sintéticas, seeders (seed mascarado da v2 por caminho), action + resource + controller da primeira leitura, capa em Blade | `apps/web/`, `apps/web/README.md` |
 | **Índice reverso de ramais em `/ramais`** (issue #7): 444 ramais com comarca · local · unidade · setor, busca por prefixo e folha A4 de 17 páginas | `apps/web/app/Actions/ListarRamais.php`, `apps/web/resources/views/ramais.blade.php` |
 | **Moldura da Direção A** (item 5, fatia 1 — #75): Vite 8 + Tailwind 4 + Alpine, Space Grotesk e JetBrains Mono auto-hospedadas (OFL, sem CDN), topbar de 56 px com busca e selo de demonstração, rail de 64 px com os cinco destinos e Gestão no pé, gaveta no celular; as quatro telas atuais passam a viver dentro da moldura | `apps/web/resources/css/app.css`, `apps/web/resources/views/layouts/consulta.blade.php`, `apps/web/vite.config.js` |
+| **Malha municipal do IBGE** (item 5, fatia 2 — passo 1): os 78 municípios da UF 32 em GeoJSON versionado com crédito e data de coleta; a capa publica `window.__malha` (78 polígonos, 9 sem comarca, contados contra `comarcas.codigo_ibge`) e a régua `node tests/medicoes/malha.mjs` mede no navegador | `apps/web/resources/malha/`, `apps/web/resources/js/mapa.js`, `apps/web/tests/Feature/MalhaTest.php` |
 | **Listagens de contatos por canal** (issue #43): `GET /api/v1/contatos` com `tipo` (`Telefone`, `WhatsApp`, `Ramal`, `E-mail`, `Fax`), comarca, local, nó e `q`; nó inclui os filhos, paginação com teto de 200 e contagem por canal no recorte; as três telas (`/telefones`, `/whatsapp`, `/emails`) com filtro por comarca, local, unidade ou setor e busca, e a **folha A4 do recorte** (`canal.*.impressao`), o recorte inteiro e sem os controles da tela | `apps/web/app/Actions/ListarContatos.php`, `apps/web/resources/views/lista-contatos-impressao.blade.php` |
 | **Mapa nome→chave do comparador** (issue #43): `GET /api/v1/locais` com `comarca` (`MUN####`) e `tipo` (`FORUM`/`SEDE`), os 73 locais na ordem do catálogo com a Sede (`MUN0000`) primeiro, `nos` de primeiro nível e o total de `contatos` | `apps/web/app/Actions/ListarLocais.php`, `apps/web/tests/Feature/LocaisTest.php` |
 | **Nós de um local para o comparador** (issue #43): `GET /api/v1/locais/{chave}/nos` com os nós de primeiro nível ativos na ordem do catálogo, `contatos` por subárvore e `contatos_sem_no` — o bloco sem título do catálogo, que o v2 chamava de "Atendimento geral" | `apps/web/app/Actions/ListarNosDoLocal.php`, `apps/web/tests/Feature/NosDoLocalTest.php` |
