@@ -268,4 +268,12 @@
         </footer>
     </div>
 </div>
+
+{{-- Malha do mapa (fatia 2, passo 1): os códigos IBGE das comarcas vêm do
+     banco e vão no render; o módulo só conta os polígonos que não casam. O
+     GeoJSON chega pelo Vite, de resources/malha/, e publica window.__malha. --}}
+@push('scripts')
+    <script type="application/json" id="malha-dados">@json(['comarcas' => $codigosIbge])</script>
+    @vite('resources/js/mapa.js')
+@endpush
 @endsection
