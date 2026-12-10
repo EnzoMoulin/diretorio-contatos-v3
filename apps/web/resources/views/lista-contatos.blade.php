@@ -1,11 +1,9 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $rotulo['plural'] === 'WhatsApp' ? 'WhatsApp' : ucfirst($rotulo['plural']) }} · Ramal</title>
-    <meta name="description" content="{{ number_format($lista['total'], 0, ',', '.') }} {{ $rotulo['plural'] }} do diretório, com comarca, local, unidade e setor.">
-    <style>
+@extends('layouts.consulta')
+
+@section('titulo', ucfirst($rotulo['plural']) . ' · Ramal')
+
+@push('estilos')
+<style>
         :root {
             --tinta: #17211d;
             --verde: #0f3d33;
@@ -340,7 +338,7 @@
             background: #fffdf8;
         }
 
-        .paginacao span.parado { color: var(--linha); }
+        .paginacao span.parado { color: var(--suave); }
 
         .rodape {
             display: flex;
@@ -429,44 +427,28 @@
             .link-canal { border: 0; color: inherit; }
             a { text-decoration: none; color: inherit; }
         }
-    </style>
-</head>
-<body>
-    @php
-        $filtros = $lista['filtros'];
-        $temMascara = collect($lista['itens'])->contains(fn (array $i): bool => str_contains($i['valor'], 'X'));
-        $temFiltro = $filtros['comarca'] !== null || $filtros['local'] !== null || $filtros['no'] !== null || $filtros['q'] !== '';
-        $plural = $rotulo['plural'];
-        $queryFolha = array_filter([
-            'comarca' => $filtros['comarca'],
-            'local' => $filtros['local'],
-            'no' => $filtros['no'],
-            'q' => $filtros['q'],
-        ]);
-        $tituloResultado = $temFiltro
-            ? number_format($lista['total'], 0, ',', '.').' '.($lista['total'] === 1 ? $rotulo['singular'] : $plural).' no recorte'
-            : number_format($lista['total'], 0, ',', '.').' '.$plural;
-    @endphp
+    
+</style>
+@endpush
 
+@section('conteudo')
+@php
+    $filtros = $lista['filtros'];
+    $temMascara = collect($lista['itens'])->contains(fn (array $i): bool => str_contains($i['valor'], 'X'));
+    $temFiltro = $filtros['comarca'] !== null || $filtros['local'] !== null || $filtros['no'] !== null || $filtros['q'] !== '';
+    $plural = $rotulo['plural'];
+    $queryFolha = array_filter([
+        'comarca' => $filtros['comarca'],
+        'local' => $filtros['local'],
+        'no' => $filtros['no'],
+        'q' => $filtros['q'],
+    ]);
+@endphp
+
+<div class="folha">
     <div class="pagina">
-        <header class="topo">
-            <a class="marca" href="{{ route('inicio') }}">
-                <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
-                    <path d="M6 26V15a4 4 0 0 1 4-4h10a4 4 0 0 0 4-4V5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                    <circle cx="6" cy="26" r="1.9" fill="currentColor"/>
-                    <circle cx="24" cy="5" r="1.9" fill="currentColor"/>
-                </svg>
-                <span>
-                    <b>Ramal</b>
-                    <small>Diretório de contatos</small>
-                </span>
-                <span class="sr-apenas"> — voltar à capa</span>
-            </a>
-
-            <div class="acoes">
-                <a href="{{ route('inicio') }}">Capa</a>
-                <a href="{{ route('ramais') }}">Ramais</a>
-                <a class="botao-imprimir" href="{{ route($rotulo['folha'], $queryFolha) }}"
+        <div class="barra-pagina">
+            <a class="botao-imprimir" href="{{ route($rotulo['folha'], $queryFolha) }}"
                    title="Abrir a folha A4 com {{ number_format($lista['total'], 0, ',', '.') }} {{ $plural }} do recorte">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <path d="M7 9V4h10v5M7 18H5a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -474,8 +456,13 @@
                     </svg>
                     Folha A4
                 </a>
-            </div>
-        </header>
+        </div>
+
+    @php
+        $tituloResultado = $temFiltro
+            ? number_format($lista['total'], 0, ',', '.').' '.($lista['total'] === 1 ? $rotulo['singular'] : $plural).' no recorte'
+            : number_format($lista['total'], 0, ',', '.').' '.$plural;
+    @endphp
 
         <div class="impressao-topo">
             <span>Ramal · {{ $plural }}</span>
@@ -682,8 +669,10 @@
     <div class="impressao-rodape">
         Ramal · diretório de contatos · {{ $rotulo['plural'] }}
     </div>
-
-    <script>
+    </div>
+@endsection
+@push('scripts')
+<script>
         document.addEventListener('click', function (evento) {
             var botao = evento.target.closest('[data-copiar]');
             if (!botao) { return; }
@@ -774,5 +763,4 @@
             filtrarNos();
         })();
     </script>
-</body>
-</html>
+@endpush

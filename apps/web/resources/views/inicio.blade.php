@@ -1,10 +1,9 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Diretório de Contatos</title>
-    <style>
+@extends('layouts.consulta')
+
+@section('titulo', 'Ramal · diretório de contatos')
+
+@push('estilos')
+<style>
         :root {
             --tinta: #17211d;
             --verde: #0f3d33;
@@ -192,14 +191,14 @@
             ol { columns: 1; }
             .capa { padding-top: 36px; }
         }
-    </style>
-</head>
-<body>
+    
+</style>
+@endpush
+
+@section('conteudo')
+<div class="folha">
     <div class="pagina">
-        <header>
-            <div class="marca">Diretório de Contatos</div>
-            <div class="selo">v3 · esqueleto</div>
-        </header>
+        
 
         <main>
             <div class="capa">
@@ -268,5 +267,5 @@
             Laravel 13 · Postgres 16 · dados de demonstração mascarados
         </footer>
     </div>
-</body>
-</html>
+</div>
+@endsection

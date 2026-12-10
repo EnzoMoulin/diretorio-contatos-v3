@@ -1,0 +1,428 @@
+@import "tailwindcss";
+
+@source "../views/**/*.blade.php";
+@source "../js/**/*.js";
+
+/* ------------------------------------------------------------------------
+   Tokens da Direção A — docs/plano-v3.md §5.2 (medidos em 14/11/2026).
+   O escuro é o padrão. O tema claro entra na fatia 4, quando os pares
+   claros estiverem medidos (§5.8): por isso não há alternador aqui.
+   ------------------------------------------------------------------------ */
+:root,
+[data-theme="dark"] {
+    --bg: #0b1220;
+    --surface: #111c2e;
+    --text: #eafbff;
+    --accent: #2dd4bf;
+    --accent-hover: #5eead4;
+    --on-accent: #0b1220;
+    --text-muted: #8ca3b6;
+    --control-border: #55708a;
+    --rule: #1e2d44;
+    --chip-bg: #16314a;
+    --danger: #ff8a80;
+
+    /* Geometria: topbar 56, rail 64, painel 424 (F-5, 20/11). */
+    --topbar: 56px;
+    --rail: 64px;
+    --painel: 424px;
+
+    --fonte-texto: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --fonte-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@theme {
+    --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* A moldura não pode depender do preflight para alvo de toque nem para foco. */
+@layer base {
+    :where(a, button, input, select, summary, [role="button"]):focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    :where(button:not(:disabled), [role="button"], summary, a, label[for]) {
+        cursor: pointer;
+    }
+}
+
+body.app {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--fonte-texto);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+.pular {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 100;
+    background: var(--accent);
+    color: var(--on-accent);
+    padding: 10px 16px;
+    border-radius: 0 0 8px 0;
+    font-weight: 500;
+}
+
+.pular:focus {
+    left: 0;
+}
+
+/* ----------------------------------------------------------------- topbar */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: var(--topbar);
+    padding: 0 16px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
+}
+
+.marca-topo {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 0 6px;
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.marca-topo svg {
+    color: var(--accent);
+    flex: none;
+}
+
+.marca-topo b {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.marca-topo small {
+    color: var(--text-muted);
+    font-size: 11.5px;
+    letter-spacing: 0.01em;
+}
+
+.busca-topo {
+    position: relative;
+    flex: 1;
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+.busca-topo input {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px 0 36px;
+    border: 1px solid var(--control-border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+}
+
+.busca-topo input::placeholder {
+    color: var(--text-muted);
+}
+
+.busca-topo svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.selo-demo {
+    border: 1px solid var(--control-border);
+    border-radius: 999px;
+    padding: 5px 10px;
+    color: var(--text-muted);
+    font-family: var(--fonte-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.botao-menu {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--control-border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+}
+
+/* ------------------------------------------------------------------ rail */
+.moldura {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    min-height: calc(100vh - var(--topbar));
+}
+
+.rail {
+    position: sticky;
+    top: var(--topbar);
+    align-self: start;
+    height: calc(100vh - var(--topbar));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 0 10px;
+    border-right: 1px solid var(--rule);
+    background: var(--bg);
+}
+
+.rail-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 56px;
+    min-height: 56px;
+    border-radius: 10px;
+    color: var(--text-muted);
+    font-size: 10.5px;
+    letter-spacing: 0.015em;
+    text-align: center;
+    text-decoration: none;
+    line-height: 1.15;
+}
+
+.rail-item svg {
+    width: 22px;
+    height: 22px;
+    flex: none;
+}
+
+.rail-item:hover {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.rail-item[aria-current="page"] {
+    background: var(--chip-bg);
+    color: var(--accent);
+}
+
+.rail-item[aria-disabled="true"] {
+    cursor: default;
+}
+
+.rail-item[aria-disabled="true"]:hover {
+    background: transparent;
+    color: var(--text-muted);
+}
+
+.rail-em-breve {
+    font-family: var(--fonte-mono);
+    font-size: 9px;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+}
+
+.rail-pe {
+    margin-top: auto;
+}
+
+/* ------------------------------------------------------------------ área */
+.area {
+    min-width: 0;
+    padding: 20px 20px 44px;
+}
+
+/* O conteúdo das telas provisórias mantém a própria paleta (papel/verde):
+   a fatia 1 entrega a moldura, não a repintura — §9 do plano, item 5. */
+.folha {
+    max-width: 960px;
+    margin: 0 auto;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    background: #f6f3ec;
+    color: #17211d;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+    box-shadow: 0 22px 48px -28px rgb(0 0 0 / 0.65);
+    overflow: hidden;
+}
+
+.folha .pagina {
+    max-width: none;
+    margin: 0;
+}
+
+/* Barra de ações da página (Imprimir, Folha A4): herda a paleta da folha. */
+.barra-pagina {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+    padding: 14px 24px 0;
+    font-size: 13px;
+}
+
+.barra-pagina a,
+.barra-pagina button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 2px;
+    color: #0f3d33;
+    background: none;
+    border: 0;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------ drawer */
+@media (max-width: 767px) {
+    .topbar {
+        flex-wrap: wrap;
+        height: auto;
+        row-gap: 6px;
+        padding: 6px 12px 8px;
+    }
+
+    .botao-menu {
+        order: 0;
+    }
+
+    .marca-topo {
+        order: 1;
+    }
+
+    .marca-topo small {
+        display: none;
+    }
+
+    .selo-demo {
+        order: 2;
+    }
+
+    /* A busca cai para a segunda linha: em 390 px ela não cabe ao lado da marca. */
+    .busca-topo {
+        order: 3;
+        flex-basis: 100%;
+        max-width: none;
+        margin: 0;
+    }
+
+    .moldura {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rail {
+        display: none;
+    }
+
+    .botao-menu {
+        display: inline-flex;
+    }
+
+    .area {
+        padding: 14px 12px 32px;
+    }
+
+    .selo-demo {
+        font-size: 9.5px;
+        padding: 4px 8px;
+    }
+
+    .gaveta {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: grid;
+        grid-template-columns: minmax(0, 280px) 1fr;
+        background: rgb(11 18 32 / 0.72);
+    }
+
+    .gaveta-painel {
+        background: var(--bg);
+        border-right: 1px solid var(--rule);
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .gaveta-painel .rail-item {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 12px;
+        width: 100%;
+        min-height: 48px;
+        padding: 0 12px;
+        font-size: 14px;
+        text-align: left;
+    }
+
+    .gaveta-fechar {
+        position: absolute;
+        top: calc(var(--topbar) + 8px);
+        right: 8px;
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--control-border);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
+    }
+}
+
+@media (min-width: 768px) {
+    .gaveta,
+    .gaveta-fechar {
+        display: none;
+    }
+}
+
+@media print {
+    .topbar,
+    .rail,
+    .botao-menu,
+    .gaveta {
+        display: none !important;
+    }
+
+    .moldura {
+        display: block;
+    }
+
+    .area {
+        padding: 0;
+    }
+
+    .folha {
+        max-width: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+}
