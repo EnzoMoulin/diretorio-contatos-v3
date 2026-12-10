@@ -125,7 +125,10 @@ const MEDIDORES = () => {
     },
 
     mapas() {
-      const mapas = [...document.querySelectorAll('[data-mapa], .mapa, #mapa, .leaflet-container')];
+      // Mapa decorativo (aria-hidden) não é exposto à tecnologia assistiva:
+      // não precisa de nome. O que fala com o leitor de tela, precisa.
+      const mapas = [...document.querySelectorAll('[data-mapa], .mapa, #mapa, .leaflet-container')]
+        .filter((el) => !el.closest('[aria-hidden="true"]'));
       return mapas.map((el) => {
         const rotulo = el.getAttribute('aria-label') || '';
         const papel = el.getAttribute('role') || '';

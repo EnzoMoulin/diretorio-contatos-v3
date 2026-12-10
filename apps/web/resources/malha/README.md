@@ -29,7 +29,7 @@ dá 78 sem comarca, que é a verdade daquela base.
 
 - **A malha inclui a ilha de Trindade** no polígono de Vitória, a ~1.100 km do continente. O
   arquivo versionado guarda a malha inteira; quem descarta a geometria fora da janela do
-  litoral é o desenho do mapa (passo 2), não a coleta.
+  litoral é o desenho do mapa (passo 2, `semIlhasLonge()` em `resources/js/mapa.js`), não a coleta.
 - **Este arquivo é byte a byte o mesmo que o protótipo usa** (`IDEIAS PARA O V3/wireframe/
   data/es-municipios.geojson`, gitignored). A geometria do mapa novo é a que a régua visual já
   mediu — se um dia divergir, a diferença é de coleta, e o SHA acima é quem diz.

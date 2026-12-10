@@ -43,7 +43,7 @@ it('devolve a hierarquia no formato do contrato do v2', function () {
 
 it('mostra a capa com os totais do diretório', function () {
     Local::factory()->sede()->create();
-    Comarca::factory()->create(['nome' => 'Vitória']);
+    Comarca::factory()->create(['nome' => 'Vitória', 'codigo_ibge' => '3205309']);
     Local::factory()->create(['nome' => 'Fórum Cível']);
     TelefoneUtil::factory()->create();
 
@@ -52,7 +52,12 @@ it('mostra a capa com os totais do diretório', function () {
         // A marca agora é da moldura (topbar), não do conteúdo da capa.
         ->assertSee('Diretório de contatos')
         ->assertSee('Demonstração')
-        ->assertSee('Vitória')
+        // A lista de comarcas saiu da capa na fatia 2 (volta no passo 4); o que
+        // a capa prova agora é o mapa: a malha desenha, e o código IBGE da
+        // comarca chega ao `#malha-dados` para o JS cruzar.
+        ->assertSee('id="mapa"', false)
+        ->assertSee('role="img"', false)
+        ->assertSee('3205309')
         // O número do contrato em `locais` é `comarcas + Sede`; chamá-lo de
         // "locais" na tela colocava 70 locais ao lado de 72 fóruns, quando a
         // tabela `locais` tem 73 (72 fóruns + a Sede).
