@@ -12,8 +12,11 @@ services:
     runtime: docker
     plan: free
     region: oregon
+    # Contexto na raiz: a migration baseline executa `db/schema.sql`, e com
+    # contexto `apps/web` o DDL não entraria na imagem. O Dockerfile copia o
+    # app de `apps/web` e o DDL para `/db`.
     dockerfilePath: ./apps/web/Dockerfile
-    dockerContext: ./apps/web
+    dockerContext: .
     healthCheckPath: /up
     envVars:
       - key: APP_NAME
@@ -42,20 +45,22 @@ services:
         value: database
       - key: QUEUE_CONNECTION
         value: sync
-      # SMTP do item 6 (pedido aprovado/recusado). O host e as credenciais
-      # entram no painel; sem eles o envio falha alto, em vez de fingir que
-      # mandou. Não há OAuth: o login é e-mail/senha no Filament.
-      - key: MAIL_MAILER
-        value: smtp
-      - key: MAIL_HOST
-        sync: false
-      - key: MAIL_PORT
-        value: "587"
-      - key: MAIL_USERNAME
-        sync: false
-      - key: MAIL_PASSWORD
-        sync: false
-      - key: MAIL_FROM_ADDRESS
-        sync: false
-      - key: MAIL_FROM_NAME
-        value: Ramal
+      # SMTP entra com o item 6 (pedido aprovado/recusado): o Filament ainda não
+      # existe e nada envia e-mail hoje. Deixar as chaves ativas faria o painel
+      # pedir quatro credenciais para um deploy que não envia nada — e o
+      # checklist do handoff lê este arquivo. Sem OAuth: o login será
+      # e-mail/senha no Filament.
+      # - key: MAIL_MAILER
+      #   value: smtp
+      # - key: MAIL_HOST
+      #   sync: false
+      # - key: MAIL_PORT
+      #   value: "587"
+      # - key: MAIL_USERNAME
+      #   sync: false
+      # - key: MAIL_PASSWORD
+      #   sync: false
+      # - key: MAIL_FROM_ADDRESS
+      #   sync: false
+      # - key: MAIL_FROM_NAME
+      #   value: Ramal

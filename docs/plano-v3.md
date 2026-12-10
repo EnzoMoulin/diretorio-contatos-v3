@@ -174,7 +174,7 @@ Leitura pública; escrita só autenticada.
 | "Diretório Institucional", sigla do tribunal e domínio institucional | ❌ **bloqueante** | viola a regra de nenhuma marca institucional; precisa ser caçado em mockups, seed, capturas e código |
 | "Backup automático no Render free" | ❌ | disco efêmero; backup não sobrevive ao restart |
 | "Lista densa de contatos em linhas" | ✅ | é o que o wireframe já faz; adotado |
-| "Painel expande a 60–70%" | ❌ | painel largo cobre o mapa e piora a leitura; largura fixa ~496 px |
+| "Painel expande a 60–70%" | ❌ | painel largo cobre o mapa e piora a leitura; largura fixa de 424 px (F-5, 20/11/2026) |
 
 ### 4.2 A proposta escrita (`.md`)
 
@@ -250,7 +250,7 @@ Foco: contorno de 2 px em `--accent` com 2 px de afastamento. Alvo de toque: ≥
 │px  │   ES centralizado no espaço livre; selecionado em teal          │
 │    │                                                                 │
 │    │                             ┌─────────────────────────────────┐ │
-│    │                             │ painel 496px ≥94% opaco         │ │
+│    │                             │ painel 424px ≥94% opaco         │ │
 │    │  ┌──────────────┐           │ chips de migalha removíveis     │ │
 │    │  │ Grande Vitória│          │ título + N setores              │ │
 │    │  │ (inset 224px) │          │ endereço + copiar               │ │
@@ -265,7 +265,8 @@ Foco: contorno de 2 px em `--accent` com 2 px de afastamento. Alvo de toque: ≥
   de tema só aparece quando o tema claro existir e estiver medido (ver 5.8).
 - **Rail único**, 64 px recolhido / 240 px expandido *por cima* do mapa (não empurra): Comarcas, Sede,
   Telefones úteis, Configurações. "Favoritos" só se entrar no `v3.0` — e uma vez.
-- **Painel** com largura fixa (clamp 460–540, padrão 496), opacidade ≥ 94%, borda de 1 px em
+- **Painel** com largura fixa de **424 px** (F-5, 20/11/2026; a proposta inicial era
+  clamp 460–540), opacidade ≥ 94%, borda de 1 px em
   `rgba(94,234,212,.14)`, cantos 12 px. Sem desfoque forte.
 - **Inset "Grande Vitória"** (144 × 208 px, alto e estreito porque a região é alongada no sentido norte-sul) com os **sete** municípios da região metropolitana; o enquadramento reserva a faixa do título (`paddingTopLeft`) e usa zoom fracionário, senão o ajuste cai um nível inteiro — Vitória, Vila Velha, Cariacica, Serra, Viana, Guarapari e Fundão —, no canto inferior esquerdo, 224 px, só quando o zoom é baixo e a viewport é
   ≥ 1280. Clicar nele **reencuadra o mapa principal** — não é um segundo estado de seleção.
@@ -510,10 +511,10 @@ implementa.
 | # | Entrega | Critério de pronto |
 |---|---|---|
 | 1 | ~~Esqueleto Laravel 13 + PHP 8.4, Docker, Pint, Pest, CI (lint + testes)~~ — **entregue em 25/11/2026** (PR #35, `aa9a0c9`) | `pest` verde no CI — **cumprido**: quatro jobs verdes e required no ruleset (Docker versionado, build não exercitado) |
-| 2 | Migrações do `db/schema.sql` (FKs e CHECK reais) + carga do seed do v2 (com `fonte`/`vigente_desde`) | seed idempotente, contagens conferidas |
+| 2 | Migrações do `db/schema.sql` (FKs e CHECK reais) + carga do seed do v2 (sem `fonte`/`vigente_desde` até o D-3 — ver §13 F-2) | seed idempotente, contagens conferidas |
 | 3 | Policies de escopo por nó + testes de Policy sem HTTP | paridade dos 36 casos do v2 em `docs/paridade-testes-v2.md`; `ADMIN` ∨ escopo (`GESTOR_COMARCA`/`EDITOR`), `DEMO` só lê; nenhum teste depende de rota do Filament |
 | 4 | API `/api/v1` só leitura + testes de contrato | rotas do contrato respondendo |
-| 5 | Consulta pública (Livewire): topbar, rail, mapa, painel, 7 estados, celular, tema escuro e claro | estados 1–7 navegáveis com dado real; os dois temas medidos |
+| 5 | **Issue #75** — consulta pública: topbar, rail, mapa, painel, 7 estados, celular, tema escuro e claro (Livewire × Blade + Alpine fecha na 1ª fatia; o protótipo é Blade + Alpine) | estados 1–7 navegáveis com dado real; os dois temas medidos |
 | 6 | Admin Filament: CRUD, pedidos, aprovação, histórico | editar contato muda o histórico |
 | 7 | Deploy Render + Neon, README com quadro de estado, ADR-010 | URL viva e `/up` sem banco |
 

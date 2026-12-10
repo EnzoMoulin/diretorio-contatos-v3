@@ -1,18 +1,29 @@
+# Contexto de build = raiz do repositório (ver apps/web/Dockerfile).
+#
+# `db/` não aparece aqui de propósito: a migration baseline o executa dentro da
+# imagem, em `/db`. Excluir `db` daqui quebra o primeiro `migrate --force`.
 .git
 .github
-node_modules
-vendor
-storage/logs/*
-storage/framework/cache/data/*
-storage/framework/sessions/*
-storage/framework/views/*
-bootstrap/cache/*.php
-.env
-.env.*
-!.env.example
 docs
 tests
+scripts
+IDEIAS*
 *.md
-!README.md
 .phpunit.cache
 .phpunit.result.cache
+
+# O app: builda em `apps/web`, sem o vendor local (o stage `vendor` instala
+# com --no-dev; um vendor copiado por cima traria Pest e PHPUnit para a imagem),
+# sem `.env` (as variáveis vêm do painel) e sem cache de runtime.
+apps/web/vendor
+apps/web/node_modules
+apps/web/tests
+apps/web/.env
+apps/web/.env.*
+apps/web/.phpunit.cache
+apps/web/README.md
+apps/web/storage/logs/*
+apps/web/storage/framework/cache/*
+apps/web/storage/framework/sessions/*
+apps/web/storage/framework/views/*
+apps/web/bootstrap/cache/*.php

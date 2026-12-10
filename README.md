@@ -134,8 +134,8 @@ SEED_JSON=../diretorio-contatos-v2/seed_mascarado.json db/testar-schema.sh
 # sem o repo irmão montado, o seeder cria 12 contatos sintéticos (ver apps/web/README.md)
 # sem Docker: DB_DATABASE=... php artisan migrate --seed
 
-# imagem de produção (contexto apps/web)
-docker build -t diretorio-contatos-v3 apps/web
+# imagem de produção — contexto na RAIZ, porque a baseline lê db/schema.sql
+docker build -t diretorio-contatos-v3 .
 
 # a fumaça do protótipo depende de um alvo fora do repositório: ver tests/e2e/README.md
 ```
@@ -308,11 +308,51 @@ duas lacunas **declaradas**, não silenciosas: `unidade_id` não é comparável 
 
 ## Deploy
 
-Blueprint do Render em `render.yaml`; o que não vai para o repositório são `APP_URL`, `APP_KEY` e
-`DB_URL`, preenchidos no painel. Banco no Neon free (o Postgres do Render expira em 30 dias), fila
-`sync` e health check em `/up`, a rota de health do próprio Laravel. Runbook e decisão em
-`docs/plano-v3.md` §3.7 — `docs/fase-3-arquitetura-e-adrs.md` é documento histórico da v4, não runbook.
-Ainda não deployado.
+Um serviço Docker no Render free (nginx + php-fpm) e Postgres no **Neon free**, fora do
+Render — o Postgres free do Render expira em 30 dias e a demo quebraria sozinha um mês
+depois de publicada. Blueprint em `render.yaml`, imagem em `apps/web/Dockerfile`; runbook
+e decisão em `docs/plano-v3.md` §3.7 — `docs/fase-3-arquitetura-e-adrs.md` é documento
+histórico da v4, não runbook.
+
+**A imagem constrói com o contexto na raiz do repositório, não `apps/web`.** A migration
+baseline executa `db/schema.sql`, o mesmo DDL que o CI aplica com `psql -1`; o Dockerfile
+copia o app de `apps/web` e o DDL para `/db`. Com contexto `apps/web` o DDL ficaria fora
+da imagem e o primeiro `migrate --force` morreria com "Baseline não encontrado". Por isso
+o job `imagem` de `testes.yml` monta a imagem e a sobe contra um Postgres vazio em
+todo PR e push — a imagem não é construída localmente (não há Docker aqui).
+
+### Runbook (primeira publicação)
+
+1. **Neon**: criar o projeto free e copiar a connection string *pooled*, com
+   `sslmode=require` — ela é o `DB_URL`.
+2. **Render**: New → Blueprint → este repositório. Preencher no painel só o que não vai
+   para o repositório: `APP_URL` (a URL do serviço), `APP_KEY`
+   (`echo "base64:$(openssl rand -base64 32)"`) e `DB_URL` (a do Neon). `render.yaml`
+   já fixa `APP_ENV=production`, `APP_DEBUG=false`, `LOG_CHANNEL=stderr`, fila `sync` e
+   o health check em `/up`.
+3. **Primeiro deploy**: o `entrypoint.sh` roda `config:cache`, `migrate --force` e a
+   semente do léxico de sinônimos antes de abrir a porta, então o banco vazio nasce com as
+   **17 tabelas** (8 do DDL + 8 de identidade/sessões + `migrations`) e com os 39 termos de
+   `sinonimos`. O `/up` não toca no banco: se o Neon cair, o
+   serviço não entra em reinício em cascata. No wake do free tier o `migrate --force` e o
+   `db:seed` rodam de novo e são no-op.
+4. **Seed, uma vez, do host** — o seed mora no repositório irmão e não entra na imagem;
+   até este passo as telas respondem vazias, e essa é a ordem esperada:
+
+   ```bash
+   python3 db/carregar-seed.py ../diretorio-contatos-v2/seed_mascarado.json \
+     | psql "$DB_URL" -v ON_ERROR_STOP=1
+   ```
+
+   O SQL emitido abre e fecha a própria transação e **não trunca**: o destino é banco
+   vazio, e rodar duas vezes falha por chave duplicada. **Não** rodar
+   `php artisan db:seed` no container: sem o volume do v2 o seeder cai nos 12 contatos
+   sintéticos e a demo parece defeito.
+5. **Conferir**: `psql "$DB_URL" -tAc "select (select count(*) from comarcas),
+   (select count(*) from locais), (select count(*) from nos),
+   (select count(*) from contatos)"` → `69|73|856|1807`.
+
+**Ainda não deployado (10/12/2026).**
 
 ## Documentos
 

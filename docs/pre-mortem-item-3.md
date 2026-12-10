@@ -45,5 +45,6 @@ miolo não.
 ## O que fica fora do item 3
 
 Pedidos, recusa, aprovação, usuários, backup e as telas do Filament são item 6. A ordem de retomada
-continua: `GET /api/v1/locais` → comparador `contatos`/`contatos_q` → fechar a issue #43; o item 3
-não bloqueia essa fila.
+era `GET /api/v1/locais` → comparador `contatos`/`contatos_q` → fechar a issue #43, e ficou cumprida
+em 10/12/2026: as duas rotas entraram na `main` (PRs #68 e #70) e o comparador passou a consumi-las
+com `--exigir-completo` (PR #71), fechando a #43. O item 3 não bloqueou essa fila.

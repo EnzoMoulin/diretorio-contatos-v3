@@ -214,7 +214,7 @@
             <div class="numeros">
                 <div class="numero">
                     <strong>{{ number_format($hierarquia['locais'], 0, ',', '.') }}</strong>
-                    <small>locais</small>
+                    <small>comarcas e Sede</small>
                 </div>
                 <div class="numero">
                     <strong>{{ number_format($hierarquia['foruns_total'], 0, ',', '.') }}</strong>

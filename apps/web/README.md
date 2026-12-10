@@ -92,7 +92,10 @@ busca do v3 usa `pg_trgm` e `unaccent`, que o SQLite não tem.
 ## Produção
 
 O `Dockerfile` embute nginx + php-fpm e é o runtime do Render (`render.yaml`
-aponta para `apps/web/`). O entrypoint roda `config:cache` e `migrate --force`
-antes de abrir a porta; é o que substitui o pre-deploy command, que não existe
-no free tier. As variáveis obrigatórias são `APP_KEY`, `APP_URL`, `DB_URL` e
-`ADMIN_EMAIL` (o seeder de produção não roda sozinho no boot).
+aponta para `apps/web/`). O entrypoint roda `config:cache`, `migrate --force` e
+a semente do léxico de sinônimos (`db:seed --class=SinonimoSeeder`) antes de
+abrir a porta; é o que substitui o pre-deploy command, que não existe no free
+tier. As variáveis obrigatórias são `APP_KEY`, `APP_URL`, `DB_URL` e
+`ADMIN_EMAIL`. **Das sementes, só o léxico sobe no boot** — ele é código
+versionado e a busca depende dele; as tabelas de dado vêm do seed da v2,
+carregado uma vez do host, porque o seed mora no repositório irmão.
