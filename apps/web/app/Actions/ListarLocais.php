@@ -16,11 +16,13 @@ use Illuminate\Database\Eloquent\Builder;
  * Decisões que valem registro:
  *
  *   - **`nos` é o primeiro nível, não a árvore.** O v2 chamava de `n_unidades`
- *     a contagem de unidades do fórum, e ela inclui a unidade virtual
- *     "Atendimento geral". Na v3 essa unidade não existe como nó: contato sem
- *     nó é `no_id` nulo. Logo **`n_unidades` do v2 = `nos` + 1** em todo local
- *     (medido nos 8 fóruns amostrados em `docs/paridade/esperado.json`; os 73
- *     locais do seed têm contato no próprio local, então a regra é uniforme).
+ *     a contagem de unidades do fórum, e ela inclui uma unidade virtual que o
+ *     catálogo do PJES não tem: "Atendimento geral" é o nome que o v2 deu ao
+ *     bloco de contatos que o catálogo imprime sem título, direto sob o
+ *     cabeçalho do fórum. Na v3 esses contatos são `no_id` nulo. Logo
+ *     **`n_unidades` do v2 = `nos` + 1 quando há contato no nível do local** —
+ *     no seed os 72 fóruns têm, de 1 a 25 (conferido nos dois catálogos e em
+ *     `docs/paridade/esperado.json`, 10/12/2026).
  *   - **A Sede não é comarca.** Entra como local `tipo = SEDE`, com `comarca`
  *     nulo, e é o primeiro item — é a linha `MUN0000` do catálogo, ordem 1.
  *   - **A ordem é a do catálogo**, não a alfabética: comarca por

@@ -17,9 +17,10 @@ uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
  * comarcas têm dois fóruns — Vitória, Vila Velha e Viana —, e 69 + 3 = 72.
  *
  * O que **não** se compara com o v2: `n_unidades` do fixture vale `nos` + 1,
- * porque o v2 contava a unidade virtual "Atendimento geral" e a v3 representa
- * esse bloco como contato sem nó (`no_id` nulo). Fora essa translação, os
- * totais batem nos oito fóruns amostrados em `docs/paridade/esperado.json`.
+ * porque o v2 contava uma unidade virtual ("Atendimento geral") para o bloco de
+ * contatos que o catálogo do PJES imprime sem título, sob o cabeçalho do
+ * fórum; a v3 os deixa com `no_id` nulo. Fora essa translação, os totais batem
+ * nos oito fóruns amostrados em `docs/paridade/esperado.json`.
  *
  * Os testes abaixo usam uma base sintética de 4 locais — o que eles provam é a
  * regra (ordem, contagem, filtro), não os totais do seed; os totais do seed

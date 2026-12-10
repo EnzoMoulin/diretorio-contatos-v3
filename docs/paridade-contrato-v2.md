@@ -193,9 +193,11 @@ da lista.
 | contatos | 1.807 | somando, por local, os do local e os dos nós |
 | Sede | 21 / 286 | nós de primeiro nível / contatos |
 
-O comparador ainda precisa de uma translação: o `n_unidades` do v2 vale `nos` + 1, porque ele
-contava a unidade virtual "Atendimento geral" e a v3 representa esse bloco como contato com `no_id`
-nulo. Fora isso, `n_unidades` e `totais` batem nos oito fóruns amostrados do fixture.
+O comparador ainda precisa de uma translação: o `n_unidades` do v2 vale `nos` + 1 **quando o fórum
+tem contato no nível do local** — no seed os 72 têm, de 1 a 25. O v2 contava uma unidade virtual
+("Atendimento geral") para o bloco de contatos que o catálogo imprime sem título, direto sob o
+cabeçalho do fórum; a v3 os deixa com `no_id` nulo. Fora essa translação, `n_unidades` e `totais`
+batem nos oito fóruns amostrados do fixture.
 
 ### Recall da busca, medido em 25/11/2026
 
