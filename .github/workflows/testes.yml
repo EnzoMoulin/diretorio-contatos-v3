@@ -167,6 +167,21 @@ jobs:
           test "$migrations" = "3"
           test "$tabelas" -ge 17
           test "$baseline" = "t"
+      - name: O léxico de sinônimos entra pela semente do entrypoint
+        run: |
+          set -euo pipefail
+          # O seed do diretório é carregado do host; o léxico é a exceção, porque
+          # é código versionado. Sem a semente no entrypoint, a busca responde
+          # `expansao: []` em produção e "heranca" deixa de cair em "sucessoes".
+          medido=$(docker run --rm --network host postgres:16 \
+            psql -h 127.0.0.1 -U enzo -d diretorio_imagem -tAc \
+            "select count(*) || '|' || coalesce(max(cardinality(expansao)) filter (where termo = 'tabelionato'), 0)
+               from sinonimos")
+          echo "termos|expansao do tabelionato = $medido"
+          termos=${medido%%|*}
+          alvo=${medido#*|}
+          test "$termos" -ge 1
+          test "$alvo" -ge 1
       - name: Migrar de novo no segundo start (idempotente)
         run: |
           set -euo pipefail

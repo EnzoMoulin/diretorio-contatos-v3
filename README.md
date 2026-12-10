@@ -330,11 +330,12 @@ todo PR e push — a imagem não é construída localmente (não há Docker aqui
    (`echo "base64:$(openssl rand -base64 32)"`) e `DB_URL` (a do Neon). `render.yaml`
    já fixa `APP_ENV=production`, `APP_DEBUG=false`, `LOG_CHANNEL=stderr`, fila `sync` e
    o health check em `/up`.
-3. **Primeiro deploy**: o `entrypoint.sh` roda `config:cache` e `migrate --force` antes
-   de abrir a porta, então o banco vazio nasce com as **17 tabelas** (8 do DDL + 8 de
-   identidade/sessões + `migrations`). O `/up` não toca no banco: se o Neon cair, o
-   serviço não entra em reinício em cascata. No wake do free tier o `migrate --force`
-   roda de novo e é no-op.
+3. **Primeiro deploy**: o `entrypoint.sh` roda `config:cache`, `migrate --force` e a
+   semente do léxico de sinônimos antes de abrir a porta, então o banco vazio nasce com as
+   **17 tabelas** (8 do DDL + 8 de identidade/sessões + `migrations`) e com os 39 termos de
+   `sinonimos`. O `/up` não toca no banco: se o Neon cair, o
+   serviço não entra em reinício em cascata. No wake do free tier o `migrate --force` e o
+   `db:seed` rodam de novo e são no-op.
 4. **Seed, uma vez, do host** — o seed mora no repositório irmão e não entra na imagem;
    até este passo as telas respondem vazias, e essa é a ordem esperada:
 
