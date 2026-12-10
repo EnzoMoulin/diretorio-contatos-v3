@@ -1,8 +1,10 @@
 # v3 — Identidade visual e arquitetura de interface (Fase 1)
 
-> **Status: DIREÇÃO ESCOLHIDA (11/11/2026) — confirmada em 14/11/2026; implementação fica para o início do v3.**
+> **Status: DIREÇÃO ESCOLHIDA (11/11/2026), confirmada em 14/11/2026 — implementação
+> no item 5 do `v3.0` (issue #75), ainda não iniciado.**
 > O Enzo confirmou a **Direção A — Mapa protagonista** como direção do v3, a ser
-> implementada em **Laravel (Blade + TALL)**, e não em Python/JS.
+> implementada em **Laravel (Blade + TALL)**, e não em Python/JS. A medida final (tokens,
+> geometria, componentes e mapa) mora na §5 do `docs/plano-v3.md`; este arquivo registra a decisão.
 >
 > O que se preserva é a **direção** (paleta slate + turquesa, tipografia, mapa
 > como porta de entrada, painel flutuante, contato como unidade de leitura),
@@ -128,7 +130,7 @@ O uso real é balcão e telefone. A folha inferior de três alturas já está es
 que de fato vai ser usado. No desktop o mapa é vitrine; no celular ele precisa ser faixa de visão
 geral, e é o disco da proposta 1 que segura o alvo de toque.
 
-### Proposta 3 — selo de vigência (condicional)
+### Proposta 3 — selo de vigência (decidido em 15/11/2026)
 
 A identidade de A hoje é "mapa escuro + turquesa", que é um gênero visual de dashboard. O dado que
 este projeto tem e os outros não é `fonte` + `vigente_desde`: 43 contatos do ofício de março/2024 ·
@@ -136,16 +138,23 @@ este projeto tem e os outros não é `fonte` + `vigente_desde`: 43 contatos do o
 (`provisório · ofício de março/2024 · desde 01/03/2024`; `base · sem data declarada`) tornaria memorável o
 que já está modelado e transformaria "não inventar data" em estrutura de tela, não em nota de rodapé.
 
-**Depende de decisão:** o ADR-008 deixa em aberto se procedência entra no mínimo da v3 (backlog,
-ideia 02). Enquanto isso não fechar, o selo é desenho, não implementação — e não entra em código
-por conta própria.
+**Decidido em 15/11/2026** (§11 do plano): procedência entra no `v3.0` — selo no contato e fila de
+conferência. O que falta não é decisão, é o export do seed (D-3): o `seed_mascarado.json` não tem
+`fonte`/`vigente_desde`. O selo entra no item 5 (issue #75) quando o dado existir; o DDL já tem as
+colunas.
 
-## Aceite da Fase 1
+## Aceite da Fase 1 — fechado em 10/12/2026
+
 - [x] Direção escolhida: **A — Mapa protagonista** (11/11/2026), implementação em Laravel.
 - [x] Direção confirmada: **A**, sem reabrir B e C (14/11/2026).
-- [ ] Paleta final com contrastes AA medidos. — medidos em 14/11/2026; falta só fechar o token de
-      rótulo (`#8CA3B6` proposto, `#5D7A8F` reprovado em 3,78:1).
-- [ ] Dupla tipográfica definida. — Space Grotesk + JetBrains Mono, ambas OFL 1.1, propostas em
-      14/11/2026; falta confirmar.
-- [ ] Wireframe das 4 telas: início/busca, resultado, detalhe do local, contato.
-- [ ] Checklist de "o que não pode ser copiado" (classes, markup, fluxo de selects).
+- [x] Paleta final com contrastes AA medidos. — medidos em 14/11/2026 e fechados na §5.2 do plano:
+      o token de rótulo é `#8CA3B6` (7,16 no fundo · 6,53 no painel); `#5D7A8F` ficou fora (3,78).
+- [x] Dupla tipográfica definida. — Space Grotesk + JetBrains Mono, OFL 1.1, auto-hospedadas por
+      Fontsource; nenhuma fonte de CDN (Anexo C do plano).
+- [x] Wireframe das 4 telas. — o protótipo cobre as quatro e mais 11 estados, congelado em
+      23/11/2026 (`IDEIAS PARA O V3/wireframe`, 15 telas, PDF de 16 páginas).
+- [x] Checklist de "o que não pode ser copiado". — Anexo C (revisão de 27/11/2026): referência de
+      medida/estrutura × descartado; nenhum arquivo do protótipo é promovido ao `apps/web`.
+
+A implementação da direção é o item 5 do `v3.0` (issue #75); este aceite fecha a fase de decisão,
+não a de código.
