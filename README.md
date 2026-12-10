@@ -172,8 +172,9 @@ Medido contra o seed em 25/11/2026: 1.807 contatos, `q=cartorio` 215, `q=sede` 2
 `GET /api/v1/locais?comarca=MUN####&tipo=FORUM|SEDE` devolve os 73 locais — 72 fóruns e a Sede — na
 ordem do catálogo, com a Sede (`MUN0000`, `tipo=SEDE`, `comarca` nulo) primeiro. Cada item traz
 `chave`, `tipo`, `nome`, `comarca` (chave e nome) e duas contagens: `nos` é o **primeiro nível** e
-`contatos` soma os do local e os dos nós. O `n_unidades` do v2 vale `nos` + 1: ele contava a
-unidade virtual "Atendimento geral", que na v3 é contato com `no_id` nulo.
+`contatos` soma os do local e os dos nós. O `n_unidades` do v2 vale `nos` + 1: ele contava uma
+unidade virtual ("Atendimento geral") para o bloco de contatos que o catálogo do PJES imprime sem
+título, sob o cabeçalho do fórum — na v3, contato com `no_id` nulo.
 
 Medido contra o seed em 10/12/2026: 73 locais, 69 comarcas, 244 nós de primeiro nível, 1.807
 contatos; a Sede tem 21 nós de primeiro nível e 286 contatos. Três comarcas têm dois fóruns —
