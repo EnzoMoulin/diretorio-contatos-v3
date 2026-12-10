@@ -1,7 +1,8 @@
 # Backlog de ideias — diretório de contatos
 
 Registro de 12/11/2026; itens 15–18 acrescentados em 16/11/2026, vindos da revisão externa do
-wireframe. Cada ideia tem **fase**, **gatilho** (quando ela pode começar) e **veredito**
+wireframe; item 19 acrescentado em 28/11/2026 (produto open-source, pós-v3). Cada ideia tem **fase**,
+**gatilho** (quando ela pode começar) e **veredito**
 (fazer / condicional / não fazer). Nada aqui é compromisso: só vira trabalho por decisão do Enzo.
 
 Regra de leitura: uma ideia só entra na fila quando o gatilho aconteceu. Ideia com gatilho futuro não
@@ -33,6 +34,7 @@ autoriza código agora.
 | 16 | Copiar a unidade como texto (nome, endereço, canais) | v3, painel | tela de unidade fechada | **fazer** |
 | 17 | “Consultados hoje” em Favoritos | v3, polimento | favoritos híbridos com conta | condicional |
 | 18 | Imprimir fórum e comarca, além da unidade | v3, impressão | ficha da unidade fechada | **fazer** |
+| 19 | Produto open-source: uma instância por organização | pós-v3 | v3 no ar e fila de candidaturas em dia | **fazer**, pós-v3 |
 
 ## Detalhe das ideias novas (12/11/2026)
 
@@ -126,7 +128,7 @@ lado da v3 quando as rotas de leitura existirem. A captura já pagou o custo: re
 v2 é sensível a acento (`cartorio` 0 × `cartório` 209), que a busca satura no limite de 20 e que
 `unidades`+`setores` do v2 não mapeiam 1:1 nos 856 `nos` da v3.
 
-**Por que:** os 94 casos do v2 são a especificação da v3. Hoje a paridade é afirmação em README;
+**Por que:** os 102 casos do v2 são a especificação da v3. Hoje a paridade é afirmação em README;
 com o harness, vira prova executável — e é argumento forte em entrevista ("migrei de stack mantendo
 contrato, e provei"). Custo baixo: o v2 já roda local e o contrato já está documentado.
 
@@ -234,6 +236,41 @@ contatos agregados.
 
 **Por que:** a ficha de uma unidade pequena sai 70% vazia; o escopo natural de quem afixa papel na parede é
 o fórum inteiro.
+
+### 19 — Produto open-source: uma instância por organização (nova, 28/11/2026)
+
+**O que:** o diretório empacotado para qualquer organização rodar a própria cópia — `docker compose up`,
+seed fictício, importação por CSV, marca e vocabulário configuráveis, licença MIT. **Não é SaaS:** sem
+cadastro, cobrança, isolamento por cliente ou suporte. Cada instância pertence a quem a instalou.
+
+**Por que esta forma:** é a única que reaproveita o ativo real do projeto — o fluxo de manter contato
+confiável (procedência, fila de reconfirmação, ficha impressa, busca por sinônimo) — sem carregar dado
+de terceiro. O diretório público alimentado por raspagem foi descartado em 28/11/2026: LGPD art. 7º
+§§ 3º, 6º e 7º (finalidade nova, direitos do titular, qualidade), manutenção perpétua sem autoridade
+para exigir atualização, e mercado ocupado por Apontador, TeleListas e GuiaMais. O SaaS multi-tenant
+fica para depois de alguém pagar por esta forma: auth, cobrança, suporte e jurídico custam meses.
+
+**O que muda em relação à v3:**
+
+| Peça | v3 hoje | No item 19 |
+| :--- | :--- | :--- |
+| Seed | lê `../diretorio-contatos-v2/seed_mascarado.json` | seed fictício próprio + CSV do cliente |
+| Vocabulário | 39 termos fixos do domínio | tabela editável no admin, com léxico genérico |
+| Identidade | marca do projeto | nome, logo e cor por configuração |
+| Instalação | `render.yaml` do dono | `docker-compose.yml`, `.env.example`, README de produto |
+| Distribuição | repositório de portfólio | release com versão, changelog e licença |
+
+**Custo:** 1–2 semanas depois do v3 pronto; o item caro é a importação por CSV (sem ela ninguém adota).
+Riscos: o mapa protagonista é específico de comarca — no genérico vira mapa por endereço/CEP ou sai da
+primeira versão; e a adoção é incerta sem divulgação.
+
+**Atalho avaliado em 28/11/2026:** publicar antes o pacote Composer de busca PT-BR (`unaccent` +
+`pg_trgm` + expansão por sinônimos, com as 39 consultas medidas) fecha a lacuna de "ferramenta
+publicada" em dias, com número verificável no Packagist, e depois o app passa a usá-lo. É a peça de
+maior retorno por hora; não substitui o produto.
+
+**Decisão (28/11/2026):** anotada a pedido do Enzo para depois da v3 no ar. **Gatilho:** v3 no ar e
+fila de candidaturas em dia — ou decisão explícita dele. Não antes do item 0 nem do v3.
 
 ## Não fazer (registrado com motivo)
 

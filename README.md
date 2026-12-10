@@ -22,8 +22,8 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   setor e folha A4 do recorte; índice reverso de ramais em `/ramais` (444 ramais); autorização por
   escopo (`DiretorioPolicy`) com testes.
 - **Em aberto** ([issues](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues)): o mapa geocodificado por CEP (#5), a
-  paridade de `contatos` e `contatos_q` com a v2 (#43) e o plano de testes com rastreabilidade (#10). A interface
-  de busca ainda não tem issue.
+  paridade de `contatos` e `contatos_q` com a v2 (#43), o plano de testes com rastreabilidade (#10) e a tela de
+  busca com resultados agrupados por tipo (#64).
 - **Adiado:** o painel Filament. **Fora de escopo:** o marco v4 (FastAPI), aposentado pelo ADR-010; a especificação fica congelada e só reabre com requisito medido.
 - **Deploy:** blueprint do Render pronto (`render.yaml`, Postgres no Neon); ainda não publicado.
 
@@ -76,12 +76,13 @@ está em `tests/e2e/` e vira o e2e da aplicação quando a rota do mapa existir.
 | Briefing original da direção A (11/11/2026) — executado como protótipo fora do repositório; registro da decisão, não briefing vigente | `docs/v3-interface.md`, `tests/e2e/` |
 
 > **Números verificados.** As contagens que este repositório cita — 1.807 contatos, 856 nós,
-> 69 comarcas, 73 locais (72 fóruns + a Sede), 11 úteis e os 94 casos de teste do v2 — foram medidas no
+> 69 comarcas, 73 locais (72 fóruns + a Sede) e 11 úteis — foram medidas no
 > `diretorio-contatos-v2` em 24/11/2026 e conferidas no marco `bb9b62b` (mesmo seed,
 > `sha256 7ccf1a9c…3a308c`). No seed, há 70 entradas em `comarcas` (69 com IBGE + a Sede);
-> na v3, a Sede vira o local `MUN0000` e a tabela `comarcas` fica com 69. A perna `SIMULACAO_AUTO_APROVAR=1`
-> com `ADMIN_EMAILS` foi reconferida em 24/11/2026: `Ran 95`, 1 pulado, OK. O resto das contagens está em
-> `diretorio-contatos-v2/scripts/contagens.json`, que o CI confere contra o README.
+> na v3, a Sede vira o local `MUN0000` e a tabela `comarcas` fica com 69. A suíte da v2 não é
+> contagem deste repositório: o número dela — 102 casos em 07/12/2026 — fica em
+> `diretorio-contatos-v2/scripts/contagens.json`, que o CI de lá confere contra o README; a perna
+> `SIMULACAO_AUTO_APROVAR=1` com `ADMIN_EMAILS` foi medida em 24/11/2026 (`Ran 95`, 1 pulado, OK).
 
 ## Stack
 
@@ -226,7 +227,7 @@ expansão vazia antes de o `CHECK` do banco derrubar o `migrate --seed`.
 - `pontuacao` ordena, não filtra: o conjunto é o da consulta canônica, e a nota serve para o
   desempate na tela.
 - A tabela fala de linhas do banco, não de telas; agrupar contatos por nó na interface é trabalho da
-  interface de busca, que ainda não tem issue.
+  interface de busca (#64).
 
 ## Fluxo de contribuição
 
