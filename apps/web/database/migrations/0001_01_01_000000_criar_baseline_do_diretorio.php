@@ -12,8 +12,13 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        // __DIR__ = apps/web/database/migrations; quatro níveis acima = raiz do repo.
-        $caminho = dirname(__DIR__, 4).'/db/schema.sql';
+        // O app está em `apps/web`, então dois níveis acima está a raiz do
+        // repositório: `dirname(base_path(), 2).'/db/schema.sql'`. No container o
+        // app fica em `/app` e o Dockerfile copia o DDL para `/db`; `dirname('/app', 2)`
+        // é `/`, então a mesma expressão resolve nos dois lugares.
+        // Não use `..` no caminho: `is_file('.../apps/web/../db/schema.sql')` falha
+        // no runner do CI (o `..` não é normalizado antes do stat).
+        $caminho = dirname(base_path(), 2).'/db/schema.sql';
 
         if (! is_file($caminho)) {
             throw new RuntimeException("Baseline não encontrado em {$caminho}");

@@ -8,6 +8,10 @@ name: Testes
 #    então continua sendo a primeira coisa a ficar vermelha.
 # 2. ddl — aplica `db/schema.sql` num Postgres 16 de verdade, aplica de novo
 #    (idempotência) e roda as invariantes estruturais de `db/verificar-schema.sql`.
+# 3. imagem — constrói a imagem de produção (Dockerfile do `render.yaml`) e a
+#    sobe contra um Postgres vazio: prova que o entrypoint acha `db/schema.sql`,
+#    migra e responde `/up`. Só no push da `main` e a pedido, para não somar
+#    minutos de build a todo PR.
 #
 # O seed fica de fora do CI de push de propósito: `SEED_JSON` mora no
 # repositório do v2, e CI que depende de download de outro repositório falha
@@ -92,12 +96,96 @@ jobs:
       - name: Aplicar schema.sql duas vezes e rodar as invariantes
         run: bash db/testar-schema.sh
 
-  # A paridade v2 × v3 é prova executável, mas ainda **não bloqueia**: a v3 só
-  # expõe `/api/v1/hierarquia` e `/api/v1/busca`; faltam `locais`, `nos` e
-  # `contatos`. Por isso este job roda a pedido, como o `seed`: ele clona o v2,
-  # sobe a v3 com o seed real e compara o que já existe. Quando as rotas de
-  # leitura estiverem todas no ar, o `--exigir-completo` passa a ser o padrão e
-  # o job entra no push/PR — aí a paridade vira gate, não relatório.
+  # A imagem de produção nunca foi construída nesta máquina (não há Docker): sem
+  # este job, o primeiro build de todos seria o do Render. Ele usa o mesmo
+  # contexto e o mesmo Dockerfile do `render.yaml` e prova o que mais dói: o
+  # entrypoint encontra `db/schema.sql`, migra um Postgres vazio, responde
+  # `/up` e aguenta o segundo start (o wake do free tier) sem erro.
+  #
+  # Roda em PR também: o erro de Dockerfile tem de aparecer na revisão, não
+  # depois do merge na `main`. O cache `gha` mantém o rebuild de documentação
+  # barato — o `.dockerignore` exclui `docs/`, então as camadas caras acertam.
+  imagem:
+    name: Imagem de produção (build e migração)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: enzo
+          # Sem senha: o job prova a imagem, não a autenticação do Neon.
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: diretorio_imagem
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Construir a imagem (contexto na raiz, como no render.yaml)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          load: true
+          tags: diretorio-contatos-v3:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Subir contra um Postgres vazio
+        run: |
+          set -euo pipefail
+          docker run -d --name v3 --network host \
+            -e APP_KEY="base64:$(openssl rand -base64 32)" \
+            -e APP_URL=http://127.0.0.1:10000 \
+            -e DB_URL='postgresql://enzo@localhost:5432/diretorio_imagem?sslmode=disable' \
+            diretorio-contatos-v3:ci
+          for _ in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:10000/up > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          docker logs v3
+          exit 1
+      - name: O baseline entrou na imagem e criou as tabelas
+        run: |
+          set -euo pipefail
+          # Cliente psql pela imagem oficial: o runner não precisa de pacote.
+          medido=$(docker run --rm --network host postgres:16 \
+            psql -h 127.0.0.1 -U enzo -d diretorio_imagem -tAc \
+            "select (select count(*) from migrations),
+                    (select count(*) from information_schema.tables where table_schema = 'public'),
+                    (select to_regclass('public.comarcas') is not null)")
+          echo "migrations|tabelas|comarcas = $medido"
+          migrations=${medido%%|*}
+          resto=${medido#*|}
+          tabelas=${resto%%|*}
+          baseline=${resto#*|}
+          test "$migrations" = "3"
+          test "$tabelas" -ge 17
+          test "$baseline" = "t"
+      - name: Migrar de novo no segundo start (idempotente)
+        run: |
+          set -euo pipefail
+          docker restart v3
+          for _ in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:10000/up > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          docker logs v3
+          exit 1
+      - name: Logs do container (só em falha)
+        if: failure()
+        run: docker logs v3 || true
+
+  # A paridade v2 × v3 é prova executável e roda a pedido, como o `seed`: ele
+  # clona o v2, sobe a v3 com o seed real e compara as cinco rotas de leitura.
+  # `--exigir-completo` está no comando: rota que desaparecer reprova em vez de
+  # virar PENDENTE silencioso. O que continua fora é a comparação de `q` e de
+  # `unidade_id` — `docs/paridade-contrato-v2.md` explica o motivo de cada uma.
   contrato:
     name: Contrato v2 × v3 (a pedido)
     if: github.event_name == 'workflow_dispatch'
