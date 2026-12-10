@@ -13,7 +13,8 @@
 # fonte única do DDL (o mesmo arquivo que o CI aplica com `psql -1`). Com
 # contexto `apps/web` o diretório `db/` ficaria fora da imagem e o primeiro
 # `migrate --force` morreria com "Baseline não encontrado". A cópia vai para
-# `/db`, que é onde `base_path('../db/schema.sql')` resolve com o app em `/app`.
+# `/db`, que é onde `dirname(base_path(), 2).'/db/schema.sql'` resolve com o
+# app em `/app` (`dirname('/app', 2)` é `/`).
 #
 # Local:
 #   docker run --rm -p 10000:10000 --env-file apps/web/.env diretorio-contatos-v3
