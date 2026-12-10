@@ -17,6 +17,10 @@ PR #34; este é o esqueleto da aplicação, com Pint, Larastan e Pest ligados.
   ordem do catálogo, com `nos` de primeiro nível e o total de `contatos`; é o mapa
   nome→chave que o comparador de contrato esperava.
 - `GET /up` — health check do Laravel (usado pelo Render).
+- **Moldura da consulta (Direção A):** todas as telas estendem `layouts/consulta.blade.php` —
+  topbar de 56 px com marca, busca e selo de demonstração, rail de 64 px com os cinco destinos e
+  Gestão no pé, gaveta no celular. O conteúdo de cada tela ainda está na paleta provisória: a
+  repintura é das próximas fatias do item 5.
 - `php artisan migrate --seed` — cria o administrador e carrega o seed mascarado
   do v2 quando ele existe; sem o arquivo, gera um conjunto sintético.
 
@@ -30,6 +34,20 @@ cp .env.example .env
 ```
 
 A aplicação fica em `http://localhost` e o Mailpit em `http://localhost:8025`.
+
+## Assets (Vite + Tailwind + Alpine)
+
+As views usam `@vite`, então a tela só renderiza com o manifesto de assets no lugar:
+
+```bash
+npm install
+npm run build     # grava public/build/manifest.json
+npm run dev       # ou: servidor do Vite com recarga, durante o desenvolvimento
+```
+
+Sem o manifesto, qualquer rota de tela volta `Vite manifest not found` — o `/up` continua
+respondendo, então o erro não aparece no health check. Na imagem Docker o build roda no stage
+`assets`; no CI, o job de acessibilidade roda `npm ci && npm run build` antes de medir.
 
 O administrador é criado com `ADMIN_EMAIL`. Se `ADMIN_SENHA` estiver vazio, o
 seeder gera uma senha aleatória e a imprime **uma única vez** no terminal; copie
