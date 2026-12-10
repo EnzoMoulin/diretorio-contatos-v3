@@ -21,8 +21,8 @@ Este documento é o recorte de medição, não a especificação visual — a es
 
 Duas regras que a régua cobra e que não são de gosto: o zoom é o maior múltiplo de **0,25** que cabe,
 aplicado **sem animação** no primeiro quadro (animar deixava o mapa em 7 e saltava depois); e legenda
-e inset entram como **obstáculo** — o recorte desliza até 12 px de folga, nunca cobre o sudoeste do
-estado.
+e inset entram como **obstáculo** — o recorte desliza para o lado oposto, com 12 px de folga, e nunca
+fica sob eles.
 
 ## A régua é executável
 
@@ -32,10 +32,14 @@ COMARCA=MUN3205309 node tests/medicoes/enquadramento.mjs http://127.0.0.1:8000
 ```
 
 Mede, por cenário (`home` 1440×900, `home-1408` 1408×768, `celular` 390×844, `comarca` com
-`COMARCA=`): zoom, tamanho e as quatro margens do recorte, inset, legenda, cobertura do canto
-sudoeste, contagem de polígonos, rolagem horizontal e `pageerror`. Sai `1` quando algo não bate.
-As margens saem de `mapa.getBounds()` (o viewport), então pegam margem negativa e mapa fora da área
-livre — não medem o contorno do estado; o que fecha a forma é o zoom mais as medidas do protótipo.
+`COMARCA=`): zoom, retângulo desenhado do estado e as quatro margens dentro do retângulo livre, inset,
+legenda, cobertura por legenda/inset, contagem de polígonos, rolagem horizontal e `pageerror`. Sai `1`
+quando algo não bate.
+
+As margens e a cobertura saem da **caixa desenhada** (`window.__malha.caixa`, publicada pelo mapa em
+pixels do container) — não de `mapa.getBounds()`, que é o viewport e devolvia sempre `0/0/0/0`. Até o
+passo 3 a régua comparava página com container e passava sem medir; agora ela reprova um estado que
+encoste na legenda ou saia do retângulo livre.
 
 Rota que ainda não desenha mapa — a `/comarca/{chave}` até o passo 4 — falha com **"mapa ausente"**
 e sai `1`, de propósito. Use `--tolerar-ausente` para rodar antes do mapa e só ver o relatório.
@@ -47,7 +51,7 @@ Nada além disto, e nada disto é detalhe interno — é o que permite medir de 
 | No / seletor | O que é |
 | --- | --- |
 | `window.__mapa` | a instância do Leaflet (`getZoom`, `getBounds`, `latLngToContainerPoint`) |
-| `window.__malha` | `{ poligonos: 78, semComarca: 9 }` depois do `load` da malha |
+| `window.__malha` | `{ poligonos: 78, semComarca: 9, caixa: { esquerda, topo, direita, base } }` — a caixa é o retângulo desenhado em px do container |
 | `[data-mapa="inset"]` | o inset da Grande Vitória |
 | `[data-mapa="legenda"]` | a legenda |
 
@@ -63,6 +67,7 @@ medição. Enquanto não houver decisão, a fatia 2 expõe sempre e a régua med
 2. `enquadrar()` — retângulo livre, múltiplo de 0,25, sem animação; a régua passa a medir zoom.
    — **feito em 10/12/2026**: ver “Passo 2, entregue” abaixo.
 3. Inset e legenda como obstáculo; a régua passa a medir cobertura.
+   — **feito em 10/12/2026**: ver “Passo 3, entregue” abaixo.
 4. Lista de comarcas na home e `/comarca/{chave}`; a régua passa a medir a comarca.
 5. Pontos de densidade e hachura dos 9 sem comarca — o que fecha o estado 1 da #75.
 
@@ -92,7 +97,7 @@ de forma por causa da coleta.
 | Área livre | medida no DOM: painel 424 + 28 à direita e 28 em cima/embaixo no desktop; no celular, folha de 56 dvh no pé + 10 de folga |
 | Inset | mini-mapa da Grande Vitória (7 municípios, 144 × 208) criado só quando fica visível; `role="img"` com nome e o SVG interno `aria-hidden` |
 | Trindade | o IBGE põe Trindade e Martim Vaz (lng ≈ -29,3) no MultiPolygon de Vitória; o desenho corta a geometria fora da janela do litoral (21,7 S / 17,4 N · 42,4 O / 39,2 L, a mesma do protótipo) e o **arquivo versionado continua íntegro** — sem esse corte o “estado” mede 12° de largura e o enquadramento cai para 6,5 |
-| Prova | `node tests/medicoes/enquadramento.mjs` → **8,25** (1440×900), **7,75** (1408×768), **6,75** (390×844), inset 144×208, sem `pageerror`; `node tests/medicoes/malha.mjs` continua verde; Pest 70 testes / 662 asserções; acessibilidade OK |
+| Prova | `node tests/medicoes/enquadramento.mjs` → **8,25** (1440×900), **7,75** (1408×768), **6,75** (390×844), inset 144×208, sem `pageerror`; `node tests/medicoes/malha.mjs` continua verde; Pest verde (70 testes na ocasião); acessibilidade OK |
 
 Duas correções de moldura que o passo 2 obrigou, porque os números antigos não fechavam:
 
@@ -104,3 +109,37 @@ Duas correções de moldura que o passo 2 obrigou, porque os números antigos n�
 A lista de comarcas saiu da capa neste passo (volta no passo 4): a home agora é o mapa com o painel de
 resumo. O teste `HierarquiaTest` passou a provar o mapa e o código IBGE no `#malha-dados` no lugar da
 lista.
+
+## Passo 3, entregue (10/12/2026)
+
+| O que | Onde / medida |
+| --- | --- |
+| Legenda | `inicio.blade.php` + `app.css`: base direita, oposta ao recorte e no mesmo pé (24 px); **202 × 76 px** em 1440×900; `role="group"` com `aria-labelledby`; a amostra é um polígono desenhado (o quadradinho lia como checkbox de filtro), nas cores que o mapa lê de `--malha-fill` / `--malha-contorno` |
+| Conteúdo contado | título “Malha municipal”, item “município” e nota “78 municípios · 9 sem comarca” preenchida por `preencherLegenda()` a partir de `window.__malha` — sem constante escrita à mão; discos de densidade e hachura entram no passo 5, com os itens deles |
+| Obstáculo | `desviar()` mede no DOM as caixas de `[data-mapa="inset"]` e `[data-mapa="legenda"]` (elemento `hidden`/`display:none` não conta) e escolhe o deslocamento menor que limpa as duas com **12 px** de folga: horizontal primeiro — a regra do plano —, vertical se não couber, sempre dentro do retângulo livre |
+| Ordem do primeiro quadro | o inset só aparece depois do primeiro `enquadrar()`; se ele apareceu, o recorte é refeito — enquadrar com o inset ainda `hidden` deixava o estado sob ele |
+| Crédito | desceu para debaixo do recorte (`left: 16`, `bottom: 6`): o canto direito é da legenda. No celular, segue acima da folha |
+| Caixa desenhada | `window.__malha.caixa` (px do container), publicada por `publicarCaixa()` depois de enquadrar, em `zoomend`/`moveend` e no `resize` |
+| Prova | `node tests/medicoes/enquadramento.mjs` → verde nos três cenários: em 1440×900 o estado (479 × 783) desliza **17 px** para a esquerda para ficar a 12 px da legenda; 1408×768 e 390×844 sem obstáculo; `malha.mjs` verde; Pest **71 testes / 666 asserções**; acessibilidade OK |
+
+Quatro correções de moldura que o passo 3 obrigou:
+
+- **A régua não media o estado.** As margens saíam de `mapa.getBounds()`, que é o viewport: davam
+  `0/0/0/0` em qualquer tela, e a cobertura comparava página com container. Agora `window.__malha.caixa`
+  publica o retângulo desenhado, e margem e cobertura são medidas nele — foi essa correção que fez a
+  régua reprovar a primeira versão da legenda, com o estado 5 px sob ela.
+- **A largura da legenda depende do webfont.** Enquadrar antes de a JetBrains Mono chegar mede uma caixa
+  menor (202 px é a medida final); `document.fonts.ready` refaz o enquadramento se a pessoa ainda não
+  mexeu no mapa.
+- **`[data-mapa]` genérico no harness de acessibilidade** tratava a legenda como superfície de mapa e
+  cobrava `role="img"`: o seletor passou a listar `#mapa`, `.mapa`, `[data-mapa="inset"]` e
+  `.leaflet-container`.
+- **`phpunit.xml` sem `DB_DATABASE`.** Um `pest` local rodava com `RefreshDatabase` contra o banco de
+  desenvolvimento e o esvaziava (aconteceu nesta sessão; o seed foi refeito). O arquivo agora aponta
+  para `diretorio_teste` sem `force` — o `DB_DATABASE` do CI continua vencendo.
+
+Fora dos cenários da régua, **1280×800** mostra o limite da regra: a caixa do estado a 8 mede 403 px e
+o vão entre o inset (à esquerda) e a legenda (à direita) é 390 px, então não há posição que limpe os
+dois com 12 px. O enquadramento fica no centro e a legenda cobre o canto sudeste do *bbox* — oceano,
+não município; a regra volta a fechar em 1440×900, 1408×768 e 390×844, que são os cenários medidos.
+

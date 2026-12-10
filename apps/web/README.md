@@ -17,11 +17,12 @@ PR #34; este é o esqueleto da aplicação, com Pint, Larastan e Pest ligados.
   ordem do catálogo, com `nos` de primeiro nível e o total de `contatos`; é o mapa
   nome→chave que o comparador de contrato esperava.
 - `GET /up` — health check do Laravel (usado pelo Render).
-- **Mapa da consulta (item 5, fatia 2 — passos 1 e 2):** os 78 municípios do IBGE (UF 32) estão em
+- **Mapa da consulta (item 5, fatia 2 — passos 1 a 3):** os 78 municípios do IBGE (UF 32) estão em
   `resources/malha/`, com crédito e data de coleta no README da pasta; a capa injeta os códigos
   IBGE das comarcas em `#malha-dados` e publica `window.__malha` (78 polígonos, 9 sem comarca).
   A home desenha o mapa com Leaflet (sem tiles), enquadra no maior múltiplo de 0,25 que cabe na
-  área livre e publica `window.__mapa`; o inset da Grande Vitória e o crédito vivem na mesma tela.
+  área livre e publica `window.__mapa`; o inset da Grande Vitória, a legenda (base direita, também
+  obstáculo do recorte) e o crédito vivem na mesma tela.
 - **Moldura da consulta (Direção A):** todas as telas estendem `layouts/consulta.blade.php` —
   topbar de 56 px com marca, busca e selo de demonstração, rail de 64 px com os cinco destinos e
   Gestão no pé, gaveta no celular. O conteúdo de cada tela ainda está na paleta provisória: a

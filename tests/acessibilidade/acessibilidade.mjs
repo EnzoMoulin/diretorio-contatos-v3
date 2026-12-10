@@ -127,7 +127,10 @@ const MEDIDORES = () => {
     mapas() {
       // Mapa decorativo (aria-hidden) não é exposto à tecnologia assistiva:
       // não precisa de nome. O que fala com o leitor de tela, precisa.
-      const mapas = [...document.querySelectorAll('[data-mapa], .mapa, #mapa, .leaflet-container')]
+      // `data-mapa` não entra na lista: é gancho de medição da régua de
+      // enquadramento (a legenda também o carrega, e ela é texto — o axe já a
+      // lê). Superfície de mapa é #mapa/.mapa, o inset e o container do Leaflet.
+      const mapas = [...document.querySelectorAll('#mapa, .mapa, [data-mapa="inset"], .leaflet-container')]
         .filter((el) => !el.closest('[aria-hidden="true"]'));
       return mapas.map((el) => {
         const rotulo = el.getAttribute('aria-label') || '';

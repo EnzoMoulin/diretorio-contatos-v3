@@ -22,6 +22,11 @@
     --chip-bg: #16314a;
     --danger: #ff8a80;
 
+    /* Malha municipal: as mesmas cores que resources/js/mapa.js lê, para a
+       amostra da legenda não divergir do desenho. */
+    --malha-contorno: #8aa7c2;
+    --malha-fill: #5e7794;
+
     /* Geometria: topbar 56, rail 64, painel 424 (F-5, 20/11). */
     --topbar: 56px;
     --rail: 64px;
@@ -552,12 +557,74 @@ body.app {
     color: var(--text-muted);
 }
 
-/* Crédito da malha: texto, não controle — fora do mapa para não virar alvo de 44 px. */
-.mapa-credito {
+/* Legenda (fatia 2, passo 3): lado oposto ao recorte, com o mesmo pé (24 px).
+   A caixa é obstáculo do enquadramento — mesma folga de 12 px do inset. */
+.legenda {
     position: absolute;
     z-index: 400;
     right: calc(var(--painel) + 40px);
-    bottom: 30px;
+    bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: max-content;
+    padding: 8px 10px 7px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.legenda-rotulo {
+    font-family: var(--fonte-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.legenda-itens {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+}
+
+.legenda-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text);
+}
+
+.legenda-amostra {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    fill: color-mix(in srgb, var(--malha-fill) 60%, transparent);
+    stroke: var(--malha-contorno);
+    stroke-width: 1;
+    stroke-linejoin: round;
+}
+
+.legenda-nota {
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+/* Crédito da malha: texto, não controle — fora do mapa para não virar alvo de
+   44 px. Desce para debaixo do recorte: o canto direito é da legenda. */
+.mapa-credito {
+    position: absolute;
+    z-index: 400;
+    left: 16px;
+    bottom: 6px;
     margin: 0;
     padding: 3px 8px;
     border-radius: 6px;
@@ -661,12 +728,14 @@ body.app {
         font-size: 20px;
     }
 
-    .inset {
+    .inset,
+    .legenda {
         display: none;
     }
 
+    /* O crédito segue acima da folha, à esquerda como no desktop. */
     .mapa-credito {
-        right: 12px;
+        left: 12px;
         bottom: calc(56dvh + 10px);
     }
 }
