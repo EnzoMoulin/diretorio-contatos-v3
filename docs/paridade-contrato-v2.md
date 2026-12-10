@@ -152,7 +152,7 @@ diferença escondida:
 | `comarcas` | **parcial** | `total` e `ordem`, derivados de `/api/v1/hierarquia`; `por_comarca` ainda não tem rota |
 | `busca` | **parcial** | `total` de cada uma das 16 consultas do fixture |
 | `foruns` | **pendente** | rota existe (`/api/v1/locais`); falta o comparador consumi-la |
-| `unidades` | **pendente** | falta `/api/v1/locais/{chave}/nos` |
+| `unidades` | **pendente** | rota existe (`/api/v1/locais/{chave}/nos`); falta o comparador consumi-la |
 | `contatos` / `contatos_q` | **pendente** | rota existe; falta o comparador usar `/api/v1/locais`, e o `q` do v2 lê `nome`/`cargo` |
 | `setores` | **sem equivalente** | árvore única de nós no v3 |
 
@@ -198,6 +198,24 @@ tem contato no nível do local** — no seed os 72 têm, de 1 a 25. O v2 contava
 ("Atendimento geral") para o bloco de contatos que o catálogo imprime sem título, direto sob o
 cabeçalho do fórum; a v3 os deixa com `no_id` nulo. Fora essa translação, `n_unidades` e `totais`
 batem nos oito fóruns amostrados do fixture.
+
+### Os nós do local, medidos em 10/12/2026
+
+`GET /api/v1/locais/{chave}/nos` é o par de `/api/unidades?forum_id=`: devolve os nós de primeiro
+nível **ativos** do local na ordem do catálogo, com `contatos` por subárvore (o total que o v2
+publicava por unidade) e `contatos_sem_no`, o bloco que o catálogo imprime sem título.
+
+| Grandeza | Valor | Leitura |
+| :--- | --: | :--- |
+| nós de primeiro nível | 244 | nos 73 locais; Sede (`MUN0000`) com 21 |
+| nós sem contato | 0 | o `HAVING COUNT(ct.id)>0` do v2 não descarta ninguém — as duas listas batem nome a nome |
+| contatos sem nó | 572 | de 1 a 25 por local; é o "Atendimento geral" virtual do v2 |
+| profundidade abaixo da raiz | 1 | nó → filho; a contagem da subárvore não depende disso |
+| nós arquivados no seed | 0 | a regra de arquivamento só é provada pela base sintética de `NosDoLocalTest` |
+
+Medido contra o seed carregado: nos seis fóruns do fixture de `unidades`, nome, ordem e totais batem
+item a item — e o total por fórum fecha quando se soma `contatos_sem_no`. Nenhum contato do seed
+fica sem nó: 572 + 1.235 = 1.807.
 
 ### Recall da busca, medido em 25/11/2026
 

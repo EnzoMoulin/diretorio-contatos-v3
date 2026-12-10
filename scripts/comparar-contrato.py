@@ -54,7 +54,7 @@ COBERTURA_V3 = {
     "busca": {"estado": "parcial", "rotulo": "total por consulta",
               "origem": "/api/v1/busca?q=&limite=20"},
     "foruns": {"estado": "pendente", "motivo": "rota existe (/api/v1/locais); falta o comparador traduzir nome→chave"},
-    "unidades": {"estado": "pendente", "motivo": "rota /api/v1/locais/{chave}/nos ainda não existe"},
+    "unidades": {"estado": "pendente", "motivo": "rota existe (/api/v1/locais/{chave}/nos); falta o comparador consumi-la"},
     "contatos": {"estado": "pendente", "motivo": "rota existe; o fixture recorta por nome de comarca e o comparador ainda não consome /api/v1/locais"},
     "contatos_q": {"estado": "pendente", "motivo": "rota existe; o q do v2 lê nome/cargo, colunas que o modelo do v3 não tem — paridade medida à mão em docs/paridade-contrato-v2.md"},
     "setores": {"estado": "sem_equivalente", "motivo": "v2 separa unidades e setores; v3 tem árvore única de nós"},
@@ -146,7 +146,7 @@ def capturar_v3(base):
         "hierarquia": {k: hier[k] for k in
                        ("foruns_total", "locais", "nos_total", "ordem", "uteis")
                        if k in hier},
-        # `/api/v1/locais` ainda não existe; a ordem das comarcas já está na árvore.
+        # A ordem das comarcas já está na árvore; `foruns`/`unidades` ainda não são consumidos aqui.
         "comarcas": {"total": len(hier.get("ordem", [])), "ordem": list(hier.get("ordem", []))},
         "busca": {},
     }
