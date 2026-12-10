@@ -6,15 +6,22 @@
 # Ruby, Go, Rust e Elixir). No free tier não existe pre-deploy command, então
 # as migrations rodam no entrypoint, antes do php-fpm subir.
 #
-# Build (contexto apps/web):
-#   docker build -t diretorio-contatos-v3 apps/web
+# Build — o contexto é a RAIZ do repositório, não `apps/web`:
+#   docker build -t diretorio-contatos-v3 .
+#
+# O contexto é a raiz porque a migration baseline executa `db/schema.sql`, a
+# fonte única do DDL (o mesmo arquivo que o CI aplica com `psql -1`). Com
+# contexto `apps/web` o diretório `db/` ficaria fora da imagem e o primeiro
+# `migrate --force` morreria com "Baseline não encontrado". A cópia vai para
+# `/db`, que é onde `base_path('../db/schema.sql')` resolve com o app em `/app`.
+#
 # Local:
 #   docker run --rm -p 10000:10000 --env-file apps/web/.env diretorio-contatos-v3
 
 # ---------------------------------------------------------------- dependências
 FROM composer:2 AS vendor
 WORKDIR /app
-COPY composer.json composer.lock ./
+COPY apps/web/composer.json apps/web/composer.lock ./
 RUN composer install --no-dev --no-interaction --no-scripts --prefer-dist \
       --no-progress --optimize-autoloader --ignore-platform-reqs
 
@@ -29,18 +36,21 @@ RUN apk add --no-cache nginx gettext icu-dev libzip-dev postgresql-dev oniguruma
     && docker-php-ext-install -j"$(nproc)" intl pdo_pgsql zip opcache pcntl \
     && rm -rf /var/cache/apk/*
 
-COPY docker/producao/php.ini /usr/local/etc/php/conf.d/zz-app.ini
-COPY docker/producao/nginx.conf.template /etc/nginx/templates/default.conf.template
-COPY docker/producao/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY apps/web/docker/producao/php.ini /usr/local/etc/php/conf.d/zz-app.ini
+COPY apps/web/docker/producao/nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY apps/web/docker/producao/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
 WORKDIR /app
 COPY --from=vendor /app/vendor ./vendor
-COPY . .
+COPY apps/web ./
+# O DDL fica fora de /app: a baseline lê `../db/schema.sql` a partir da raiz do app.
+# Só o schema entra: os scripts de teste do `db/` não têm o que fazer na imagem.
+COPY db/schema.sql /db/schema.sql
 
-RUN php artisan package:discover --ansi \
-    && mkdir -p storage/framework/cache/data storage/framework/sessions \
-                storage/framework/views storage/logs bootstrap/cache \
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions \
+             storage/framework/views storage/logs bootstrap/cache \
+    && php artisan package:discover --ansi \
     && chown -R www-data:www-data storage bootstrap/cache
 
 ENV APP_ENV=production \
