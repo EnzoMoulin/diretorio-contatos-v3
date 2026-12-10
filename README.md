@@ -21,10 +21,13 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   `/telefones` (1.019), `/emails` (297) e `/whatsapp` (47), com filtro por comarca, local, unidade ou
   setor e folha A4 do recorte; índice reverso de ramais em `/ramais` (444 ramais); autorização por
   escopo (`DiretorioPolicy`) com testes.
+- **Em andamento — item 5 (#75), consulta pública:** a moldura da Direção A está no ar (topbar de 56 px,
+  rail de 64 px, tema escuro dos tokens do §5.2, tipografia auto-hospedada) e as quatro telas já vivem
+  dentro dela; o conteúdo segue com a paleta provisória até a repintura das próximas fatias.
 - **Em aberto** ([issues](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues)): o mapa geocodificado por CEP (#5), o
   plano de testes com rastreabilidade (#10) e a tela de busca com resultados agrupados por tipo (#64).
 - **Adiado:** o painel Filament. **Fora de escopo:** o marco v4 (FastAPI), aposentado pelo ADR-010; a especificação fica congelada e só reabre com requisito medido.
-- **Deploy:** blueprint do Render pronto (`render.yaml`, Postgres no Neon); ainda não publicado.
+- **Deploy:** blueprint do Render pronto (`render.yaml`, Postgres no Neon); vem depois do item 5 e antes do admin, para a primeira URL pública já nascer com a Direção A.
 
 ## O que olhar no código
 
@@ -59,6 +62,7 @@ está em `tests/e2e/` e vira o e2e da aplicação quando a rota do mapa existir.
 | **Migrations da camada de banco**: baseline que executa o `schema.sql`, identidade/escopo (`usuarios`, `acessos`, `pedidos`, `auditoria`) e sessions/cache do framework | `apps/web/database/migrations`, `apps/web/database/README.md` |
 | **Esqueleto Laravel 13 em `apps/web/`**: models, factories sintéticas, seeders (seed mascarado da v2 por caminho), action + resource + controller da primeira leitura, capa em Blade | `apps/web/`, `apps/web/README.md` |
 | **Índice reverso de ramais em `/ramais`** (issue #7): 444 ramais com comarca · local · unidade · setor, busca por prefixo e folha A4 de 17 páginas | `apps/web/app/Actions/ListarRamais.php`, `apps/web/resources/views/ramais.blade.php` |
+| **Moldura da Direção A** (item 5, fatia 1 — #75): Vite 8 + Tailwind 4 + Alpine, Space Grotesk e JetBrains Mono auto-hospedadas (OFL, sem CDN), topbar de 56 px com busca e selo de demonstração, rail de 64 px com os cinco destinos e Gestão no pé, gaveta no celular; as quatro telas atuais passam a viver dentro da moldura | `apps/web/resources/css/app.css`, `apps/web/resources/views/layouts/consulta.blade.php`, `apps/web/vite.config.js` |
 | **Listagens de contatos por canal** (issue #43): `GET /api/v1/contatos` com `tipo` (`Telefone`, `WhatsApp`, `Ramal`, `E-mail`, `Fax`), comarca, local, nó e `q`; nó inclui os filhos, paginação com teto de 200 e contagem por canal no recorte; as três telas (`/telefones`, `/whatsapp`, `/emails`) com filtro por comarca, local, unidade ou setor e busca, e a **folha A4 do recorte** (`canal.*.impressao`), o recorte inteiro e sem os controles da tela | `apps/web/app/Actions/ListarContatos.php`, `apps/web/resources/views/lista-contatos-impressao.blade.php` |
 | **Mapa nome→chave do comparador** (issue #43): `GET /api/v1/locais` com `comarca` (`MUN####`) e `tipo` (`FORUM`/`SEDE`), os 73 locais na ordem do catálogo com a Sede (`MUN0000`) primeiro, `nos` de primeiro nível e o total de `contatos` | `apps/web/app/Actions/ListarLocais.php`, `apps/web/tests/Feature/LocaisTest.php` |
 | **Nós de um local para o comparador** (issue #43): `GET /api/v1/locais/{chave}/nos` com os nós de primeiro nível ativos na ordem do catálogo, `contatos` por subárvore e `contatos_sem_no` — o bloco sem título do catálogo, que o v2 chamava de "Atendimento geral" | `apps/web/app/Actions/ListarNosDoLocal.php`, `apps/web/tests/Feature/NosDoLocalTest.php` |

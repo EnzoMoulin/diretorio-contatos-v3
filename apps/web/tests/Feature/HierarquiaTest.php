@@ -49,7 +49,9 @@ it('mostra a capa com os totais do diretório', function () {
 
     $this->get('/')
         ->assertOk()
-        ->assertSee('Diretório de Contatos')
+        // A marca agora é da moldura (topbar), não do conteúdo da capa.
+        ->assertSee('Diretório de contatos')
+        ->assertSee('Demonstração')
         ->assertSee('Vitória')
         // O número do contrato em `locais` é `comarcas + Sede`; chamá-lo de
         // "locais" na tela colocava 70 locais ao lado de 72 fóruns, quando a

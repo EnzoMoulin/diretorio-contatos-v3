@@ -263,7 +263,15 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: tests/acessibilidade/package-lock.json
+          cache-dependency-path: |
+            tests/acessibilidade/package-lock.json
+            apps/web/package-lock.json
+      - name: Construir os assets (as telas usam @vite)
+        working-directory: apps/web
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm run build
       - name: Cache dos navegadores do Playwright
         uses: actions/cache@v4
         with:

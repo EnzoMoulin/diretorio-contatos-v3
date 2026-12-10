@@ -514,7 +514,7 @@ implementa.
 | 2 | Migrações do `db/schema.sql` (FKs e CHECK reais) + carga do seed do v2 (sem `fonte`/`vigente_desde` até o D-3 — ver §13 F-2) | seed idempotente, contagens conferidas |
 | 3 | Policies de escopo por nó + testes de Policy sem HTTP | paridade dos 36 casos do v2 em `docs/paridade-testes-v2.md`; `ADMIN` ∨ escopo (`GESTOR_COMARCA`/`EDITOR`), `DEMO` só lê; nenhum teste depende de rota do Filament |
 | 4 | API `/api/v1` só leitura + testes de contrato | rotas do contrato respondendo |
-| 5 | **Issue #75** — consulta pública: topbar, rail, mapa, painel, 7 estados, celular, tema escuro e claro (Livewire × Blade + Alpine fecha na 1ª fatia; o protótipo é Blade + Alpine) | estados 1–7 navegáveis com dado real; os dois temas medidos |
+| 5 | **Issue #75** — consulta pública: topbar, rail, mapa, painel, 7 estados, celular, tema escuro e claro (stack da consulta: **Blade + Alpine**, decidido em 10/12/2026; o protótipo é Blade + Alpine) | estados 1–7 navegáveis com dado real; os dois temas medidos |
 | 6 | Admin Filament: CRUD, pedidos, aprovação, histórico | editar contato muda o histórico |
 | 7 | Deploy Render + Neon, README com quadro de estado, ADR-010 | URL viva e `/up` sem banco |
 
@@ -531,7 +531,21 @@ notificações.
 2. Policies e API (itens 3–4): fecha o contrato antes de desenhar tela.
 3. UI pública (item 5): só então a direção do wireframe é implementada no `apps/web` — o protótipo é
    régua, não código, e o markup dele não é promovido.
-4. Admin e deploy (itens 6–7).
+4. Deploy (item 7) antes do admin (item 6): o deploy é o único passo que depende de conta externa
+   (Neon e Render) e a URL pública nasce com a Direção A já montada, em vez de subir um esqueleto
+   provisório. O admin entra depois, sobre uma aplicação que já está no ar.
+
+### Decisões de 10/12/2026 (ordem e stack da consulta)
+
+- **Item 5 antes do item 7.** A UI não depende de conta, de Filament nem do D-3; o deploy depende do
+  login do responsável no Neon e no Render. Inverter a fila troca "primeiro deploy cedo" por
+  "primeiro deploy já com a identidade definitiva" — a crítica registrada na #75 ("cumprido só no
+  papel") só se resolve se a URL pública nascer com a Direção A.
+- **Consulta pública em Blade + Alpine**, com o Livewire restrito ao admin do item 6: o
+  comportamento dos sete estados já foi provado no protótipo, e o painel de 424 px precisa de
+  interação local (abas, filtros, folha) sem ida ao servidor.
+- **Rail definitivo com cinco destinos** — Comarcas · Sede · Telefones · Ramais · Favoritos —, com
+  Gestão no pé e as três listagens por canal em abas dentro de Telefones, mantendo o rótulo do F-11.
 
 ---
 
