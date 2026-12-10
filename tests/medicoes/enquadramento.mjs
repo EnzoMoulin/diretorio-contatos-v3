@@ -4,8 +4,8 @@
  * Mede o que o plano fixou em §5 e não deixa regredir: o mapa enquadra no
  * retângulo livre (rail 64 + 28, painel + 28, 28 em cima e embaixo), no maior
  * múltiplo de 0,25 que cabe, sem animação no primeiro quadro; legenda e inset
- * são obstáculo, não enfeite. Números de referência: home 8,25 · comarca 12,5 ·
- * celular 6,75.
+ * são obstáculo, não enfeite. Números de referência: home 8,25 · home em janela
+ * baixa 7,75 · celular 6,75.
  *
  * Contrato que a aplicação precisa cumprir para ser medida (nada além disto):
  *   window.__mapa          → a instância do Leaflet (`getZoom`, `latLngToContainerPoint`)
@@ -31,9 +31,11 @@ const COMARCA = process.env.COMARCA || null;
 
 // Viewports fixas: o zoom depende da área livre, então medir em outra janela
 // mede outra coisa. Os números de referência foram tomados nestas.
+// Em 1408×768 a área livre tem 656 px de altura e o estado a 8,25 mede 783:
+// não cabe. O protótipo mede 7,75 ali — 8,25 é o número de 1440×900.
 const CENARIOS = [
     { nome: 'home', rota: '/', largura: 1440, altura: 900, zoom: 8.25 },
-    { nome: 'home-1408', rota: '/', largura: 1408, altura: 768, zoom: 8.25 },
+    { nome: 'home-1408', rota: '/', largura: 1408, altura: 768, zoom: 7.75 },
     { nome: 'celular', rota: '/', largura: 390, altura: 844, zoom: 6.75 },
     ...(COMARCA ? [{ nome: 'comarca', rota: `/comarca/${COMARCA}`, largura: 1440, altura: 900, zoom: 12.5 }] : []),
 ];
@@ -58,10 +60,13 @@ for (const c of CENARIOS) {
         if (!mapa) return { ausente: true };
         const el = mapa.getContainer();
         const r = el.getBoundingClientRect();
+        // Inset e legenda existem no DOM mesmo quando a regra os desliga; a
+        // régua mede só o que está na tela (hidden ou caixa zerada não conta).
         const caixa = (sel) => {
             const no = document.querySelector(sel);
-            if (!no) return null;
+            if (!no || no.hidden || no.getClientRects().length === 0) return null;
             const b = no.getBoundingClientRect();
+            if (b.width === 0 || b.height === 0) return null;
             return { x: b.left, y: b.top, w: b.width, h: b.height };
         };
         const bounds = mapa.getBounds();
@@ -108,7 +113,8 @@ for (const c of CENARIOS) {
         ? ok(`margens ${JSON.stringify(m.margens)}`)
         : falha(`margem negativa: ${JSON.stringify(m.margens)} (retângulo livre ${JSON.stringify(livre)})`);
 
-    // O inset só existe com zoom baixo e viewport larga (224 px do canto, 144×208).
+    // O inset só existe com zoom baixo e viewport larga (16 px à direita do
+    // rail e 24 do pé, 144×208 — medido no protótipo).
     const deveTerInset = m.zoom < 9.5 && c.largura >= 1280;
     if (deveTerInset) {
         if (!m.inset) falha('inset ausente (zoom < 9,5 e viewport ≥ 1280)');
