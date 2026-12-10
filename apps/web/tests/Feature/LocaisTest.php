@@ -82,7 +82,15 @@ function locais_fixture(): array
     Contato::factory()->create(['local_id' => $civel->id, 'no_id' => $protocolo->id, 'ordem_idx' => 1]);
     Contato::factory()->create(['local_id' => $sede->id, 'no_id' => null, 'ordem_idx' => 0]);
 
-    return compact('vitoria', 'serra', 'civel', 'criminal', 'serraForum', 'sede', 'protocolo');
+    return [
+        'vitoria' => $vitoria,
+        'serra' => $serra,
+        'civel' => $civel,
+        'criminal' => $criminal,
+        'serra_forum' => $serraForum,
+        'sede' => $sede,
+        'protocolo' => $protocolo,
+    ];
 }
 
 it('lista os locais na ordem do catálogo, com a Sede primeiro', function () {

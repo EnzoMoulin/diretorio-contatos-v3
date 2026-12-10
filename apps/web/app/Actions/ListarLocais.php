@@ -49,7 +49,10 @@ final class ListarLocais
                 fn (Builder $c) => $c->where('chave', $comarca),
             ))
             ->when($tipo !== null, fn (Builder $q) => $q->where('tipo', $tipo))
-            ->withCount(['nos as nos_count' => fn (Builder $q) => $q->whereNull('pai_id')])
+            ->withCount(['nos as nos_count' => fn (Builder $q) => $q
+                ->whereNull('pai_id')
+                ->whereNull('arquivado_em'),
+            ])
             ->withCount('contatos')
             ->orderByRaw('(select c.ordem_num from comarcas c where c.id = locais.comarca_id) nulls first')
             ->orderByRaw('(select c.ordem_idx from comarcas c where c.id = locais.comarca_id) nulls first')
