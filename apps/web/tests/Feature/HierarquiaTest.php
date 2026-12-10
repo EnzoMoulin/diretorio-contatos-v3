@@ -50,5 +50,10 @@ it('mostra a capa com os totais do diretório', function () {
     $this->get('/')
         ->assertOk()
         ->assertSee('Diretório de Contatos')
-        ->assertSee('Vitória');
+        ->assertSee('Vitória')
+        // O número do contrato em `locais` é `comarcas + Sede`; chamá-lo de
+        // "locais" na tela colocava 70 locais ao lado de 72 fóruns, quando a
+        // tabela `locais` tem 73 (72 fóruns + a Sede).
+        ->assertSee('comarcas e Sede')
+        ->assertDontSee('<small>locais</small>', false);
 });

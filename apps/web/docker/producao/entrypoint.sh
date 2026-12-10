@@ -28,6 +28,13 @@ php artisan config:cache
 
 php artisan migrate --force
 
+# O seed do diretório mora no repositório irmão e é carregado do host; o léxico
+# de sinônimos é a exceção, porque é código versionado e a busca depende dele:
+# sem esta linha, `GET /api/v1/busca` responde `expansao: []` em produção (a
+# consulta continua funcionando, mas "heranca" deixa de cair em "sucessoes").
+# O seeder é idempotente — `updateOrCreate` por `termo`, sem tocar nas tabelas.
+php artisan db:seed --class=SinonimoSeeder --force
+
 [ -L public/storage ] || php artisan storage:link || true
 
 php-fpm -D
