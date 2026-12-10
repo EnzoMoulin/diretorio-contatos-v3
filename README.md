@@ -44,10 +44,10 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
 
 A camada de autorização por nó está versionada: `EscopoResolvido` + `DiretorioPolicy` decidem edição
 por comarca, local ou nó (`ADMIN` edita tudo; `GESTOR_COMARCA` e `EDITOR` dentro do escopo; `DEMO` só
-lê), com testes de Policy sem HTTP. No comparador, `contatos` segue **pendente** porque o fixture
-recorta por nome de comarca e falta `/api/v1/locais` para traduzir nome em chave; `contatos_q`
-também, porque o `q` do v2 lê `nome`/`cargo`, colunas que o modelo do v3 não tem — a paridade dessa
-rota está medida à mão em `docs/paridade-contrato-v2.md`.
+lê), com testes de Policy sem HTTP. No comparador, `contatos` segue **pendente** porque o fixture recorta por nome de comarca e o
+comparador ainda não consome `/api/v1/locais`, a rota que traduz nome em chave (ela já existe);
+`contatos_q` também, porque o `q` do v2 lê `nome`/`cargo`, colunas que o modelo do v3 não tem — a
+paridade dessa rota está medida à mão em `docs/paridade-contrato-v2.md`.
 
 O protótipo navegável da direção A, em Laravel + TALL, vive fora do repositório (`IDEIAS PARA O V3/`,
 no `.gitignore`) e foi validado em nove rodadas de revisão, três delas com o Claude; a fumaça dele
@@ -61,6 +61,7 @@ está em `tests/e2e/` e vira o e2e da aplicação quando a rota do mapa existir.
 | **Esqueleto Laravel 13 em `apps/web/`**: models, factories sintéticas, seeders (seed mascarado da v2 por caminho), action + resource + controller da primeira leitura, capa em Blade | `apps/web/`, `apps/web/README.md` |
 | **Índice reverso de ramais em `/ramais`** (issue #7): 444 ramais com comarca · local · unidade · setor, busca por prefixo e folha A4 de 17 páginas | `apps/web/app/Actions/ListarRamais.php`, `apps/web/resources/views/ramais.blade.php` |
 | **Listagens de contatos por canal** (issue #43): `GET /api/v1/contatos` com `tipo` (`Telefone`, `WhatsApp`, `Ramal`, `E-mail`, `Fax`), comarca, local, nó e `q`; nó inclui os filhos, paginação com teto de 200 e contagem por canal no recorte; as três telas (`/telefones`, `/whatsapp`, `/emails`) com filtro por comarca, local, unidade ou setor e busca, e a **folha A4 do recorte** (`canal.*.impressao`), o recorte inteiro e sem os controles da tela | `apps/web/app/Actions/ListarContatos.php`, `apps/web/resources/views/lista-contatos-impressao.blade.php` |
+| **Mapa nome→chave do comparador** (issue #43): `GET /api/v1/locais` com `comarca` (`MUN####`) e `tipo` (`FORUM`/`SEDE`), os 73 locais na ordem do catálogo com a Sede (`MUN0000`) primeiro, `nos` de primeiro nível e o total de `contatos` | `apps/web/app/Actions/ListarLocais.php`, `apps/web/tests/Feature/LocaisTest.php` |
 | **Escopo e autorização por nó** (item 3): `EscopoResolvido` calculado uma vez por requisição, `DiretorioPolicy`, `Contato::editaveisPor()`, `ConcederAcesso`/`RevogarAcesso` com chave validada e `auditoria` das tabelas do app | `apps/web/app/Escopo`, `apps/web/app/Policies`, `apps/web/app/Actions`, `apps/web/tests/Feature/EscopoTest.php` |
 | Direção visual escolhida: **A — mapa protagonista**, paleta slate + turquesa | `docs/identidade-visual.md` |
 | Blueprint de deploy e imagem Docker (nginx + php-fpm, migrations no entrypoint) | `render.yaml`, `apps/web/Dockerfile`, `apps/web/docker/producao/` |
@@ -165,6 +166,18 @@ diretos: o contato do cartório é o telefone que o balcão procura pelo nome da
 A ordem é a do seed — local, depois o `ordem_idx` do catálogo —, não a data de criação. `q` aqui é
 filtro, não busca: semelhança, ranking e erro de digitação continuam em `GET /api/v1/busca`.
 Medido contra o seed em 25/11/2026: 1.807 contatos, `q=cartorio` 215, `q=sede` 286, `q=vitoria` 166.
+
+### Os locais — o mapa nome→chave
+
+`GET /api/v1/locais?comarca=MUN####&tipo=FORUM|SEDE` devolve os 73 locais — 72 fóruns e a Sede — na
+ordem do catálogo, com a Sede (`MUN0000`, `tipo=SEDE`, `comarca` nulo) primeiro. Cada item traz
+`chave`, `tipo`, `nome`, `comarca` (chave e nome) e duas contagens: `nos` é o **primeiro nível** e
+`contatos` soma os do local e os dos nós. O `n_unidades` do v2 vale `nos` + 1: ele contava a
+unidade virtual "Atendimento geral", que na v3 é contato com `no_id` nulo.
+
+Medido contra o seed em 10/12/2026: 73 locais, 69 comarcas, 244 nós de primeiro nível, 1.807
+contatos; a Sede tem 21 nós de primeiro nível e 286 contatos. Três comarcas têm dois fóruns —
+Vitória, Vila Velha e Viana. É esta rota que dá ao comparador o mapa nome→chave da #43.
 
 ### As telas
 
@@ -274,7 +287,7 @@ não em promessa de README. Duas listas se complementam:
 Com o esqueleto fechado, a prioridade seguinte é o **mapa geocodificado** (issue #5). A **#43** está
 entregue nas telas e na API: `GET /api/v1/contatos`, as três telas com os filtros do v2 — inclusive
 o nó, que inclui os filhos —, o copiar, o `tel:`/`mailto:`/`wa.me` e a folha A4 por recorte. Falta
-ligá-la ao comparador de contrato, que depende de `/api/v1/locais`.
+ligá-la ao comparador de contrato: a rota que ele precisava, `GET /api/v1/locais`, já existe.
 
 ## Deploy
 

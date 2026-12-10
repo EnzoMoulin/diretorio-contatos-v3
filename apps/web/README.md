@@ -13,6 +13,9 @@ PR #34; este é o esqueleto da aplicação, com Pint, Larastan e Pest ligados.
 - `GET /api/v1/busca?q=&limite=` — busca por trigrama sobre comarcas, locais, nós,
   contatos e telefones úteis, com léxico de sinônimos (`SinonimoSeeder`). O
   contrato está no README da raiz, seção *Busca por sinônimos*.
+- `GET /api/v1/locais?comarca=&tipo=` — os 73 locais (72 fóruns e a Sede `MUN0000`) na
+  ordem do catálogo, com `nos` de primeiro nível e o total de `contatos`; é o mapa
+  nome→chave que o comparador de contrato esperava.
 - `GET /up` — health check do Laravel (usado pelo Render).
 - `php artisan migrate --seed` — cria o administrador e carrega o seed mascarado
   do v2 quando ele existe; sem o arquivo, gera um conjunto sintético.

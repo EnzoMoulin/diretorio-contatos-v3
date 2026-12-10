@@ -151,9 +151,9 @@ diferença escondida:
 | `hierarquia` | **completa** | `foruns_total`, `locais`, `nos_total`, `ordem`, `uteis` |
 | `comarcas` | **parcial** | `total` e `ordem`, derivados de `/api/v1/hierarquia`; `por_comarca` ainda não tem rota |
 | `busca` | **parcial** | `total` de cada uma das 16 consultas do fixture |
-| `foruns` | **pendente** | falta `/api/v1/locais?comarca=` |
+| `foruns` | **pendente** | rota existe (`/api/v1/locais`); falta o comparador consumi-la |
 | `unidades` | **pendente** | falta `/api/v1/locais/{chave}/nos` |
-| `contatos` / `contatos_q` | **pendente** | rota existe; falta o mapa nome→chave no comparador e o `q` do v2 lê `nome`/`cargo` |
+| `contatos` / `contatos_q` | **pendente** | rota existe; falta o comparador usar `/api/v1/locais`, e o `q` do v2 lê `nome`/`cargo` |
 | `setores` | **sem equivalente** | árvore única de nós no v3 |
 
 O recorte é declarado em `COBERTURA_V3`, ao lado de `CLASSES`: o comparador não pode
@@ -162,8 +162,8 @@ anunciar paridade que a v3 não tem.
 ### A listagem por canal, medida em 25/11/2026
 
 `GET /api/v1/contatos` existe desde a #43, mas o comparador ainda não mede `contatos` com o
-fixture: os alvos do v2 recortam por **nome** de comarca e o comparador não tem o mapa nome→chave
-(falta `/api/v1/locais`). A paridade foi medida à mão, contra o mesmo seed:
+fixture: os alvos do v2 recortam por **nome** de comarca e o comparador ainda não consome
+`/api/v1/locais`, a rota que traduz nome em chave. A paridade foi medida à mão, contra o mesmo seed:
 
 | Consulta | v2 | v3 | Leitura |
 | :--- | --: | --: | :--- |
@@ -179,6 +179,23 @@ fixture: os alvos do v2 recortam por **nome** de comarca e o comparador não tem
 A ordem também é a do catálogo: local por `ordem_num`/`ordem_idx` e, dentro dele, o `ordem_idx` do
 contato — o `ordem_num` numera por bloco de unidade e espalharia o WhatsApp do gabinete para o fim
 da lista.
+
+### Os locais, medidos em 10/12/2026
+
+`GET /api/v1/locais` fecha a lacuna do mapa nome→chave: devolve os 73 locais (72 fóruns + a Sede
+`MUN0000`) com a comarca em chave e nome, na ordem do catálogo. Medido contra o seed carregado:
+
+| Grandeza | v3 | Leitura |
+| :--- | --: | :--- |
+| locais | 73 | 72 `FORUM` + 1 `SEDE` (`MUN0000`) |
+| comarcas com fórum | 69 | Vitória, Vila Velha e Viana têm dois |
+| nós | 856 | 244 de primeiro nível — é o `nos` da rota |
+| contatos | 1.807 | somando, por local, os do local e os dos nós |
+| Sede | 21 / 286 | nós de primeiro nível / contatos |
+
+O comparador ainda precisa de uma translação: o `n_unidades` do v2 vale `nos` + 1, porque ele
+contava a unidade virtual "Atendimento geral" e a v3 representa esse bloco como contato com `no_id`
+nulo. Fora isso, `n_unidades` e `totais` batem nos oito fóruns amostrados do fixture.
 
 ### Recall da busca, medido em 25/11/2026
 
@@ -214,7 +231,7 @@ $ python3 scripts/comparar-contrato.py --v3 http://127.0.0.1:8013
 hierarquia     PASS       estrita (completa)
 comarcas       PASS       estrita (parcial 2/2 campos)
 busca          RECALL     resultado (total por consulta) — 14 diferença(s)
-foruns         PENDENTE   estrita — rota /api/v1/locais?comarca= ainda não existe
+foruns         PENDENTE   estrita — rota existe (/api/v1/locais); falta o comparador consumi-la
 ...
 RESULTADO: ok          # exit 0
 ```
@@ -231,8 +248,8 @@ RESULTADO: falhou      # exit 1
 
 O job `contrato` vive no `testes.yml` e roda **a pedido** (`workflow_dispatch`), como o
 `seed`: clona o v2, sobe a v3 com o seed real e compara. Ele ainda **não bloqueia** —
-falta a v3 expor `locais`, `nos` e `contatos`. No dia em que as rotas existirem, o
-`--exigir-completo` vira o padrão e o job entra no push/PR.
+falta ligar o comparador a `locais`, `nos` e `contatos`. No dia em que as rotas estiverem
+ligadas, o `--exigir-completo` vira o padrão e o job entra no push/PR.
 
 ## O que este documento não cobre
 
