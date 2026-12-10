@@ -21,9 +21,8 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   `/telefones` (1.019), `/emails` (297) e `/whatsapp` (47), com filtro por comarca, local, unidade ou
   setor e folha A4 do recorte; índice reverso de ramais em `/ramais` (444 ramais); autorização por
   escopo (`DiretorioPolicy`) com testes.
-- **Em aberto** ([issues](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues)): o mapa geocodificado por CEP (#5), a
-  paridade de `contatos` e `contatos_q` com a v2 (#43), o plano de testes com rastreabilidade (#10) e a tela de
-  busca com resultados agrupados por tipo (#64).
+- **Em aberto** ([issues](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues)): o mapa geocodificado por CEP (#5), o
+  plano de testes com rastreabilidade (#10) e a tela de busca com resultados agrupados por tipo (#64).
 - **Adiado:** o painel Filament. **Fora de escopo:** o marco v4 (FastAPI), aposentado pelo ADR-010; a especificação fica congelada e só reabre com requisito medido.
 - **Deploy:** blueprint do Render pronto (`render.yaml`, Postgres no Neon); ainda não publicado.
 
@@ -44,10 +43,10 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
 
 A camada de autorização por nó está versionada: `EscopoResolvido` + `DiretorioPolicy` decidem edição
 por comarca, local ou nó (`ADMIN` edita tudo; `GESTOR_COMARCA` e `EDITOR` dentro do escopo; `DEMO` só
-lê), com testes de Policy sem HTTP. No comparador, `contatos` segue **pendente** porque o fixture recorta por nome de comarca e o
-comparador ainda não consome `/api/v1/locais`, a rota que traduz nome em chave (ela já existe);
-`contatos_q` também, porque o `q` do v2 lê `nome`/`cargo`, colunas que o modelo do v3 não tem — a
-paridade dessa rota está medida à mão em `docs/paridade-contrato-v2.md`.
+lê), com testes de Policy sem HTTP. O comparador traduz os filtros do fixture por nome em chave e compara 5 dos 7 de `contatos`:
+`unidade_id` fica de fora porque o v2 o resolve por id interno e o nome do nó se repete entre fóruns.
+`contatos_q` é classe **resultado**, não estrita: o `q` do v2 lê `nome`/`cargo` do servidor, o da v3
+lê rótulo e lugar — a diferença é decisão registrada em `docs/paridade-contrato-v2.md`.
 
 O protótipo navegável da direção A, em Laravel + TALL, vive fora do repositório (`IDEIAS PARA O V3/`,
 no `.gitignore`) e foi validado em nove rodadas de revisão, três delas com o Claude; a fumaça dele
@@ -68,7 +67,7 @@ está em `tests/e2e/` e vira o e2e da aplicação quando a rota do mapa existir.
 | Blueprint de deploy e imagem Docker (nginx + php-fpm, migrations no entrypoint) | `render.yaml`, `apps/web/Dockerfile`, `apps/web/docker/producao/` |
 | CI: varredura de privacidade + DDL em Postgres 16 real | `.github/workflows/testes.yml` |
 | **Gate de acessibilidade** (issue #9): axe-core com as regras WCAG 2.1 A/AA, foco por Tab, alvo de toque ≥ 44 px e relatório como artefato | `tests/acessibilidade/`, `docs/acessibilidade.md` |
-| **Paridade de contrato v2 × v3 executável** (issue #8): `--v3 <url>` compara campo a campo e marca rota pendente em vez de escondê-la | `scripts/comparar-contrato.py`, `docs/paridade-contrato-v2.md` |
+| **Paridade de contrato v2 × v3 executável** (issue #8): `--v3 <url>` compara campo a campo, com recorte declarado por rota e as translações do v2 (`n_unidades = nos + 1`, id → chave, a Sede como local); `--exigir-completo` reprova rota que desaparecer | `scripts/comparar-contrato.py`, `docs/paridade-contrato-v2.md` |
 | **Fluxo de PR com rastreabilidade**: formulário de PR (`Closes #N`), formulários de issue e checks obrigatórios para entrar na `main` | `.github/`, seção *Fluxo de contribuição* abaixo |
 | **Régua Laravel ativa**: Pint (PSR-12), Larastan (nível 5), Pest e cache de rotas/views, com os quatro jobs rodando em todo PR | `.github/workflows/laravel.yml`, `docs/convencoes-laravel.md` |
 | **Protótipo navegável da direção A em Laravel + TALL**, com mapa real do ES e o seed da v2 — nove rodadas de revisão, mantido fora do git | `IDEIAS PARA O V3/wireframe`, `docs/plano-v3.md` |
@@ -282,7 +281,7 @@ issue (problema) → branch → commits semânticos → PR ("Closes #N") → CI 
 | `testes.yml` → `Varredura de privacidade` | todo push e PR | nenhum telefone/e-mail real e nenhum nome de pessoa fora do padrão sintético |
 | `testes.yml` → `DDL e invariantes (Postgres 16)` | todo push e PR | `db/schema.sql` aplica duas vezes (idempotência) e as 45 invariantes estruturais passam |
 | `testes.yml` → `Varredura do seed (a pedido)` | `workflow_dispatch` | o seed da v2, clonado na hora, também está limpo |
-| `testes.yml` → `Contrato v2 × v3 (a pedido)` | `workflow_dispatch` | compara a v3 com o fixture do v2; rota pendente não falha (ainda não bloqueante) |
+| `testes.yml` → `Contrato v2 × v3 (a pedido)` | `workflow_dispatch` | compara a v3 com o fixture do v2 com `--exigir-completo`: rota de leitura que desaparecer reprova |
 | `laravel.yml` → Pint, Larastan, Pest, Blade/rotas | todo push e PR | estilo PSR-12, tipos nível 5, fluxos de feature em Postgres 16 e compilação de view/rotas |
 | `laravel.yml` → `Acessibilidade (WCAG 2.1 AA)` | todo push e PR | axe-core A/AA nas telas públicas, foco por Tab, alvo ≥ 44 px e contraste nos dois temas |
 
@@ -294,16 +293,18 @@ commit; o squash preserva um commit por funcionalidade na `main`.
 O que ainda não existe está em [issues](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues),
 não em promessa de README. Duas listas se complementam:
 
-- **issues abertas** — trabalho reconhecido: o mapa geocodificado, o comparador de `contatos`
-  (#43) e o plano de testes com rastreabilidade;
+- **issues abertas** — trabalho reconhecido: o mapa geocodificado (#5) e o plano de testes com
+  rastreabilidade (#10);
 - `docs/backlog-ideias.md` — ideias com fase, gatilho e veredito, inclusive as descartadas e o
   motivo. Issue sem gatilho não entra em execução.
 
-Com o esqueleto fechado, a prioridade seguinte é o **mapa geocodificado** (issue #5). A **#43** está
-entregue nas telas e na API: `GET /api/v1/contatos`, as três telas com os filtros do v2 — inclusive
-o nó, que inclui os filhos —, o copiar, o `tel:`/`mailto:`/`wa.me` e a folha A4 por recorte. Falta
-ligá-la ao comparador de contrato: as duas rotas que ele precisava, `GET /api/v1/locais` e
-`GET /api/v1/locais/{chave}/nos`, já existem; o que falta é o comparador consumi-las.
+Com o esqueleto fechado, a prioridade seguinte é o **mapa geocodificado** (issue #5). A **#43
+fechou** nas telas, na API e no comparador: `GET /api/v1/contatos`, as três telas com os filtros do
+v2 — inclusive o nó, que inclui os filhos —, o copiar, o `tel:`/`mailto:`/`wa.me`, a folha A4 por
+recorte e, do outro lado, o comparador de contrato consumindo `/api/v1/locais`,
+`/api/v1/locais/{chave}/nos` e `/api/v1/contatos`, com `--exigir-completo` no job a pedido. Ficaram
+duas lacunas **declaradas**, não silenciosas: `unidade_id` não é comparável por nome e o `q` de
+`contatos` mede outra coisa na v3.
 
 ## Deploy
 
