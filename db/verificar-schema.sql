@@ -51,13 +51,13 @@ DO $$
 DECLARE faltando TEXT;
 BEGIN
   SELECT string_agg(t, ', ') INTO faltando
-  FROM unnest(ARRAY['comarcas', 'locais', 'nos', 'contatos', 'telefones_uteis',
+  FROM unnest(ARRAY['comarcas', 'locais', 'locais_geo', 'nos', 'contatos', 'telefones_uteis',
                     'sinonimos', 'historico', 'historico_mensal']) AS t
   WHERE to_regclass('public.' || t) IS NULL;
   IF faltando IS NOT NULL THEN
     RAISE EXCEPTION 'FALHOU: tabelas ausentes: %', faltando;
   END IF;
-  PERFORM _passa('as 8 tabelas do baseline existem');
+  PERFORM _passa('as 9 tabelas do baseline existem');
 END $$;
 
 -- ---------------------------------------------------------------------------
@@ -195,6 +195,44 @@ BEGIN
     $q$INSERT INTO nos (chave, local_id, nome) VALUES ('UNI0902',(SELECT id FROM locais WHERE chave='FOR0002'),'Temporário')$q$);
   PERFORM _espera_erro('nó apontando para si mesmo é recusado',
     $q$UPDATE nos SET pai_id = id WHERE chave = 'UNI0902'$q$, '23514');
+END $$;
+
+-- ---------------------------------------------------------------------------
+-- 4b. invariantes de coordenada (ideia 01, locais_geo)
+-- ---------------------------------------------------------------------------
+DO $$
+DECLARE fid BIGINT := (SELECT id FROM locais WHERE chave = 'FOR0001');
+BEGIN
+  PERFORM _espera_ok('local aceita uma coordenada aproximada',
+    format($q$INSERT INTO locais_geo (local_id, lat, lon, precisao, fonte, obtido_em)
+              VALUES (%s, -20.319440, -40.337780, 'cep', 'brasilapi/cep/v2', DATE '2026-12-11')$q$, fid));
+
+  PERFORM _espera_erro('segunda coordenada para o mesmo local é recusada',
+    format($q$INSERT INTO locais_geo (local_id, lat, lon, precisao, fonte, obtido_em)
+              VALUES (%s, -20.0, -40.0, 'manual', 'teste', DATE '2026-12-11')$q$, fid), '23505');
+  PERFORM _espera_erro('precisão fora da lista é recusada',
+    format($q$INSERT INTO locais_geo (local_id, lat, lon, precisao, fonte, obtido_em)
+              VALUES (%s, 0, 0, 'chute', 'teste', DATE '2026-12-11')$q$,
+           (SELECT id FROM locais WHERE chave = 'FOR0002')), '23514');
+  PERFORM _espera_erro('latitude fora da faixa é recusada',
+    format($q$INSERT INTO locais_geo (local_id, lat, lon, precisao, fonte, obtido_em)
+              VALUES (%s, 91, 0, 'manual', 'teste', DATE '2026-12-11')$q$,
+           (SELECT id FROM locais WHERE chave = 'FOR0002')), '23514');
+  PERFORM _espera_erro('coordenada sem fonte é recusada',
+    format($q$INSERT INTO locais_geo (local_id, lat, lon, precisao, fonte, obtido_em)
+              VALUES (%s, 0, 0, 'manual', '   ', DATE '2026-12-11')$q$,
+           (SELECT id FROM locais WHERE chave = 'FOR0002')), '23514');
+
+  INSERT INTO locais (chave, tipo, comarca_id, nome)
+  VALUES ('FOR0103', 'FORUM', (SELECT id FROM comarcas WHERE chave = 'MUN0002'), 'Temporário geo');
+  INSERT INTO locais_geo (local_id, lat, lon, precisao, fonte, obtido_em)
+  SELECT id, -20.0, -40.0, 'manual', 'teste', DATE '2026-12-11' FROM locais WHERE chave = 'FOR0103';
+  DELETE FROM locais WHERE chave = 'FOR0103';
+  IF EXISTS (SELECT 1 FROM locais_geo g
+              WHERE NOT EXISTS (SELECT 1 FROM locais l WHERE l.id = g.local_id)) THEN
+    RAISE EXCEPTION 'FALHOU: apagar local deixou coordenada órfã';
+  END IF;
+  PERFORM _passa('apagar local leva a coordenada junto');
 END $$;
 
 -- ---------------------------------------------------------------------------

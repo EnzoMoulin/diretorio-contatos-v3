@@ -146,6 +146,28 @@ CREATE INDEX IF NOT EXISTS ix_locais_comarca
   WHERE arquivado_em IS NULL;
 
 -- -----------------------------------------------------------------------------
+-- 3b. locais_geo — coordenada do local, derivada do CEP e do endereço (ideia 01)
+-- -----------------------------------------------------------------------------
+-- Dado derivado, não digitado: o CSV nasce de `db/geocodificar.py` (fora do git,
+-- como todo dado derivado) e entra por `db/carregar-geo.py`, idempotente na
+-- chave lógica. A procedência e a data são obrigatórias porque geocodificação
+-- erra: `endereco` é rua/prédio, `cep` é o bairro, `municipio` é o centro da
+-- cidade (o que a BrasilAPI devolve na prática) e `manual` é correção humana.
+CREATE TABLE IF NOT EXISTS locais_geo (
+  local_id      BIGINT PRIMARY KEY REFERENCES locais(id) ON DELETE CASCADE,
+  lat           NUMERIC(9,6) NOT NULL CHECK (lat BETWEEN -90 AND 90),
+  lon           NUMERIC(9,6) NOT NULL CHECK (lon BETWEEN -180 AND 180),
+  precisao      TEXT NOT NULL CHECK (precisao IN ('endereco', 'cep', 'municipio', 'manual')),
+  fonte         TEXT NOT NULL CHECK (btrim(fonte) <> ''),
+  obtido_em     DATE NOT NULL
+);
+
+COMMENT ON TABLE locais_geo IS
+  'Uma coordenada por local (73). Derivada de endereço público; fonte e data obrigatórias; a tela diz o grau de precisão.';
+COMMENT ON COLUMN locais_geo.precisao IS
+  'endereco = rua/prédio; cep = bairro (aproximado); municipio = centro da cidade; manual = correção humana.';
+
+-- -----------------------------------------------------------------------------
 -- 4. nos — tudo abaixo do local, uma árvore autorreferente
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS nos (
