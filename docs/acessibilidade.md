@@ -75,5 +75,6 @@ foi provada antes de entrar no ruleset.
 - O gate mede as telas públicas — capa, comarca, Sede, página do local e ficha do contato,
   as três listagens por canal, a folha A4 e o índice de ramais. Tela nova entra em `PAGINAS`,
   no topo do `acessibilidade.mjs`, e no mesmo commit que a cria. A ficha do contato não tem
-  chave fixa: o endereço sai do primeiro `a.linha-contato-alvo` da página da Sede, como a
-  comarca e o local saem dos links da capa e da comarca.
+  chave fixa: o endereço sai do primeiro `a.linha-contato-alvo` de uma página do local (a Sede
+  ou o fórum descoberto, o que tiver contato no seed), como a comarca e o local saem
+  dos links da capa e da comarca.
