@@ -7,9 +7,10 @@ use App\Models\Comarca;
  *
  * O GeoJSON é dado versionado, não fixture: o teste confere o que a coleta
  * promete (78 municípios da UF 32, códigos únicos) e que a capa entrega ao
- * navegador os códigos IBGE das comarcas — é com eles que o JS conta os "sem
- * comarca". A contagem no navegador é medida por `tests/medicoes/malha.mjs`,
- * porque o cálculo mora no JS, não no PHP.
+ * navegador a lista de comarcas do mapa — chave, nome, IBGE e contagem —, que
+ * é o que o JS usa para desenhar o disco e contar os "sem comarca". A contagem
+ * no navegador é medida por `tests/medicoes/malha.mjs`, porque o cálculo mora
+ * no JS, não no PHP.
  *
  * @see resources/malha/README.md
  */
@@ -29,7 +30,7 @@ it('versiona a malha municipal inteira da UF 32', function () {
         ->and(array_filter($codigos, static fn (string $codigo): bool => preg_match('/^32\d{5}$/', $codigo) !== 1))->toBe([]);
 });
 
-it('entrega os códigos IBGE das comarcas para a malha contar os sem comarca', function () {
+it('entrega a lista de comarcas do mapa — chave, IBGE e contagem — para o disco e a hachura', function () {
     Comarca::factory()->create(['codigo_ibge' => '3205309', 'ordem_num' => 2]);
     Comarca::factory()->create(['codigo_ibge' => '3201308', 'ordem_num' => 3]);
     // Comarca sem código (a base sintética de um clone sem o seed do v2) e
@@ -37,8 +38,15 @@ it('entrega os códigos IBGE das comarcas para a malha contar os sem comarca', f
     Comarca::factory()->create(['codigo_ibge' => '', 'ordem_num' => 4]);
     Comarca::factory()->create(['codigo_ibge' => '3200102', 'ordem_num' => 5, 'arquivado_em' => now()]);
 
-    $this->get('/')
-        ->assertOk()
-        ->assertSee('id="malha-dados"', false)
-        ->assertSee('"comarcas":["3205309","3201308"]', false);
+    $html = $this->get('/')->assertOk()->assertSee('id="malha-dados"', false)->getContent();
+
+    preg_match('/<script type="application\/json" id="malha-dados">(.*?)<\/script>/s', $html, $achado);
+    $dados = json_decode($achado[1] ?? '', true, 512, JSON_THROW_ON_ERROR);
+
+    // A ordem é a da lista (ordem_num); a arquivada e a sem código não entram.
+    expect(array_column($dados['comarcas'], 'ibge'))->toBe(['3205309', '3201308'])
+        ->and($dados['comarcas'][0])->toHaveKeys(['chave', 'nome', 'ibge', 'contatos'])
+        ->and($dados['comarcas'][0]['contatos'])->toBe(0)
+        ->and($dados['foco'])->toBeNull()
+        ->and($dados['rotaComarca'])->toEndWith('/comarca');
 });
