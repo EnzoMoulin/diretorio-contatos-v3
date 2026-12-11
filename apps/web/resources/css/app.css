@@ -955,6 +955,14 @@ body.app {
     color: var(--danger);
 }
 
+/* 34 px é a densidade de mesa; no celular o alvo de toque precisa de 44 px. */
+@media (max-width: 767px) {
+    .perto-campo input,
+    .perto-campo button {
+        min-height: 44px;
+    }
+}
+
 .linha-km {
     font-family: var(--fonte-mono);
     font-size: 11px;
