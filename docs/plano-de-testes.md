@@ -1,0 +1,249 @@
+# Plano de testes — v3
+
+_Fechado em 11/12/2026 (issue #10). Números medidos nesta data: suíte **123 testes / 936 asserções**
+(CI do `1473315`), DDL **70 PASS** no host com o seed do v2, acessibilidade em **16 páginas × 2 temas**,
+Pint/Larastan/Pest/Blade/DDL/privacidade/imagem rodando no CI._
+
+Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
+existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
+(`arquivo::nome`) e a invariante de banco (`db/verificar-schema.sql`) que sustenta a regra.
+
+**O que ele não é:** lista de desejos de cobertura. Cada linha diz o que está provado *hoje*; o que não
+está aparece na seção [O que não é provado](#o-que-não-é-provado), com o motivo e o gatilho. O v2 não
+migra para pytest/Cypress: a suíte dele fica onde está (`diretorio-contatos-v2/scripts/contagens.json`
+é o manifesto dele, não deste repositório).
+
+**Regra de honestidade dos números:** contagem que vai para README sai de `.contagens` +
+`scripts/verificar-contagens.py` (job `Contagens citadas`), e contagem de teste sai do log do CI, nunca
+de estimativa. O texto da #10 citava "66 invariantes" e `scripts/contagens.json` — os dois eram do
+tempo da preparação; hoje são **44 invariantes estruturais** (+ idempotência do DDL) e o manifesto
+deste repositório é `.contagens`.
+
+## Camadas e onde cada uma roda
+
+| # | Camada | Comando | Onde roda | O que prova |
+| :-- | :--- | :--- | :--- | :--- |
+| 1 | Estilo | `vendor/bin/pint --test` | CI, todo push/PR | formato PSR-12; não reescreve nada |
+| 2 | Tipos | `vendor/bin/phpstan analyse` (nível 5) | CI, todo push/PR | contrato de tipos, `mixed` não passa |
+| 3 | Feature | `php artisan test` (Pest) | CI, Postgres 16 com `migrate --seed` | rotas, actions, resources e views |
+| 4 | Blade e rotas | job `Blade e rotas (sem servidor)` | CI, todo push/PR | toda view compila e todo `route()` resolve |
+| 5 | Acessibilidade | `node tests/acessibilidade/acessibilidade.mjs` | CI, Chromium fixado em `ubuntu-24.04` | axe-core WCAG 2.1 A/AA, alvo ≥ 44 px, foco por Tab, nos dois temas |
+| 6 | DDL e invariantes | `db/testar-schema.sh` | CI (Postgres 16, **sem seed**) e host (com seed) | as 44 invariantes estruturais; carga e plano só no host |
+| 7 | Privacidade | `python3 scripts/varrer_privacidade.py` | CI, todo push/PR | telefone/e-mail reais e marca institucional na árvore versionada |
+| 8 | Contrato v2 × v3 | `python3 scripts/comparar-contrato.py --v2 … --v3 …` | CI, `workflow_dispatch` | paridade campo a campo com o v2 |
+| 9 | Imagem de produção | `docker build` + `docker run` contra Postgres vazio | CI, todo push/PR | Dockerfile, baseline, entrypoint, `/up` e segundo start |
+| 10 | Contagens e SHAs | `scripts/verificar-contagens.py`, `scripts/verificar-shas-citados.py` | CI (`docs.yml`) | número de doc contra manifesto; SHA citado existe no `origin` |
+| 11 | Medições de navegador | `tests/medicoes/*.mjs`, `tests/e2e/fumaca.js` | **manual** (não é gate) | geometria do mapa, malha e fumaça do protótipo |
+
+As camadas 1–10 são gate: PR que as reprova não entra na `main` (ruleset `protege-default`). A camada
+11 é instrumento de medição — serve para decidir número, não para bloquear merge, e o motivo está em
+[O que não é provado](#o-que-não-é-provado).
+
+## Matriz: requisito → teste → invariante
+
+### 1. Contrato de leitura (`/api/v1`)
+
+O contrato é o do v2, congelado em `docs/paridade/esperado.json` e explicado em
+`docs/paridade-contrato-v2.md`.
+
+| Rota | Requisito | Prova |
+| :--- | :--- | :--- |
+| `GET /api/v1/hierarquia` | formato do v2 (comarcas → locais → nós, chaves lógicas) | `HierarquiaTest` — 3 casos: contrato, legenda do mapa, totais da capa |
+| `GET /api/v1/busca` | ideia 04: vocabulário do cidadão cai no termo canônico | `BuscaTest` — 9 casos + dataset do léxico; `SinonimoSeederTest` no unitário |
+| `GET /api/v1/contatos` | listagem por canal com filtros do v2 (`tipo`, `comarca`, `local`, `no`, `q`) | `ContatosTest` — 7 casos + dataset dos cinco tipos |
+| `GET /api/v1/locais` | mapa nome→chave que o comparador consome | `LocaisTest` — 6 casos, 2 datasets (comarca e tipo) |
+| `GET /api/v1/locais/{chave}/nos` | nós de 1º nível ativos, `contatos` por subárvore, `contatos_sem_no` | `NosDoLocalTest` — 5 casos, 1 dataset de chaves inválidas |
+
+Nenhuma rota de escrita existe: `/api/v1` é de leitura por decisão (ADR-010 + escopo do `v3.0`).
+
+### 2. Telas públicas
+
+| Rota | Requisito | Prova |
+| :--- | :--- | :--- |
+| `/` | capa = mapa + lista de comarcas na ordem do catálogo | `HierarquiaTest` (totais), `ComarcasTest` (ordem, painel, disco, legenda) |
+| `/busca` | resultados agrupados, corte em 20, expansão dita na tela | `BuscaTelaTest` — 9 casos |
+| `/comarca/{chave}` | comarca com números, fóruns e foco do mapa; 404 para inexistente/arquivada | `ComarcasTest` — 7 casos |
+| `/local/{chave}` | fórum, estrutura central e unidade; setor → 302 com âncora | `LocalTest` — 6 casos |
+| `/contato/{chave}` | unidade no título, `tipo · setor`, valor, dono no Maps, 404 para arquivado | `ContatoTest` — 9 casos |
+| `/favoritos` e `/favoritos/dados` | chaves de nó em `localStorage`, ordem do navegador, chave morta sai calada | `FavoritosTest` — 6 casos |
+| `/municipio/{ibge}` | comarca ativa → 302, arquivada não conta, 9 sem comarca → estado vazio, fora dos 78 → 404 | `MunicipioTest` — 6 casos + dataset de códigos |
+| `/uteis` | 11 números na ordem do seed, `tel:` só para número real | `UteisTest` — 3 casos |
+| `/ramais` | 444 ramais em ordem numérica, busca por prefixo | `RamaisTest` — 6 casos |
+| `/telefones`, `/whatsapp`, `/emails` | mesma listagem com o eixo trocado, filtro encadeado, barra de canais | `ListagemContatosTest` — 9 casos |
+| `*/impressao` | folha A4 do recorte inteiro, sem controles de tela | `ListagemContatosTest` (A4), `FichaImpressaoTest` — 2 casos |
+| — | Direção A (moldura, rail, painel de 424 px) | medida por `tests/medicoes/enquadramento.mjs`, não por Pest |
+
+### 3. Busca e léxico
+
+| Requisito | Prova |
+| :--- | :--- |
+| termo do cidadão devolve o mesmo conjunto do termo canônico, em todo o léxico | `BuscaTest`: "devolve o mesmo conjunto da consulta canônica em todo o léxico" |
+| sem sinônimo cadastrado, o vocabulário do cidadão não acha nada | `BuscaTest`: "sem sinônimo cadastrado…" |
+| acento e caixa não separam resultado | `BuscaTest`: "ignora acento e caixa"; `ContatosTest`: "busca sem acento e por dígito" |
+| todas as palavras da mesma frase (E, não OU) | `BuscaTest`: "exige todas as palavras da mesma frase" |
+| teto de 20 e total antes do corte | `BuscaTest` e `BuscaTelaTest` (corte e aviso) |
+| léxico normalizado, sem repetição, expansão preenchida | `SinonimoSeederTest` (unitário) + invariantes 9–13 |
+
+O corpus de 39 termos e as consultas medidas estão em `docs/busca.md`.
+
+### 4. Mapa e geometria
+
+| Requisito | Prova |
+| :--- | :--- |
+| 78 municípios da UF 32 versionados, crédito e data | `MalhaTest` — 2 casos |
+| lista de comarcas do mapa (chave, IBGE, contagem) para disco e hachura | `MalhaTest` + `ComarcasTest` ("entrega disco de densidade…") |
+| enquadramento 8,25 / 7,75 / 6,75; legenda e inset como obstáculo | `tests/medicoes/enquadramento.mjs` (manual; falha com "mapa ausente" se a malha não estiver publicada) |
+| `window.__malha` com 78 polígonos e 9 sem comarca | `MalhaTest` (contagem contra `comarcas.codigo_ibge`) |
+
+Geometria é medida na régua, não no Pest: ela depende de viewport e de asset compilado, e o Pest roda
+com `withoutVite()` — por desenho, o HTML sai sem CSS.
+
+### 5. Impressão
+
+| Requisito | Prova |
+| :--- | :--- |
+| ficha da unidade inteira, setores abertos, A4 retrato em duas colunas | `FichaImpressaoTest` |
+| fórum não tem ficha (a unidade é a unidade de impressão) | `FichaImpressaoTest` |
+| folha A4 por canal obedece ao recorte e traz o recorte inteiro | `ListagemContatosTest` (2 casos) |
+| 17 páginas para os 444 ramais, sem corte | medido por `Page.printToPDF` + `pdfinfo` (manual; receita em `docs/plano-v3.md` e na skill do projeto) |
+
+O `@media print` da tela imprime só a página de 100; a folha é rota própria — e é por isso que ela
+tem teste de feature, não de mídia.
+
+### 6. Escopo e autorização
+
+| Requisito | Prova |
+| :--- | :--- |
+| admin edita tudo; `DEMO` só lê; `GESTOR_COMARCA`/`EDITOR` editam dentro do escopo | `EscopoTest` — 12 casos, sem HTTP |
+| acesso de nó cobre o nó e os filhos, sem subir para o local | `EscopoTest`: "faz o acesso de nó cobrir…" |
+| `MUN0000` é local (Sede); chave órfã ou de outro nível é recusada | `EscopoTest`: "aceita a Sede como local…", "recusa chave órfã…" |
+| `papel`/`ativo` fora do mass assignment | `EscopoTest`: "barra papel e ativo no mass assignment" |
+| criar/trocar papel/desativar e revogar acesso deixam retrato em `auditoria` | `EscopoTest` (2 casos) |
+| a mesma regra vale na consulta de contatos | `EscopoTest`: "aplica o mesmo escopo na consulta de contatos" |
+
+Hoje a Policy é provada **sem HTTP**: não existe tela de gestão. Quando o admin (item 6) entrar, cada
+tela de escrita herda a Policy e passa a exigir teste de rota — a paridade dos 36 casos do v2 está
+mapeada em `docs/paridade-testes-v2.md`.
+
+### 7. Banco: as 44 invariantes estruturais
+
+`db/verificar-schema.sql` guarda as regras que o banco não deixa violar. "Quem pode violar hoje" é a
+coluna que importa: **a aplicação não escreve**, então quase tudo é guardado só pelo DDL — a coluna
+"teste exigido quando houver escrita" é o débito que o item 6 assume.
+
+| # | Invariante (paráfrase fiel do rótulo) | Prova hoje | Teste exigido com escrita |
+| :-- | :--- | :--- | :--- |
+| 1 | as 8 tabelas do baseline existem | job `DDL e invariantes`; migration baseline | — |
+| 2 | `busca_digitos`/`busca_texto` são calculadas na escrita | DDL (trigger) | ao editar contato |
+| 3 | grafia com ponto normaliza para só dígitos | DDL | ao editar contato |
+| 4 | fixo sem hífen normaliza para 10 dígitos | DDL | ao editar contato |
+| 5 | busca por prefixo de DDD+9 acha os três móveis | `BuscaTest`/`ContatosTest` (leitura) | — |
+| 6 | trecho no meio do número acha a grafia com ponto | `ContatosTest` (leitura) | — |
+| 7 | busca sem acento e sem caixa acha "Cartório" | `BuscaTest` (leitura) | — |
+| 8 | `norm_texto` serve para qualquer tabela | DDL + leitura | — |
+| 9 | sinônimo recusa termo com acento ou caixa | `SinonimoSeederTest` | admin de léxico |
+| 10 | sinônimo recusa expansão vazia | `SinonimoSeederTest` | admin de léxico |
+| 11 | sinônimo recusa termo repetido | `SinonimoSeederTest` | admin de léxico |
+| 12 | sinônimo aceita termo normalizado com expansão | `SinonimoSeederTest` | admin de léxico |
+| 13 | o léxico lê a chave normalizada de volta | `BuscaTest` (leitura) | — |
+| 14 | fórum sem comarca é recusado | DDL | criar/editar local |
+| 15 | Sede com comarca é recusada | DDL | criar/editar local |
+| 16 | chave de local fora do formato é recusada | DDL | criar/editar local |
+| 17 | dois fóruns homônimos na mesma comarca são recusados | DDL | criar/editar local |
+| 18 | nome igual em comarca diferente é permitido | DDL | criar/editar local |
+| 19 | nó sem local é recusado | DDL | criar/editar nó |
+| 20 | irmãos homônimos são recusados | DDL | criar/editar nó |
+| 21 | nó novo entra com pai nulo | DDL | criar nó |
+| 22 | nó apontando para si mesmo é recusado | DDL | editar nó |
+| 23 | e-mail sem arroba é recusado | DDL | editar contato |
+| 24 | telefone com letras é recusado | DDL | editar contato |
+| 25 | contato sem valor é recusado | DDL | editar contato |
+| 26 | contato sem local é recusado | DDL | editar contato |
+| 27 | tipo de contato fora da lista é recusado | DDL | editar contato |
+| 28 | chave de contato duplicada é recusada | DDL | criar contato |
+| 29 | dois e-mails no mesmo nó com descrições diferentes convivem | DDL | criar contato |
+| 30 | apagar local com nós é bloqueado | DDL (FK sem cascata) | excluir local |
+| 31 | apagar nó com contato é bloqueado | DDL | excluir nó |
+| 32 | apagar comarca com fórum é bloqueado | DDL | excluir comarca |
+| 33 | arquivar pai marca 1 linha e deixa os filhos intactos | DDL (trigger) + leitura: `ComarcasTest`, `LocalTest`, `ContatoTest`, `NosDoLocalTest`, `MunicipioTest`, `FavoritosTest` (404/302/filtro) | arquivar pelo admin |
+| 34 | restaurar pai devolve a subárvore ao estado anterior | DDL + os mesmos testes de leitura | restaurar pelo admin |
+| 35 | trigger mantém `atualizado_em` | DDL | editar qualquer linha |
+| 36 | histórico aceita autor opaco + `request_id` | DDL | escrever histórico |
+| 37 | autor com CRLF é recusado no histórico | DDL | escrever histórico |
+| 38 | histórico sem `antes` nem `depois` é recusado | DDL | escrever histórico |
+| 39 | histórico aceita entidade `util` | DDL | escrever histórico |
+| 40 | histórico recusa entidade de auditoria administrativa | DDL | escrever histórico |
+| 41 | procedência consultável por `fonte` | `ContatoTest` (selo), `UteisTest` (aviso único) | editar procedência |
+| 42 | `/contatos?local=` só com `no_id` nulo devolve o bloco do local | `ContatosTest` (filtro por local) | — |
+| 43 | escopo por comarca resolve por `local.comarca_id`, sem `COALESCE` | `EscopoTest` | — |
+| 44 | invisibilidade por subárvore roda como na §5.3 | `EscopoTest`: "aplica o mesmo escopo na consulta de contatos" | — |
+
+As 20 invariantes de **carga** e as 5 de **plano** também rodam em `db/testar-schema.sh`, mas só com
+`SEED_JSON` — o job do CI roda sem seed, de propósito (não pendurar o CI de push na disponibilidade do
+repositório irmão). Medida de hoje no host: **70 PASS** (44 estruturais + idempotência + 20 de carga +
+5 de plano).
+
+### 8. Deploy e imagem
+
+| Requisito | Prova |
+| :--- | :--- |
+| o Dockerfile constrói com contexto na raiz e o DDL entra na imagem | job `Imagem de produção` |
+| `migrate --force` cria as 17 tabelas num Postgres vazio | mesmo job (mede `migrations` = 3 e as 17 tabelas) |
+| o léxico de sinônimos entra no boot (39 termos) | mesmo job (mede a expansão de um termo) |
+| `/up` não toca no banco | mesmo job (`/up` responde com o banco recém-subido) |
+| segundo start (wake do free tier) não quebra | mesmo job (`docker restart`) |
+| seed do host leva a base a 69 · 73 · 856 · 1.807 | medido à mão: `db/carregar-seed.py` + `psql`, conferência do README |
+
+O runbook vive no §Deploy do `README.md`; o ensaio do seed (schema + carga em banco vazio) foi refeito
+em 11/12/2026 e fechou a mesma linha de conferência.
+
+### 9. Privacidade e documentação
+
+| Requisito | Prova |
+| :--- | :--- |
+| nenhum telefone/e-mail real nem marca institucional na árvore | `varrer_privacidade.py` (job), com `.privacidade-sinteticos` para fixture |
+| fixture sintética casa com a allowlist, forma por forma | a varredura falha quando só uma grafia está declarada |
+| número citado em doc existe no manifesto | `verificar-contagens.py` (job) |
+| SHA citado em doc existe no `origin` | `verificar-shas-citados.py` (job) |
+| exemplo de telefone em formulário é isento (`3333-00NN`) | o job de privacidade varre `.github/` também |
+
+## O que não é provado
+
+| Lacuna | Por que | Gatilho para fechar |
+| :--- | :--- | :--- |
+| **Escrita** (criar, editar, arquivar, excluir, aprovar pedido) | não existe rota de escrita; a Policy é provada sem HTTP | item 6 (admin) — cada tela herda a Policy e exige teste de rota contra Postgres, nunca SQLite (F-14) |
+| **Invariantes de carga no CI** | dependem do seed do v2, que mora no repositório irmão | rodar `db/testar-schema.sh` com `SEED_JSON` antes de release (hoje feito à mão: 70 PASS) |
+| **Geometria do mapa** (enquadramento, discos, legenda, inset) | depende de viewport, CSS compilado e `window.__malha`; o Pest roda `withoutVite()` | já existe a régua (`tests/medicoes/`); virar gate quando o e2e do mapa tiver alvo versionado |
+| **Fumaça de console (`pageerror === 0`)** | `tests/e2e/fumaca.js` mede o protótipo, que é gitignored | no dia em que a rota com `#mapa` existir no `apps/web`, o mesmo script aponta para a URL do app |
+| **Ficha A4 impressa** | é `<section>` oculta; a régua de 44 px não a alcança | provada por Pest (HTML inteiro) e por PDF medido à mão |
+| **Tema claro/escuro na UI** | o gate mede contraste nos dois temas, mas a UI ainda não tem alternador | item 5, quando o tema entrar |
+| **`unidade_id` e `contatos_q` no contrato** | o v2 resolve por id interno e o `q` dele lê `nome`/`cargo`, colunas que o modelo não tem | diferença declarada em `docs/paridade-contrato-v2.md`; não é lacuna de teste |
+| **Léxico editável** (admin de sinônimos) | não existe tela; o léxico entra pelo seeder | item 6 |
+| **Carga e desempenho sob concorrência** | não há produção ainda | depois do deploy, com métrica real |
+
+## Fila anotada da §13 do plano (F-13 a F-17)
+
+A §13 do `docs/plano-v3.md` listou cinco testes a escrever quando a primeira rota existisse. Estado em
+11/12/2026:
+
+| # | Teste | Estado |
+| :-- | :--- | :--- |
+| F-13 | payload por rota contra `docs/paridade/esperado.json` | **coberto em parte**: `HierarquiaTest` afirma o shape da hierarquia; as demais rotas são afirmadas por comportamento, não por fixture |
+| F-14 | escrita contra Postgres no CI | **aberto**: não há escrita (item 6) |
+| F-15 | portar os 9 testes de procedência do v2 | **coberto em parte**: selo e aviso provados por `ContatoTest`/`UteisTest`; edição manual não existe |
+| F-16 | smoke de console (Playwright) | **aberto**: a sonda manual existe, o gate não |
+| F-17 | RBAC e escopo | **coberto nos 12 casos sem HTTP**; falta a camada de rota, que nasce com o admin |
+
+## Regras de manutenção
+
+1. **Requisito novo entra com a linha na matriz no mesmo PR.** Requisito sem teste é linha na seção de
+   lacunas, com motivo — nunca ausência silenciosa.
+2. **Teste que sai muda o número no mesmo commit.** A contagem citada em README/plano sai do log do CI;
+   contagem do seed sai de `.contagens`. `verificar-contagens.py` roda no CI e acusa a divergência.
+3. **Invariante nova no `db/verificar-schema.sql` ganha a linha correspondente aqui** — e, se a
+   aplicação puder violá-la, o teste de aplicação junto. A contagem de invariantes aparece em cinco
+   documentos (README, `db/README`, plano §14, ADR-010 e a nota de continuidade): atualize todas na
+   mesma rodada.
+4. **Documento de teste não promete gate que não existe.** Se a prova é manual, escreva "manual" e o
+   comando — a régua que ninguém roda não é gate, e chamar de gate o que é medição é o jeito mais
+   barato de mentir no relatório.
