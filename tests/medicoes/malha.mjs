@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
- * Régua da malha municipal (fatia 2, passo 1 da #75).
+ * Régua da malha municipal (fatia 2, passos 1 e 5 da #75).
  *
  * O passo 1 é dado, não desenho: a malha do IBGE (UF 32) versionada em
  * `apps/web/resources/malha/` e o contrato `window.__malha`, que a régua de
- * enquadramento vai cobrar quando o mapa existir. Aqui a medição é a única que
- * fecha o passo hoje: a capa abre, o GeoJSON é buscado com 200 e a contagem
- * casa com o banco — 78 polígonos e 9 sem comarca no seed real.
+ * enquadramento cobra quando o mapa existe. O passo 5 acrescenta o desenho que
+ * o estado 1 da #75 exige: 69 discos de densidade (um por comarca com
+ * polígono) e a hachura dos 9 sem comarca. Os dois números saem do mesmo
+ * contrato — disco a disco, polígono a polígono, não de constante copiada.
  *
  * Uso:
  *   node tests/medicoes/malha.mjs http://127.0.0.1:8000
@@ -56,7 +57,23 @@ if (!m) {
     m.semComarca === ESPERADO
         ? ok(`${m.semComarca} municípios sem comarca (esperado ${ESPERADO})`)
         : falha(`${m.semComarca} sem comarca, esperado ${ESPERADO}`);
+
+    // Passo 5: disco = comarca com polígono; hachura = polígono sem comarca.
+    m.discos === 78 - ESPERADO
+        ? ok(`${m.discos} discos de densidade, um por comarca com polígono`)
+        : falha(`${m.discos} discos, esperado ${78 - ESPERADO} (78 − ${ESPERADO})`);
+    m.hachurados === m.semComarca
+        ? ok(`${m.hachurados} polígonos hachurados`)
+        : falha(`${m.hachurados} hachurados, esperado ${m.semComarca} — a hachura tem de cobrir todo município sem comarca`);
 }
+
+const nota = await page.evaluate(() => document.querySelector('[data-legenda-nota]')?.textContent ?? '');
+
+nota && m ? (
+    nota.includes(`${m.poligonos} municípios`) && nota.includes(`${m.semComarca} sem comarca`)
+        ? ok(`nota da legenda: ${nota}`)
+        : falha(`nota da legenda fora do contrato: "${nota}"`)
+) : falha('a nota da legenda não foi preenchida');
 
 const pedido = respostas[0];
 

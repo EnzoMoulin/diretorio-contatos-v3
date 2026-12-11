@@ -104,6 +104,29 @@ it('conta fórum, unidade e contato com a régua do painel', function () {
         ->assertSee('Linhares');
 });
 
+it('entrega disco de densidade e amostra de legenda com a contagem do painel', function () {
+    ['comarca' => $comarca] = comarcas_fixture();
+
+    $this->get('/')
+        ->assertOk()
+        // O disco leva chave, nome, IBGE e a mesma contagem da linha do painel
+        // (4: o contato sob nó arquivado não conta, como na régua da lista).
+        ->assertSee('{"chave":"'.$comarca->chave.'","nome":"Linhares","ibge":"3203205","contatos":4}', false)
+        // A rota que o disco abre vem do servidor, não de string montada no JS.
+        ->assertSee('"rotaComarca":', false)
+        // A amostra da legenda sai do dado desta base: 4 é o máximo (e o mínimo).
+        ->assertSee('data-legenda-disco="4"', false)
+        ->assertSee('sem comarca');
+});
+
+it('não põe disco em comarca sem código IBGE — sem polígono não há onde ancorar', function () {
+    Comarca::factory()->create(['nome' => 'Sem polígono', 'codigo_ibge' => '']);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('"comarcas":[]', false);
+});
+
 it('abre a comarca com os números, os fóruns e o foco do mapa', function () {
     ['comarca' => $comarca] = comarcas_fixture();
 

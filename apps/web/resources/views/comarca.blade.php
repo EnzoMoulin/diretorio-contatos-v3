@@ -5,7 +5,8 @@
 @section('area-classe', 'area-mapa')
 
 @section('conteudo')
-    <x-mapa :comarcas="$codigosIbge"
+    <x-mapa :comarcas="$mapa"
+            :legenda="$legenda"
             :foco="$focoIbge"
             rotulo="Mapa do Espírito Santo com a comarca de {{ $comarca['nome'] }}"
             descricao="{{ $comarca['sede']
@@ -14,10 +15,10 @@
 
     {{-- Painel da comarca (fatia 2, passo 4 da #75): cabeçalho, os três números
          e a lista de fóruns. O cartão do fórum ainda não é link — /local/{chave}
-         é o passo seguinte, e cartão que parece clicável e não abre é pior do
-         que cartão de leitura. O painel rola e a Sede só tem texto lá dentro:
-         sem controle focável, o teclado não alcança a rolagem, e o axe cobra
-         (`scrollable-region-focusable`) — daí o `tabindex="0"` no próprio. --}}
+         é o próximo passo do plano, e cartão que parece clicável e não abre é
+         pior do que cartão de leitura. O painel rola e a Sede só tem texto lá
+         dentro: sem controle focável, o teclado não alcança a rolagem, e o axe
+         cobra (`scrollable-region-focusable`) — daí o `tabindex="0"` no próprio. --}}
     <aside class="painel-mapa painel-comarca" aria-labelledby="painel-titulo" tabindex="0">
         <header class="cabeca-comarca">
             <p class="painel-olho">{{ $comarca['sede'] ? 'estrutura central' : 'comarca' }}</p>

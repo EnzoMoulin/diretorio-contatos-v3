@@ -49,10 +49,10 @@ it('entrega a legenda que o enquadramento mede como obstáculo', function () {
         ->assertOk()
         // `data-mapa="legenda"` é o seletor que tests/medicoes/enquadramento.mjs
         // procura; sem ele a régua falha antes de medir cobertura. O texto
-        // descreve o que o mapa desenha hoje — discos e hachura entram no
-        // passo 5, com os itens deles.
+        // descreve o que o mapa desenha hoje — disco e hachura.
         ->assertSee('data-mapa="legenda"', false)
-        ->assertSee('Malha municipal')
+        ->assertSee('Contatos por comarca')
+        ->assertSee('legenda-hachura', false)
         ->assertSee('data-legenda-nota', false);
 });
 

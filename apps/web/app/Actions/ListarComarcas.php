@@ -61,12 +61,15 @@ final class ListarComarcas
      * @return array{
      *     sede: list<array{chave: string, nome: string, unidades: int, contatos: int}>,
      *     grupos: list<array{rotulo: string, comarcas: list<array{chave: string, nome: string, codigo_ibge: string, foruns: int, unidades: int, contatos: int}>}>,
+     *     mapa: list<array{chave: string, nome: string, ibge: string, contatos: int}>,
+     *     legenda: list<int>,
      *     totais: array{comarcas: int, contatos: int}
      * }
      */
     public function executar(): array
     {
         $comarcas = $this->comarcas();
+        $mapa = $this->mapa($comarcas);
 
         $grupos = [];
 
@@ -88,6 +91,11 @@ final class ListarComarcas
         return [
             'sede' => $this->estruturaCentral(),
             'grupos' => $grupos,
+            'mapa' => $mapa,
+            // As três amostras da legenda saem dos dados, não de constante: a
+            // legenda promete que o disco pequeno é o mínimo desta base. Base
+            // sem contato nenhum não desenha disco — e não ganha amostra.
+            'legenda' => $this->amostrasDaLegenda($mapa),
             'totais' => [
                 'comarcas' => count($comarcas),
                 // A base inteira, não a soma das linhas: é o número que o
@@ -144,6 +152,68 @@ final class ListarComarcas
         }
 
         return $comarcas;
+    }
+
+    /**
+     * O que o mapa desenha: uma linha por comarca com polígono. A contagem é a
+     * mesma da lista — o disco é a magnitude que o painel afirma, e duas
+     * contagens diferentes na mesma tela seriam duas verdades. A Sede e a
+     * comarca sem código IBGE (base sintética de um clone sem o seed do v2)
+     * ficam fora: sem polígono não há onde pôr o disco.
+     *
+     * @param list<array{chave: string, nome: string, codigo_ibge: string, contatos: int}> $comarcas
+     * @return list<array{chave: string, nome: string, ibge: string, contatos: int}>
+     */
+    private function mapa(array $comarcas): array
+    {
+        $mapa = [];
+
+        foreach ($comarcas as $comarca) {
+            if ($comarca['codigo_ibge'] === '') {
+                continue;
+            }
+
+            $mapa[] = [
+                'chave' => $comarca['chave'],
+                'nome' => $comarca['nome'],
+                'ibge' => $comarca['codigo_ibge'],
+                'contatos' => $comarca['contatos'],
+            ];
+        }
+
+        return $mapa;
+    }
+
+    /**
+     * Mínimo, mediana e máximo de contatos — os três tamanhos da legenda.
+     * Valores repetidos não viram três amostras iguais: a legenda mostra o que
+     * existe.
+     *
+     * @param list<array{contatos: int}> $mapa
+     * @return list<int>
+     */
+    private function amostrasDaLegenda(array $mapa): array
+    {
+        if ($mapa === []) {
+            return [];
+        }
+
+        $contagens = array_map('intval', array_column($mapa, 'contatos'));
+        sort($contagens);
+
+        $maximo = $contagens[count($contagens) - 1];
+
+        if ($maximo === 0) {
+            return [];
+        }
+
+        $amostras = array_values(array_unique([
+            $contagens[0],
+            $contagens[intdiv(count($contagens), 2)],
+            $maximo,
+        ]));
+
+        return $amostras;
     }
 
     /**

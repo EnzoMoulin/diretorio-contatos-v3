@@ -5,7 +5,8 @@
 @section('area-classe', 'area-mapa')
 
 @section('conteudo')
-    <x-mapa :comarcas="$codigosIbge"
+    <x-mapa :comarcas="$lista['mapa']"
+            :legenda="$lista['legenda']"
             rotulo="Mapa das comarcas do Espírito Santo"
             descricao="Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. Cada município é um polígono; nove deles não têm comarca. A lista com as comarcas e a estrutura central fica no painel." />
 

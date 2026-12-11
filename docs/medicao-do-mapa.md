@@ -69,7 +69,9 @@ medição. Enquanto não houver decisão, a fatia 2 expõe sempre e a régua med
 3. Inset e legenda como obstáculo; a régua passa a medir cobertura.
    — **feito em 10/12/2026**: ver “Passo 3, entregue” abaixo.
 4. Lista de comarcas na home e `/comarca/{chave}`; a régua passa a medir a comarca.
+   — **feito em 10/12/2026**: ver “Passo 4, entregue” abaixo.
 5. Pontos de densidade e hachura dos 9 sem comarca — o que fecha o estado 1 da #75.
+   — **feito em 10/12/2026**: ver “Passo 5, entregue” abaixo.
 
 Cada passo só termina quando a linha correspondente da régua fica verde. A régua não substitui o
 teste de acessibilidade: os dois rodam antes do PR.
@@ -115,8 +117,8 @@ cabeçalho do painel, e quem cobre a lista e o painel é o `ComarcasTest`.
 
 | O que | Onde / medida |
 | --- | --- |
-| Legenda | `inicio.blade.php` + `app.css`: base direita, oposta ao recorte e no mesmo pé (24 px); **202 × 76 px** em 1440×900; `role="group"` com `aria-labelledby`; a amostra é um polígono desenhado (o quadradinho lia como checkbox de filtro), nas cores que o mapa lê de `--malha-fill` / `--malha-contorno` |
-| Conteúdo contado | título “Malha municipal”, item “município” e nota “78 municípios · 9 sem comarca” preenchida por `preencherLegenda()` a partir de `window.__malha` — sem constante escrita à mão; discos de densidade e hachura entram no passo 5, com os itens deles |
+| Legenda | `components/mapa.blade.php` + `app.css`: base direita, oposta ao recorte e no mesmo pé (24 px); **176 × 127 px** em 1440×900 desde o passo 5 (era 202 × 76 com um item só); `role="group"` com `aria-labelledby`; as amostras são discos dimensionados pela mesma fórmula do mapa (4–17 px de raio), nas cores que o mapa lê de `--mapa-disco` / `--malha-contorno` |
+| Conteúdo contado | título e nota (“78 municípios · 9 sem comarca”) preenchidos por `preencherLegenda()` a partir de `window.__malha` — sem constante escrita à mão; as amostras de disco e o item “sem comarca” entraram no passo 5 |
 | Obstáculo | `desviar()` mede no DOM as caixas de `[data-mapa="inset"]` e `[data-mapa="legenda"]` (elemento `hidden`/`display:none` não conta) e escolhe o deslocamento menor que limpa as duas com **12 px** de folga: horizontal primeiro — a regra do plano —, vertical se não couber, sempre dentro do retângulo livre |
 | Ordem do primeiro quadro | o inset só aparece depois do primeiro `enquadrar()`; se ele apareceu, o recorte é refeito — enquadrar com o inset ainda `hidden` deixava o estado sob ele |
 | Crédito | desceu para debaixo do recorte (`left: 16`, `bottom: 6`): o canto direito é da legenda. No celular, segue acima da folha |
@@ -149,9 +151,9 @@ não município; a regra volta a fechar em 1440×900, 1408×768 e 390×844, que 
 | O que | Onde / medida |
 | --- | --- |
 | Lista da capa | `ListarComarcas` + `inicio.blade.php`: **69 comarcas + a estrutura central**, ordem do catálogo (`ordem_num, ordem_idx, nome`) e **70 links** para `/comarca/{chave}`. Seção é rótulo do bloco contíguo ("Grande Vitória", depois "Interior"), nunca reordenação: comarca da RMGV fora do bloco abre seção própria em vez de desaparecer. Linha de **44 px** de altura mínima, nome em uma linha só (reticências), meta "2 fóruns · 26 unidades" e contatos em numeração tabular |
-| Painel da comarca | `ObterComarca` + `comarca.blade.php`: cabeçalho (olho, nome, código IBGE), bloco de três números com **61,5 px** em 1440×900 e um cartão por fórum com endereço e "15 unidades · 81 contatos". A soma dos cartões fecha com o topo (Vitória: 15 + 11 = 26 unidades, 81 + 85 = 166 contatos). O cartão ainda não é link: `/local/{chave}` é o passo 5 |
+| Painel da comarca | `ObterComarca` + `comarca.blade.php`: cabeçalho (olho, nome, código IBGE), bloco de três números com **61,5 px** em 1440×900 e um cartão por fórum com endereço e "15 unidades · 81 contatos". A soma dos cartões fecha com o topo (Vitória: 15 + 11 = 26 unidades, 81 + 85 = 166 contatos). O cartão ainda não é link: `/local/{chave}` é o próximo passo do plano |
 | Estrutura central | `MUN0000` é **local**, não comarca: a mesma view abre sem polígono ("sem polígono no mapa · contatos da administração central"), troca "fóruns" por "—" e lista as unidades, com a linha "Sem unidade" quando há contato solto no local (Sede: 5 de 286) |
-| Foco do mapa | `<x-mapa :foco>` entrega `#malha-dados` `{comarcas, foco}`; `mapa.js` enquadra o município da comarca aberta — **zoom 12,5** em 1440×900 —, destaca (accent, `fillOpacity` 0,46) e **recua o resto da malha** (0,12 contra 0,3 de preenchimento), porque o contorno de 1,6 px sozinho não separava a comarca do estado |
+| Foco do mapa | `<x-mapa :foco>` entrega `#malha-dados` com o código IBGE a enquadrar; `mapa.js` enquadra o município da comarca aberta — **zoom 12,5** em 1440×900 —, destaca (accent, `fillOpacity` 0,46) e **recua o resto da malha** (0,12 contra 0,3 de preenchimento), porque o contorno de 1,6 px sozinho não separava a comarca do estado |
 | Rota | `GET /comarca/{chave}` serve comarca e estrutura central; chave inexistente, arquivada ou de outro tipo (`FOR0001`) responde **404** — o que não está no banco não vira página vazia |
 | Acessibilidade | `PAGINAS` do harness ganhou a comarca e a sede. A chave da comarca **não é fixa**: o script abre a `/` e mede a rota do primeiro link de comarca da lista — no CI o seed é o sintético e as chaves saem da factory, então `MUN0001` responde 404 e uma chave fixa derrubava o job. O painel da comarca recebe `tabindex="0"` + anel de foco próprio, porque rola sem controle focável dentro |
 | Prova | Pest **76 testes / 694 asserções**; `node tests/medicoes/enquadramento.mjs` verde nos três cenários da home e, com `COMARCA=MUN0001`, **12,5** na comarca; `acessibilidade.mjs` OK nas 8 páginas, sem violação A/AA em claro e escuro |
@@ -166,3 +168,30 @@ Três correções de moldura que o passo 4 obrigou:
 - **`scrollable-region-focusable` no painel da comarca.** A Sede só tem texto dentro de uma região que
   rola: sem controle focável, o teclado não alcança a rolagem. O `aside` recebeu `tabindex="0"` com um
   anel de foco que não depende do padrão do navegador.
+
+## Passo 5, entregue (10/12/2026)
+
+| O que | Onde / medida |
+| --- | --- |
+| Disco de densidade | Um `L.circleMarker` por comarca com polígono — **69 discos** —, raio `4 + 13·√(contatos/máximo)`, de **4 a 17 px** (diâmetro 8–34). Desenhados do menor para o maior: na RMGV os centros ficam a 20–30 px uns dos outros e quem cresce por cima some. Pane `discos` (z 450) acima dos polígonos; a dica traz nome e contagem, a mesma frase do painel; o clique abre `/comarca/{chave}` |
+| Hachura | Padrão `<pattern id="hachura">` de 6×6 a 45°, linha de 1,6 px em `--malha-fill` a 85%, no mesmo `<svg>` dos polígonos: os **9 sem comarca** trocam o preenchimento pela hachura e mantêm o contorno tracejado. Hover acende o contorno e **mantém** a hachura — foco, hover e repouso dizem a mesma coisa |
+| Contagem | `window.__malha` ganhou `discos` e `hachurados`: a régua cobra `discos = 78 − semComarca` e `hachurados = semComarca` (9 no seed real; 78 na base sintética, onde toda comarca está sem código) |
+| Legenda | Três amostras de disco com as contagens do banco (mínimo, mediana e máximo — no seed: **2, 12 e 166**), dimensionadas pela mesma fórmula (`ajustarLegenda`: 11, 15 e 34 px), e o item "sem comarca". A caixa ficou em **176×127**, em coluna: numa linha só ela ia a 355 px, entrava no retângulo do estado e a régua cobrava a folga de 12 px |
+| Payload | `#malha-dados` passou de lista de códigos para `{comarcas: [{chave, nome, ibge, contatos}], foco, rotaComarca}`: o disco carrega a mesma contagem da linha do painel, e a rota vem do servidor, não de string montada no JS. `ListarComarcas` é a fonte única — a página da comarca reusa a mesma consulta, e o disco de Vitória não some justo quando ela está aberta |
+| Prova | `node tests/medicoes/malha.mjs`: 78 polígonos, 9 sem comarca, **69 discos**, **9 hachurados**, nota da legenda; `enquadramento.mjs` verde nos três cenários da home; Pest cobre o payload do disco e a comarca sem código IBGE (que não ganha disco nem amostra) |
+
+O que fica para a fatia 4, onde o plano já põe: no celular o disco cai para **74%**, ganha alvo
+invisível de 22 px e o toque de dois tempos (1º mostra a dica, 2º abre). O passo 5 mede desktop; a
+escala móvel não entra aqui para não medir duas vezes a mesma decisão.
+
+O que custou para chegar aqui:
+
+- **Padrão criado antes do primeiro `setView`.** `criarHachura` procurava o `<svg>` do renderer, que
+  só nasce no primeiro quadro: o `fill="url(#hachura)"` ficava apontando para um padrão que não existia
+  — 9 hachurados no atributo, nenhum na tela. O padrão passou a ser criado depois de `enquadrar()`, e
+  `contarHachurados` só conta se o `<pattern>` está no DOM (sem ele, o número seria mentira).
+- **A legenda cresceu e virou obstáculo.** Com três amostras e o item da hachura numa linha só, a caixa
+  ia a 355 px e entrava no retângulo do estado; a régua cobrava a folga de 12 px. Em coluna com
+  `max-width: 176px`, ela fica à direita do desenho.
+- **Amostra da hachura em 12 px lia como “proibido”.** Duas linhas num quadrado pequeno viram um
+  risco diagonal; a amostra foi a 14 px com a mesma espessura do padrão (1,6 px), e aí lê como textura.
