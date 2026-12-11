@@ -785,4 +785,9 @@ Hierarquia de conteúdo: na tela de **contato** o título é a **unidade** (com 
 subtítulo do resultado é `unidade de origem · comarca` — repetir "Cartório" em 84 linhas não
 distingue nada, e o contexto é o que a pessoa usa para escolher.
 
+**Implementado em 11/12/2026 (fatia 3, passo 2):** `/contato/{chave}` está na `main` com essa
+hierarquia — a unidade é o título e o link do "voltar" segue o **dono** do contato (unidade com a
+âncora do setor, fórum ou estrutura central), nunca o histórico do navegador. As medidas estão em
+`docs/medicao-do-mapa.md`, seção "Fatia 3, passo 2".
+
 Capturas: `IDEIAS PARA O V3/wireframe-hermes-inicio.png` (versão anterior) e as atuais em `/tmp/v3n-*.png`.

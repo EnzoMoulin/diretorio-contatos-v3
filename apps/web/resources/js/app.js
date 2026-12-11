@@ -1,5 +1,6 @@
 import Alpine from 'alpinejs';
 import { ligarCopiar } from './copiar';
+import { ligarCompartilhar } from './compartilhar';
 
 // Tipografia do produto: Space Grotesk (texto e títulos) e JetBrains Mono
 // (números, ramais e rótulos). Auto-hospedadas via Fontsource — sem CDN, OFL 1.1.
@@ -13,5 +14,8 @@ window.Alpine = Alpine;
 
 // Cópia delegada: vale para a listagem por canal e para a página do local.
 ligarCopiar();
+
+// Compartilhar da ficha do contato: `navigator.share` ou cópia do link.
+ligarCompartilhar();
 
 Alpine.start();

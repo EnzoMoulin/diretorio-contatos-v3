@@ -206,10 +206,7 @@ final class ObterLocal
         return Contato::query()
             ->where('local_id', $localId)
             ->whereNull('no_id')
-            ->orderByRaw("CASE WHEN descricao = 'Geral' THEN 0 ELSE 1 END")
-            ->orderByRaw('ordem_num NULLS LAST')
-            ->orderBy('ordem_idx')
-            ->orderBy('chave')
+            ->naOrdemDoCatalogo()
             ->get(['chave', 'tipo', 'valor', 'descricao'])
             ->map(fn (Contato $contato): array => [
                 'chave' => $contato->chave,
@@ -230,10 +227,7 @@ final class ObterLocal
     {
         return Contato::query()
             ->where('no_id', $noId)
-            ->orderByRaw("CASE WHEN descricao = 'Geral' THEN 0 ELSE 1 END")
-            ->orderByRaw('ordem_num NULLS LAST')
-            ->orderBy('ordem_idx')
-            ->orderBy('chave')
+            ->naOrdemDoCatalogo()
             ->get(['chave', 'tipo', 'valor', 'descricao'])
             ->map(fn (Contato $contato): array => [
                 'chave' => $contato->chave,

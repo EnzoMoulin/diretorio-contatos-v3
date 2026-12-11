@@ -72,6 +72,8 @@ foi provada antes de entrar no ruleset.
   mais acontece.
 - A regra de alternativa textual do mapa vale desde a fatia 2: capa, comarca e página do
   local têm mapa e precisam de `role="img"` + nome acessível ou de texto equivalente.
-- O gate mede as telas públicas — capa, comarca, Sede e página do local, as três listagens
-  por canal, a folha A4 e o índice de ramais. Tela nova entra em `PAGINAS`, no topo do
-  `acessibilidade.mjs`, e no mesmo commit que a cria.
+- O gate mede as telas públicas — capa, comarca, Sede, página do local e ficha do contato,
+  as três listagens por canal, a folha A4 e o índice de ramais. Tela nova entra em `PAGINAS`,
+  no topo do `acessibilidade.mjs`, e no mesmo commit que a cria. A ficha do contato não tem
+  chave fixa: o endereço sai do primeiro `a.linha-contato-alvo` da página da Sede, como a
+  comarca e o local saem dos links da capa e da comarca.
