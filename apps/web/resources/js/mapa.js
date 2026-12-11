@@ -14,6 +14,11 @@ import urlMalha from '../malha/uf32-municipios.geojson?url';
  * Contrato de medição: tests/medicoes/enquadramento.mjs lê window.__malha
  * ({ poligonos, semComarca, caixa }) e window.__mapa (getZoom, getBounds,
  * _animandoNoPrimeiroQuadro). Não renomeie sem atualizar a régua.
+ *
+ * `#malha-dados` traz `{ comarcas, foco }`: os códigos IBGE com comarca (o JS
+ * conta os "sem comarca" cruzando com a malha) e, na página da comarca, o
+ * código do município a enquadrar e destacar. `foco` nulo — capa e estrutura
+ * central — enquadra o estado inteiro.
  */
 
 const ZOOM_INSET = 9.5;
@@ -44,6 +49,28 @@ const ESTILO_ATIVO = {
     fillColor: cor('--malha-fill', '#5e7794'),
     fillOpacity: 0.32,
 };
+
+/**
+ * Comarca aberta (passo 4): o município do painel fica destacado o tempo todo,
+ * e o hover dele não apaga o destaque — só reforça.
+ */
+const ESTILO_FOCO = {
+    color: cor('--accent', '#2dd4bf'),
+    weight: 1.6,
+    fillColor: cor('--malha-fill', '#5e7794'),
+    // 0.46 contra 0.3 da malha: o preenchimento sozinho já separa a comarca.
+    // Mais que isso e o estado vira duas cores em vez de um destaque.
+    fillOpacity: 0.46,
+};
+
+const ESTILO_FOCO_ATIVO = { ...ESTILO_FOCO, weight: 2.2, fillOpacity: 0.56 };
+
+/**
+ * Com uma comarca aberta, o resto do estado recua: mesma malha, mais apagada.
+ * Sem isso o destaque fica só no contorno de 1,6 px, e o preenchimento de
+ * 0,46 sozinho não separa a comarca do resto.
+ */
+const ESTILO_MALHA_RECUADA = { ...ESTILO_MALHA, weight: 0.7, fillOpacity: 0.12 };
 
 const elMapa = document.getElementById('mapa');
 const elInset = document.getElementById('inset');
@@ -311,7 +338,7 @@ async function iniciar() {
         throw new Error('mapa: faltou #mapa ou #malha-dados na página');
     }
 
-    const { comarcas } = JSON.parse(elDados.textContent);
+    const { comarcas, foco } = JSON.parse(elDados.textContent);
     if (!Array.isArray(comarcas)) {
         throw new Error('mapa: #malha-dados sem a lista de códigos IBGE das comarcas');
     }
@@ -341,20 +368,47 @@ async function iniciar() {
         scrollWheelZoom: false,
     });
 
-    const camada = L.geoJSON(desenho, { style: ESTILO_MALHA }).addTo(mapa);
-    camada.eachLayer(aoPassarMouse);
+    const base = foco ? ESTILO_MALHA_RECUADA : ESTILO_MALHA;
+    const camada = L.geoJSON(desenho, { style: base }).addTo(mapa);
+
+    // Uma camada por município: o foco (comarca aberta) chega como código IBGE
+    // no render; sem foco — capa e estrutura central —, o alvo é o estado.
+    const porCodigo = new Map();
+    let camadaFoco = null;
+
+    const pintar = (parte, ativo) => {
+        if (parte === camadaFoco) {
+            parte.setStyle(ativo ? ESTILO_FOCO_ATIVO : ESTILO_FOCO);
+            return;
+        }
+        parte.setStyle(ativo ? ESTILO_ATIVO : base);
+    };
+
+    camada.eachLayer((parte) => {
+        const codigo = parte.feature ? String(parte.feature.properties.codarea) : '';
+        if (codigo) {
+            porCodigo.set(codigo, parte);
+        }
+        parte.on('mouseover', () => pintar(parte, true));
+        parte.on('mouseout', () => pintar(parte, false));
+    });
+
+    camadaFoco = foco ? porCodigo.get(String(foco)) ?? null : null;
+    camadaFoco?.setStyle(ESTILO_FOCO);
+
+    const alvo = camadaFoco ?? camada;
 
     // Enquadra, decide o inset e enquadra de novo se ele apareceu: a primeira
     // passada não pode ver um obstáculo que ainda está `hidden`.
-    enquadrar(camada, mapa);
+    enquadrar(alvo, mapa);
 
     const estado = { mini: null, mexido: false };
     const visivelAntes = elInset ? !elInset.hidden : false;
     atualizarInset(mapa, desenho, estado);
     if ((elInset ? !elInset.hidden : false) !== visivelAntes) {
-        enquadrar(camada, mapa);
+        enquadrar(alvo, mapa);
     }
-    publicarCaixa(mapa, camada);
+    publicarCaixa(mapa, alvo);
     preencherLegenda(window.__malha.poligonos, window.__malha.semComarca);
 
     // A largura da legenda depende do webfont: enquadrar antes dele mede uma
@@ -362,14 +416,14 @@ async function iniciar() {
     // desde que a pessoa ainda não tenha mexido no mapa.
     document.fonts?.ready.then(() => {
         if (!estado.mexido) {
-            enquadrar(camada, mapa);
-            publicarCaixa(mapa, camada);
+            enquadrar(alvo, mapa);
+            publicarCaixa(mapa, alvo);
         }
     });
 
     mapa.on('zoomend moveend', () => {
         atualizarInset(mapa, desenho, estado);
-        publicarCaixa(mapa, camada);
+        publicarCaixa(mapa, alvo);
     });
 
     // Uma vez que a pessoa mexe no mapa, o resize não rouba mais o recorte.
@@ -384,10 +438,10 @@ async function iniciar() {
         clearTimeout(espera);
         espera = setTimeout(() => {
             if (!estado.mexido) {
-                enquadrar(camada, mapa);
+                enquadrar(alvo, mapa);
             }
             atualizarInset(mapa, desenho, estado);
-            publicarCaixa(mapa, camada);
+            publicarCaixa(mapa, alvo);
         }, 160);
     });
 

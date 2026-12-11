@@ -488,6 +488,10 @@ body.app {
     border-radius: 12px;
     background: var(--rule);
     overflow: hidden;
+    /* Como item flex do painel, `overflow: hidden` zera o mínimo automático e
+       o bloco encolhe até 2 px quando a lista passa da altura — foi assim que
+       a Sede perdeu os três números. `flex: none` mantém a altura do conteúdo. */
+    flex: none;
 }
 
 .numeros-mapa > div {
@@ -737,6 +741,214 @@ body.app {
     .mapa-credito {
         left: 12px;
         bottom: calc(56dvh + 10px);
+    }
+}
+
+/* ── Lista de comarcas e painel da comarca — fatia 2, passo 4 da #75 ───────
+   A linha da lista é o alvo de toque da tela: 44 px de altura mínima, o nome
+   numa linha só (reticências) e os números em coluna tabular à direita. A
+   seção ("Grande Vitória", "Interior") é rótulo, não agrupamento interativo. */
+.painel-comarcas,
+.painel-comarca {
+    gap: 14px;
+}
+
+.cabeca-lista h1,
+.cabeca-comarca h1 {
+    margin: 6px 0 8px;
+    font-size: 21px;
+}
+
+.painel-resumo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+}
+
+.lista-comarcas,
+.lista-unidades {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 0 -8px;
+    padding: 0;
+    list-style: none;
+}
+
+.secao-lista {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 12px 8px 4px;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.secao-conta {
+    letter-spacing: 0.06em;
+    color: color-mix(in srgb, var(--text-muted) 65%, transparent);
+}
+
+.linha-comarca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 8px;
+    border-radius: 9px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+a.linha-comarca:hover {
+    background: color-mix(in srgb, var(--surface) 85%, transparent);
+}
+
+.linha-texto {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.linha-nome {
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.linha-meta {
+    overflow: hidden;
+    font-family: var(--fonte-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.linha-contagem {
+    flex: none;
+    font-family: var(--fonte-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+}
+
+.linha-seta {
+    display: inline-flex;
+    flex: none;
+    color: color-mix(in srgb, var(--text-muted) 45%, transparent);
+}
+
+.linha-seta svg {
+    width: 13px;
+    height: 13px;
+}
+
+.comarca-chave {
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.bloco-comarca {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.secao-titulo {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 9.5px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.lista-foruns {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cartao-forum {
+    padding: 10px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--bg);
+}
+
+.cartao-forum-nome {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--text);
+}
+
+.cartao-forum-end {
+    margin: 3px 0 0;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+.cartao-forum-meta {
+    margin: 6px 0 0;
+    font-family: var(--fonte-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* O painel da comarca recebe tabindex="0" porque rola e não tem link dentro:
+   o anel de foco avisa onde o teclado entrou. */
+.painel-mapa:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+/* No desktop o bloco de números é grade 2×2; com três números ele vira 3×1. */
+@media (min-width: 768px) {
+    .numeros-mapa.numeros-tres {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .numeros-mapa.numeros-tres > div {
+        padding: 10px 11px;
+    }
+
+    .numeros-mapa.numeros-tres dd {
+        font-size: 20px;
+    }
+
+    .numeros-mapa.numeros-tres dt {
+        font-size: 9px;
+        letter-spacing: 0.04em;
     }
 }
 

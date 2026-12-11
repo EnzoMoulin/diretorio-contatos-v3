@@ -35,6 +35,11 @@ const PAGINAS = [
   { rota: '/telefones/impressao', nome: 'folha-telefones' },
   { rota: '/whatsapp', nome: 'whatsapp' },
   { rota: '/emails', nome: 'emails' },
+  // Fatia 2, passo 4: a capa agora é mapa + lista de comarcas, e cada linha
+  // abre a comarca. A estrutura central (MUN0000) é local, não comarca, mas
+  // usa a mesma view — por isso as duas entram na medição.
+  { rota: '/comarca/MUN0001', nome: 'comarca' },
+  { rota: '/comarca/MUN0000', nome: 'sede' },
 ];
 
 const falhas = [];

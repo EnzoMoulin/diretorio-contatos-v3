@@ -1,11 +1,16 @@
 <?php
 
+use App\Http\Controllers\ComarcaController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\ListagemContatosController;
 use App\Http\Controllers\RamaisController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', InicioController::class)->name('inicio');
+
+// Comarca e estrutura central no mesmo painel: a chave decide qual é, e o que
+// não existe no banco responde 404 (sem rota separada para a sede).
+Route::get('/comarca/{chave}', ComarcaController::class)->name('comarca');
 
 Route::get('/ramais', RamaisController::class)->name('ramais');
 
