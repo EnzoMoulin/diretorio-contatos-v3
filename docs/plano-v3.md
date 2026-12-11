@@ -790,4 +790,13 @@ hierarquia — a unidade é o título e o link do "voltar" segue o **dono** do c
 âncora do setor, fórum ou estrutura central), nunca o histórico do navegador. As medidas estão em
 `docs/medicao-do-mapa.md`, seção "Fatia 3, passo 2".
 
+**Implementado em 11/12/2026 (fatia 3, passo 3):** `/busca` está na `main` com essa hierarquia — o
+`contexto` é a origem (unidade pai no setor, unidade do contato, sempre com a comarca) e o número vira
+título só na linha de contato e de telefone útil. O painel tem campo com rótulo visível e botão,
+`Ctrl/⌘ K` como atalho, grupos na ordem fixa com contagem rotulada, `total` como número de destaque,
+corte de 20 anunciado e a expansão ("Também buscando: …") visível. Cada linha abre a tela que já
+existe — e o telefone útil disca quando o valor não está mascarado. Sem medida nova de mapa: a
+geometria é a mesma das fatias anteriores; a página entra no harness de acessibilidade
+(`/busca` e `/busca?q=atendimento`).
+
 Capturas: `IDEIAS PARA O V3/wireframe-hermes-inicio.png` (versão anterior) e as atuais em `/tmp/v3n-*.png`.

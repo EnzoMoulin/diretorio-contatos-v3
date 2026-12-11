@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BuscaController;
 use App\Http\Controllers\ComarcaController;
 use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\InicioController;
@@ -9,6 +10,11 @@ use App\Http\Controllers\RamaisController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', InicioController::class)->name('inicio');
+
+// Busca global (item 5, passo 4 da #75): o resultado agrupa por tipo e cada
+// linha abre a tela que já existe — comarca, local ou ficha. Não existe página
+// de resultado separada da busca.
+Route::get('/busca', BuscaController::class)->name('busca');
 
 // Comarca e estrutura central no mesmo painel: a chave decide qual é, e o que
 // não existe no banco responde 404 (sem rota separada para a sede).

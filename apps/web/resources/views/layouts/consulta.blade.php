@@ -44,17 +44,18 @@
             <small>Diretório de contatos</small>
         </a>
 
-        {{-- A busca global (`/busca`, #64) entra na fatia 3. Até lá o campo leva
-             ao índice de ramais, que é a única busca que existe: número → pessoa. --}}
-        <form class="busca-topo" method="get" action="{{ route('ramais') }}" role="search">
+        {{-- A busca global (`/busca`, #64) é a mesma em todas as telas: nome,
+             número e o léxico de sinônimos. O campo do topo leva para ela e
+             guarda o termo quando a página aberta é a da busca. --}}
+        <form class="busca-topo" method="get" action="{{ route('busca') }}" role="search">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                  stroke-linecap="round" aria-hidden="true">
                 <circle cx="10.5" cy="10.5" r="6.5" />
                 <path d="m15.4 15.4 4.1 4.1" />
             </svg>
-            <label class="sr-only" for="busca-topo">Número do ramal</label>
-            <input id="busca-topo" name="q" type="search" inputmode="numeric" autocomplete="off"
-                   placeholder="Número do ramal" value="{{ request()->routeIs('ramais') ? request('q') : '' }}">
+            <label class="sr-only" for="busca-topo">Buscar no diretório</label>
+            <input id="busca-topo" name="q" type="search" autocomplete="off" data-busca-campo
+                   placeholder="Buscar no diretório" value="{{ request()->routeIs('busca') ? request('q') : '' }}">
         </form>
 
         <span class="selo-demo">Demonstração</span>

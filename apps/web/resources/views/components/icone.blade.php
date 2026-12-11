@@ -23,6 +23,23 @@
             <path d="M9.5 3.5 7.5 20.5M16.5 3.5l-2 17M3.8 8.8h16.4M3 15.2h16.4" />
             @break
 
+        @case('busca')
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="m15.4 15.4 4.1 4.1" />
+            @break
+
+        @case('local')
+            <path d="M4 20.5V8l8-4 8 4v12.5" />
+            <path d="M2.5 20.5h19" />
+            <path d="M9.5 20.5v-6h5v6" />
+            @break
+
+        @case('setor')
+            <path d="m12 3.2 8 4.4-8 4.4-8-4.4 8-4.4Z" />
+            <path d="m4 12 8 4.4 8-4.4" />
+            <path d="m4 16.4 8 4.4 8-4.4" />
+            @break
+
         @case('favoritos')
             <path d="m12 3.9 2.5 5.2 5.6.8-4 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-4 5.6-.8L12 3.9Z" />
             @break
