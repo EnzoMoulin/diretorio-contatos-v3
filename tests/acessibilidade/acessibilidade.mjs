@@ -37,10 +37,19 @@ const PAGINAS = [
   { rota: '/emails', nome: 'emails' },
   // Fatia 2, passo 4: a capa agora é mapa + lista de comarcas, e cada linha
   // abre a comarca. A estrutura central (MUN0000) é local, não comarca, mas
-  // usa a mesma view — por isso as duas entram na medição.
-  { rota: '/comarca/MUN0001', nome: 'comarca' },
+  // usa a mesma view. A comarca comum não entra aqui com chave fixa: no CI o
+  // seed é o sintético e as chaves saem da factory (MUN0001 não existe lá). A
+  // rota medida é a primeira que a capa linka — descoberta em `main()`.
   { rota: '/comarca/MUN0000', nome: 'sede' },
 ];
+
+/** Página cujo primeiro link de comarca define a rota `comarca` da medição. */
+const DESCOBERTA = {
+  rota: '/',
+  // A linha da Sede usa a mesma classe e a mesma view, mas a chave MUN0000 é
+  // local, não comarca: a descoberta quer a primeira comarca de verdade.
+  seletor: '.lista-comarcas a.linha-comarca:not([data-comarca="MUN0000"])',
+};
 
 const falhas = [];
 const relatorio = { base: BASE, gerado_em: new Date().toISOString(), paginas: [] };
@@ -273,7 +282,32 @@ async function main() {
     const contexto = await navegador.newContext({ viewport: { width: 1360, height: 900 } });
     const pagina = await contexto.newPage();
 
-    for (const alvo of PAGINAS) {
+    const alvos = [...PAGINAS];
+
+    // A comarca medida é a primeira que a capa linka, não uma chave fixa: no CI
+    // o seed é o sintético e as chaves de comarca saem da factory — MUN0001
+    // responde 404 lá. Descobrir a rota mede o que o usuário alcança.
+    console.log('\ndescoberta · primeira comarca da capa');
+    const capa = await pagina.goto(BASE + DESCOBERTA.rota, { waitUntil: 'networkidle', timeout: 30000 });
+
+    if (!capa || !capa.ok()) {
+      falha(`${DESCOBERTA.rota} respondeu ${capa ? capa.status() : 'sem resposta'} na descoberta da comarca`);
+    } else {
+      const rota = await pagina.evaluate((seletor) => {
+        const el = document.querySelector(seletor);
+        // `route()` no Blade emite URL absoluta; o alvo da medição é o caminho.
+        return el ? new URL(el.getAttribute('href'), location.href).pathname : null;
+      }, DESCOBERTA.seletor);
+
+      if (rota) {
+        ok(`rota medida: ${rota}`);
+        alvos.splice(alvos.length - 1, 0, { rota, nome: 'comarca' });
+      } else {
+        falha('a capa não linka nenhuma comarca — a lista está vazia');
+      }
+    }
+
+    for (const alvo of alvos) {
       const resposta = await pagina.goto(BASE + alvo.rota, { waitUntil: 'networkidle', timeout: 30000 });
       if (!resposta || !resposta.ok()) {
         falha(`${alvo.rota} respondeu ${resposta ? resposta.status() : 'sem resposta'}`);
@@ -284,7 +318,7 @@ async function main() {
 
     // Uma página com erro de servidor pode renderizar 200 com stack trace: o
     // teste de fumaça anterior não distingue. Aqui o conteúdo é conferido.
-    if (relatorio.paginas.length !== PAGINAS.length) {
+    if (relatorio.paginas.length !== alvos.length) {
       falha('nem todas as páginas puderam ser medidas');
     }
   } catch (e) {

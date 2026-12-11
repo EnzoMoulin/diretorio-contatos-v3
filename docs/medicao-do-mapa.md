@@ -153,7 +153,7 @@ não município; a regra volta a fechar em 1440×900, 1408×768 e 390×844, que 
 | Estrutura central | `MUN0000` é **local**, não comarca: a mesma view abre sem polígono ("sem polígono no mapa · contatos da administração central"), troca "fóruns" por "—" e lista as unidades, com a linha "Sem unidade" quando há contato solto no local (Sede: 5 de 286) |
 | Foco do mapa | `<x-mapa :foco>` entrega `#malha-dados` `{comarcas, foco}`; `mapa.js` enquadra o município da comarca aberta — **zoom 12,5** em 1440×900 —, destaca (accent, `fillOpacity` 0,46) e **recua o resto da malha** (0,12 contra 0,3 de preenchimento), porque o contorno de 1,6 px sozinho não separava a comarca do estado |
 | Rota | `GET /comarca/{chave}` serve comarca e estrutura central; chave inexistente, arquivada ou de outro tipo (`FOR0001`) responde **404** — o que não está no banco não vira página vazia |
-| Acessibilidade | `PAGINAS` do harness ganhou `/comarca/MUN0001` e `/comarca/MUN0000`; o painel da comarca recebe `tabindex="0"` + anel de foco próprio, porque rola sem controle focável dentro |
+| Acessibilidade | `PAGINAS` do harness ganhou a comarca e a sede. A chave da comarca **não é fixa**: o script abre a `/` e mede a rota do primeiro link de comarca da lista — no CI o seed é o sintético e as chaves saem da factory, então `MUN0001` responde 404 e uma chave fixa derrubava o job. O painel da comarca recebe `tabindex="0"` + anel de foco próprio, porque rola sem controle focável dentro |
 | Prova | Pest **76 testes / 694 asserções**; `node tests/medicoes/enquadramento.mjs` verde nos três cenários da home e, com `COMARCA=MUN0001`, **12,5** na comarca; `acessibilidade.mjs` OK nas 8 páginas, sem violação A/AA em claro e escuro |
 
 Três correções de moldura que o passo 4 obrigou:
