@@ -17,10 +17,11 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
 
 ## Estado
 
-- **Na `main`:** busca na API com léxico de sinônimos (`GET /api/v1/busca`); listagens por canal em
-  `/telefones` (1.019), `/emails` (297) e `/whatsapp` (47), com filtro por comarca, local, unidade ou
-  setor e folha A4 do recorte; índice reverso de ramais em `/ramais` (444 ramais); autorização por
-  escopo (`DiretorioPolicy`) com testes.
+- **Na `main`:** busca na API com léxico de sinônimos (`GET /api/v1/busca`) e a busca global em
+  `/busca` com resultados agrupados por tipo; listagens por canal em `/telefones` (1.019), `/emails`
+  (297) e `/whatsapp` (47), com filtro por comarca, local, unidade ou setor e folha A4 do recorte;
+  índice reverso de ramais em `/ramais` (444 ramais); autorização por escopo (`DiretorioPolicy`) com
+  testes.
 - **Em andamento — item 5 (#75), consulta pública:** a moldura da Direção A está no ar (topbar de 56 px,
   rail de 64 px, tema escuro dos tokens do §5.2, tipografia auto-hospedada) e as quatro telas já vivem
   dentro dela; o conteúdo segue com a paleta provisória até a repintura das próximas fatias. A **fatia 2**
@@ -36,9 +37,13 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   da navegação: a unidade é o título, `tipo · setor` é o rótulo e o valor vem em destaque, com copiar,
   `tel:` no celular, `wa.me` só com número completo, compartilhar e endereço no Maps. O "voltar" segue o
   **dono** do contato — unidade com a âncora do setor, fórum ou estrutura central —, nunca o histórico do
-  navegador. O próximo passo é a busca com resultados agrupados por tipo (#64).
-- **Em aberto** ([issues](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues)): o mapa geocodificado por CEP (#5), o
-  plano de testes com rastreabilidade (#10) e a tela de busca com resultados agrupados por tipo (#64).
+  navegador. A **busca global** entrou em `/busca` (#64): campo no topo e no painel (Ctrl/⌘ K foca, mas
+  não é o único caminho), resultados agrupados por tipo com a **origem** no subtítulo, `total` como
+  número de destaque e corte em 20 anunciado; cada linha abre a tela que já existe e o telefone útil
+  disca quando o valor não está mascarado. O próximo passo é favoritos em `localStorage` e a ficha A4
+  por unidade.
+- **Em aberto** ([issues](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues)): o mapa geocodificado por CEP (#5) e o
+  plano de testes com rastreabilidade (#10).
 - **Adiado:** o painel Filament. **Fora de escopo:** o marco v4 (FastAPI), aposentado pelo ADR-010; a especificação fica congelada e só reabre com requisito medido.
 - **Deploy:** blueprint do Render pronto (`render.yaml`, Postgres no Neon); vem depois do item 5 e antes do admin, para a primeira URL pública já nascer com a Direção A.
 
@@ -48,7 +53,7 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
 | :--- | :--- |
 | Autorização por escopo e gestão de acesso | `apps/web/app/Escopo/`, `apps/web/app/Policies/DiretorioPolicy.php`, `apps/web/app/Actions/ConcederAcesso.php`, `apps/web/tests/Feature/EscopoTest.php` |
 | Leitura com filtros, paginação e contagem por canal | `apps/web/app/Actions/ListarContatos.php`, `apps/web/tests/Feature/ListagemContatosTest.php` |
-| Busca com sinônimos | `apps/web/app/Actions/Buscar.php`, `apps/web/tests/Feature/BuscaTest.php` |
+| Busca com sinônimos e a tela de resultados | `apps/web/app/Actions/Buscar.php`, `apps/web/resources/views/busca.blade.php`, `apps/web/tests/Feature/BuscaTest.php`, `apps/web/tests/Feature/BuscaTelaTest.php` |
 | Malha do mapa e a contagem de "sem comarca" | `apps/web/resources/malha/`, `apps/web/resources/js/mapa.js`, `apps/web/tests/Feature/MalhaTest.php` |
 | Modelo de dados e invariantes | `db/schema.sql`, `db/README.md` |
 | CI | `.github/workflows/laravel.yml` (Pint, Larastan, Pest e acessibilidade) e `testes.yml` (privacidade, DDL em Postgres 16 e contrato v2 × v3 sob demanda) |
@@ -236,15 +241,43 @@ página. O `@media print` da tela continua imprimindo só a página; a peça com
 
 `GET /api/v1/busca?q=<termo>&limite=<1..20>` responde `termo`, `expansao`, `total` e `resultados` —
 cada resultado com `tipo` (`comarca`, `local`, `no`, `contato`, `util`), `chave`, `rotulo`,
-`contexto` e `pontuacao`. A varredura é trigrama (`pg_trgm`) sobre o texto normalizado
-(`norm_texto`: sem acento, sem caixa) de 2.816 trechos, ordenada por semelhança; `total` é o tamanho
-antes do corte e `limite` para em 20, sem devolver erro para quem pede mais.
+`contexto`, `pontuacao` e os aditivos `valor` e `canal` (nulos em comarca, local e nó; o número e o
+tipo do canal em contato e telefone útil — o v2 não os tem, então ninguém depende deles). A varredura
+é trigrama (`pg_trgm`) sobre o texto normalizado (`norm_texto`: sem acento, sem caixa) de 2.816
+trechos, ordenada por semelhança; `total` é o tamanho antes do corte e `limite` para em 20, sem
+devolver erro para quem pede mais.
+
+O `contexto` é a **origem**, não o nome repetido: no nó é a unidade pai (quando existe) e no contato
+é a unidade onde ele mora, sempre com a comarca. Sem isso a busca por "cartório" devolvia dezenas de
+linhas "Cartório" sem dizer qual vara — o subtítulo agora é `1ª Vara da Infância e da Juventude ·
+Cariacica`.
 
 Trigramas resolvem erro de digitação, não vocabulário: `reconhecimento de firma` e `cartorio` não
 têm trigrama em comum e são a mesma pergunta. Por isso existe um léxico curado à mão
 (`apps/web/database/seeders/SinonimoSeeder.php`, 39 termos) que **substitui** o termo digitado por
 frases canônicas. O critério de aceite é literal e está em teste: a consulta com sinônimo devolve
 **exatamente** o conjunto da consulta canônica — mesma ordem, mesmo `total`, não uma lista parecida.
+
+### Na tela (`/busca`)
+
+A tela é o painel sobre o mapa, como a comarca e o local: o mapa orienta e cada polígono abre a
+comarca dele. O campo tem rótulo visível, botão e `maxlength` de 80; `Ctrl/⌘ K` foca o campo da
+página (ou o do topo, nas outras telas) — atalho, nunca o único caminho.
+
+- **Grupos na ordem fixa** com contagem rotulada: comarcas, locais, unidades e setores, contatos,
+  telefones úteis. Grupo vazio não aparece.
+- **Número de destaque é `total`**, não o recorte: a consulta pede o teto de 20 e a tela avisa
+  "Mostrando os 20 primeiros — refine a busca para ver o resto" quando há mais.
+- **Expansão visível**: quando o léxico substitui o termo, a tela diz "Também buscando: …" (e no
+  vazio, diz que expandiu e não achou).
+- **Destino é o que já existe**: comarca → `/comarca/{chave}`, local e nó → `/local/{chave}` (setor
+  cai na unidade com a âncora), contato → `/contato/{chave}`. Telefone útil não tem página: a linha
+  inteira disca (`tel:`), abre `mailto:` ou `wa.me` — só quando o valor não está mascarado.
+- **Estados**: repouso com sugestões ("cartório", "reconhecimento de firma", "vara cível",
+  "protocolo", "herança"), vazio com o termo e a dica, e falha de consulta com aviso no painel — a
+  página e o mapa continuam de pé.
+- **Acessibilidade**: `/busca` e `/busca?q=atendimento` entram no harness de WCAG 2.1 AA; o mapa
+  mantém `role="img"` com o texto alternativo e a linha de resultado tem 44 px de alvo.
 
 ### O que muda na prática
 
@@ -276,8 +309,10 @@ expansão vazia antes de o `CHECK` do banco derrubar o `migrate --seed`.
   conta do trigrama. Termo novo é decisão de revisão, não aprendizado automático.
 - `pontuacao` ordena, não filtra: o conjunto é o da consulta canônica, e a nota serve para o
   desempate na tela.
-- A tabela fala de linhas do banco, não de telas; agrupar contatos por nó na interface é trabalho da
-  interface de busca (#64).
+- A tabela fala de linhas do banco, não de telas. A tela agrupa por **tipo** e corta em 20; agrupar
+  contatos por unidade dentro do resultado é leitura da página do local, não da busca.
+- A busca da tela não compõe com filtros de comarca, local ou ano: o recorte é o do termo. Paginação
+  do resultado também não entrou — nenhum caso de uso pediu mais de 20 de uma vez.
 
 ## Fluxo de contribuição
 

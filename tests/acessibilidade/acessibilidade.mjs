@@ -45,6 +45,11 @@ const PAGINAS = [
   // entra com chave fixa — no CI o seed é o sintético e as chaves saem da
   // factory. A rota medida é a primeira que a comarca descoberta linka.
   { rota: '/local/MUN0000', nome: 'local-sede' },
+  // Item 5, passo 4: a busca global. A primeira é o estado de repouso; a
+  // segunda tem resultado no seed sintético do CI (a descrição "Atendimento"
+  // dos contatos), então os grupos e a linha de resultado também são medidos.
+  { rota: '/busca', nome: 'busca' },
+  { rota: '/busca?q=atendimento', nome: 'busca-resultados' },
 ];
 
 /** Página cujo primeiro fórum define a rota `local` da medição. */

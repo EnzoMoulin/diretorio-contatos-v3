@@ -1,4 +1,5 @@
 import Alpine from 'alpinejs';
+import { ligarAtalhoBusca } from './atalho';
 import { ligarCopiar } from './copiar';
 import { ligarCompartilhar } from './compartilhar';
 
@@ -17,5 +18,8 @@ ligarCopiar();
 
 // Compartilhar da ficha do contato: `navigator.share` ou cópia do link.
 ligarCompartilhar();
+
+// Ctrl/⌘ K foca a busca. Atalho conveniente, nunca o único caminho.
+ligarAtalhoBusca();
 
 Alpine.start();

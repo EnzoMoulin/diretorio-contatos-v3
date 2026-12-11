@@ -1590,6 +1590,232 @@ a.cartao-forum:hover {
     height: 13px;
 }
 
+/* ── Busca — item 5, passo 4 da #75 ───────────────────────────────────────
+   O painel é o da comarca/local: mesma largura, mesma rolagem. A busca só
+   acrescenta o campo (44 px, rótulo visível), os grupos com contagem rotulada e
+   a linha de resultado, que aproveita a anatomia de `.linha-comarca`: 44 px de
+   alvo, nome em uma linha, origem em mono embaixo. */
+.cabeca-busca h1 {
+    overflow-wrap: anywhere;
+}
+
+.busca-form {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.busca-form label {
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.busca-campo {
+    position: relative;
+    display: flex;
+    gap: 6px;
+}
+
+.busca-campo svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    translate: 0 -50%;
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.busca-campo input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px 0 34px;
+    border: 1px solid var(--control-border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+}
+
+.busca-campo input::placeholder {
+    color: var(--text-muted);
+}
+
+.busca-campo button {
+    flex: none;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--control-border);
+    border-radius: 9px;
+    background: var(--chip-bg);
+    color: var(--accent);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.busca-campo button:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--control-border));
+}
+
+.busca-sugestoes {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.busca-sugestoes-rotulo {
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.busca-sugestoes ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.busca-sugestoes a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--text);
+    font-size: 12.5px;
+    text-decoration: none;
+}
+
+.busca-sugestoes a:hover {
+    border-color: var(--control-border);
+    background: var(--surface);
+}
+
+.busca-nota,
+.busca-corte {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.busca-nota b,
+.busca-corte b {
+    font-weight: 500;
+    color: var(--text);
+}
+
+.busca-aviso {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--control-border);
+    border-radius: 10px;
+    background: var(--surface);
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text);
+}
+
+/* Um número só: o total, não o recorte. */
+.busca-numeros {
+    grid-template-columns: 1fr;
+}
+
+.busca-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.titulo-grupo {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.titulo-num {
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+}
+
+.lista-busca {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 0 -8px;
+    padding: 0;
+    list-style: none;
+}
+
+.linha-busca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 8px;
+    border-radius: 9px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+a.linha-busca:hover {
+    background: color-mix(in srgb, var(--surface) 85%, transparent);
+}
+
+.busca-icone {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    color: var(--accent);
+}
+
+.busca-icone svg {
+    width: 15px;
+    height: 15px;
+}
+
+.busca-titulo {
+    font-size: 14px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.busca-mono {
+    font-family: var(--fonte-mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+}
+
 @media (max-width: 767px) {
     .painel-local {
         gap: 14px;
