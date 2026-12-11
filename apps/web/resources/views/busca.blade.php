@@ -129,6 +129,13 @@
                         </ul>
                     </section>
                 @endforeach
+
+                @if (collect($resultado['resultados'])->contains(fn (array $item): bool => $item['valor'] !== null && str_contains($item['valor'], 'X')))
+                    <p class="busca-nota">
+                        Números com X estão mascarados na demonstração: o valor aparece como
+                        está no seed e não disca.
+                    </p>
+                @endif
             @endif
         @endif
     </aside>

@@ -74,10 +74,6 @@
             @if ($meta !== '')
                 <span class="linha-meta">{{ $meta }}</span>
             @endif
-
-            @if ($mascarado)
-                <span class="sr-only">valor mascarado na demonstração</span>
-            @endif
         </span>
 
         @if ($destino && $tipo !== 'util')

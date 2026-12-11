@@ -115,7 +115,7 @@ it('aciona o telefone útil só quando o valor não está mascarado', function (
     $this->get('/busca?q=central')
         ->assertOk()
         ->assertSee('href="tel:'.$discavel.'"', false)
-        ->assertSee('valor mascarado na demonstração');
+        ->assertSee('estão mascarados na demonstração');
 });
 
 it('corta consulta acima de 80 caracteres sem erro de formulário', function () {
