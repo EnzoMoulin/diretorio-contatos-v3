@@ -7,7 +7,9 @@ use App\Http\Controllers\FavoritosController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\ListagemContatosController;
 use App\Http\Controllers\LocalController;
+use App\Http\Controllers\MunicipioController;
 use App\Http\Controllers\RamaisController;
+use App\Http\Controllers\UteisController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', InicioController::class)->name('inicio');
@@ -33,6 +35,16 @@ Route::get('/contato/{chave}', ContatoController::class)->name('contato');
 // resolve os códigos em `/favoritos/dados`. Nada é escrito no banco.
 Route::get('/favoritos', FavoritosController::class)->name('favoritos');
 Route::get('/favoritos/dados', [FavoritosController::class, 'dados'])->name('favoritos.dados');
+
+// Município por código IBGE (fatia 3, passo 5 da #75): comarca ativa responde
+// 302 para a página dela; os 9 sem comarca abrem o estado vazio, e o que não é
+// município do ES responde 404 — inclusive fora do formato de 7 dígitos.
+Route::get('/municipio/{ibge}', MunicipioController::class)
+    ->where('ibge', '[0-9]{7}')
+    ->name('municipio');
+
+// Telefones úteis: lista curta e plana, fora da hierarquia de comarcas.
+Route::get('/uteis', UteisController::class)->name('uteis');
 
 Route::get('/ramais', RamaisController::class)->name('ramais');
 

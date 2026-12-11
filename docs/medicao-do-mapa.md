@@ -290,3 +290,33 @@ O que custou:
   setor na página do **fórum**; a estrela do fórum é do fórum, e os setores só existem na página da
   unidade. Passou a medir a ficha recortando o HTML a partir de `class="ficha-impressao"`, porque a
   lista da tela também escreve `Ramal · Balcão` — a asserção precisava do papel, não da página.
+
+## Fatia 3, passo 5, entregue (11/12/2026)
+
+Telefones úteis e município sem comarca, medidos no Chromium do Playwright contra o seed real
+(11 números de apoio, 78 municípios, 9 sem comarca) e as fixtures de `UteisTest`/`MunicipioTest`.
+
+- **`/uteis` não pertence à hierarquia.** Lista plana na ordem de `ordem_idx` (11 números no seed),
+  valor em mono, `tel:` só com 8+ dígitos e nenhum `X`, cópia sempre. No seed real os 11 estão
+  mascarados, então a tela tem **0 `tel:`** e duas notas honestas: nenhum tem documento de origem
+  (o v2 grava `fonte='seed_mascarado.json'`) e todos estão mascarados.
+- **Cabe em 1440×900.** 11 linhas de 40 px; o painel mede 786 px de `clientHeight` e 786 de
+  `scrollHeight` — sem rolagem interna. Em 390×844, os 14 controles medem ≥44 px e
+  `scrollWidth` = 390 (sem overflow). O sufixo "mascarado" saiu de cada linha: a nota explica uma
+  vez, e o `title` guarda o nome longo que a coluna trunca.
+- **Município com comarca é 302, não 301.** `GET /municipio/3200102` (Afonso Cláudio) →
+  `/comarca/MUN0013`; o vínculo pode mudar sem o IBGE mudar, então o navegador não deve guardar o
+  destino. Comarca arquivada não conta — o município volta ao estado vazio.
+- **Município sem comarca mantém o estado inteiro.** `GET /municipio/3201159` (Brejetuba): zoom
+  **8,25**, o mesmo da home, sem enquadrar o município; 78 polígonos, 9 hachurados, destaque com
+  `stroke-dasharray="6 4"` em accent e tooltip "Brejetuba / sem comarca". O texto conta a base:
+  "Esta base registra comarca para 69 deles; os outros 9 não têm comarca própria no registro".
+- **Código fora dos 78 é 404.** `/municipio/9999999` e `/municipio/123` não viram estado vazio: a
+  afirmação "sem comarca" só vale onde o município existe. Os nomes vêm da API do IBGE (78 pares em
+  `resources/malha/municipios.json`), não do GeoJSON, que só carrega `codarea`.
+- **Busca híbrida.** Telefone útil com valor real continua discando na hora (`tel:`/`mailto:`/`wa.me`);
+  o mascarado, que não disca, abre `/uteis#chave` — a linha inteira vira o caminho para a página.
+- **Acessibilidade:** `/uteis` e `/municipio/3201159` entraram no harness; 0 violações A/AA nos dois
+  temas (27 e 23 regras), 14 e 4 controles no celular, nenhum abaixo de 44 px; foco visível em todos.
+- **Prova:** Pest **123 testes / 936 asserções** (14 novos em `UteisTest`+`MunicipioTest`, `MalhaTest`
+  ampliado); build do Vite OK; `php -l` limpo. Pint/Larastan ficam para o CI (PHP local 8.3).

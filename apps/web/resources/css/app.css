@@ -637,6 +637,16 @@ body.app {
     );
 }
 
+/* O município aberto em `/municipio/{ibge}` continua hachurado e ganha o
+   contorno tracejado em accent: a amostra repete a fórmula do JS, vazada. */
+.legenda-item i.legenda-foco {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 2px dashed var(--accent);
+    background: transparent;
+}
+
 /* Dica do disco: nome e contagem, a mesma frase do painel. */
 .leaflet-tooltip.dica-disco {
     padding: 4px 8px 5px;
@@ -2189,6 +2199,159 @@ a.linha-busca:hover {
 
     .favorito-meta {
         line-height: 1.35;
+    }
+}
+
+/* ── Telefones úteis e município sem comarca — fatia 3, passo 5 da #75 ─────
+   Duas telas terminais: a lista plana que não tem comarca e o município que o
+   mapa hachura. Nenhuma cria nível de navegação; as duas devolvem à capa. */
+.painel-uteis,
+.painel-municipio {
+    gap: 16px;
+}
+
+.cabeca-uteis,
+.cabeca-municipio {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.lista-uteis {
+    display: flex;
+    flex-direction: column;
+    margin: 0 -6px;
+    padding: 0;
+    list-style: none;
+}
+
+.painel-uteis {
+    gap: 12px;
+}
+
+.linha-util {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 5px 6px;
+    scroll-margin-top: 12px;
+}
+
+.linha-util + .linha-util {
+    border-top: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
+}
+
+.util-tipo {
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--text-muted);
+}
+
+.util-fonte {
+    font-family: var(--fonte-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* O valor fica no fim da linha, em mono; a cópia e o discador são alvos
+   separados para o toque não copiar quando quer ligar. */
+.util-fim {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    max-width: 52%;
+}
+
+.util-valor {
+    min-width: 0;
+    font-family: var(--fonte-mono);
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.util-acoes {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+}
+
+.uteis-nota,
+.municipio-nota {
+    margin: 0;
+    padding: 7px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--bg);
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+.municipio-titulo {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.municipio-uf {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.municipio-aviso {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--rule));
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--accent) 6%, var(--bg));
+}
+
+.municipio-aviso svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    color: var(--accent);
+}
+
+.municipio-aviso p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--text);
+}
+
+.voltar-municipio {
+    align-self: flex-start;
+}
+
+@media (max-width: 767px) {
+    .linha-util {
+        padding: 10px 6px;
+    }
+
+    .linha-util .linha-nome {
+        white-space: normal;
+    }
+
+    .util-fim {
+        max-width: 46%;
+    }
+
+    .util-acoes .botao-copiar,
+    .voltar-municipio {
+        min-height: 44px;
     }
 }
 

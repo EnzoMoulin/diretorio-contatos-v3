@@ -10,8 +10,9 @@
  *   2. alvo de toque ≥ 44 px num viewport de 390 px — o desenho é desktop-first,
  *      mas o celular é o aparelho de quem está no balcão;
  *   3. mapa com alternativa textual: quando a tela tiver mapa, ele precisa de
- *      `role="img"` + nome acessível ou de texto equivalente. A capa, a comarca
- *      e a página do local têm mapa; a regra confere as três.
+ *      `role="img"` + nome acessível ou de texto equivalente. A capa, a comarca,
+ *      a página do local, os telefones úteis e o município sem comarca têm mapa;
+ *      a regra confere todas.
  *
  * Qualquer violação sai com código 1. O relatório JSON (violações, paradas de
  * Tab e alvos pequenos) é gravado em `relatorio/` para virar artefato do CI.
@@ -55,6 +56,11 @@ const PAGINAS = [
   // ficha é oculta na tela, então a régua de 44 px não a alcança; ela é
   // provada pelo Pest (o HTML sai inteiro) e pela impressão em PDF.
   { rota: '/favoritos', nome: 'favoritos' },
+  // Fatia 3, passo 5: a lista plana e o município sem comarca. O código é real
+  // (Brejetuba, um dos 9 sem comarca no seed real) e também não tem comarca no
+  // seed sintético do CI, onde as comarcas nascem sem IBGE.
+  { rota: '/uteis', nome: 'uteis' },
+  { rota: '/municipio/3201159', nome: 'municipio-sem-comarca' },
 ];
 
 /** Página cujo primeiro fórum define a rota `local` da medição. */

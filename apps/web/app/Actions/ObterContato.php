@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Models\Contato;
 use App\Models\Local;
 use App\Models\No;
+use App\Support\Procedencia;
 
 /**
  * Ficha do contato — fatia 3, passo 2 da #75.
@@ -38,9 +39,6 @@ use App\Models\No;
  */
 final class ObterContato
 {
-    /** Marcador do seed de demonstração na coluna `fonte` — não é procedência. */
-    private const FONTE_DEMO = 'seed_mascarado.json';
-
     /**
      * @return array{
      *     chave: string,
@@ -187,22 +185,14 @@ final class ObterContato
 
     /**
      * O selo (`fonte · desde mês/ano`) só existe com documento **e** data: sem
-     * a data, a fonte sozinha diria "atual" ao visitante.
+     * a data, a fonte sozinha diria "atual" ao visitante. A regra vale igual
+     * para o telefone útil — mora em `App\Support\Procedencia`.
      *
      * @return array{fonte: string, desde: string}|null
      */
     private function vigencia(Contato $contato): ?array
     {
-        $fonte = trim((string) $contato->fonte);
-
-        if ($fonte === '' || $fonte === self::FONTE_DEMO || $contato->vigente_desde === null) {
-            return null;
-        }
-
-        return [
-            'fonte' => $fonte,
-            'desde' => $contato->vigente_desde->format('m/Y'),
-        ];
+        return Procedencia::vigencia((string) $contato->fonte, $contato->vigente_desde);
     }
 
     /**

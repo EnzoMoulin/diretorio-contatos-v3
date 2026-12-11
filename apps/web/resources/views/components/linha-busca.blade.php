@@ -22,22 +22,26 @@
         },
     };
 
-    // O destino é a tela que já existe: comarca, local (setor cai na unidade com
-    // âncora) e ficha. Telefone útil não tem página — quando o valor não está
-    // mascarado, a linha inteira aciona o canal.
+    // O destino é a tela que já existe: comarca, local (setor cai na unidade) e
+    // ficha. Telefone útil com valor real continua acionando o canal — um toque
+    // a menos; o mascarado, que não disca, abre a lista na âncora do número
+    // (`/uteis`, fatia 3), onde estão o valor e a explicação.
     $destino = match ($tipo) {
         'comarca' => route('comarca', $item['chave']),
         'local', 'no' => route('local', $item['chave']),
         'contato' => route('contato', $item['chave']),
         'util' => match (true) {
-            $mascarado => null,
+            $mascarado => route('uteis').'#'.$item['chave'],
             mb_strtolower((string) $canal) === 'e-mail' => 'mailto:'.$valor,
             mb_strtolower((string) $canal) === 'whatsapp' && strlen(preg_replace('/\D/', '', (string) $valor)) >= 10 => 'https://wa.me/55'.preg_replace('/\D/', '', (string) $valor),
             strlen(preg_replace('/[^0-9+]/', '', (string) $valor)) >= 8 => 'tel:'.preg_replace('/[^0-9+]/', '', (string) $valor),
-            default => null,
+            default => route('uteis').'#'.$item['chave'],
         },
         default => null,
     };
+
+    // Destino interno (a lista) usa chevron; canal externo usa o ícone de saída.
+    $externo = $tipo === 'util' && $destino !== null && ! str_starts_with($destino, route('uteis').'#');
 
     // Contato e telefone útil mostram o número primeiro; comarca, local e nó
     // mostram o nome. O subtítulo é sempre a origem, nunca o nome repetido.
@@ -60,8 +64,7 @@
      mesma anatomia — ícone do que é, título e origem — e só o destino muda. --}}
 <li>
     @if ($destino)
-        <a class="linha-busca" href="{{ $destino }}"
-           @if ($tipo === 'util') title="Abrir {{ mb_strtolower((string) $canal) }} {{ $valor }}" @endif>
+        <a class="linha-busca" href="{{ $destino }}">
     @else
         <span class="linha-busca">
     @endif
@@ -76,10 +79,8 @@
             @endif
         </span>
 
-        @if ($destino && $tipo !== 'util')
-            <span class="linha-seta" aria-hidden="true"><x-icone nome="chevron" /></span>
-        @elseif ($destino)
-            <span class="linha-seta" aria-hidden="true"><x-icone nome="externo" /></span>
+        @if ($destino)
+            <span class="linha-seta" aria-hidden="true"><x-icone :nome="$externo ? 'externo' : 'chevron'" /></span>
         @endif
 
     @if ($destino)
