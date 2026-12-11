@@ -222,3 +222,37 @@ O que custou para chegar aqui:
   elemento antes de abrir tudo, então âncora morta não vira "ver todos".
 - **O botão de cópia vivia dentro da listagem por canal.** Duplicar o listener na página do local seria a
   segunda cópia da mesma regra; ele virou módulo e a listagem passou a usá-lo também.
+
+## Fatia 3, passo 2, entregue (11/12/2026)
+
+A ficha do contato é a **última tela** da Direção A: não há nível abaixo dela, então ela não lista
+setores nem filhos — fecha com o valor, as ações e o caminho de volta. A unidade manda no topo e no
+"voltar"; o valor é o que se copia.
+
+| O que | Onde / medida |
+| --- | --- |
+| Rota | `GET /contato/{chave}` com `ObterContato` + `ContatoController` + `contato.blade.php`. Chave inexistente, contato de local arquivado ou de nó arquivado responde **404** — a mesma regra da página do local e da comarca |
+| Dono e "voltar" | O título é o **dono** do contato: unidade (contato de setor), fórum (contato do próprio local) ou estrutura central (`MUN0000`, que na v3 é local). O chip "voltar" aponta para `/local/{dono}` — com `#UNI####` quando o contato é de setor — e o `aria-label` diz o destino ("Voltar para unidade · Secretaria"). Nunca `history.back()`: link direto, favorito e busca chegam sem histórico. Medido: `C000002` → `/local/UNI0011#UNI0040`; `C001803` (Sede) → `/local/MUN0000`, rótulo "estrutura central" |
+| Hierarquia | Rótulo `tipo · setor` em mono caixa alta e valor em destaque: telefone em **20 px** (1,25 rem) e e-mail em **17 px** (1,0625 rem) — o endereço longo cabe nos 390 px sem cortar. Medido em `C001803` (Telefone · Geral) e `C000001` (`3jecivel-vitoria@exemplo.jus.br`, E-mail · Institucional) |
+| Ações por tipo | Telefone e ramal: copiar + `tel:`; e-mail: copiar + `mailto:`; WhatsApp: copiar + `wa.me` **só com número completo**. O `tel:` existe no HTML mas o CSS o esconde fora do celular (`.so-celular`), então no desktop não há botão de ligar; número mascarado (contém `X`) não gera `wa.me` nem `tel:` — a ficha explica "número mascarado na demonstração" no `title`. Medido: o seed tem **1.510 contatos mascarados** e os 297 restantes são e-mails, então a ficha real mostra copiar + compartilhar (e "abrir e-mail" no e-mail); o "ligar" só aparece com número discável, e é o teste que o cobre |
+| Compartilhar | `navigator.share` quando existe, com queda para cópia do **link canônico** (`route('contato', chave)`), não o texto da tela: quem recebe abre a mesma ficha. O aviso sai em `role="status"` + `aria-live="polite"` e o toast some em 2,4 s |
+| Irmãos | "outros contatos" lista o que é do **mesmo dono** — mesmo local e mesmo nó — sem repetir o próprio, na ordem do catálogo (`scopeNaOrdemDoCatalogo`, o mesmo escopo da página do local). Medido: `C001803` tem **4** irmãos; `C000746` (ramal de setor) tem **0** e o bloco não aparece |
+| Endereço | Do dono, com fallback nó → local, e o par endereço/CEP sai **do mesmo nó** (CEP de um endereço com rua de outro não existe). Link "Google Maps" com `target=_blank` e aviso de nova aba, mais "copiar" do endereço completo. Medido: `C000002` → "…Edifício Manhattan Work Center. Vitória/ES CEP 29045-250" uma vez só |
+| Mapa | O mesmo `<x-mapa>` com o `foco` no IBGE da comarca do dono: `C000002` (Vitória) abre em **zoom 12,5**, o mesmo da comarca; a ficha da Sede usa o mesmo enquadramento da página do local |
+| Linha do local | A linha de contato ganhou alvo: `a.linha-contato-alvo` leva à ficha e o botão copiar fica **fora** do `<a>`, para o toque na cópia não abrir a ficha. O `sr-only` do valor mascarado continua dentro do link |
+| Acessibilidade | `PAGINAS` foi de 10 para **11**: a ficha entra com a chave descoberta no primeiro `a.linha-contato-alvo` de uma página do local — tenta `/local/MUN0000` e depois o fórum descoberto, porque a Sede do seed sintético do CI não tem contato e o fórum tem. `acessibilidade.mjs` OK: **0 violações** A/AA em claro e escuro, **13 controles** medidos no celular com **0 abaixo de 44 px** — o `h1` virou alvo de 44 px e o link da comarca, que fica dentro de `<p>`, segue isento pela régua |
+| Prova | Pest **93 testes / 792 asserções** (9 novos em `ContatoTest`); Pint limpo; Larastan **0 erros**; build do Vite OK |
+
+O que custou para chegar aqui:
+
+- **CEP era o endereço de novo.** `endereco()` recebia a coluna como string e caía no nó, então o CEP
+  voltava igual ao endereço quando o nó tinha rua e CEP vazio. A correção foi resolver o **nó que doa o
+  endereço** uma vez e ler as duas colunas dele — o teste passou a cobrar o par na query do Maps.
+- **A constraint da tabela `contatos` recusa ramal de quatro dígitos.** `contato_numero_tem_digito`
+  exige 8–13 dígitos ou `XX` de máscara; fixture com `1234` quebrou o insert. Nos testes, ramal é
+  mascarado (`XXXX`) ou telefone completo.
+- **O título linkado media 29 px no celular.** A régua de 44 px não isenta link dentro de `h1`; o
+  `.contato-dono a` virou `inline-flex` com `min-height: 44px` na media query.
+- **Ramal mascarado gerava `tel:` vazio.** `preg_replace` de `XXXX` devolve `''` e o botão abriria o
+  discador sem número; a condição passou a exigir número completo (`strlen($discavel) >= 8`) e não
+  mascarado — o seed inteiro é mascarado, então foi o teste que pegou, não a tela.

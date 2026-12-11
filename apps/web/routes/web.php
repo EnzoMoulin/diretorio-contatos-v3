@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ComarcaController;
+use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\ListagemContatosController;
 use App\Http\Controllers\LocalController;
@@ -16,6 +17,10 @@ Route::get('/comarca/{chave}', ComarcaController::class)->name('comarca');
 // A página do local serve fórum, estrutura central e unidade. O setor não tem
 // tela: a chave dele responde 302 para a unidade com a âncora do setor.
 Route::get('/local/{chave}', LocalController::class)->name('local');
+
+// A ficha do contato é a última tela da navegação: o dono (unidade, fórum ou
+// estrutura central) é o título e o caminho de volta.
+Route::get('/contato/{chave}', ContatoController::class)->name('contato');
 
 Route::get('/ramais', RamaisController::class)->name('ramais');
 

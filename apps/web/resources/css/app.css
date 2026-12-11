@@ -1239,6 +1239,205 @@ a.linha-comarca:hover {
     color: var(--text-muted);
 }
 
+/* Ficha do contato (fatia 3, passo 2): a última tela da navegação. O título é
+   o dono — unidade, fórum ou estrutura central — e o valor, que é o que se
+   copia, vem em mono e maior que o corpo: telefone em 1,25 rem, e-mail em
+   1,0625 rem para o endereço longo quebrar antes de vazar. */
+.voltar-contato {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--text-muted);
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.voltar-contato svg {
+    width: 13px;
+    height: 13px;
+}
+
+.voltar-contato:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.voltar-contato:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.cabeca-contato {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.contato-dono {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+}
+
+.contato-dono a {
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--text-muted) 45%, transparent);
+}
+
+.contato-dono a:hover {
+    border-bottom-color: var(--accent);
+    color: var(--accent);
+}
+
+.contato-rotulo {
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.contato-grande {
+    margin: 2px 0 0;
+    font-family: var(--fonte-mono);
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.contato-grande-email {
+    font-size: 1.0625rem;
+}
+
+.acoes-contato {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.acao-principal {
+    min-height: 30px;
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 500;
+}
+
+.acao-principal:hover {
+    border-color: var(--accent-hover);
+    background: var(--accent-hover);
+    color: var(--on-accent);
+}
+
+.acao-desligada {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.so-celular {
+    display: none;
+}
+
+.selo-procedencia {
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: color-mix(in srgb, var(--text-muted) 80%, transparent);
+}
+
+.local-comarca {
+    margin: 0;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.local-comarca a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+}
+
+.local-comarca a:hover {
+    text-decoration-thickness: 2px;
+}
+
+/* O alvo da linha virou link para a ficha: ícone, texto e seta num só alvo;
+   a cópia fica fora dele para o toque no botão não abrir a ficha. */
+.linha-contato-alvo {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+.linha-contato-alvo:hover .contato-valor {
+    color: var(--accent);
+}
+
+.linha-contato-alvo:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
+.linha-seta {
+    display: inline-flex;
+    flex: none;
+    align-self: center;
+    margin-left: auto;
+    color: color-mix(in srgb, var(--text-muted) 55%, transparent);
+}
+
+.linha-seta svg {
+    width: 13px;
+    height: 13px;
+}
+
+/* Aviso de cópia/compartilhamento: `role=status` já anuncia; o toast só dá o
+   retorno visual de 2,4 s. */
+.toast {
+    position: fixed;
+    bottom: calc(var(--topbar) + 16px);
+    left: 50%;
+    z-index: 60;
+    margin: 0;
+    padding: 8px 14px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--fonte-mono);
+    font-size: 11px;
+    opacity: 0;
+    transform: translate(-50%, 8px);
+    transition: opacity 160ms ease, transform 160ms ease;
+    pointer-events: none;
+}
+
+.toast-visivel {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
 .bloco-setores {
     display: flex;
     flex-direction: column;
@@ -1407,8 +1606,27 @@ a.cartao-forum:hover {
     .trilha a,
     .acao-local,
     .ver-todos,
-    .botao-copiar {
+    .botao-copiar,
+    .voltar-contato,
+    .linha-contato-alvo {
         min-height: 44px;
+    }
+
+    /* Discar só existe no aparelho que disca. */
+    .so-celular {
+        display: inline-flex;
+    }
+
+    /* O título é link de volta: no celular, alvo de 44 px como os demais. */
+    .contato-dono a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .voltar-contato,
+    .linha-contato-alvo {
+        align-items: center;
     }
 }
 

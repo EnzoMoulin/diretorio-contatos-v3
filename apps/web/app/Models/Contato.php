@@ -54,6 +54,23 @@ class Contato extends Model
     }
 
     /**
+     * Ordem do catálogo do PJES: o "Geral" abre o bloco de contatos e só depois
+     * vêm `ordem_num`, `ordem_idx` e a chave. A força é necessária porque o seed
+     * põe o Geral fora do primeiro lugar em 70 dos 73 locais — sem ela, o
+     * contato geral de cada fórum apareceria no meio da lista. Uma regra só para
+     * a página do local, a ficha do contato e os irmãos.
+     *
+     * @param  Builder<Contato>  $query
+     */
+    public function scopeNaOrdemDoCatalogo(Builder $query): void
+    {
+        $query->orderByRaw("CASE WHEN descricao = 'Geral' THEN 0 ELSE 1 END")
+            ->orderByRaw('ordem_num NULLS LAST')
+            ->orderBy('ordem_idx')
+            ->orderBy('chave');
+    }
+
+    /**
      * Contatos que o escopo pode editar. A Policy e a listagem usam a mesma
      * resolução — não há regra duplicada.
      *

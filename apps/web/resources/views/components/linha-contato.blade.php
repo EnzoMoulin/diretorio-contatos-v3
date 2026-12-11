@@ -12,21 +12,25 @@
     $mascarado = str_contains($contato['valor'], 'X');
 @endphp
 
-{{-- Linha de contato da página do local: valor primeiro, tipo e descrição
-     embaixo, cópia à direita — o chevron e o link para /contato/{chave} entram
-     no passo seguinte do plano. Aqui o valor é texto: link que ainda não abre é
-     pior do que texto legível. --}}
+{{-- Linha de contato da página do local e da ficha: valor primeiro, tipo e
+     descrição embaixo, cópia à direita. O alvo (ícone, texto e seta) é um link
+     para /contato/{chave} — a ficha é a última tela da navegação; a cópia fica
+     fora do link para o toque no botão não abrir a ficha. --}}
 <li class="linha-contato">
-    <span class="contato-icone" aria-hidden="true"><x-icone :nome="$icone" /></span>
+    <a class="linha-contato-alvo" href="{{ route('contato', $contato['chave']) }}">
+        <span class="contato-icone" aria-hidden="true"><x-icone :nome="$icone" /></span>
 
-    <span class="contato-texto">
-        <span class="contato-valor">{{ $contato['valor'] }}</span>
-        <span class="contato-tipo">{{ $contato['tipo'] }}@if ($contato['descricao'] !== '') · {{ $contato['descricao'] }}@endif</span>
-    </span>
+        <span class="contato-texto">
+            <span class="contato-valor">{{ $contato['valor'] }}</span>
+            <span class="contato-tipo">{{ $contato['tipo'] }}@if ($contato['descricao'] !== '') · {{ $contato['descricao'] }}@endif</span>
+        </span>
 
-    @if ($mascarado)
-        <span class="sr-only">valor mascarado na demonstração</span>
-    @endif
+        @if ($mascarado)
+            <span class="sr-only">valor mascarado na demonstração</span>
+        @endif
+
+        <span class="linha-seta" aria-hidden="true"><x-icone nome="chevron" /></span>
+    </a>
 
     <button class="botao-copiar" type="button" data-copiar="{{ $contato['valor'] }}"
             aria-label="Copiar {{ $tipo }} {{ $contato['valor'] }}">
