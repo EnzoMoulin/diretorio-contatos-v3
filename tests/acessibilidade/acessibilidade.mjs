@@ -10,8 +10,8 @@
  *   2. alvo de toque ≥ 44 px num viewport de 390 px — o desenho é desktop-first,
  *      mas o celular é o aparelho de quem está no balcão;
  *   3. mapa com alternativa textual: quando a tela tiver mapa, ele precisa de
- *      `role="img"` + nome acessível ou de texto equivalente. Hoje nenhuma tela
- *      tem mapa; a regra fica armada para a tela que tiver.
+ *      `role="img"` + nome acessível ou de texto equivalente. A capa, a comarca
+ *      e a página do local têm mapa; a regra confere as três.
  *
  * Qualquer violação sai com código 1. O relatório JSON (violações, paradas de
  * Tab e alvos pequenos) é gravado em `relatorio/` para virar artefato do CI.
@@ -41,7 +41,16 @@ const PAGINAS = [
   // seed é o sintético e as chaves saem da factory (MUN0001 não existe lá). A
   // rota medida é a primeira que a capa linka — descoberta em `main()`.
   { rota: '/comarca/MUN0000', nome: 'sede' },
+  // Fatia 3, passo 1: a Sede e um fórum na página do local. O fórum também não
+  // entra com chave fixa — no CI o seed é o sintético e as chaves saem da
+  // factory. A rota medida é a primeira que a comarca descoberta linka.
+  { rota: '/local/MUN0000', nome: 'local-sede' },
 ];
+
+/** Página cujo primeiro fórum define a rota `local` da medição. */
+const DESCOBERTA_LOCAL = {
+  seletor: '.lista-foruns a.cartao-forum',
+};
 
 /** Página cujo primeiro link de comarca define a rota `comarca` da medição. */
 const DESCOBERTA = {
@@ -302,6 +311,20 @@ async function main() {
       if (rota) {
         ok(`rota medida: ${rota}`);
         alvos.splice(alvos.length - 1, 0, { rota, nome: 'comarca' });
+
+        // O local medido é o primeiro fórum que a comarca linka.
+        await pagina.goto(BASE + rota, { waitUntil: 'networkidle', timeout: 30000 });
+        const rotaLocal = await pagina.evaluate((seletor) => {
+          const el = document.querySelector(seletor);
+          return el ? new URL(el.getAttribute('href'), location.href).pathname : null;
+        }, DESCOBERTA_LOCAL.seletor);
+
+        if (rotaLocal) {
+          ok(`rota do local medida: ${rotaLocal}`);
+          alvos.splice(alvos.length - 1, 0, { rota: rotaLocal, nome: 'local' });
+        } else {
+          falha('a comarca não linka nenhum fórum — a lista está vazia');
+        }
       } else {
         falha('a capa não linka nenhuma comarca — a lista está vazia');
       }

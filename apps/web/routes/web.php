@@ -3,6 +3,7 @@
 use App\Http\Controllers\ComarcaController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\ListagemContatosController;
+use App\Http\Controllers\LocalController;
 use App\Http\Controllers\RamaisController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,6 +12,10 @@ Route::get('/', InicioController::class)->name('inicio');
 // Comarca e estrutura central no mesmo painel: a chave decide qual é, e o que
 // não existe no banco responde 404 (sem rota separada para a sede).
 Route::get('/comarca/{chave}', ComarcaController::class)->name('comarca');
+
+// A página do local serve fórum, estrutura central e unidade. O setor não tem
+// tela: a chave dele responde 302 para a unidade com a âncora do setor.
+Route::get('/local/{chave}', LocalController::class)->name('local');
 
 Route::get('/ramais', RamaisController::class)->name('ramais');
 
