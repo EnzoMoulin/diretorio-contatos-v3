@@ -26,6 +26,10 @@
        amostra da legenda não divergir do desenho. */
     --malha-contorno: #8aa7c2;
     --malha-fill: #5e7794;
+    /* Disco de densidade (passo 5) e a tinta do anel de comarca aberta. */
+    --mapa-disco: #2dd4bf;
+    --mapa-disco-contorno: rgba(94, 234, 212, 0.7);
+    --mapa-ink: #eafbff;
 
     /* Geometria: topbar 56, rail 64, painel 424 (F-5, 20/11). */
     --topbar: 56px;
@@ -571,7 +575,11 @@ body.app {
     display: flex;
     flex-direction: column;
     gap: 6px;
+    /* O passo 5 pôs disco e hachura na legenda: com 355 px de largura ela
+       entrava no retângulo do estado e a régua cobrava a folga de 12 px. Em
+       duas ou três linhas ela fica à direita do desenho. */
     width: max-content;
+    max-width: 176px;
     padding: 8px 10px 7px;
     border: 1px solid var(--rule);
     border-radius: 10px;
@@ -603,14 +611,60 @@ body.app {
     color: var(--text);
 }
 
-.legenda-amostra {
+/* Amostras do passo 5: o disco é dimensionado pelo JS (mesma fórmula do mapa,
+   `ajustarLegenda`); o CSS dá a forma, não o tamanho. */
+.legenda-item i {
+    display: inline-block;
     flex: none;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 1px solid var(--mapa-disco-contorno);
+    background: var(--mapa-disco);
+}
+
+/* A hachura dos 9 sem comarca: mesma inclinação e mesma espessura do padrão do
+   SVG (6 px a 45°, linha de 1,6 px), para a amostra não prometer outra textura. */
+.legenda-item i.legenda-hachura {
     width: 14px;
     height: 14px;
-    fill: color-mix(in srgb, var(--malha-fill) 60%, transparent);
-    stroke: var(--malha-contorno);
-    stroke-width: 1;
-    stroke-linejoin: round;
+    border-radius: 3px;
+    border-color: color-mix(in srgb, var(--malha-contorno) 45%, transparent);
+    background: transparent;
+    background-image: repeating-linear-gradient(
+        45deg,
+        color-mix(in srgb, var(--malha-fill) 85%, transparent) 0 1.6px,
+        transparent 1.6px 4.2px
+    );
+}
+
+/* Dica do disco: nome e contagem, a mesma frase do painel. */
+.leaflet-tooltip.dica-disco {
+    padding: 4px 8px 5px;
+    border: 1px solid var(--rule);
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--surface) 96%, transparent);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    color: var(--text);
+    font-family: var(--fonte-texto);
+    font-size: 12px;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+.leaflet-tooltip.dica-disco strong {
+    display: block;
+    font-weight: 600;
+}
+
+.leaflet-tooltip.dica-disco .dica-meta {
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+}
+
+.leaflet-tooltip-top.dica-disco::before {
+    border-top-color: var(--rule);
 }
 
 .legenda-nota {
@@ -618,8 +672,8 @@ body.app {
     font-family: var(--fonte-mono);
     font-size: 9.5px;
     letter-spacing: 0.02em;
+    line-height: 1.45;
     color: var(--text-muted);
-    white-space: nowrap;
 }
 
 /* Crédito da malha: texto, não controle — fora do mapa para não virar alvo de

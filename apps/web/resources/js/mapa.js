@@ -15,10 +15,11 @@ import urlMalha from '../malha/uf32-municipios.geojson?url';
  * ({ poligonos, semComarca, caixa }) e window.__mapa (getZoom, getBounds,
  * _animandoNoPrimeiroQuadro). Não renomeie sem atualizar a régua.
  *
- * `#malha-dados` traz `{ comarcas, foco }`: os códigos IBGE com comarca (o JS
- * conta os "sem comarca" cruzando com a malha) e, na página da comarca, o
- * código do município a enquadrar e destacar. `foco` nulo — capa e estrutura
- * central — enquadra o estado inteiro.
+ * `#malha-dados` traz `{ comarcas, foco, rotaComarca }`: uma linha por comarca
+ * com polígono (`chave`, `nome`, `ibge`, `contatos`), o código do município a
+ * enquadrar e destacar (na página da comarca) e a base da rota que o disco
+ * abre. O JS conta os "sem comarca" cruzando `ibge` com a malha — a verdade é
+ * do servidor, não do navegador.
  */
 
 const ZOOM_INSET = 9.5;
@@ -71,6 +72,37 @@ const ESTILO_FOCO_ATIVO = { ...ESTILO_FOCO, weight: 2.2, fillOpacity: 0.56 };
  * 0,46 sozinho não separa a comarca do resto.
  */
 const ESTILO_MALHA_RECUADA = { ...ESTILO_MALHA, weight: 0.7, fillOpacity: 0.12 };
+
+/**
+ * Município sem comarca (passo 5): hachura no lugar do preenchimento, em
+ * qualquer estado — repouso, hover e foco. Cor sozinha não comunica "aqui não
+ * há comarca"; o tracejado do contorno já dizia metade da frase.
+ */
+const ESTILO_SEM_COMARCA = {
+    color: cor('--malha-contorno', '#8aa7c2'),
+    weight: 0.85,
+    fillColor: 'url(#hachura)',
+    fillOpacity: 1,
+    dashArray: '3 5',
+    lineJoin: 'round',
+};
+
+/** O hover do sem comarca acende o contorno e mantém a hachura. */
+const ESTILO_SEM_COMARCA_ATIVO = {
+    ...ESTILO_SEM_COMARCA,
+    color: cor('--accent-hover', '#5eead4'),
+    weight: 1.6,
+};
+
+/** Disco de densidade: as cores e o teto de raio do passo 5. */
+const DISCO = {
+    contorno: cor('--mapa-disco-contorno', 'rgba(94, 234, 212, 0.7)'),
+    preenchimento: cor('--mapa-disco', '#2dd4bf'),
+    tinta: cor('--mapa-ink', '#eafbff'),
+};
+
+/** Raio pela raiz da contagem: 4 px no piso, 17 px na comarca que mais tem. */
+const raioDe = (contatos, maximo) => (4 + 13 * Math.sqrt(contatos / Math.max(maximo, 1))) * (movel() ? 0.74 : 1);
 
 const elMapa = document.getElementById('mapa');
 const elInset = document.getElementById('inset');
@@ -333,14 +365,167 @@ function preencherLegenda(total, semComarca) {
     }
 }
 
+/**
+ * Padrão da hachura no SVG do mapa (passo 5). O `fill` de cada polígono aponta
+ * para ele, então o padrão precisa estar no mesmo `<svg>` dos caminhos — e o
+ * SVG só nasce no primeiro `setView`, depois do enquadramento inicial.
+ */
+function criarHachura(mapa) {
+    const svg = mapa.getPane('overlayPane')?.querySelector('svg');
+
+    if (!svg || svg.querySelector('#hachura')) {
+        return;
+    }
+
+    const ns = 'http://www.w3.org/2000/svg';
+    const defs = document.createElementNS(ns, 'defs');
+    const padrao = document.createElementNS(ns, 'pattern');
+
+    padrao.setAttribute('id', 'hachura');
+    padrao.setAttribute('width', '6');
+    padrao.setAttribute('height', '6');
+    padrao.setAttribute('patternUnits', 'userSpaceOnUse');
+    padrao.setAttribute('patternTransform', 'rotate(45)');
+
+    const linha = document.createElementNS(ns, 'line');
+    linha.setAttribute('x1', '0');
+    linha.setAttribute('y1', '0');
+    linha.setAttribute('x2', '0');
+    linha.setAttribute('y2', '6');
+    linha.setAttribute('stroke', cor('--malha-fill', '#5e7794'));
+    linha.setAttribute('stroke-width', '1.6');
+    linha.setAttribute('opacity', '.85');
+
+    padrao.append(linha);
+    defs.append(padrao);
+    svg.prepend(defs);
+}
+
+/** Centro do maior anel de cada município — a âncora do disco. */
+function centroidesDe(geo) {
+    const centros = new Map();
+
+    for (const f of geo.features) {
+        const g = f.geometry;
+        const aneis = g.type === 'Polygon' ? [g.coordinates[0]] : g.coordinates.map((parte) => parte[0]);
+        const anel = aneis.reduce((a, b) => (b.length > a.length ? b : a));
+        const soma = anel.reduce((acc, [lng, lat]) => [acc[0] + lng, acc[1] + lat], [0, 0]);
+
+        centros.set(String(f.properties.codarea), [soma[1] / anel.length, soma[0] / anel.length]);
+    }
+
+    return centros;
+}
+
+/**
+ * Discos de densidade (passo 5): um por comarca com polígono, raio pela
+ * contagem de contatos. Desenha do menor para o maior — na Grande Vitória os
+ * centros ficam a 20–30 px uns dos outros, e quem é desenhado por cima some.
+ *
+ * O disco é o único lugar do mapa em que a comarca se abre: o nome e a
+ * contagem da dica são a mesma frase do painel.
+ */
+function criarDiscos(mapa, comarcas, centros, porCodigo, foco, rota, maximo, restaurar) {
+    const camada = new Map();
+    const baseRota = String(rota || '/comarca').replace(/\/$/, '');
+
+    [...comarcas]
+        .filter((c) => centros.has(String(c.ibge)))
+        .sort((a, b) => a.contatos - b.contatos)
+        .forEach((comarca) => {
+            const [lat, lon] = centros.get(String(comarca.ibge));
+            const raio = raioDe(comarca.contatos, maximo);
+            const ativo = foco !== null && String(foco) === String(comarca.ibge);
+
+            const ponto = L.circleMarker([lat, lon], {
+                pane: 'discos',
+                radius: raio,
+                bubblingMouseEvents: false,
+                color: ativo ? DISCO.tinta : DISCO.contorno,
+                weight: ativo ? 2 : 1,
+                fillColor: DISCO.preenchimento,
+                fillOpacity: 0.72,
+            }).addTo(mapa);
+
+            // O mapa não é o caminho de teclado (a lista do painel é): o disco
+            // responde a mouse e toque, não a Tab.
+            ponto.getElement()?.setAttribute('tabindex', '-1');
+            ponto.getElement()?.setAttribute('focusable', 'false');
+
+            // Dica montada em nós, não em string: o nome vem do banco e um "<"
+            // no meio viraria marcação.
+            const dica = document.createElement('span');
+            const nome = document.createElement('strong');
+            const meta = document.createElement('span');
+
+            nome.textContent = comarca.nome;
+            meta.className = 'dica-meta';
+            meta.textContent = `${comarca.contatos} ${comarca.contatos === 1 ? 'contato' : 'contatos'}`;
+            dica.append(nome, meta);
+
+            ponto.bindTooltip(dica, {
+                className: 'dica-disco',
+                direction: 'top',
+                offset: [0, -Math.round(raio) - 2],
+                opacity: 1,
+            });
+
+            ponto.on('click', () => {
+                window.location.href = `${baseRota}/${encodeURIComponent(comarca.chave)}`;
+            });
+
+            const municipio = porCodigo.get(String(comarca.ibge));
+
+            ponto.on('mouseover', () => {
+                municipio?.setStyle(ESTILO_ATIVO);
+                ponto.setStyle({ fillOpacity: 0.95 });
+            });
+            ponto.on('mouseout', () => {
+                if (municipio) {
+                    municipio.setStyle(restaurar(municipio.feature));
+                }
+                ponto.setStyle({ fillOpacity: ativo ? 0.85 : 0.72 });
+            });
+
+            camada.set(String(comarca.ibge), ponto);
+        });
+
+    return camada;
+}
+
+/** Quantos polígonos receberam a hachura — o número que a régua cobra. */
+function contarHachurados(mapa) {
+    const svg = mapa.getPane('overlayPane')?.querySelector('svg');
+
+    // Sem o padrão no DOM, `fill="url(#hachura)"` desenha vazio: contar só a
+    // referência daria 9 hachurados que ninguém vê.
+    if (!svg || !document.getElementById('hachura')) {
+        return 0;
+    }
+
+    return [...svg.querySelectorAll('path')].filter((p) => (p.getAttribute('fill') || '').startsWith('url(#hachura)')).length;
+}
+
+/**
+ * A amostra da legenda usa a mesma fórmula do disco: 4–17 px de raio, 8–34 de
+ * diâmetro. Sem isso a legenda prometeria um tamanho que o mapa não desenha.
+ */
+function ajustarLegenda(maximo) {
+    document.querySelectorAll('[data-legenda-disco]').forEach((amostra) => {
+        const lado = Math.round(raioDe(Number(amostra.dataset.legendaDisco), maximo) * 2);
+        amostra.style.width = `${lado}px`;
+        amostra.style.height = `${lado}px`;
+    });
+}
+
 async function iniciar() {
     if (!elMapa || !elDados) {
         throw new Error('mapa: faltou #mapa ou #malha-dados na página');
     }
 
-    const { comarcas, foco } = JSON.parse(elDados.textContent);
+    const { comarcas, foco, rotaComarca } = JSON.parse(elDados.textContent);
     if (!Array.isArray(comarcas)) {
-        throw new Error('mapa: #malha-dados sem a lista de códigos IBGE das comarcas');
+        throw new Error('mapa: #malha-dados sem a lista de comarcas do mapa');
     }
 
     const resposta = await fetch(urlMalha);
@@ -350,12 +535,20 @@ async function iniciar() {
     const geo = await resposta.json();
     const desenho = semIlhasLonge(geo);
 
-    const conhecidos = new Set(comarcas.map(String));
+    const conhecidos = new Set(comarcas.map((c) => String(c.ibge)));
+    const maximo = Math.max(...comarcas.map((c) => c.contatos), 1);
+
     window.__malha = {
         poligonos: geo.features.length,
         semComarca: geo.features.filter((f) => !conhecidos.has(String(f.properties.codarea))).length,
+        discos: 0,
+        hachurados: 0,
         caixa: null,
     };
+
+    // A amostra da legenda muda a largura da caixa, que é obstáculo do
+    // enquadramento: dimensionar antes de enquadrar, nunca depois.
+    ajustarLegenda(maximo);
 
     const mapa = L.map(elMapa, {
         zoomSnap: PASSO_ZOOM,
@@ -368,8 +561,18 @@ async function iniciar() {
         scrollWheelZoom: false,
     });
 
+    // Discos numa pane acima dos polígonos: o hover do município não pode
+    // cobrir o disco, e o disco não pode roubar o clique do polígono.
+    mapa.createPane('discos');
+    mapa.getPane('discos').style.zIndex = 450;
+
     const base = foco ? ESTILO_MALHA_RECUADA : ESTILO_MALHA;
+    const semComarca = (feature) => !conhecidos.has(String(feature?.properties?.codarea));
     const camada = L.geoJSON(desenho, { style: base }).addTo(mapa);
+
+    // A hachura entra depois do primeiro quadro: o SVG do renderer só nasce no
+    // primeiro `setView`, e criar o padrão antes disso não acha onde pendurar.
+    camada.setStyle((feature) => (semComarca(feature) ? ESTILO_SEM_COMARCA : base));
 
     // Uma camada por município: o foco (comarca aberta) chega como código IBGE
     // no render; sem foco — capa e estrutura central —, o alvo é o estado.
@@ -379,6 +582,10 @@ async function iniciar() {
     const pintar = (parte, ativo) => {
         if (parte === camadaFoco) {
             parte.setStyle(ativo ? ESTILO_FOCO_ATIVO : ESTILO_FOCO);
+            return;
+        }
+        if (semComarca(parte.feature)) {
+            parte.setStyle(ativo ? ESTILO_SEM_COMARCA_ATIVO : ESTILO_SEM_COMARCA);
             return;
         }
         parte.setStyle(ativo ? ESTILO_ATIVO : base);
@@ -396,11 +603,18 @@ async function iniciar() {
     camadaFoco = foco ? porCodigo.get(String(foco)) ?? null : null;
     camadaFoco?.setStyle(ESTILO_FOCO);
 
+    const restaurar = (feature) => (camadaFoco && feature === camadaFoco.feature ? ESTILO_FOCO : semComarca(feature) ? ESTILO_SEM_COMARCA : base);
+
+    const discos = criarDiscos(mapa, comarcas, centroidesDe(desenho), porCodigo, foco, rotaComarca, maximo, restaurar);
+
+    window.__malha.discos = discos.size;
+
     const alvo = camadaFoco ?? camada;
 
     // Enquadra, decide o inset e enquadra de novo se ele apareceu: a primeira
     // passada não pode ver um obstáculo que ainda está `hidden`.
     enquadrar(alvo, mapa);
+    criarHachura(mapa);
 
     const estado = { mini: null, mexido: false };
     const visivelAntes = elInset ? !elInset.hidden : false;
@@ -446,6 +660,10 @@ async function iniciar() {
     });
 
     window.__mapa = mapa;
+
+    // Contado no fim: o enquadramento redesenha os polígonos, e o `fill` da
+    // hachura só aparece no desenho final.
+    window.__malha.hachurados = contarHachurados(mapa);
 }
 
 iniciar().catch((erro) => {
