@@ -52,11 +52,12 @@ const DESCOBERTA_LOCAL = {
   seletor: '.lista-foruns a.cartao-forum',
 };
 
-/** Página cujo primeiro link de contato define a rota `contato` da medição. */
+/** Páginas candidatas cujo primeiro link de contato define a rota `contato`. */
 const DESCOBERTA_CONTATO = {
-  // A Sede existe com chave fixa nos dois seeds (é local, não comarca) e tem
-  // contatos no seed sintético do CI; o fórum descoberto pode não ter nenhum.
-  rota: '/local/MUN0000',
+  // A Sede (`MUN0000`) tem chave fixa nos dois seeds e contato no banco cheio;
+  // no seed sintético do CI ela não tem nenhum, e o fórum descoberto tem — daí
+  // a lista de candidatas, na ordem, com a página do local descoberto no fim.
+  rotas: ['/local/MUN0000'],
   seletor: '.lista-contatos a.linha-contato-alvo',
 };
 
@@ -335,18 +336,30 @@ async function main() {
         }
 
         // A ficha do contato é o último nível: a rota sai do primeiro link de
-        // contato da página do local, porque no CI as chaves são da factory.
-        await pagina.goto(BASE + DESCOBERTA_CONTATO.rota, { waitUntil: 'networkidle', timeout: 30000 });
-        const rotaContato = await pagina.evaluate((seletor) => {
-          const el = document.querySelector(seletor);
-          return el ? new URL(el.getAttribute('href'), location.href).pathname : null;
-        }, DESCOBERTA_CONTATO.seletor);
+        // contato de uma página do local, porque no CI as chaves são da factory.
+        let rotaContato = null;
+
+        for (const candidata of [...DESCOBERTA_CONTATO.rotas, rotaLocal]) {
+          if (!candidata) {
+            continue;
+          }
+
+          await pagina.goto(BASE + candidata, { waitUntil: 'networkidle', timeout: 30000 });
+          rotaContato = await pagina.evaluate((seletor) => {
+            const el = document.querySelector(seletor);
+            return el ? new URL(el.getAttribute('href'), location.href).pathname : null;
+          }, DESCOBERTA_CONTATO.seletor);
+
+          if (rotaContato) {
+            break;
+          }
+        }
 
         if (rotaContato) {
           ok(`rota do contato medida: ${rotaContato}`);
           alvos.splice(alvos.length - 1, 0, { rota: rotaContato, nome: 'contato' });
         } else {
-          falha('a página do local não linka nenhum contato — a lista está vazia');
+          falha('nenhuma página do local linka contato — a ficha não foi medida');
         }
       } else {
         falha('a capa não linka nenhuma comarca — a lista está vazia');
