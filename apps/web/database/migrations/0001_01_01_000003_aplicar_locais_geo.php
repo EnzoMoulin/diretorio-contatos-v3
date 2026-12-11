@@ -3,8 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
-return new class () extends Migration
-{
+return new class () extends Migration {
     /**
      * A ideia 01 (#5) acrescentou `locais_geo` ao baseline. O DDL continua em
      * `db/schema.sql`, que é idempotente de propósito (`CREATE ... IF NOT
