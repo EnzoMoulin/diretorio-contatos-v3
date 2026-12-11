@@ -1368,11 +1368,13 @@ a.linha-comarca:hover {
 
 .local-comarca a {
     color: var(--accent);
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
 }
 
 .local-comarca a:hover {
-    text-decoration: underline;
+    text-decoration-thickness: 2px;
 }
 
 /* O alvo da linha virou link para a ficha: ícone, texto e seta num só alvo;
