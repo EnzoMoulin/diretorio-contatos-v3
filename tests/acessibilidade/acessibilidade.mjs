@@ -50,6 +50,11 @@ const PAGINAS = [
   // dos contatos), então os grupos e a linha de resultado também são medidos.
   { rota: '/busca', nome: 'busca' },
   { rota: '/busca?q=atendimento', nome: 'busca-resultados' },
+  // Fatia 3, passo 4: favoritos no navegador e a ficha A4 da unidade. A tela
+  // de favoritos é medida no estado vazio — o CI não tem localStorage. A
+  // ficha é oculta na tela, então a régua de 44 px não a alcança; ela é
+  // provada pelo Pest (o HTML sai inteiro) e pela impressão em PDF.
+  { rota: '/favoritos', nome: 'favoritos' },
 ];
 
 /** Página cujo primeiro fórum define a rota `local` da medição. */

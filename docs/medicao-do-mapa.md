@@ -256,3 +256,37 @@ O que custou para chegar aqui:
 - **Ramal mascarado gerava `tel:` vazio.** `preg_replace` de `XXXX` devolve `''` e o botão abriria o
   discador sem número; a condição passou a exigir número completo (`strlen($discavel) >= 8`) e não
   mascarado — o seed inteiro é mascarado, então foi o teste que pegou, não a tela.
+
+## Fatia 3, passo 4, entregue (11/12/2026)
+
+Favoritos e ficha A4, medidos no Chromium do Playwright contra o seed real (`UNI0667`,
+"Desembargadores": 30 setores e 38 contatos) e as fixtures de `FavoritosTest`/`FichaImpressaoTest`.
+
+- **A estrela é de nó e não muda a tela.** `aria-pressed` alterna sem recarregar; a chave
+  `ramal:favoritos` guarda `{"v":1,"chaves":[…]}` e sobrevive ao reload. 32×32 px no desktop e 44×44 px
+  em 390 px, ao lado do título e fora do botão recolhível do setor — recolher não esconde o favorito.
+- **`/favoritos` em 390 px não estoura:** zero de `scrollWidth` excedente, item de 68 px com o nome e o
+  metadado em duas linhas (o contexto é o que diferencia dois favoritos de mesmo nome) e o "X" em
+  44×44 px, separado do link. No desktop o item tem 59 px e o "X", 36×36.
+- **A ficha A4 sai em duas folhas com o seed cheio.** 30 blocos e 38 linhas, colunas de 78 mm, margem
+  de tinta de 14,8 mm no topo e 12 mm nas laterais; a folha 1 termina em 19,6 mm e nada é cortado. O
+  setor homogêneo imprime o tipo no título (`GABINETE … · RAMAL`), então a linha repete só o nome.
+- **O rodapé fixo do protótipo não sobrevive ao Chrome.** `position: fixed; bottom: 0` ancora na caixa
+  de conteúdo: a última linha de contato passa por baixo dele (visto na folha 1 antes da correção) e
+  `bottom` negativo não é pintado — sai do papel. A nota de demonstração passou a fechar a peça em
+  fluxo, e o plano §5.5 registra a medida; repetir a nota a cada folha exigiria fatiar a ficha à mão.
+- **O gate de acessibilidade cobre a tela nova:** `/favoritos` entra no estado vazio (contexto sem
+  `localStorage`), 21 regras A/AA sem violação nos dois temas e 5 controles, nenhum abaixo de 44 px.
+
+O que custou:
+
+- **O `fixed` do rodapé.** Duas tentativas antes de aceitar a medida: `bottom: 0` cobria o último
+  contato e `bottom: -16 mm`/`-9 mm` desaparecia. A saída foi o rodapé em fluxo — a nota fecha a ficha
+  mesmo que não se repita.
+- **O metadado truncado no celular.** `white-space: nowrap` com reticências comia o contexto
+  ("Sede Administrativa") e sobrava `38 c…`; no celular ele quebra em duas linhas, com `\u00a0` entre
+  número e palavra para não separar "38" de "contatos".
+- **O teste cobrava o que a tela não tem.** A primeira versão de `FavoritosTest` esperava a estrela do
+  setor na página do **fórum**; a estrela do fórum é do fórum, e os setores só existem na página da
+  unidade. Passou a medir a ficha recortando o HTML a partir de `class="ficha-impressao"`, porque a
+  lista da tela também escreve `Ramal · Balcão` — a asserção precisava do papel, não da página.

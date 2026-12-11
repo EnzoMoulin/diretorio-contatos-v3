@@ -186,7 +186,7 @@ Onde ela erra ou exagera:
 | "Filament v5 existe só para suportar Livewire 4, sem mudança funcional" | ⚠ | irrelevante para a decisão; v5 é a linha corrente e é ela que se usa |
 | "Contraste do texto secundário `#8BA3B5` = 6,51/7,14" | ✅ | reconferi: 6,51 / 7,14. Meu token atual `#8CA3B6` dá 6,53 / 7,16 — equivalentes; **fica um só** (`#8CA3B6`, já documentado) |
 | "Borda `#55708A` 3,31 · contorno `#5E7794` 3,13" | ✅ | reconferi os dois |
-| "Favoritos só localStorage no demo" | ⚠ | aceitável, mas é escopo; se entrar, precisa de estado vazio e de remoção — decidir no `v3.0` |
+| "Favoritos só localStorage no demo" | ✅ | entrou na fatia 3, passo 4 (11/12/2026): `localStorage` com estado vazio, remoção e ordem do navegador; a tabela `favoritos` continua para depois da sincronização |
 | "Recorte ampliado Grande Vitória é opcional" | ✅ | entra, mas como **atalho de seleção** (clique abre a comarca), não como segundo mapa |
 | "Chip de contagem 69 comarcas e estrutura central" | ✅ | evita a soma enganosa de 70 comarcas |
 | "Mockup estático HTML" como entrega | ⚠ | já existe wireframe **navegável** em Laravel; o mockup estático seria regressão. O que falta é refinar o wireframe, não refazê-lo |
@@ -302,7 +302,7 @@ desktop.
 | Endereço | o endereço do local (18 dos 856 nós) é link para o Google Maps: `https://www.google.com/maps/search/?api=1&query=` + endereço e CEP urlencoded, em nova aba, com sublinhado sólido discreto e ícone de saída. Vale na ficha do contato e no cartão da unidade |
 | Sidebar | ordem fixa: **Comarcas · Sede · Telefones · Favoritos** (F-11, 19/11). Sede é `MUN0000`, não é comarca e por isso tem item próprio. **Reconferir não entra na consulta pública**: é gestão interna, atrás do item `Gestão` (no v3, o painel Filament) |
 | Gestão | no **pé do rail**, separada por um fio e empurrada para baixo por `margin-top: auto`: é modo, não destino, e não disputa a ordem da navegação. **Sem sessão é porta, não menu** (24/11): o item é link direto para `/entrar`, porque um popover de um item só custa um clique e não oferece escolha; com sessão abre Conferência e Sair, com a identidade no cabeçalho e Sair como ação de conta. **Sem item "Ajustes"**: em v3.0 os ajustes reais vivem no Filament, em `/admin`. No celular, o mesmo lugar no pé da gaveta. Saiu do topo: a mesma ação em dois cantos da tela divide a atenção e a topbar fica para busca e tema |
-| Impressão | toda unidade tem **ficha imprimível** (`window.print()` no cabeçalho) e a folha é uma **peça própria**, não o painel: `.ficha-impressao` fica oculta na tela e, no print, `.painel-corpo > *:not(.ficha-impressao)` sai de cena. A4 retrato, duas colunas de setores, número em mono à esquerda e tipo à direita; quando o setor é homogêneo o tipo sobe para o título (`CARTÓRIO · TELEFONE · 7`) e não se repete em cada linha. E-mail e endereço ganham a linha inteira, a unidade pequena imprime em uma coluna com corpo maior, e a nota de dados fictícios fica `fixed` no pé de toda página. Setor recolhido na tela sai impresso: a ficha lê o dado, não o `x-show`. É o modo balcão: o papel não rola nem clica |
+| Impressão | toda unidade tem **ficha imprimível** (`window.print()` no cabeçalho) e a folha é uma **peça própria**, não o painel: `.ficha-impressao` fica oculta na tela e, no print, `.painel-corpo > *:not(.ficha-impressao)` sai de cena. A4 retrato, duas colunas de setores, número em mono à esquerda e tipo à direita; quando o setor é homogêneo o tipo sobe para o título (`CARTÓRIO · TELEFONE · 7`) e não se repete em cada linha. E-mail e endereço ganham a linha inteira, a unidade pequena imprime em uma coluna com corpo maior, e a nota de dados fictícios fecha a ficha no pé — **em fluxo, não `fixed`**: medido em 11/12/2026, no Chrome o `fixed` só pinta dentro da caixa de conteúdo (`bottom` negativo sai do papel; `bottom: 0` faz a última linha passar por baixo dele), e repetir a nota a cada página exigiria fatiar a ficha à mão. Setor recolhido na tela sai impresso: a ficha lê o dado, não o `x-show`. É o modo balcão: o papel não rola nem clica |
 | Zoom do mapa | à direita, alinhado com a borda esquerda do painel (`right: calc(1.25rem + 26.5rem + 1rem)`), porque a coluna esquerda é do recorte. `left: auto !important` vence o `left: 0` do Leaflet. No celular fica no canto superior direito |
 | Telefones Úteis | cada número é `tel:`; o botão de copiar continua ao lado. A lista não entra no mapa nem no índice de favoritos. No fim do painel é **atalho** para a tela, não acordeão: a miniatura repetia nome e número sem os canais de ação; o contador fica porque informa quanto há do outro lado (24/11) |
 | Lista de comarcas | ordem do catálogo com grupos declarados ("Grande Vitória · 7 comarcas", "Interior · 62 comarcas") e a Sede num bloco próprio acima; **sem cabeçalho de coluna** (24/11): "comarcas" era redundante e "contatos" repetia a linha de totais ("69 comarcas e a estrutura central · 1.807 contatos"), criando uma faixa vazia — a lista começa direto no primeiro item |
@@ -800,3 +800,14 @@ geometria é a mesma das fatias anteriores; a página entra no harness de acessi
 (`/busca` e `/busca?q=atendimento`).
 
 Capturas: `IDEIAS PARA O V3/wireframe-hermes-inicio.png` (versão anterior) e as atuais em `/tmp/v3n-*.png`.
+
+**Implementado em 11/12/2026 (fatia 3, passo 4):** `/favoritos` e a ficha A4 estão na `main`. O
+favorito é sempre de um **nó** — fórum, unidade ou setor, nunca de contato; na ficha do contato a
+estrela é do dono, que é também o caminho de volta. A chave guardada é a lógica (`FOR0700`, `UNI0701`),
+em `localStorage` (`ramal:favoritos`, `{v:1, chaves:[…]}`, com leitura retrocompatível da lista crua do
+protótipo) e o servidor resolve nome, tipo, contexto, contagem e destino em `GET /favoritos/dados`;
+chave inexistente ou de setor arquivado **desaparece sem erro** — a lista é histórica. A ordem é a do
+navegador, não a do catálogo, e remover é um clique, sem confirmação. A ficha é uma
+`<section class="ficha-impressao">` oculta na tela: A4 retrato, duas colunas de 78 mm, tipo no título
+quando o setor é homogêneo, e-mail em linha inteira e unidade de até quatro blocos em uma coluna com
+corpo maior. Medidas em `docs/medicao-do-mapa.md`, seção "Fatia 3, passo 4".
