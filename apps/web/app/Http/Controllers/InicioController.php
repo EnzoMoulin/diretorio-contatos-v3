@@ -14,8 +14,8 @@ class InicioController extends Controller
     {
         $lista = $acao->executar();
 
-        // O CEP é opcional e não vira estado: `/?cep=29060110` ordena na hora,
-        // sem gravar nada. Array na query (/?cep[]=x) é tratado como ausente.
+        // O CEP é opcional e não vira estado: `/?cep=…` ordena na hora, sem
+        // gravar nada. Array na query (/?cep[]=x) é tratado como ausente.
         $entrada = $request->query('cep');
         $entrada = is_string($entrada) ? trim($entrada) : '';
         $cep = Cep::normalizar($entrada);

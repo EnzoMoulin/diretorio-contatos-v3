@@ -12,7 +12,7 @@ namespace App\Support;
  */
 final class Distancia
 {
-    private const RAIO_KM = 6371.0088;
+    private const RAIO_KM = 6371.0;
 
     public static function km(float $lat1, float $lon1, float $lat2, float $lon2): float
     {
