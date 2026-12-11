@@ -46,8 +46,12 @@ import re
 import sys
 import unicodedata
 
-PULAR_DIR = {".git", "node_modules", "__pycache__", "backups", "dist",
-             ".venv", "vendor"}
+PULAR_DIR = {".git", "node_modules", "__pycache__", "backups", "dist", "build",
+             "IDEIAS PARA O V3", "relatorio", ".venv", "vendor"}
+# `build` é saída do Vite (CSS/JS minificado vira telefone falso: 19140035),
+# `relatorio` é o JSON do harness de acessibilidade e `IDEIAS PARA O V3` é o
+# protótipo, que o .gitignore não versiona — a varredura promete ler só o que
+# vai para o repositório.
 # Lockfile de dependência carrega e-mail de mantenedor de pacote, não dado do
 # projeto; storage/framework guarda view compilada, artefato de execução.
 PULAR_ARQUIVO = {"composer.lock", "package-lock.json", "pnpm-lock.yaml",

@@ -1,0 +1,167 @@
+<?php
+
+use App\Models\Comarca;
+use App\Models\Contato;
+use App\Models\Local;
+use App\Models\No;
+
+uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+
+/**
+ * Favoritos de nó (fatia 3, passo 4 da #75).
+ *
+ * O oráculo é a regra do plano §5.8: favorito é de local, unidade ou setor,
+ * nunca de contato; o navegador guarda só o código e o servidor devolve nome,
+ * tipo, contagem e destino. A lista é histórica — código que não existe mais
+ * some sem erro.
+ *
+ * @return array{forum: Local, unidade: No, setor: No, arquivado: No, contatoLocal: Contato, contatoSetor: Contato}
+ */
+function favoritos_fixture(): array
+{
+    $comarca = Comarca::factory()->create([
+        'nome' => 'Linhares',
+        'codigo_ibge' => '3203205',
+        'ordem_num' => 1,
+    ]);
+
+    $forum = Local::factory()->create([
+        'chave' => 'FOR0700',
+        'nome' => 'Fórum de Linhares',
+        'tipo' => 'FORUM',
+        'comarca_id' => $comarca->id,
+        'ordem_num' => 1,
+    ]);
+
+    $unidade = No::factory()->create([
+        'chave' => 'UNI0701',
+        'local_id' => $forum->id,
+        'nome' => 'Secretaria',
+        'pai_id' => null,
+        'ordem_num' => 2,
+    ]);
+
+    $setor = No::factory()->create([
+        'chave' => 'UNI0702',
+        'local_id' => $forum->id,
+        'nome' => 'Balcão',
+        'pai_id' => $unidade->id,
+        'ordem_num' => 1,
+    ]);
+
+    // Raiz arquivada não vira favorito: o código continua no navegador, mas a
+    // linha não existe mais na navegação.
+    $arquivado = No::factory()->create([
+        'chave' => 'UNI0703',
+        'local_id' => $forum->id,
+        'nome' => 'Arquivo',
+        'pai_id' => null,
+        'ordem_num' => 3,
+        'arquivado_em' => now(),
+    ]);
+
+    $contatoLocal = Contato::factory()->create([
+        'local_id' => $forum->id, 'no_id' => null, 'tipo' => 'Telefone',
+        'valor' => '(27) 3333-0001', 'descricao' => 'Geral',
+        'ordem_num' => 1, 'ordem_idx' => 1,
+    ]);
+
+    $contatoSetor = Contato::factory()->create([
+        'local_id' => $forum->id, 'no_id' => $setor->id, 'tipo' => 'Ramal',
+        'valor' => 'XXXX', 'descricao' => 'Balcão',
+    ]);
+
+    return [
+        'forum' => $forum,
+        'unidade' => $unidade,
+        'setor' => $setor,
+        'arquivado' => $arquivado,
+        'contatoLocal' => $contatoLocal,
+        'contatoSetor' => $contatoSetor,
+    ];
+}
+
+it('resolve local, unidade e setor na ordem do navegador', function () {
+    ['forum' => $forum, 'unidade' => $unidade, 'setor' => $setor] = favoritos_fixture();
+
+    $this->getJson('/favoritos/dados?chaves='.$forum->chave.','.$setor->chave.','.$unidade->chave)
+        ->assertOk()
+        ->assertJsonCount(3, 'favoritos')
+        ->assertJsonPath('favoritos.0.chave', $forum->chave)
+        ->assertJsonPath('favoritos.0.nome', 'Fórum de Linhares')
+        ->assertJsonPath('favoritos.0.tipo', 'fórum')
+        ->assertJsonPath('favoritos.0.contexto', 'Linhares')
+        // Dois contatos no recorte do fórum: o do local e o do Balcão.
+        ->assertJsonPath('favoritos.0.contatos', 2)
+        ->assertJsonPath('favoritos.0.url', route('local', $forum->chave))
+        ->assertJsonPath('favoritos.1.chave', $setor->chave)
+        ->assertJsonPath('favoritos.1.tipo', 'setor')
+        ->assertJsonPath('favoritos.1.contexto', 'Secretaria')
+        ->assertJsonPath('favoritos.1.contatos', 1)
+        ->assertJsonPath('favoritos.1.url', route('local', $unidade->chave).'#'.$setor->chave)
+        ->assertJsonPath('favoritos.2.chave', $unidade->chave)
+        ->assertJsonPath('favoritos.2.tipo', 'unidade')
+        ->assertJsonPath('favoritos.2.nome', 'Secretaria')
+        ->assertJsonPath('favoritos.2.contatos', 1)
+        ->assertJsonPath('favoritos.2.url', route('local', $unidade->chave));
+});
+
+it('descarta código desconhecido, arquivado e de contato sem erro', function () {
+    ['arquivado' => $arquivado, 'contatoLocal' => $contatoLocal] = favoritos_fixture();
+
+    $this->getJson('/favoritos/dados?chaves=FOR9999,UNI0999,'.$arquivado->chave.','.$contatoLocal->chave)
+        ->assertOk()
+        ->assertJsonCount(0, 'favoritos')
+        ->assertJsonPath('favoritos', []);
+});
+
+it('aceita lista vazia e só separadores', function () {
+    $this->getJson('/favoritos/dados')
+        ->assertOk()
+        ->assertExactJson(['favoritos' => []]);
+
+    $this->getJson('/favoritos/dados?chaves=,,,')
+        ->assertOk()
+        ->assertExactJson(['favoritos' => []]);
+});
+
+it('abre a tela de favoritos com o estado vazio e o rail ativo', function () {
+    $this->get('/favoritos')
+        ->assertOk()
+        ->assertSee('Favoritos')
+        ->assertSee('guardados neste navegador')
+        ->assertSee('Nenhum favorito ainda.')
+        ->assertSee('href="'.route('favoritos').'"', false)
+        ->assertSee('aria-current="page"', false);
+});
+
+it('marca com a estrela o cabeçalho e cada setor da página do local', function () {
+    ['forum' => $forum, 'unidade' => $unidade, 'setor' => $setor] = favoritos_fixture();
+
+    // No fórum a estrela é do fórum: os setores só existem na página da unidade.
+    $this->get('/local/'.$forum->chave)
+        ->assertOk()
+        ->assertSee('data-favorito="'.$forum->chave.'"', false)
+        ->assertSee('Guardar Fórum de Linhares nos favoritos');
+
+    $this->get('/local/'.$unidade->chave)
+        ->assertOk()
+        ->assertSee('data-favorito="'.$unidade->chave.'"', false)
+        ->assertSee('data-favorito="'.$setor->chave.'"', false)
+        ->assertSee('data-favorito-nome="Secretaria"', false);
+});
+
+it('marca com a estrela o dono do contato, nunca o contato', function () {
+    ['forum' => $forum, 'unidade' => $unidade, 'contatoLocal' => $contatoLocal, 'contatoSetor' => $contatoSetor] = favoritos_fixture();
+
+    $this->get('/contato/'.$contatoLocal->chave)
+        ->assertOk()
+        ->assertSee('data-favorito="'.$forum->chave.'"', false)
+        ->assertDontSee('data-favorito="'.$contatoLocal->chave.'"', false);
+
+    // Contato de setor: o dono é a unidade, como no caminho de volta.
+    $this->get('/contato/'.$contatoSetor->chave)
+        ->assertOk()
+        ->assertSee('data-favorito="'.$unidade->chave.'"', false)
+        ->assertDontSee('data-favorito="'.$contatoSetor->chave.'"', false);
+});

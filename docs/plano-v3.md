@@ -186,7 +186,7 @@ Onde ela erra ou exagera:
 | "Filament v5 existe só para suportar Livewire 4, sem mudança funcional" | ⚠ | irrelevante para a decisão; v5 é a linha corrente e é ela que se usa |
 | "Contraste do texto secundário `#8BA3B5` = 6,51/7,14" | ✅ | reconferi: 6,51 / 7,14. Meu token atual `#8CA3B6` dá 6,53 / 7,16 — equivalentes; **fica um só** (`#8CA3B6`, já documentado) |
 | "Borda `#55708A` 3,31 · contorno `#5E7794` 3,13" | ✅ | reconferi os dois |
-| "Favoritos só localStorage no demo" | ⚠ | aceitável, mas é escopo; se entrar, precisa de estado vazio e de remoção — decidir no `v3.0` |
+| "Favoritos só localStorage no demo" | ✅ | entrou na fatia 3, passo 4 (11/12/2026): `localStorage` com estado vazio, remoção e ordem do navegador; a tabela `favoritos` continua para depois da sincronização |
 | "Recorte ampliado Grande Vitória é opcional" | ✅ | entra, mas como **atalho de seleção** (clique abre a comarca), não como segundo mapa |
 | "Chip de contagem 69 comarcas e estrutura central" | ✅ | evita a soma enganosa de 70 comarcas |
 | "Mockup estático HTML" como entrega | ⚠ | já existe wireframe **navegável** em Laravel; o mockup estático seria regressão. O que falta é refinar o wireframe, não refazê-lo |
@@ -302,7 +302,7 @@ desktop.
 | Endereço | o endereço do local (18 dos 856 nós) é link para o Google Maps: `https://www.google.com/maps/search/?api=1&query=` + endereço e CEP urlencoded, em nova aba, com sublinhado sólido discreto e ícone de saída. Vale na ficha do contato e no cartão da unidade |
 | Sidebar | ordem fixa: **Comarcas · Sede · Telefones · Favoritos** (F-11, 19/11). Sede é `MUN0000`, não é comarca e por isso tem item próprio. **Reconferir não entra na consulta pública**: é gestão interna, atrás do item `Gestão` (no v3, o painel Filament) |
 | Gestão | no **pé do rail**, separada por um fio e empurrada para baixo por `margin-top: auto`: é modo, não destino, e não disputa a ordem da navegação. **Sem sessão é porta, não menu** (24/11): o item é link direto para `/entrar`, porque um popover de um item só custa um clique e não oferece escolha; com sessão abre Conferência e Sair, com a identidade no cabeçalho e Sair como ação de conta. **Sem item "Ajustes"**: em v3.0 os ajustes reais vivem no Filament, em `/admin`. No celular, o mesmo lugar no pé da gaveta. Saiu do topo: a mesma ação em dois cantos da tela divide a atenção e a topbar fica para busca e tema |
-| Impressão | toda unidade tem **ficha imprimível** (`window.print()` no cabeçalho) e a folha é uma **peça própria**, não o painel: `.ficha-impressao` fica oculta na tela e, no print, `.painel-corpo > *:not(.ficha-impressao)` sai de cena. A4 retrato, duas colunas de setores, número em mono à esquerda e tipo à direita; quando o setor é homogêneo o tipo sobe para o título (`CARTÓRIO · TELEFONE · 7`) e não se repete em cada linha. E-mail e endereço ganham a linha inteira, a unidade pequena imprime em uma coluna com corpo maior, e a nota de dados fictícios fica `fixed` no pé de toda página. Setor recolhido na tela sai impresso: a ficha lê o dado, não o `x-show`. É o modo balcão: o papel não rola nem clica |
+| Impressão | toda unidade tem **ficha imprimível** (`window.print()` no cabeçalho) e a folha é uma **peça própria**, não o painel: `.ficha-impressao` fica oculta na tela e, no print, `.painel-corpo > *:not(.ficha-impressao)` sai de cena. A4 retrato, duas colunas de setores, número em mono à esquerda e tipo à direita; quando o setor é homogêneo o tipo sobe para o título (`CARTÓRIO · TELEFONE · 7`) e não se repete em cada linha. E-mail e endereço ganham a linha inteira, a unidade pequena imprime em uma coluna com corpo maior, e a nota de dados fictícios fecha a ficha no pé — **em fluxo, não `fixed`**: medido em 11/12/2026, no Chrome o `fixed` só pinta dentro da caixa de conteúdo (`bottom` negativo sai do papel; `bottom: 0` faz a última linha passar por baixo dele), e repetir a nota a cada página exigiria fatiar a ficha à mão. Setor recolhido na tela sai impresso: a ficha lê o dado, não o `x-show`. É o modo balcão: o papel não rola nem clica |
 | Zoom do mapa | à direita, alinhado com a borda esquerda do painel (`right: calc(1.25rem + 26.5rem + 1rem)`), porque a coluna esquerda é do recorte. `left: auto !important` vence o `left: 0` do Leaflet. No celular fica no canto superior direito |
 | Telefones Úteis | cada número é `tel:`; o botão de copiar continua ao lado. A lista não entra no mapa nem no índice de favoritos. No fim do painel é **atalho** para a tela, não acordeão: a miniatura repetia nome e número sem os canais de ação; o contador fica porque informa quanto há do outro lado (24/11) |
 | Lista de comarcas | ordem do catálogo com grupos declarados ("Grande Vitória · 7 comarcas", "Interior · 62 comarcas") e a Sede num bloco próprio acima; **sem cabeçalho de coluna** (24/11): "comarcas" era redundante e "contatos" repetia a linha de totais ("69 comarcas e a estrutura central · 1.807 contatos"), criando uma faixa vazia — a lista começa direto no primeiro item |
@@ -426,6 +426,11 @@ tela com uma linha.
    Recolher não esconde o setor nem a contagem — esconde só as linhas de contato.
 7. Endereço e "copiar" são do local: só 18 dos 856 nós têm endereço próprio.
 
+**No `apps/web` (fatia 3, passo 1, 10/12/2026):** `ObterLocal` + `LocalController` + `local.blade.php`
+implementam os sete pontos — o "Geral" forçado ao topo entra no 1 (o seed o põe fora do primeiro lugar em
+70 dos 73 locais), e o 302 do 5 é o que fecha a navegação sem tela de setor. Medidas e correções em
+`docs/medicao-do-mapa.md`, seção "Fatia 3, passo 1".
+
 ---
 
 ## 6. Comparação: wireframe × imagens de referência
@@ -514,7 +519,7 @@ implementa.
 | 2 | Migrações do `db/schema.sql` (FKs e CHECK reais) + carga do seed do v2 (sem `fonte`/`vigente_desde` até o D-3 — ver §13 F-2) | seed idempotente, contagens conferidas |
 | 3 | Policies de escopo por nó + testes de Policy sem HTTP | paridade dos 36 casos do v2 em `docs/paridade-testes-v2.md`; `ADMIN` ∨ escopo (`GESTOR_COMARCA`/`EDITOR`), `DEMO` só lê; nenhum teste depende de rota do Filament |
 | 4 | API `/api/v1` só leitura + testes de contrato | rotas do contrato respondendo |
-| 5 | **Issue #75** — consulta pública: topbar, rail, mapa, painel, 7 estados, celular, tema escuro e claro (Livewire × Blade + Alpine fecha na 1ª fatia; o protótipo é Blade + Alpine) | estados 1–7 navegáveis com dado real; os dois temas medidos |
+| 5 | **Issue #75** — consulta pública: topbar, rail, mapa, painel, 7 estados, celular, tema escuro e claro (stack da consulta: **Blade + Alpine**, decidido em 10/12/2026; o protótipo é Blade + Alpine) | estados 1–7 navegáveis com dado real; os dois temas medidos |
 | 6 | Admin Filament: CRUD, pedidos, aprovação, histórico | editar contato muda o histórico |
 | 7 | Deploy Render + Neon, README com quadro de estado, ADR-010 | URL viva e `/up` sem banco |
 
@@ -531,7 +536,21 @@ notificações.
 2. Policies e API (itens 3–4): fecha o contrato antes de desenhar tela.
 3. UI pública (item 5): só então a direção do wireframe é implementada no `apps/web` — o protótipo é
    régua, não código, e o markup dele não é promovido.
-4. Admin e deploy (itens 6–7).
+4. Deploy (item 7) antes do admin (item 6): o deploy é o único passo que depende de conta externa
+   (Neon e Render) e a URL pública nasce com a Direção A já montada, em vez de subir um esqueleto
+   provisório. O admin entra depois, sobre uma aplicação que já está no ar.
+
+### Decisões de 10/12/2026 (ordem e stack da consulta)
+
+- **Item 5 antes do item 7.** A UI não depende de conta, de Filament nem do D-3; o deploy depende do
+  login do responsável no Neon e no Render. Inverter a fila troca "primeiro deploy cedo" por
+  "primeiro deploy já com a identidade definitiva" — a crítica registrada na #75 ("cumprido só no
+  papel") só se resolve se a URL pública nascer com a Direção A.
+- **Consulta pública em Blade + Alpine**, com o Livewire restrito ao admin do item 6: o
+  comportamento dos sete estados já foi provado no protótipo, e o painel de 424 px precisa de
+  interação local (abas, filtros, folha) sem ida ao servidor.
+- **Rail definitivo com cinco destinos** — Comarcas · Sede · Telefones · Ramais · Favoritos —, com
+  Gestão no pé e as três listagens por canal em abas dentro de Telefones, mantendo o rótulo do F-11.
 
 ---
 
@@ -748,9 +767,9 @@ partilha agora é de **medida e comportamento**; nenhum arquivo do protótipo é
 Régua de enquadramento medida (para o v3 não regredir): o mapa enquadra no **retângulo livre** — rail
 (64 px) + 28 px à esquerda, painel + 28 px à direita, 28 px em cima e embaixo —, nunca no container
 inteiro; zoom é o maior múltiplo de 0,25 que cabe, aplicado **sem animação** no primeiro quadro
-(animar o `setView` inicial fazia o mapa ficar no zoom 7 e saltar depois); legenda e inset, que ocupam
-o canto inferior esquerdo, entram como **obstáculo**: o recorte desliza para a direita até 12 px de
-folga e nunca cobre o sudoeste do estado. Resultado medido: home **8,25** (estado com 479 × 783 px,
+(animar o `setView` inicial fazia o mapa ficar no zoom 7 e saltar depois); legenda (base direita) e
+inset (base esquerda) entram como **obstáculo**: o recorte desliza para o lado oposto ao obstáculo,
+com 12 px de folga, e nunca fica sob eles. Resultado medido: home **8,25** (estado com 479 × 783 px,
 margens 198/152 px), comarca **12,5**, celular **6,75**; município com extensão < 0,6° ganha
 `pad(0.14)` para não perder o contexto dos vizinhos.
 
@@ -766,4 +785,40 @@ Hierarquia de conteúdo: na tela de **contato** o título é a **unidade** (com 
 subtítulo do resultado é `unidade de origem · comarca` — repetir "Cartório" em 84 linhas não
 distingue nada, e o contexto é o que a pessoa usa para escolher.
 
+**Implementado em 11/12/2026 (fatia 3, passo 2):** `/contato/{chave}` está na `main` com essa
+hierarquia — a unidade é o título e o link do "voltar" segue o **dono** do contato (unidade com a
+âncora do setor, fórum ou estrutura central), nunca o histórico do navegador. As medidas estão em
+`docs/medicao-do-mapa.md`, seção "Fatia 3, passo 2".
+
+**Implementado em 11/12/2026 (fatia 3, passo 3):** `/busca` está na `main` com essa hierarquia — o
+`contexto` é a origem (unidade pai no setor, unidade do contato, sempre com a comarca) e o número vira
+título só na linha de contato e de telefone útil. O painel tem campo com rótulo visível e botão,
+`Ctrl/⌘ K` como atalho, grupos na ordem fixa com contagem rotulada, `total` como número de destaque,
+corte de 20 anunciado e a expansão ("Também buscando: …") visível. Cada linha abre a tela que já
+existe — e o telefone útil disca quando o valor não está mascarado. Sem medida nova de mapa: a
+geometria é a mesma das fatias anteriores; a página entra no harness de acessibilidade
+(`/busca` e `/busca?q=atendimento`).
+
 Capturas: `IDEIAS PARA O V3/wireframe-hermes-inicio.png` (versão anterior) e as atuais em `/tmp/v3n-*.png`.
+
+**Implementado em 11/12/2026 (fatia 3, passo 4):** `/favoritos` e a ficha A4 estão na `main`. O
+favorito é sempre de um **nó** — fórum, unidade ou setor, nunca de contato; na ficha do contato a
+estrela é do dono, que é também o caminho de volta. A chave guardada é a lógica (`FOR0700`, `UNI0701`),
+em `localStorage` (`ramal:favoritos`, `{v:1, chaves:[…]}`, com leitura retrocompatível da lista crua do
+protótipo) e o servidor resolve nome, tipo, contexto, contagem e destino em `GET /favoritos/dados`;
+chave inexistente ou de setor arquivado **desaparece sem erro** — a lista é histórica. A ordem é a do
+navegador, não a do catálogo, e remover é um clique, sem confirmação. A ficha é uma
+`<section class="ficha-impressao">` oculta na tela: A4 retrato, duas colunas de 78 mm, tipo no título
+quando o setor é homogêneo, e-mail em linha inteira e unidade de até quatro blocos em uma coluna com
+corpo maior. Medidas em `docs/medicao-do-mapa.md`, seção "Fatia 3, passo 4".
+
+**Implementado em 11/12/2026 (fatia 3, passo 5 — #75 fechada):** `/uteis` e `/municipio/{ibge}`
+completam a consulta pública. `/uteis` é a lista plana dos 11 números de apoio, na ordem do seed, com
+valor, cópia e `tel:` só quando o número é real — no seed mascarado a página tem 0 `tel:` e diz por
+quê. `/municipio/{ibge}` resolve o código de 7 dígitos contra os 78 nomes do IBGE versionados em
+`resources/malha/municipios.json`: comarca ativa responde **302** para `/comarca/{chave}` (o vínculo
+pode mudar sem o IBGE mudar), comarca arquivada não conta, os 9 sem comarca ganham o estado vazio com
+o mapa no zoom da home e o polígono em destaque, e código fora da lista responde **404** — o estado
+vazio só afirma ausência onde o município existe. A busca mantém o discador para o número real e manda
+o mascarado para `/uteis#chave`. O selo de procedência virou `App\Support\Procedencia`, compartilhado
+com a ficha do contato. Medidas em `docs/medicao-do-mapa.md`, seção "Fatia 3, passo 5".

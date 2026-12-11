@@ -26,6 +26,18 @@ COPY apps/web/composer.json apps/web/composer.lock ./
 RUN composer install --no-dev --no-interaction --no-scripts --prefer-dist \
       --no-progress --optimize-autoloader --ignore-platform-reqs
 
+# --------------------------------------------------------------------- assets
+# O CSS e o JS saem do Vite (`@vite` nas views). Sem esta etapa o manifesto não
+# existe na imagem e toda tela morre em "Vite manifest not found" — o /up do
+# healthcheck continuaria respondendo, então o build não acusaria nada.
+FROM node:22-alpine AS assets
+WORKDIR /app
+COPY apps/web/package.json apps/web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY apps/web/vite.config.js ./
+COPY apps/web/resources ./resources
+RUN mkdir -p public && npm run build
+
 # --------------------------------------------------------------------- runtime
 FROM php:8.4-fpm-alpine AS runtime
 
@@ -45,6 +57,9 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 WORKDIR /app
 COPY --from=vendor /app/vendor ./vendor
 COPY apps/web ./
+# Depois do app: um `public/build` local (ignorado pelo git) não deve vencer
+# o build feito dentro da imagem.
+COPY --from=assets /app/public/build ./public/build
 # O DDL fica fora de /app: a baseline lê `../db/schema.sql` a partir da raiz do app.
 # Só o schema entra: os scripts de teste do `db/` não têm o que fazer na imagem.
 COPY db/schema.sql /db/schema.sql

@@ -1,11 +1,9 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Índice de ramais · Ramal</title>
-    <meta name="description" content="Os {{ number_format($total_geral, 0, ',', '.') }} ramais do diretório em ordem numérica, com comarca, unidade e setor.">
-    <style>
+@extends('layouts.consulta')
+
+@section('titulo', 'Índice de ramais · Ramal')
+
+@push('estilos')
+<style>
         :root {
             --tinta: #17211d;
             --verde: #0f3d33;
@@ -461,9 +459,23 @@
 
             .tabela tbody { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
-    </style>
-</head>
-<body>
+    
+</style>
+@endpush
+
+@section('conteudo')
+<div class="folha">
+    <div class="pagina">
+        <div class="barra-pagina">
+            <button class="botao-imprimir" type="button" onclick="window.print()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M7 9V4h10v5M7 18H5a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M7 14h10v6H7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                    </svg>
+                    Imprimir
+                </button>
+        </div>
+
     @php
         $temBusca = $busca !== '';
         $semDigito = $temBusca && $digitos === '';
@@ -473,32 +485,8 @@
             : number_format($total_geral, 0, ',', '.').' ramais';
     @endphp
 
-    <div class="pagina">
-        <header class="topo">
-            <a class="marca" href="{{ route('inicio') }}">
-                <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
-                    <path d="M6 26V15a4 4 0 0 1 4-4h10a4 4 0 0 0 4-4V5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                    <circle cx="6" cy="26" r="1.9" fill="currentColor"/>
-                    <circle cx="24" cy="5" r="1.9" fill="currentColor"/>
-                </svg>
-                <span>
-                    <b>Ramal</b>
-                    <small>Diretório de contatos</small>
-                </span>
-                <span class="sr-apenas"> — voltar à capa</span>
-            </a>
-
-            <div class="acoes">
-                <a href="{{ route('inicio') }}">Capa</a>
-                <button class="botao-imprimir" type="button" onclick="window.print()">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M7 9V4h10v5M7 18H5a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M7 14h10v6H7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-                    </svg>
-                    Imprimir
-                </button>
-            </div>
-        </header>
+    
+        
 
         <div class="impressao-topo">
             <span>Ramal · índice de ramais</span>
@@ -624,5 +612,5 @@
     <div class="impressao-rodape">
         Ramal · diretório de contatos · {{ $mascarados > 0 ? 'dados de demonstração mascarados' : 'dados do catálogo' }}
     </div>
-</body>
-</html>
+    </div>
+@endsection

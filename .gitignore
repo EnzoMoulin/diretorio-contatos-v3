@@ -29,3 +29,6 @@ composer.phar
 
 # Material de referência privado: PDFs e imagens com marca institucional
 /IDEIAS PARA O V3/
+
+# saída do harness de acessibilidade (regenerada a cada medição)
+/relatorio/

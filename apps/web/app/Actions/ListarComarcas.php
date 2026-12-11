@@ -1,0 +1,259 @@
+<?php
+
+namespace App\Actions;
+
+use App\Models\Contato;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Lista da capa — fatia 2, passo 4 da #75.
+ *
+ * Devolve as comarcas na ordem do catálogo (a mesma do seed do v2: ordem_num,
+ * ordem_idx, nome), a estrutura central à parte e os totais do rodapé. Cada
+ * linha já vem com os três números que a tela mostra: fóruns, unidades e
+ * contatos.
+ *
+ * "Unidade" aqui é o nó de primeiro nível do local — a mesma medida que a
+ * página do local usa. Contato é o do local mais o da subárvore ativa: filho
+ * arquivado deixa de contar, porque o arquivamento é por subárvore.
+ *
+ * O agrupamento é só rótulo, nunca reordenação: o bloco contíguo de comarcas da
+ * Grande Vitória ganha o nome da região e o resto é "Interior". Se uma comarca
+ * da RMGV aparecer fora do bloco, ela abre uma seção própria em vez de
+ * desaparecer.
+ */
+final class ListarComarcas
+{
+    /**
+     * Municípios da Grande Vitória, pelos códigos do IBGE. É geografia do
+     * estado — a mesma lista que o inset do mapa usa em recursos/js/mapa.js —,
+     * não dado do banco.
+     */
+    public const GRANDE_VITORIA = [
+        '3201308', // Cariacica
+        '3202207', // Fundão
+        '3202405', // Guarapari
+        '3205002', // Serra
+        '3205101', // Viana
+        '3205200', // Vila Velha
+        '3205309', // Vitória
+    ];
+
+    /**
+     * Árvore ativa de nós, com o local de cada um. É a regra de contagem de
+     * contato: o que está sob nó arquivado não conta.
+     */
+    private const CTE_ARVORE = <<<'SQL'
+        WITH RECURSIVE arvore AS (
+            SELECT n.id, n.local_id
+              FROM nos n
+              JOIN locais l ON l.id = n.local_id
+             WHERE l.arquivado_em IS NULL AND n.arquivado_em IS NULL AND n.pai_id IS NULL
+            UNION ALL
+            SELECT f.id, f.local_id
+              FROM nos f
+              JOIN arvore a ON f.pai_id = a.id
+             WHERE f.arquivado_em IS NULL
+        )
+        SQL;
+
+    /**
+     * @return array{
+     *     sede: list<array{chave: string, nome: string, unidades: int, contatos: int}>,
+     *     grupos: list<array{rotulo: string, comarcas: list<array{chave: string, nome: string, codigo_ibge: string, foruns: int, unidades: int, contatos: int}>}>,
+     *     mapa: list<array{chave: string, nome: string, ibge: string, contatos: int}>,
+     *     legenda: list<int>,
+     *     totais: array{comarcas: int, contatos: int}
+     * }
+     */
+    public function executar(): array
+    {
+        $comarcas = $this->comarcas();
+        $mapa = $this->mapa($comarcas);
+
+        $grupos = [];
+
+        foreach ($comarcas as $comarca) {
+            $rotulo = in_array($comarca['codigo_ibge'], self::GRANDE_VITORIA, true)
+                ? 'Grande Vitória'
+                : 'Interior';
+
+            $ultimo = count($grupos) - 1;
+
+            if ($ultimo < 0 || $grupos[$ultimo]['rotulo'] !== $rotulo) {
+                $grupos[] = ['rotulo' => $rotulo, 'comarcas' => []];
+                $ultimo++;
+            }
+
+            $grupos[$ultimo]['comarcas'][] = $comarca;
+        }
+
+        return [
+            'sede' => $this->estruturaCentral(),
+            'grupos' => $grupos,
+            'mapa' => $mapa,
+            // As três amostras da legenda saem dos dados, não de constante: a
+            // legenda promete que o disco pequeno é o mínimo desta base. Base
+            // sem contato nenhum não desenha disco — e não ganha amostra.
+            'legenda' => $this->amostrasDaLegenda($mapa),
+            'totais' => [
+                'comarcas' => count($comarcas),
+                // A base inteira, não a soma das linhas: é o número que o
+                // rodapé afirma. Com todo local tendo comarca, os dois batem.
+                'contatos' => (int) Contato::query()->count(),
+            ],
+        ];
+    }
+
+    /**
+     * @return list<array{chave: string, nome: string, codigo_ibge: string, foruns: int, unidades: int, contatos: int}>
+     */
+    private function comarcas(): array
+    {
+        $sql = self::CTE_ARVORE."\n".<<<'SQL'
+            , por_local AS (
+                SELECT l.id AS local_id, l.comarca_id, l.tipo,
+                       (SELECT count(*) FROM nos n
+                         WHERE n.local_id = l.id AND n.arquivado_em IS NULL AND n.pai_id IS NULL) AS unidades,
+                       (SELECT count(*) FROM contatos ct
+                         WHERE ct.local_id = l.id
+                           AND (ct.no_id IS NULL OR ct.no_id IN (SELECT a.id FROM arvore a WHERE a.local_id = l.id))) AS contatos
+                  FROM locais l
+                 WHERE l.arquivado_em IS NULL
+            )
+            SELECT c.chave, c.nome, c.codigo_ibge,
+                   coalesce(sum(CASE WHEN pl.tipo = 'FORUM' THEN 1 ELSE 0 END), 0) AS foruns,
+                   coalesce(sum(pl.unidades), 0) AS unidades,
+                   coalesce(sum(pl.contatos), 0) AS contatos
+              FROM comarcas c
+              LEFT JOIN por_local pl ON pl.comarca_id = c.id
+             WHERE c.arquivado_em IS NULL
+             GROUP BY c.id, c.chave, c.nome, c.codigo_ibge, c.ordem_num, c.ordem_idx
+             ORDER BY c.ordem_num, c.ordem_idx, c.nome
+            SQL;
+
+        /** @var list<object> $linhas */
+        $linhas = DB::select($sql);
+
+        $comarcas = [];
+
+        foreach ($linhas as $linha) {
+            /** @var array<string, mixed> $campos */
+            $campos = (array) $linha;
+
+            $comarcas[] = [
+                'chave' => (string) $campos['chave'],
+                'nome' => (string) $campos['nome'],
+                'codigo_ibge' => (string) $campos['codigo_ibge'],
+                'foruns' => (int) $campos['foruns'],
+                'unidades' => (int) $campos['unidades'],
+                'contatos' => (int) $campos['contatos'],
+            ];
+        }
+
+        return $comarcas;
+    }
+
+    /**
+     * O que o mapa desenha: uma linha por comarca com polígono. A contagem é a
+     * mesma da lista — o disco é a magnitude que o painel afirma, e duas
+     * contagens diferentes na mesma tela seriam duas verdades. A Sede e a
+     * comarca sem código IBGE (base sintética de um clone sem o seed do v2)
+     * ficam fora: sem polígono não há onde pôr o disco.
+     *
+     * @param list<array{chave: string, nome: string, codigo_ibge: string, contatos: int}> $comarcas
+     * @return list<array{chave: string, nome: string, ibge: string, contatos: int}>
+     */
+    private function mapa(array $comarcas): array
+    {
+        $mapa = [];
+
+        foreach ($comarcas as $comarca) {
+            if ($comarca['codigo_ibge'] === '') {
+                continue;
+            }
+
+            $mapa[] = [
+                'chave' => $comarca['chave'],
+                'nome' => $comarca['nome'],
+                'ibge' => $comarca['codigo_ibge'],
+                'contatos' => $comarca['contatos'],
+            ];
+        }
+
+        return $mapa;
+    }
+
+    /**
+     * Mínimo, mediana e máximo de contatos — os três tamanhos da legenda.
+     * Valores repetidos não viram três amostras iguais: a legenda mostra o que
+     * existe.
+     *
+     * @param list<array{contatos: int}> $mapa
+     * @return list<int>
+     */
+    private function amostrasDaLegenda(array $mapa): array
+    {
+        if ($mapa === []) {
+            return [];
+        }
+
+        $contagens = array_map('intval', array_column($mapa, 'contatos'));
+        sort($contagens);
+
+        $maximo = $contagens[count($contagens) - 1];
+
+        if ($maximo === 0) {
+            return [];
+        }
+
+        $amostras = array_values(array_unique([
+            $contagens[0],
+            $contagens[intdiv(count($contagens), 2)],
+            $maximo,
+        ]));
+
+        return $amostras;
+    }
+
+    /**
+     * A estrutura central é um local, não uma comarca: não tem polígono no
+     * mapa e nunca aparece como seção. Hoje é uma linha só; a consulta não
+     * supõe isso.
+     *
+     * @return list<array{chave: string, nome: string, unidades: int, contatos: int}>
+     */
+    private function estruturaCentral(): array
+    {
+        $sql = self::CTE_ARVORE."\n".<<<'SQL'
+            SELECT l.chave, l.nome,
+                   (SELECT count(*) FROM nos n
+                     WHERE n.local_id = l.id AND n.arquivado_em IS NULL AND n.pai_id IS NULL) AS unidades,
+                   (SELECT count(*) FROM contatos ct
+                     WHERE ct.local_id = l.id
+                       AND (ct.no_id IS NULL OR ct.no_id IN (SELECT a.id FROM arvore a WHERE a.local_id = l.id))) AS contatos
+              FROM locais l
+             WHERE l.tipo = 'SEDE' AND l.arquivado_em IS NULL
+             ORDER BY l.ordem_num NULLS LAST, l.ordem_idx, l.chave
+            SQL;
+
+        /** @var list<object> $linhas */
+        $linhas = DB::select($sql);
+
+        $sede = [];
+
+        foreach ($linhas as $linha) {
+            /** @var array<string, mixed> $campos */
+            $campos = (array) $linha;
+
+            $sede[] = [
+                'chave' => (string) $campos['chave'],
+                'nome' => (string) $campos['nome'],
+                'unidades' => (int) $campos['unidades'],
+                'contatos' => (int) $campos['contatos'],
+            ];
+        }
+
+        return $sede;
+    }
+}

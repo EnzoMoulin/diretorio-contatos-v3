@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $pai_id
  * @property string $tipo
  * @property string $nome
+ * @property string $endereco
+ * @property string $cep
  * @property bool $selecionavel
  * @property bool $virtual
  * @property \Illuminate\Support\Carbon|null $arquivado_em

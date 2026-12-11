@@ -288,6 +288,8 @@ class ListagemContatosController extends Controller
             ['rota' => 'canal.whatsapp', 'rotulo' => 'WhatsApp', 'total' => $totais['WhatsApp'] ?? 0, 'atual' => $canal === 'whatsapp'],
             ['rota' => 'canal.emails', 'rotulo' => 'E-mails', 'total' => $totais['E-mail'] ?? 0, 'atual' => $canal === 'emails'],
             ['rota' => 'ramais', 'rotulo' => 'Ramais', 'total' => null, 'atual' => false],
+            // A lista não é um canal: não tem contagem por tipo nem filtros.
+            ['rota' => 'uteis', 'rotulo' => 'Úteis', 'total' => null, 'atual' => false],
         ];
     }
 }

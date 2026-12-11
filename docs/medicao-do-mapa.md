@@ -1,0 +1,322 @@
+# Medição do mapa — o recorte da fatia 2 (#75)
+
+A fatia 2 troca a capa por mapa + lista de comarcas. Antes de desenhar, o que precisa existir é a
+**régua**: os números que a tela tem de bater e o contrato mínimo para que ela seja medida. Sem isso,
+"o mapa está bom" volta a ser opinião, e o protótipo já fixou os números em §5 do `plano-v3.md`.
+
+Este documento é o recorte de medição, não a especificação visual — a especificação é o §5.
+
+## Números que a tela tem de bater
+
+| O que | Referência | Onde foi medido |
+| --- | --- | --- |
+| Enquadramento da home | **zoom 8,25** em 1440×900 (área livre 896 × 788 px) | protótipo e v3, `enquadramento.mjs` |
+| Enquadramento em janela baixa | **zoom 7,75** em 1408×768 (área livre 656 px de altura; a 8,25 o estado mede 783) | protótipo e v3, `enquadramento.mjs` |
+| Enquadramento da comarca | **zoom 12,5** em 1440×900 | `plano-v3.md` §5 (passo 4) |
+| Enquadramento no celular | **zoom 6,75** em 390×844 | protótipo e v3, `enquadramento.mjs` |
+| Área livre (retângulo do enquadramento) | rail 64 + 28 à esquerda · painel 424 + 28 à direita · 28 acima e abaixo (topbar 56 entra no topo) | protótipo e v3 |
+| Inset "Grande Vitória" | **144 × 208 px**, 16 px à direita do rail e 24 do pé (caixa em `x 80`, `y 668` em 1440×900), só com **zoom < 9,5** e viewport **≥ 1280** | protótipo e v3, `enquadramento.mjs` |
+| Malha municipal | **78 polígonos**, **9 sem comarca** (hachura) | IBGE, UF 32 |
+| Município pequeno | extensão < 0,6° ganha `pad(0.14)` | protótipo |
+
+Duas regras que a régua cobra e que não são de gosto: o zoom é o maior múltiplo de **0,25** que cabe,
+aplicado **sem animação** no primeiro quadro (animar deixava o mapa em 7 e saltava depois); e legenda
+e inset entram como **obstáculo** — o recorte desliza para o lado oposto, com 12 px de folga, e nunca
+fica sob eles.
+
+## A régua é executável
+
+```bash
+node tests/medicoes/enquadramento.mjs http://127.0.0.1:8000
+COMARCA=MUN3205309 node tests/medicoes/enquadramento.mjs http://127.0.0.1:8000
+```
+
+Mede, por cenário (`home` 1440×900, `home-1408` 1408×768, `celular` 390×844, `comarca` com
+`COMARCA=`): zoom, retângulo desenhado do estado e as quatro margens dentro do retângulo livre, inset,
+legenda, cobertura por legenda/inset, contagem de polígonos, rolagem horizontal e `pageerror`. Sai `1`
+quando algo não bate.
+
+As margens e a cobertura saem da **caixa desenhada** (`window.__malha.caixa`, publicada pelo mapa em
+pixels do container) — não de `mapa.getBounds()`, que é o viewport e devolvia sempre `0/0/0/0`. Até o
+passo 3 a régua comparava página com container e passava sem medir; agora ela reprova um estado que
+encoste na legenda ou saia do retângulo livre.
+
+Tela que ainda não desenha mapa — as listagens de `/telefones`, `/emails`, `/whatsapp` e `/ramais` — falha com **"mapa ausente"**
+e sai `1`, de propósito. Use `--tolerar-ausente` para rodar antes do mapa e só ver o relatório.
+
+## Contrato que a aplicação precisa cumprir
+
+Nada além disto, e nada disto é detalhe interno — é o que permite medir de fora:
+
+| No / seletor | O que é |
+| --- | --- |
+| `window.__mapa` | a instância do Leaflet (`getZoom`, `getBounds`, `latLngToContainerPoint`) |
+| `window.__malha` | `{ poligonos: 78, semComarca: 9, caixa: { esquerda, topo, direita, base } }` — a caixa é o retângulo desenhado em px do container |
+| `[data-mapa="inset"]` | o inset da Grande Vitória |
+| `[data-mapa="legenda"]` | a legenda |
+
+Exposição em produção — **a decidir**, não decidido: o mais simples é `window.__mapa` existir sempre
+(custa nada e não revela dado), mas se o dono preferir não deixar o mapa acessível pelo console na URL
+pública, a exposição fica atrás de `APP_DEBUG` e a régua roda contra o servidor local e no job de
+medição. Enquanto não houver decisão, a fatia 2 expõe sempre e a régua mede as duas coisas.
+
+## Ordem da fatia 2 (para não desenhar duas vezes)
+
+1. Malha do IBGE (UF 32) versionada em `apps/web/resources/malha/` com o crédito e a data de coleta;
+   `window.__malha` preenchido no load. — **feito em 10/12/2026**: ver “Passo 1, entregue” abaixo.
+2. `enquadrar()` — retângulo livre, múltiplo de 0,25, sem animação; a régua passa a medir zoom.
+   — **feito em 10/12/2026**: ver “Passo 2, entregue” abaixo.
+3. Inset e legenda como obstáculo; a régua passa a medir cobertura.
+   — **feito em 10/12/2026**: ver “Passo 3, entregue” abaixo.
+4. Lista de comarcas na home e `/comarca/{chave}`; a régua passa a medir a comarca.
+   — **feito em 10/12/2026**: ver “Passo 4, entregue” abaixo.
+5. Pontos de densidade e hachura dos 9 sem comarca — o que fecha o estado 1 da #75.
+   — **feito em 10/12/2026**: ver “Passo 5, entregue” abaixo.
+
+Cada passo só termina quando a linha correspondente da régua fica verde. A régua não substitui o
+teste de acessibilidade: os dois rodam antes do PR.
+
+## Passo 1, entregue (10/12/2026)
+
+| O que | Onde / medida |
+| --- | --- |
+| GeoJSON da malha | `apps/web/resources/malha/uf32-municipios.geojson` — 153.934 bytes, SHA-256 `b65b4ce5…669e19`, 78 polígonos. Fonte, crédito e data de coleta (10/12/2026) em `apps/web/resources/malha/README.md`; os bytes são os da API, sem reformatar |
+| Servido ao navegador | entrada própria do Vite (`resources/js/mapa.js`, carregada só pela capa): o GeoJSON sai como asset com hash (`assets/uf32-municipios-*.geojson`) e chega por `?url` — não entra no bundle |
+| Contagem de “sem comarca” | os códigos das comarcas vêm do banco (`CodigosIbgeDasComarcas` → `#malha-dados`), não de constante no JS: 69 casam com a malha e **9 não têm comarca** no seed real |
+| Contrato | `window.__malha = { poligonos: 78, semComarca: 9 }` depois do fetch |
+| Prova | `node tests/medicoes/malha.mjs` (78 polígonos, 9 sem comarca, GeoJSON 200, sem `pageerror`) e `tests/Feature/MalhaTest.php` (malha inteira da UF 32 + códigos injetados na capa) |
+
+A régua de enquadramento respondia **“mapa ausente”** até o passo 1; o passo 2 desenhou a malha e
+passou a medir zoom. A geometria é byte a byte a mesma que o protótipo mediu, então o recorte não muda
+de forma por causa da coleta.
+
+## Passo 2, entregue (10/12/2026)
+
+| O que | Onde / medida |
+| --- | --- |
+| Desenho | `resources/js/mapa.js` (Leaflet 1.9, sem tiles: o oceano é o fundo do app) desenha os 78 polígonos da malha e publica `window.__mapa` |
+| Enquadramento | `enquadrar()` acha o maior múltiplo de 0,25 que cabe na área livre e centraliza no **meio do retângulo livre**, não no meio do container; `setView(..., { animate: false })` |
+| Área livre | medida no DOM: painel 424 + 28 à direita e 28 em cima/embaixo no desktop; no celular, folha de 56 dvh no pé + 10 de folga |
+| Inset | mini-mapa da Grande Vitória (7 municípios, 144 × 208) criado só quando fica visível; `role="img"` com nome e o SVG interno `aria-hidden` |
+| Trindade | o IBGE põe Trindade e Martim Vaz (lng ≈ -29,3) no MultiPolygon de Vitória; o desenho corta a geometria fora da janela do litoral (21,7 S / 17,4 N · 42,4 O / 39,2 L, a mesma do protótipo) e o **arquivo versionado continua íntegro** — sem esse corte o “estado” mede 12° de largura e o enquadramento cai para 6,5 |
+| Prova | `node tests/medicoes/enquadramento.mjs` → **8,25** (1440×900), **7,75** (1408×768), **6,75** (390×844), inset 144×208, sem `pageerror`; `node tests/medicoes/malha.mjs` continua verde; Pest verde (70 testes na ocasião); acessibilidade OK |
+
+Duas correções de moldura que o passo 2 obrigou, porque os números antigos não fechavam:
+
+- **1408×768 não dá 8,25.** A área livre tem 656 px de altura e o estado a 8,25 mede 783: o protótipo
+  mede **7,75** ali. A referência da régua estava copiada de §5 sem medir a janela baixa.
+- **O inset não fica a 224 px do canto.** No protótipo ele está em `x 80`, `y 668` (16 px à direita do
+  rail, 24 do pé). A régua só cobra o tamanho, mas o comentário e este documento diziam 224.
+
+A lista de comarcas saiu da capa neste passo e voltou no passo 4, junto com a rota `/comarca/{chave}` — a
+home volta a ser mapa **e** lista. O teste `HierarquiaTest` passou a provar o mapa e o código IBGE no
+`#malha-dados` no lugar da lista; o contrato de contagem (comarcas + Sede, nunca "locais") foi para o
+cabeçalho do painel, e quem cobre a lista e o painel é o `ComarcasTest`.
+
+## Passo 3, entregue (10/12/2026)
+
+| O que | Onde / medida |
+| --- | --- |
+| Legenda | `components/mapa.blade.php` + `app.css`: base direita, oposta ao recorte e no mesmo pé (24 px); **176 × 127 px** em 1440×900 desde o passo 5 (era 202 × 76 com um item só); `role="group"` com `aria-labelledby`; as amostras são discos dimensionados pela mesma fórmula do mapa (4–17 px de raio), nas cores que o mapa lê de `--mapa-disco` / `--malha-contorno` |
+| Conteúdo contado | título e nota (“78 municípios · 9 sem comarca”) preenchidos por `preencherLegenda()` a partir de `window.__malha` — sem constante escrita à mão; as amostras de disco e o item “sem comarca” entraram no passo 5 |
+| Obstáculo | `desviar()` mede no DOM as caixas de `[data-mapa="inset"]` e `[data-mapa="legenda"]` (elemento `hidden`/`display:none` não conta) e escolhe o deslocamento menor que limpa as duas com **12 px** de folga: horizontal primeiro — a regra do plano —, vertical se não couber, sempre dentro do retângulo livre |
+| Ordem do primeiro quadro | o inset só aparece depois do primeiro `enquadrar()`; se ele apareceu, o recorte é refeito — enquadrar com o inset ainda `hidden` deixava o estado sob ele |
+| Crédito | desceu para debaixo do recorte (`left: 16`, `bottom: 6`): o canto direito é da legenda. No celular, segue acima da folha |
+| Caixa desenhada | `window.__malha.caixa` (px do container), publicada por `publicarCaixa()` depois de enquadrar, em `zoomend`/`moveend` e no `resize` |
+| Prova | `node tests/medicoes/enquadramento.mjs` → verde nos três cenários: em 1440×900 o estado (479 × 783) desliza **17 px** para a esquerda para ficar a 12 px da legenda; 1408×768 e 390×844 sem obstáculo; `malha.mjs` verde; Pest **71 testes / 666 asserções**; acessibilidade OK |
+
+Quatro correções de moldura que o passo 3 obrigou:
+
+- **A régua não media o estado.** As margens saíam de `mapa.getBounds()`, que é o viewport: davam
+  `0/0/0/0` em qualquer tela, e a cobertura comparava página com container. Agora `window.__malha.caixa`
+  publica o retângulo desenhado, e margem e cobertura são medidas nele — foi essa correção que fez a
+  régua reprovar a primeira versão da legenda, com o estado 5 px sob ela.
+- **A largura da legenda depende do webfont.** Enquadrar antes de a JetBrains Mono chegar mede uma caixa
+  menor (202 px é a medida final); `document.fonts.ready` refaz o enquadramento se a pessoa ainda não
+  mexeu no mapa.
+- **`[data-mapa]` genérico no harness de acessibilidade** tratava a legenda como superfície de mapa e
+  cobrava `role="img"`: o seletor passou a listar `#mapa`, `.mapa`, `[data-mapa="inset"]` e
+  `.leaflet-container`.
+- **`phpunit.xml` sem `DB_DATABASE`.** Um `pest` local rodava com `RefreshDatabase` contra o banco de
+  desenvolvimento e o esvaziava (aconteceu nesta sessão; o seed foi refeito). O arquivo agora aponta
+  para `diretorio_teste` sem `force` — o `DB_DATABASE` do CI continua vencendo.
+
+Fora dos cenários da régua, **1280×800** mostra o limite da regra: a caixa do estado a 8 mede 403 px e
+o vão entre o inset (à esquerda) e a legenda (à direita) é 390 px, então não há posição que limpe os
+dois com 12 px. O enquadramento fica no centro e a legenda cobre o canto sudeste do *bbox* — oceano,
+não município; a regra volta a fechar em 1440×900, 1408×768 e 390×844, que são os cenários medidos.
+
+## Passo 4, entregue (10/12/2026)
+
+| O que | Onde / medida |
+| --- | --- |
+| Lista da capa | `ListarComarcas` + `inicio.blade.php`: **69 comarcas + a estrutura central**, ordem do catálogo (`ordem_num, ordem_idx, nome`) e **70 links** para `/comarca/{chave}`. Seção é rótulo do bloco contíguo ("Grande Vitória", depois "Interior"), nunca reordenação: comarca da RMGV fora do bloco abre seção própria em vez de desaparecer. Linha de **44 px** de altura mínima, nome em uma linha só (reticências), meta "2 fóruns · 26 unidades" e contatos em numeração tabular |
+| Painel da comarca | `ObterComarca` + `comarca.blade.php`: cabeçalho (olho, nome, código IBGE), bloco de três números com **61,5 px** em 1440×900 e um cartão por fórum com endereço e "15 unidades · 81 contatos". A soma dos cartões fecha com o topo (Vitória: 15 + 11 = 26 unidades, 81 + 85 = 166 contatos). O cartão virou link para `/local/{chave}` na fatia 3 |
+| Estrutura central | `MUN0000` é **local**, não comarca: a mesma view abre sem polígono ("sem polígono no mapa · contatos da administração central"), troca "fóruns" por "—" e lista as unidades, com a linha "Sem unidade" quando há contato solto no local (Sede: 5 de 286) |
+| Foco do mapa | `<x-mapa :foco>` entrega `#malha-dados` com o código IBGE a enquadrar; `mapa.js` enquadra o município da comarca aberta — **zoom 12,5** em 1440×900 —, destaca (accent, `fillOpacity` 0,46) e **recua o resto da malha** (0,12 contra 0,3 de preenchimento), porque o contorno de 1,6 px sozinho não separava a comarca do estado |
+| Rota | `GET /comarca/{chave}` serve comarca e estrutura central; chave inexistente, arquivada ou de outro tipo (`FOR0001`) responde **404** — o que não está no banco não vira página vazia |
+| Acessibilidade | `PAGINAS` do harness ganhou a comarca e a sede. A chave da comarca **não é fixa**: o script abre a `/` e mede a rota do primeiro link de comarca da lista — no CI o seed é o sintético e as chaves saem da factory, então `MUN0001` responde 404 e uma chave fixa derrubava o job. O painel da comarca recebeu `tabindex="0"` + anel de foco próprio, porque rolava sem controle focável dentro; os links do passo seguinte tornaram o atributo dispensável e ele saiu (ver fatia 3) |
+| Prova | Pest **76 testes / 694 asserções**; `node tests/medicoes/enquadramento.mjs` verde nos três cenários da home e, com `COMARCA=MUN0001`, **12,5** na comarca; `acessibilidade.mjs` OK nas 8 páginas, sem violação A/AA em claro e escuro |
+
+Três correções de moldura que o passo 4 obrigou:
+
+- **O bloco de números desaparecia na Sede.** `.numeros-mapa` é item flex do painel e tem `overflow: hidden`:
+  o mínimo automático do item vai a zero, e com a lista passando da altura o bloco encolhia a **2 px** (só
+  borda e gap) — o Vitória parecia certo porque o conteúdo cabia. `flex: none` devolve os 61,5 px.
+- **A classe era `numeros-tres`; o CSS cobrava `.tres`.** Os três números ficavam na grade 2×2 com uma
+  célula vazia. O seletor passou a `.numeros-mapa.numeros-tres`, e a captura mostra as três colunas.
+- **`scrollable-region-focusable` no painel da comarca.** A Sede só tem texto dentro de uma região que
+  rola: sem controle focável, o teclado não alcança a rolagem. O `aside` recebeu `tabindex="0"` com um
+  anel de foco que não depende do padrão do navegador.
+
+## Passo 5, entregue (10/12/2026)
+
+| O que | Onde / medida |
+| --- | --- |
+| Disco de densidade | Um `L.circleMarker` por comarca com polígono — **69 discos** —, raio `4 + 13·√(contatos/máximo)`, de **4 a 17 px** (diâmetro 8–34). Desenhados do menor para o maior: na RMGV os centros ficam a 20–30 px uns dos outros e quem cresce por cima some. Pane `discos` (z 450) acima dos polígonos; a dica traz nome e contagem, a mesma frase do painel; o clique abre `/comarca/{chave}` |
+| Hachura | Padrão `<pattern id="hachura">` de 6×6 a 45°, linha de 1,6 px em `--malha-fill` a 85%, no mesmo `<svg>` dos polígonos: os **9 sem comarca** trocam o preenchimento pela hachura e mantêm o contorno tracejado. Hover acende o contorno e **mantém** a hachura — foco, hover e repouso dizem a mesma coisa |
+| Contagem | `window.__malha` ganhou `discos` e `hachurados`: a régua cobra `discos = 78 − semComarca` e `hachurados = semComarca` (9 no seed real; 78 na base sintética, onde toda comarca está sem código) |
+| Legenda | Três amostras de disco com as contagens do banco (mínimo, mediana e máximo — no seed: **2, 12 e 166**), dimensionadas pela mesma fórmula (`ajustarLegenda`: 11, 15 e 34 px), e o item "sem comarca". A caixa ficou em **176×127**, em coluna: numa linha só ela ia a 355 px, entrava no retângulo do estado e a régua cobrava a folga de 12 px |
+| Payload | `#malha-dados` passou de lista de códigos para `{comarcas: [{chave, nome, ibge, contatos}], foco, rotaComarca}`: o disco carrega a mesma contagem da linha do painel, e a rota vem do servidor, não de string montada no JS. `ListarComarcas` é a fonte única — a página da comarca reusa a mesma consulta, e o disco de Vitória não some justo quando ela está aberta |
+| Prova | `node tests/medicoes/malha.mjs`: 78 polígonos, 9 sem comarca, **69 discos**, **9 hachurados**, nota da legenda; `enquadramento.mjs` verde nos três cenários da home; Pest cobre o payload do disco e a comarca sem código IBGE (que não ganha disco nem amostra) |
+
+O que fica para a fatia 4, onde o plano já põe: no celular o disco cai para **74%**, ganha alvo
+invisível de 22 px e o toque de dois tempos (1º mostra a dica, 2º abre). O passo 5 mede desktop; a
+escala móvel não entra aqui para não medir duas vezes a mesma decisão.
+
+O que custou para chegar aqui:
+
+- **Padrão criado antes do primeiro `setView`.** `criarHachura` procurava o `<svg>` do renderer, que
+  só nasce no primeiro quadro: o `fill="url(#hachura)"` ficava apontando para um padrão que não existia
+  — 9 hachurados no atributo, nenhum na tela. O padrão passou a ser criado depois de `enquadrar()`, e
+  `contarHachurados` só conta se o `<pattern>` está no DOM (sem ele, o número seria mentira).
+- **A legenda cresceu e virou obstáculo.** Com três amostras e o item da hachura numa linha só, a caixa
+  ia a 355 px e entrava no retângulo do estado; a régua cobrava a folga de 12 px. Em coluna com
+  `max-width: 176px`, ela fica à direita do desenho.
+- **Amostra da hachura em 12 px lia como “proibido”.** Duas linhas num quadrado pequeno viram um
+  risco diagonal; a amostra foi a 14 px com a mesma espessura do padrão (1,6 px), e aí lê como textura.
+
+## Fatia 3, passo 1, entregue (10/12/2026)
+
+A página do local é a primeira tela de **detalhe** da Direção A: a mesma rota resolve os três níveis que
+têm tela (fórum, estrutura central e unidade) e o setor continua sem tela própria, como o §5.9 fixou.
+
+| O que | Onde / medida |
+| --- | --- |
+| Rota | `GET /local/{chave}` com `ObterLocal` + `LocalController` + `local.blade.php`. Chave inexistente, arquivada ou de setor sob unidade arquivada responde **404**; setor ativo responde **302** para `/local/{unidade}#{chave}` (o pai pode mudar sem a chave do setor mudar, então o navegador não guarda o destino) |
+| Contatos do local | O bloco sem título do catálogo abre a lista: a consulta força `descricao = 'Geral'` ao topo e só depois aplica `ordem_num, ordem_idx, chave`. O seed põe o Geral fora do primeiro lugar em **70 dos 73 locais** — sem a força, o contato geral de cada fórum apareceria no meio da lista. Fórum de Linhares (`FOR0050`): **5 contatos diretos**, 19 unidades e **41 contatos** na régua |
+| Setores | Seção com `id="{chave}"` e cabeçalho `<button>` com `aria-expanded` + `aria-controls`: recolher esconde só as linhas, nunca a seção nem a contagem. Setor sem contato diz "sem canal cadastrado" (ausência é informação, §5.9.2). Unidade com mais de **8** setores abre com os três primeiros e **um** controle "ver os N setores" — o HTML sai com todos e o recorte é do JS, então sem JS a lista aparece inteira. Extremo medido: "Desembargadores" (`UNI0667`), **30 setores e 38 contatos** |
+| Âncora | Chegada com `#UNI####` (link direto, favorito, busca) expande a seção e rola até ela: medido em 1440×900 com o painel em 84 px, o alvo chega a **98 px** (`scroll-margin-top` 12). O `:target` pinta o bloco com 7% do accent, e o botão troca para "ver os três primeiros" — a âncora não fica escondida atrás do recorte |
+| Endereço e cópia | Endereço com CEP, "Google Maps" (`target=_blank` + aviso de nova aba) e "copiar"; e-mail em `mailto:` com cópia. O `copiar` saiu de dentro da listagem e virou `resources/js/copiar.js`, delegado uma vez no `app.js`: uma implementação para as duas telas, com fallback de `execCommand` |
+| Navegação | O cartão do fórum na comarca, a linha da unidade e o destino **Sede** do rail (agora `/local/MUN0000`) levam à página. A trilha é Comarcas › comarca › fórum, sem repetir o nível atual — o `h1` já diz onde se está |
+| Mapa | O mesmo `<x-mapa>`: o local não tem polígono próprio, então o `foco` é o IBGE da comarca do local e o enquadramento é o mesmo da comarca. Medido: `/local/FOR0050` e `/comarca/MUN0047` (Linhares) dão **zoom 10,5** e o mesmo centro; a estrutura central abre sem foco, no estado inteiro |
+| Acessibilidade | `PAGINAS` foi de 8 para **10**: entram `/local/MUN0000` (local-sede) e o primeiro fórum que a comarca descoberta linka (local) — nenhuma chave é fixa, pelo mesmo motivo do passo 4. `acessibilidade.mjs` OK: sem violação A/AA em claro e escuro nas duas telas, **15 e 10 controles** medidos no celular com **0 abaixo de 44 px**, mapa com `role="img"` + descrição. O painel perdeu o `tabindex="0"`: com links dentro, o teclado alcança a rolagem pelo próprio conteúdo (a comarca também) |
+| Prova | Pest **84 testes / 742 asserções** (6 novos em `LocalTest`); Pint limpo; Larastan **0 erros**; `enquadramento.mjs` verde na home (8,25 / 7,75 / 6,75) e na comarca (12,5) |
+
+O que custou para chegar aqui:
+
+- **`No` sem `endereco`/`cep` no docblock.** `ObterLocal` lê o endereço próprio da unidade (18 dos 856 nós
+  têm um); o Larastan acusou propriedade indefinida e a correção foi anotar as colunas no modelo, não
+  silenciar a análise.
+- **Hash qualquer expandia os 30 setores.** O `x-init` só olhava se havia `location.hash`; agora procura o
+  elemento antes de abrir tudo, então âncora morta não vira "ver todos".
+- **O botão de cópia vivia dentro da listagem por canal.** Duplicar o listener na página do local seria a
+  segunda cópia da mesma regra; ele virou módulo e a listagem passou a usá-lo também.
+
+## Fatia 3, passo 2, entregue (11/12/2026)
+
+A ficha do contato é a **última tela** da Direção A: não há nível abaixo dela, então ela não lista
+setores nem filhos — fecha com o valor, as ações e o caminho de volta. A unidade manda no topo e no
+"voltar"; o valor é o que se copia.
+
+| O que | Onde / medida |
+| --- | --- |
+| Rota | `GET /contato/{chave}` com `ObterContato` + `ContatoController` + `contato.blade.php`. Chave inexistente, contato de local arquivado ou de nó arquivado responde **404** — a mesma regra da página do local e da comarca |
+| Dono e "voltar" | O título é o **dono** do contato: unidade (contato de setor), fórum (contato do próprio local) ou estrutura central (`MUN0000`, que na v3 é local). O chip "voltar" aponta para `/local/{dono}` — com `#UNI####` quando o contato é de setor — e o `aria-label` diz o destino ("Voltar para unidade · Secretaria"). Nunca `history.back()`: link direto, favorito e busca chegam sem histórico. Medido: `C000002` → `/local/UNI0011#UNI0040`; `C001803` (Sede) → `/local/MUN0000`, rótulo "estrutura central" |
+| Hierarquia | Rótulo `tipo · setor` em mono caixa alta e valor em destaque: telefone em **20 px** (1,25 rem) e e-mail em **17 px** (1,0625 rem) — o endereço longo cabe nos 390 px sem cortar. Medido em `C001803` (Telefone · Geral) e `C000001` (`3jecivel-vitoria@exemplo.jus.br`, E-mail · Institucional) |
+| Ações por tipo | Telefone e ramal: copiar + `tel:`; e-mail: copiar + `mailto:`; WhatsApp: copiar + `wa.me` **só com número completo**. O `tel:` existe no HTML mas o CSS o esconde fora do celular (`.so-celular`), então no desktop não há botão de ligar; número mascarado (contém `X`) não gera `wa.me` nem `tel:` — a ficha explica "número mascarado na demonstração" no `title`. Medido: o seed tem **1.510 contatos mascarados** e os 297 restantes são e-mails, então a ficha real mostra copiar + compartilhar (e "abrir e-mail" no e-mail); o "ligar" só aparece com número discável, e é o teste que o cobre |
+| Compartilhar | `navigator.share` quando existe, com queda para cópia do **link canônico** (`route('contato', chave)`), não o texto da tela: quem recebe abre a mesma ficha. O aviso sai em `role="status"` + `aria-live="polite"` e o toast some em 2,4 s |
+| Irmãos | "outros contatos" lista o que é do **mesmo dono** — mesmo local e mesmo nó — sem repetir o próprio, na ordem do catálogo (`scopeNaOrdemDoCatalogo`, o mesmo escopo da página do local). Medido: `C001803` tem **4** irmãos; `C000746` (ramal de setor) tem **0** e o bloco não aparece |
+| Endereço | Do dono, com fallback nó → local, e o par endereço/CEP sai **do mesmo nó** (CEP de um endereço com rua de outro não existe). Link "Google Maps" com `target=_blank` e aviso de nova aba, mais "copiar" do endereço completo. Medido: `C000002` → "…Edifício Manhattan Work Center. Vitória/ES CEP 29045-250" uma vez só |
+| Mapa | O mesmo `<x-mapa>` com o `foco` no IBGE da comarca do dono: `C000002` (Vitória) abre em **zoom 12,5**, o mesmo da comarca; a ficha da Sede usa o mesmo enquadramento da página do local |
+| Linha do local | A linha de contato ganhou alvo: `a.linha-contato-alvo` leva à ficha e o botão copiar fica **fora** do `<a>`, para o toque na cópia não abrir a ficha. O `sr-only` do valor mascarado continua dentro do link |
+| Acessibilidade | `PAGINAS` foi de 10 para **11**: a ficha entra com a chave descoberta no primeiro `a.linha-contato-alvo` de uma página do local — tenta `/local/MUN0000` e depois o fórum descoberto, porque a Sede do seed sintético do CI não tem contato e o fórum tem. `acessibilidade.mjs` OK: **0 violações** A/AA em claro e escuro, **13 controles** medidos no celular com **0 abaixo de 44 px** — o `h1` virou alvo de 44 px e o link da comarca, que fica dentro de `<p>`, segue isento pela régua |
+| Prova | Pest **93 testes / 792 asserções** (9 novos em `ContatoTest`); Pint limpo; Larastan **0 erros**; build do Vite OK |
+
+O que custou para chegar aqui:
+
+- **CEP era o endereço de novo.** `endereco()` recebia a coluna como string e caía no nó, então o CEP
+  voltava igual ao endereço quando o nó tinha rua e CEP vazio. A correção foi resolver o **nó que doa o
+  endereço** uma vez e ler as duas colunas dele — o teste passou a cobrar o par na query do Maps.
+- **A constraint da tabela `contatos` recusa ramal de quatro dígitos.** `contato_numero_tem_digito`
+  exige 8–13 dígitos ou `XX` de máscara; fixture com `1234` quebrou o insert. Nos testes, ramal é
+  mascarado (`XXXX`) ou telefone completo.
+- **O título linkado media 29 px no celular.** A régua de 44 px não isenta link dentro de `h1`; o
+  `.contato-dono a` virou `inline-flex` com `min-height: 44px` na media query.
+- **Ramal mascarado gerava `tel:` vazio.** `preg_replace` de `XXXX` devolve `''` e o botão abriria o
+  discador sem número; a condição passou a exigir número completo (`strlen($discavel) >= 8`) e não
+  mascarado — o seed inteiro é mascarado, então foi o teste que pegou, não a tela.
+
+## Fatia 3, passo 4, entregue (11/12/2026)
+
+Favoritos e ficha A4, medidos no Chromium do Playwright contra o seed real (`UNI0667`,
+"Desembargadores": 30 setores e 38 contatos) e as fixtures de `FavoritosTest`/`FichaImpressaoTest`.
+
+- **A estrela é de nó e não muda a tela.** `aria-pressed` alterna sem recarregar; a chave
+  `ramal:favoritos` guarda `{"v":1,"chaves":[…]}` e sobrevive ao reload. 32×32 px no desktop e 44×44 px
+  em 390 px, ao lado do título e fora do botão recolhível do setor — recolher não esconde o favorito.
+- **`/favoritos` em 390 px não estoura:** zero de `scrollWidth` excedente, item de 68 px com o nome e o
+  metadado em duas linhas (o contexto é o que diferencia dois favoritos de mesmo nome) e o "X" em
+  44×44 px, separado do link. No desktop o item tem 59 px e o "X", 36×36.
+- **A ficha A4 sai em duas folhas com o seed cheio.** 30 blocos e 38 linhas, colunas de 78 mm, margem
+  de tinta de 14,8 mm no topo e 12 mm nas laterais; a folha 1 termina em 19,6 mm e nada é cortado. O
+  setor homogêneo imprime o tipo no título (`GABINETE … · RAMAL`), então a linha repete só o nome.
+- **O rodapé fixo do protótipo não sobrevive ao Chrome.** `position: fixed; bottom: 0` ancora na caixa
+  de conteúdo: a última linha de contato passa por baixo dele (visto na folha 1 antes da correção) e
+  `bottom` negativo não é pintado — sai do papel. A nota de demonstração passou a fechar a peça em
+  fluxo, e o plano §5.5 registra a medida; repetir a nota a cada folha exigiria fatiar a ficha à mão.
+- **O gate de acessibilidade cobre a tela nova:** `/favoritos` entra no estado vazio (contexto sem
+  `localStorage`), 21 regras A/AA sem violação nos dois temas e 5 controles, nenhum abaixo de 44 px.
+
+O que custou:
+
+- **O `fixed` do rodapé.** Duas tentativas antes de aceitar a medida: `bottom: 0` cobria o último
+  contato e `bottom: -16 mm`/`-9 mm` desaparecia. A saída foi o rodapé em fluxo — a nota fecha a ficha
+  mesmo que não se repita.
+- **O metadado truncado no celular.** `white-space: nowrap` com reticências comia o contexto
+  ("Sede Administrativa") e sobrava `38 c…`; no celular ele quebra em duas linhas, com `\u00a0` entre
+  número e palavra para não separar "38" de "contatos".
+- **O teste cobrava o que a tela não tem.** A primeira versão de `FavoritosTest` esperava a estrela do
+  setor na página do **fórum**; a estrela do fórum é do fórum, e os setores só existem na página da
+  unidade. Passou a medir a ficha recortando o HTML a partir de `class="ficha-impressao"`, porque a
+  lista da tela também escreve `Ramal · Balcão` — a asserção precisava do papel, não da página.
+
+## Fatia 3, passo 5, entregue (11/12/2026)
+
+Telefones úteis e município sem comarca, medidos no Chromium do Playwright contra o seed real
+(11 números de apoio, 78 municípios, 9 sem comarca) e as fixtures de `UteisTest`/`MunicipioTest`.
+
+- **`/uteis` não pertence à hierarquia.** Lista plana na ordem de `ordem_idx` (11 números no seed),
+  valor em mono, `tel:` só com 8+ dígitos e nenhum `X`, cópia sempre. No seed real os 11 estão
+  mascarados, então a tela tem **0 `tel:`** e duas notas honestas: nenhum tem documento de origem
+  (o v2 grava `fonte='seed_mascarado.json'`) e todos estão mascarados.
+- **Cabe em 1440×900.** 11 linhas de 40 px; o painel mede 786 px de `clientHeight` e 786 de
+  `scrollHeight` — sem rolagem interna. Em 390×844, os 14 controles medem ≥44 px e
+  `scrollWidth` = 390 (sem overflow). O sufixo "mascarado" saiu de cada linha: a nota explica uma
+  vez, e o `title` guarda o nome longo que a coluna trunca.
+- **Município com comarca é 302, não 301.** `GET /municipio/3200102` (Afonso Cláudio) →
+  `/comarca/MUN0013`; o vínculo pode mudar sem o IBGE mudar, então o navegador não deve guardar o
+  destino. Comarca arquivada não conta — o município volta ao estado vazio.
+- **Município sem comarca mantém o estado inteiro.** `GET /municipio/3201159` (Brejetuba): zoom
+  **8,25**, o mesmo da home, sem enquadrar o município; 78 polígonos, 9 hachurados, destaque com
+  `stroke-dasharray="6 4"` em accent e tooltip "Brejetuba / sem comarca". O texto conta a base:
+  "Esta base registra comarca para 69 deles; os outros 9 não têm comarca própria no registro".
+- **Código fora dos 78 é 404.** `/municipio/9999999` e `/municipio/123` não viram estado vazio: a
+  afirmação "sem comarca" só vale onde o município existe. Os nomes vêm da API do IBGE (78 pares em
+  `resources/malha/municipios.json`), não do GeoJSON, que só carrega `codarea`.
+- **Busca híbrida.** Telefone útil com valor real continua discando na hora (`tel:`/`mailto:`/`wa.me`);
+  o mascarado, que não disca, abre `/uteis#chave` — a linha inteira vira o caminho para a página.
+- **Acessibilidade:** `/uteis` e `/municipio/3201159` entraram no harness; 0 violações A/AA nos dois
+  temas (27 e 23 regras), 14 e 4 controles no celular, nenhum abaixo de 44 px; foco visível em todos.
+- **Prova:** Pest **123 testes / 936 asserções** (14 novos em `UteisTest`+`MunicipioTest`, `MalhaTest`
+  ampliado); build do Vite OK; `php -l` limpo. Pint/Larastan ficam para o CI (PHP local 8.3).

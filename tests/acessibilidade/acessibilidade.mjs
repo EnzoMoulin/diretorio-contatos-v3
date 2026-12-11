@@ -10,8 +10,9 @@
  *   2. alvo de toque ≥ 44 px num viewport de 390 px — o desenho é desktop-first,
  *      mas o celular é o aparelho de quem está no balcão;
  *   3. mapa com alternativa textual: quando a tela tiver mapa, ele precisa de
- *      `role="img"` + nome acessível ou de texto equivalente. Hoje nenhuma tela
- *      tem mapa; a regra fica armada para a tela que tiver.
+ *      `role="img"` + nome acessível ou de texto equivalente. A capa, a comarca,
+ *      a página do local, os telefones úteis e o município sem comarca têm mapa;
+ *      a regra confere todas.
  *
  * Qualquer violação sai com código 1. O relatório JSON (violações, paradas de
  * Tab e alvos pequenos) é gravado em `relatorio/` para virar artefato do CI.
@@ -35,7 +36,54 @@ const PAGINAS = [
   { rota: '/telefones/impressao', nome: 'folha-telefones' },
   { rota: '/whatsapp', nome: 'whatsapp' },
   { rota: '/emails', nome: 'emails' },
+  // Fatia 2, passo 4: a capa agora é mapa + lista de comarcas, e cada linha
+  // abre a comarca. A estrutura central (MUN0000) é local, não comarca, mas
+  // usa a mesma view. A comarca comum não entra aqui com chave fixa: no CI o
+  // seed é o sintético e as chaves saem da factory (MUN0001 não existe lá). A
+  // rota medida é a primeira que a capa linka — descoberta em `main()`.
+  { rota: '/comarca/MUN0000', nome: 'sede' },
+  // Fatia 3, passo 1: a Sede e um fórum na página do local. O fórum também não
+  // entra com chave fixa — no CI o seed é o sintético e as chaves saem da
+  // factory. A rota medida é a primeira que a comarca descoberta linka.
+  { rota: '/local/MUN0000', nome: 'local-sede' },
+  // Item 5, passo 4: a busca global. A primeira é o estado de repouso; a
+  // segunda tem resultado no seed sintético do CI (a descrição "Atendimento"
+  // dos contatos), então os grupos e a linha de resultado também são medidos.
+  { rota: '/busca', nome: 'busca' },
+  { rota: '/busca?q=atendimento', nome: 'busca-resultados' },
+  // Fatia 3, passo 4: favoritos no navegador e a ficha A4 da unidade. A tela
+  // de favoritos é medida no estado vazio — o CI não tem localStorage. A
+  // ficha é oculta na tela, então a régua de 44 px não a alcança; ela é
+  // provada pelo Pest (o HTML sai inteiro) e pela impressão em PDF.
+  { rota: '/favoritos', nome: 'favoritos' },
+  // Fatia 3, passo 5: a lista plana e o município sem comarca. O código é real
+  // (Brejetuba, um dos 9 sem comarca no seed real) e também não tem comarca no
+  // seed sintético do CI, onde as comarcas nascem sem IBGE.
+  { rota: '/uteis', nome: 'uteis' },
+  { rota: '/municipio/3201159', nome: 'municipio-sem-comarca' },
 ];
+
+/** Página cujo primeiro fórum define a rota `local` da medição. */
+const DESCOBERTA_LOCAL = {
+  seletor: '.lista-foruns a.cartao-forum',
+};
+
+/** Páginas candidatas cujo primeiro link de contato define a rota `contato`. */
+const DESCOBERTA_CONTATO = {
+  // A Sede (`MUN0000`) tem chave fixa nos dois seeds e contato no banco cheio;
+  // no seed sintético do CI ela não tem nenhum, e o fórum descoberto tem — daí
+  // a lista de candidatas, na ordem, com a página do local descoberto no fim.
+  rotas: ['/local/MUN0000'],
+  seletor: '.lista-contatos a.linha-contato-alvo',
+};
+
+/** Página cujo primeiro link de comarca define a rota `comarca` da medição. */
+const DESCOBERTA = {
+  rota: '/',
+  // A linha da Sede usa a mesma classe e a mesma view, mas a chave MUN0000 é
+  // local, não comarca: a descoberta quer a primeira comarca de verdade.
+  seletor: '.lista-comarcas a.linha-comarca:not([data-comarca="MUN0000"])',
+};
 
 const falhas = [];
 const relatorio = { base: BASE, gerado_em: new Date().toISOString(), paginas: [] };
@@ -125,7 +173,13 @@ const MEDIDORES = () => {
     },
 
     mapas() {
-      const mapas = [...document.querySelectorAll('[data-mapa], .mapa, #mapa, .leaflet-container')];
+      // Mapa decorativo (aria-hidden) não é exposto à tecnologia assistiva:
+      // não precisa de nome. O que fala com o leitor de tela, precisa.
+      // `data-mapa` não entra na lista: é gancho de medição da régua de
+      // enquadramento (a legenda também o carrega, e ela é texto — o axe já a
+      // lê). Superfície de mapa é #mapa/.mapa, o inset e o container do Leaflet.
+      const mapas = [...document.querySelectorAll('#mapa, .mapa, [data-mapa="inset"], .leaflet-container')]
+        .filter((el) => !el.closest('[aria-hidden="true"]'));
       return mapas.map((el) => {
         const rotulo = el.getAttribute('aria-label') || '';
         const papel = el.getAttribute('role') || '';
@@ -262,7 +316,73 @@ async function main() {
     const contexto = await navegador.newContext({ viewport: { width: 1360, height: 900 } });
     const pagina = await contexto.newPage();
 
-    for (const alvo of PAGINAS) {
+    const alvos = [...PAGINAS];
+
+    // A comarca medida é a primeira que a capa linka, não uma chave fixa: no CI
+    // o seed é o sintético e as chaves de comarca saem da factory — MUN0001
+    // responde 404 lá. Descobrir a rota mede o que o usuário alcança.
+    console.log('\ndescoberta · primeira comarca da capa');
+    const capa = await pagina.goto(BASE + DESCOBERTA.rota, { waitUntil: 'networkidle', timeout: 30000 });
+
+    if (!capa || !capa.ok()) {
+      falha(`${DESCOBERTA.rota} respondeu ${capa ? capa.status() : 'sem resposta'} na descoberta da comarca`);
+    } else {
+      const rota = await pagina.evaluate((seletor) => {
+        const el = document.querySelector(seletor);
+        // `route()` no Blade emite URL absoluta; o alvo da medição é o caminho.
+        return el ? new URL(el.getAttribute('href'), location.href).pathname : null;
+      }, DESCOBERTA.seletor);
+
+      if (rota) {
+        ok(`rota medida: ${rota}`);
+        alvos.splice(alvos.length - 1, 0, { rota, nome: 'comarca' });
+
+        // O local medido é o primeiro fórum que a comarca linka.
+        await pagina.goto(BASE + rota, { waitUntil: 'networkidle', timeout: 30000 });
+        const rotaLocal = await pagina.evaluate((seletor) => {
+          const el = document.querySelector(seletor);
+          return el ? new URL(el.getAttribute('href'), location.href).pathname : null;
+        }, DESCOBERTA_LOCAL.seletor);
+
+        if (rotaLocal) {
+          ok(`rota do local medida: ${rotaLocal}`);
+          alvos.splice(alvos.length - 1, 0, { rota: rotaLocal, nome: 'local' });
+        } else {
+          falha('a comarca não linka nenhum fórum — a lista está vazia');
+        }
+
+        // A ficha do contato é o último nível: a rota sai do primeiro link de
+        // contato de uma página do local, porque no CI as chaves são da factory.
+        let rotaContato = null;
+
+        for (const candidata of [...DESCOBERTA_CONTATO.rotas, rotaLocal]) {
+          if (!candidata) {
+            continue;
+          }
+
+          await pagina.goto(BASE + candidata, { waitUntil: 'networkidle', timeout: 30000 });
+          rotaContato = await pagina.evaluate((seletor) => {
+            const el = document.querySelector(seletor);
+            return el ? new URL(el.getAttribute('href'), location.href).pathname : null;
+          }, DESCOBERTA_CONTATO.seletor);
+
+          if (rotaContato) {
+            break;
+          }
+        }
+
+        if (rotaContato) {
+          ok(`rota do contato medida: ${rotaContato}`);
+          alvos.splice(alvos.length - 1, 0, { rota: rotaContato, nome: 'contato' });
+        } else {
+          falha('nenhuma página do local linka contato — a ficha não foi medida');
+        }
+      } else {
+        falha('a capa não linka nenhuma comarca — a lista está vazia');
+      }
+    }
+
+    for (const alvo of alvos) {
       const resposta = await pagina.goto(BASE + alvo.rota, { waitUntil: 'networkidle', timeout: 30000 });
       if (!resposta || !resposta.ok()) {
         falha(`${alvo.rota} respondeu ${resposta ? resposta.status() : 'sem resposta'}`);
@@ -273,7 +393,7 @@ async function main() {
 
     // Uma página com erro de servidor pode renderizar 200 com stack trace: o
     // teste de fumaça anterior não distingue. Aqui o conteúdo é conferido.
-    if (relatorio.paginas.length !== PAGINAS.length) {
+    if (relatorio.paginas.length !== alvos.length) {
       falha('nem todas as páginas puderam ser medidas');
     }
   } catch (e) {
