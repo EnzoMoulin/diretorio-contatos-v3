@@ -21,7 +21,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('estilos')
 </head>
-<body class="app" x-data="{ menu: false }">
+<body class="app @yield('corpo-classe')" x-data="{ menu: false }">
     <a class="pular" href="#conteudo">Ir para o conteúdo</a>
 
     <header class="topbar">
@@ -84,7 +84,7 @@
             </span>
         </nav>
 
-        <main id="conteudo" class="area">
+        <main id="conteudo" class="area @yield('area-classe')">
             @yield('conteudo')
         </main>
     </div>

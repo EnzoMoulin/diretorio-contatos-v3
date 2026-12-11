@@ -22,6 +22,15 @@
     --chip-bg: #16314a;
     --danger: #ff8a80;
 
+    /* Malha municipal: as mesmas cores que resources/js/mapa.js lê, para a
+       amostra da legenda não divergir do desenho. */
+    --malha-contorno: #8aa7c2;
+    --malha-fill: #5e7794;
+    /* Disco de densidade (passo 5) e a tinta do anel de comarca aberta. */
+    --mapa-disco: #2dd4bf;
+    --mapa-disco-contorno: rgba(94, 234, 212, 0.7);
+    --mapa-ink: #eafbff;
+
     /* Geometria: topbar 56, rail 64, painel 424 (F-5, 20/11). */
     --topbar: 56px;
     --rail: 64px;
@@ -400,6 +409,600 @@ body.app {
     .gaveta,
     .gaveta-fechar {
         display: none;
+    }
+}
+
+/* ------------------------------------------------- tela do mapa (item 5) */
+/* A home da fatia 2: o mapa ocupa a área e o painel de 424 px flutua à direita.
+   Estas medidas alimentam o enquadramento — tests/medicoes/enquadramento.mjs
+   cobra zoom 8,25 em 1440×900, 7,75 em 1408×768, 6,75 em 390×844 e margens
+   não negativas. */
+.area-mapa {
+    position: relative;
+    height: calc(100vh - var(--topbar));
+    padding: 0;
+    overflow: hidden;
+}
+
+.mapa {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: var(--bg);
+}
+
+/* o Leaflet pinta o container de #ddd; aqui o oceano é o fundo do app */
+.mapa.leaflet-container {
+    background: transparent;
+    font-family: var(--fonte-texto);
+    color: var(--text);
+}
+
+.painel-mapa {
+    position: absolute;
+    z-index: 500;
+    top: 28px;
+    right: 28px;
+    bottom: 28px;
+    width: var(--painel);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px 22px 18px;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    box-shadow: 0 30px 70px -40px rgb(0 0 0 / 0.9);
+    backdrop-filter: blur(14px) saturate(130%);
+    -webkit-backdrop-filter: blur(14px) saturate(130%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.painel-olho {
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.painel-mapa h1 {
+    margin: 10px 0 10px;
+    font-size: 27px;
+    font-weight: 500;
+    line-height: 1.14;
+    letter-spacing: -0.02em;
+    color: var(--text);
+}
+
+.painel-linha {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.numeros-mapa {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    margin: 0;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--rule);
+    overflow: hidden;
+    /* Como item flex do painel, `overflow: hidden` zera o mínimo automático e
+       o bloco encolhe até 2 px quando a lista passa da altura — foi assim que
+       a Sede perdeu os três números. `flex: none` mantém a altura do conteúdo. */
+    flex: none;
+}
+
+.numeros-mapa > div {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px;
+    background: var(--surface);
+}
+
+.numeros-mapa dd {
+    order: -1;
+    margin: 0;
+    font-size: 24px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    color: var(--text);
+}
+
+.numeros-mapa dt {
+    margin-top: 4px;
+    font-size: 10.5px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.atalhos-mapa {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.atalhos-mapa a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13.5px;
+    text-decoration: none;
+}
+
+.atalhos-mapa a:hover {
+    border-color: var(--control-border);
+    background: var(--surface);
+}
+
+.atalhos-mapa small {
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.painel-fonte {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+/* Legenda (fatia 2, passo 3): lado oposto ao recorte, com o mesmo pé (24 px).
+   A caixa é obstáculo do enquadramento — mesma folga de 12 px do inset. */
+.legenda {
+    position: absolute;
+    z-index: 400;
+    right: calc(var(--painel) + 40px);
+    bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    /* O passo 5 pôs disco e hachura na legenda: com 355 px de largura ela
+       entrava no retângulo do estado e a régua cobrava a folga de 12 px. Em
+       duas ou três linhas ela fica à direita do desenho. */
+    width: max-content;
+    max-width: 176px;
+    padding: 8px 10px 7px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.legenda-rotulo {
+    font-family: var(--fonte-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.legenda-itens {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+}
+
+.legenda-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text);
+}
+
+/* Amostras do passo 5: o disco é dimensionado pelo JS (mesma fórmula do mapa,
+   `ajustarLegenda`); o CSS dá a forma, não o tamanho. */
+.legenda-item i {
+    display: inline-block;
+    flex: none;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 1px solid var(--mapa-disco-contorno);
+    background: var(--mapa-disco);
+}
+
+/* A hachura dos 9 sem comarca: mesma inclinação e mesma espessura do padrão do
+   SVG (6 px a 45°, linha de 1,6 px), para a amostra não prometer outra textura. */
+.legenda-item i.legenda-hachura {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border-color: color-mix(in srgb, var(--malha-contorno) 45%, transparent);
+    background: transparent;
+    background-image: repeating-linear-gradient(
+        45deg,
+        color-mix(in srgb, var(--malha-fill) 85%, transparent) 0 1.6px,
+        transparent 1.6px 4.2px
+    );
+}
+
+/* Dica do disco: nome e contagem, a mesma frase do painel. */
+.leaflet-tooltip.dica-disco {
+    padding: 4px 8px 5px;
+    border: 1px solid var(--rule);
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--surface) 96%, transparent);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    color: var(--text);
+    font-family: var(--fonte-texto);
+    font-size: 12px;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+.leaflet-tooltip.dica-disco strong {
+    display: block;
+    font-weight: 600;
+}
+
+.leaflet-tooltip.dica-disco .dica-meta {
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+}
+
+.leaflet-tooltip-top.dica-disco::before {
+    border-top-color: var(--rule);
+}
+
+.legenda-nota {
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.02em;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+/* Crédito da malha: texto, não controle — fora do mapa para não virar alvo de
+   44 px. Desce para debaixo do recorte: o canto direito é da legenda. */
+.mapa-credito {
+    position: absolute;
+    z-index: 400;
+    left: 16px;
+    bottom: 6px;
+    margin: 0;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+/* Inset da Grande Vitória: 144×208, 16 px à direita do rail e 24 do pé. */
+.inset {
+    position: absolute;
+    z-index: 400;
+    left: 16px;
+    bottom: 24px;
+    width: 144px;
+    height: 208px;
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.inset[hidden] {
+    display: none;
+}
+
+.inset-titulo {
+    padding: 2px 2px 6px;
+    font-family: var(--fonte-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+#inset-mapa {
+    flex: 1;
+    min-height: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg);
+}
+
+#inset-mapa.leaflet-container {
+    background: transparent;
+}
+
+@media (max-width: 767px) {
+    /* Sem a busca, a topbar do mapa fica numa linha só: a área livre do
+       enquadramento mede o que a régua espera (6,75 em 390×844). */
+    .rota-mapa .topbar {
+        flex-wrap: nowrap;
+        height: var(--topbar);
+        padding: 0 12px;
+    }
+
+    .rota-mapa .busca-topo {
+        display: none;
+    }
+
+    .area-mapa {
+        height: calc(100dvh - var(--topbar));
+    }
+
+    .painel-mapa {
+        position: fixed;
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        height: 56dvh;
+        max-height: 92dvh;
+        gap: 14px;
+        padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+        border-radius: 18px 18px 0 0;
+        border-bottom: 0;
+    }
+
+    .painel-mapa h1 {
+        font-size: 22px;
+        margin: 6px 0 6px;
+    }
+
+    .painel-linha {
+        font-size: 13px;
+    }
+
+    .numeros-mapa > div {
+        padding: 9px 12px;
+    }
+
+    .numeros-mapa dd {
+        font-size: 20px;
+    }
+
+    .inset,
+    .legenda {
+        display: none;
+    }
+
+    /* O crédito segue acima da folha, à esquerda como no desktop. */
+    .mapa-credito {
+        left: 12px;
+        bottom: calc(56dvh + 10px);
+    }
+}
+
+/* ── Lista de comarcas e painel da comarca — fatia 2, passo 4 da #75 ───────
+   A linha da lista é o alvo de toque da tela: 44 px de altura mínima, o nome
+   numa linha só (reticências) e os números em coluna tabular à direita. A
+   seção ("Grande Vitória", "Interior") é rótulo, não agrupamento interativo. */
+.painel-comarcas,
+.painel-comarca {
+    gap: 14px;
+}
+
+.cabeca-lista h1,
+.cabeca-comarca h1 {
+    margin: 6px 0 8px;
+    font-size: 21px;
+}
+
+.painel-resumo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+}
+
+.lista-comarcas,
+.lista-unidades {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 0 -8px;
+    padding: 0;
+    list-style: none;
+}
+
+.secao-lista {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 12px 8px 4px;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.secao-conta {
+    letter-spacing: 0.06em;
+    color: color-mix(in srgb, var(--text-muted) 65%, transparent);
+}
+
+.linha-comarca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 8px;
+    border-radius: 9px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+a.linha-comarca:hover {
+    background: color-mix(in srgb, var(--surface) 85%, transparent);
+}
+
+.linha-texto {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.linha-nome {
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.linha-meta {
+    overflow: hidden;
+    font-family: var(--fonte-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.linha-contagem {
+    flex: none;
+    font-family: var(--fonte-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+}
+
+.linha-seta {
+    display: inline-flex;
+    flex: none;
+    color: color-mix(in srgb, var(--text-muted) 45%, transparent);
+}
+
+.linha-seta svg {
+    width: 13px;
+    height: 13px;
+}
+
+.comarca-chave {
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.bloco-comarca {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.secao-titulo {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 9.5px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.lista-foruns {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cartao-forum {
+    padding: 10px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--bg);
+}
+
+.cartao-forum-nome {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--text);
+}
+
+.cartao-forum-end {
+    margin: 3px 0 0;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+.cartao-forum-meta {
+    margin: 6px 0 0;
+    font-family: var(--fonte-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* O painel da comarca recebe tabindex="0" porque rola e não tem link dentro:
+   o anel de foco avisa onde o teclado entrou. */
+.painel-mapa:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+/* No desktop o bloco de números é grade 2×2; com três números ele vira 3×1. */
+@media (min-width: 768px) {
+    .numeros-mapa.numeros-tres {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .numeros-mapa.numeros-tres > div {
+        padding: 10px 11px;
+    }
+
+    .numeros-mapa.numeros-tres dd {
+        font-size: 20px;
+    }
+
+    .numeros-mapa.numeros-tres dt {
+        font-size: 9px;
+        letter-spacing: 0.04em;
     }
 }
 

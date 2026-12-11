@@ -41,9 +41,24 @@ it('devolve a hierarquia no formato do contrato do v2', function () {
         ->toEqualCanonicalizing(array_keys($contrato['rotas']['hierarquia']));
 });
 
+it('entrega a legenda que o enquadramento mede como obstáculo', function () {
+    Local::factory()->sede()->create();
+    Comarca::factory()->create(['codigo_ibge' => '3205309']);
+
+    $this->get('/')
+        ->assertOk()
+        // `data-mapa="legenda"` é o seletor que tests/medicoes/enquadramento.mjs
+        // procura; sem ele a régua falha antes de medir cobertura. O texto
+        // descreve o que o mapa desenha hoje — disco e hachura.
+        ->assertSee('data-mapa="legenda"', false)
+        ->assertSee('Contatos por comarca')
+        ->assertSee('legenda-hachura', false)
+        ->assertSee('data-legenda-nota', false);
+});
+
 it('mostra a capa com os totais do diretório', function () {
     Local::factory()->sede()->create();
-    Comarca::factory()->create(['nome' => 'Vitória']);
+    Comarca::factory()->create(['nome' => 'Vitória', 'codigo_ibge' => '3205309']);
     Local::factory()->create(['nome' => 'Fórum Cível']);
     TelefoneUtil::factory()->create();
 
@@ -52,10 +67,19 @@ it('mostra a capa com os totais do diretório', function () {
         // A marca agora é da moldura (topbar), não do conteúdo da capa.
         ->assertSee('Diretório de contatos')
         ->assertSee('Demonstração')
+        // A lista de comarcas saiu da capa na fatia 2 (volta no passo 4); o que
+        // a capa prova agora é o mapa: a malha desenha, e o código IBGE da
+        // comarca chega ao `#malha-dados` para o JS cruzar.
+        ->assertSee('id="mapa"', false)
+        ->assertSee('role="img"', false)
+        ->assertSee('3205309')
+        // A lista de comarcas saiu da capa na fatia 2 e voltou no passo 4; o
+        // cabeçalho do painel é quem carrega o contrato de contagem — comarcas
+        // + Sede, nunca "locais" (a tabela `locais` tem 73: 72 fóruns + a Sede).
+        // Chamar o número de "locais" colocava 70 ao lado de 72 fóruns.
+        ->assertSee('e a estrutura central')
+        ->assertSee('estrutura central · sem polígono no mapa')
         ->assertSee('Vitória')
-        // O número do contrato em `locais` é `comarcas + Sede`; chamá-lo de
-        // "locais" na tela colocava 70 locais ao lado de 72 fóruns, quando a
-        // tabela `locais` tem 73 (72 fóruns + a Sede).
-        ->assertSee('comarcas e Sede')
+        ->assertSee('data-comarca', false)
         ->assertDontSee('<small>locais</small>', false);
 });

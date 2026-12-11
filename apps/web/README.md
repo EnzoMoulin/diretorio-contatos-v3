@@ -17,6 +17,12 @@ PR #34; este é o esqueleto da aplicação, com Pint, Larastan e Pest ligados.
   ordem do catálogo, com `nos` de primeiro nível e o total de `contatos`; é o mapa
   nome→chave que o comparador de contrato esperava.
 - `GET /up` — health check do Laravel (usado pelo Render).
+- **Mapa da consulta (item 5, fatia 2 — passos 1 a 3):** os 78 municípios do IBGE (UF 32) estão em
+  `resources/malha/`, com crédito e data de coleta no README da pasta; a capa injeta os códigos
+  IBGE das comarcas em `#malha-dados` e publica `window.__malha` (78 polígonos, 9 sem comarca).
+  A home desenha o mapa com Leaflet (sem tiles), enquadra no maior múltiplo de 0,25 que cabe na
+  área livre e publica `window.__mapa`; o inset da Grande Vitória, a legenda (base direita, também
+  obstáculo do recorte) e o crédito vivem na mesma tela.
 - **Moldura da consulta (Direção A):** todas as telas estendem `layouts/consulta.blade.php` —
   topbar de 56 px com marca, busca e selo de demonstração, rail de 64 px com os cinco destinos e
   Gestão no pé, gaveta no celular. O conteúdo de cada tela ainda está na paleta provisória: a
@@ -48,6 +54,15 @@ npm run dev       # ou: servidor do Vite com recarga, durante o desenvolvimento
 Sem o manifesto, qualquer rota de tela volta `Vite manifest not found` — o `/up` continua
 respondendo, então o erro não aparece no health check. Na imagem Docker o build roda no stage
 `assets`; no CI, o job de acessibilidade roda `npm ci && npm run build` antes de medir.
+
+O mapa tem entrada própria (`resources/js/mapa.js`, carregada só pela capa) e a malha do IBGE
+sai como asset com hash no nome (`assets/uf32-municipios-*.geojson`): o GeoJSON não entra no
+bundle e o cache é por conteúdo. O Leaflet vem por `import` na mesma entrada (o CSS dele também),
+e o mapa é vetorial puro — sem tile externo, sem requisição a terceiro.
+
+No GeoJSON do IBGE, Vitória é um `MultiPolygon` que inclui **Trindade e Martim Vaz** (lng ≈ -29,3).
+O arquivo versionado fica íntegro; o desenho corta a geometria fora da janela do litoral
+(`semIlhasLonge()` em `mapa.js`, mesma janela do protótipo) para o enquadramento medir o continente.
 
 O administrador é criado com `ADMIN_EMAIL`. Se `ADMIN_SENHA` estiver vazio, o
 seeder gera uma senha aleatória e a imprime **uma única vez** no terminal; copie

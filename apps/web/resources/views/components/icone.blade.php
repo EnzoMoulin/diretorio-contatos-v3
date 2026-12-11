@@ -32,6 +32,10 @@
             <path d="M2.8 13h4.4M9.8 9.5h4.4M16.8 14.5h4.4" />
             @break
 
+        @case('chevron')
+            <path d="m9.5 5.5 6.5 6.5-6.5 6.5" />
+            @break
+
         @default
             <circle cx="12" cy="12" r="8" />
     @endswitch
