@@ -151,11 +151,11 @@ não município; a regra volta a fechar em 1440×900, 1408×768 e 390×844, que 
 | O que | Onde / medida |
 | --- | --- |
 | Lista da capa | `ListarComarcas` + `inicio.blade.php`: **69 comarcas + a estrutura central**, ordem do catálogo (`ordem_num, ordem_idx, nome`) e **70 links** para `/comarca/{chave}`. Seção é rótulo do bloco contíguo ("Grande Vitória", depois "Interior"), nunca reordenação: comarca da RMGV fora do bloco abre seção própria em vez de desaparecer. Linha de **44 px** de altura mínima, nome em uma linha só (reticências), meta "2 fóruns · 26 unidades" e contatos em numeração tabular |
-| Painel da comarca | `ObterComarca` + `comarca.blade.php`: cabeçalho (olho, nome, código IBGE), bloco de três números com **61,5 px** em 1440×900 e um cartão por fórum com endereço e "15 unidades · 81 contatos". A soma dos cartões fecha com o topo (Vitória: 15 + 11 = 26 unidades, 81 + 85 = 166 contatos). O cartão ainda não é link: `/local/{chave}` é o próximo passo do plano |
+| Painel da comarca | `ObterComarca` + `comarca.blade.php`: cabeçalho (olho, nome, código IBGE), bloco de três números com **61,5 px** em 1440×900 e um cartão por fórum com endereço e "15 unidades · 81 contatos". A soma dos cartões fecha com o topo (Vitória: 15 + 11 = 26 unidades, 81 + 85 = 166 contatos). O cartão virou link para `/local/{chave}` na fatia 3 |
 | Estrutura central | `MUN0000` é **local**, não comarca: a mesma view abre sem polígono ("sem polígono no mapa · contatos da administração central"), troca "fóruns" por "—" e lista as unidades, com a linha "Sem unidade" quando há contato solto no local (Sede: 5 de 286) |
 | Foco do mapa | `<x-mapa :foco>` entrega `#malha-dados` com o código IBGE a enquadrar; `mapa.js` enquadra o município da comarca aberta — **zoom 12,5** em 1440×900 —, destaca (accent, `fillOpacity` 0,46) e **recua o resto da malha** (0,12 contra 0,3 de preenchimento), porque o contorno de 1,6 px sozinho não separava a comarca do estado |
 | Rota | `GET /comarca/{chave}` serve comarca e estrutura central; chave inexistente, arquivada ou de outro tipo (`FOR0001`) responde **404** — o que não está no banco não vira página vazia |
-| Acessibilidade | `PAGINAS` do harness ganhou a comarca e a sede. A chave da comarca **não é fixa**: o script abre a `/` e mede a rota do primeiro link de comarca da lista — no CI o seed é o sintético e as chaves saem da factory, então `MUN0001` responde 404 e uma chave fixa derrubava o job. O painel da comarca recebe `tabindex="0"` + anel de foco próprio, porque rola sem controle focável dentro |
+| Acessibilidade | `PAGINAS` do harness ganhou a comarca e a sede. A chave da comarca **não é fixa**: o script abre a `/` e mede a rota do primeiro link de comarca da lista — no CI o seed é o sintético e as chaves saem da factory, então `MUN0001` responde 404 e uma chave fixa derrubava o job. O painel da comarca recebeu `tabindex="0"` + anel de foco próprio, porque rolava sem controle focável dentro; os links do passo seguinte tornaram o atributo dispensável e ele saiu (ver fatia 3) |
 | Prova | Pest **76 testes / 694 asserções**; `node tests/medicoes/enquadramento.mjs` verde nos três cenários da home e, com `COMARCA=MUN0001`, **12,5** na comarca; `acessibilidade.mjs` OK nas 8 páginas, sem violação A/AA em claro e escuro |
 
 Três correções de moldura que o passo 4 obrigou:
@@ -195,3 +195,30 @@ O que custou para chegar aqui:
   `max-width: 176px`, ela fica à direita do desenho.
 - **Amostra da hachura em 12 px lia como “proibido”.** Duas linhas num quadrado pequeno viram um
   risco diagonal; a amostra foi a 14 px com a mesma espessura do padrão (1,6 px), e aí lê como textura.
+
+## Fatia 3, passo 1, entregue (10/12/2026)
+
+A página do local é a primeira tela de **detalhe** da Direção A: a mesma rota resolve os três níveis que
+têm tela (fórum, estrutura central e unidade) e o setor continua sem tela própria, como o §5.9 fixou.
+
+| O que | Onde / medida |
+| --- | --- |
+| Rota | `GET /local/{chave}` com `ObterLocal` + `LocalController` + `local.blade.php`. Chave inexistente, arquivada ou de setor sob unidade arquivada responde **404**; setor ativo responde **302** para `/local/{unidade}#{chave}` (o pai pode mudar sem a chave do setor mudar, então o navegador não guarda o destino) |
+| Contatos do local | O bloco sem título do catálogo abre a lista: a consulta força `descricao = 'Geral'` ao topo e só depois aplica `ordem_num, ordem_idx, chave`. O seed põe o Geral fora do primeiro lugar em **70 dos 73 locais** — sem a força, o contato geral de cada fórum apareceria no meio da lista. Fórum de Linhares (`FOR0050`): **5 contatos diretos**, 19 unidades e **41 contatos** na régua |
+| Setores | Seção com `id="{chave}"` e cabeçalho `<button>` com `aria-expanded` + `aria-controls`: recolher esconde só as linhas, nunca a seção nem a contagem. Setor sem contato diz "sem canal cadastrado" (ausência é informação, §5.9.2). Unidade com mais de **8** setores abre com os três primeiros e **um** controle "ver os N setores" — o HTML sai com todos e o recorte é do JS, então sem JS a lista aparece inteira. Extremo medido: "Desembargadores" (`UNI0667`), **30 setores e 38 contatos** |
+| Âncora | Chegada com `#UNI####` (link direto, favorito, busca) expande a seção e rola até ela: medido em 1440×900 com o painel em 84 px, o alvo chega a **98 px** (`scroll-margin-top` 12). O `:target` pinta o bloco com 7% do accent, e o botão troca para "ver os três primeiros" — a âncora não fica escondida atrás do recorte |
+| Endereço e cópia | Endereço com CEP, "Google Maps" (`target=_blank` + aviso de nova aba) e "copiar"; e-mail em `mailto:` com cópia. O `copiar` saiu de dentro da listagem e virou `resources/js/copiar.js`, delegado uma vez no `app.js`: uma implementação para as duas telas, com fallback de `execCommand` |
+| Navegação | O cartão do fórum na comarca, a linha da unidade e o destino **Sede** do rail (agora `/local/MUN0000`) levam à página. A trilha é Comarcas › comarca › fórum, sem repetir o nível atual — o `h1` já diz onde se está |
+| Mapa | O mesmo `<x-mapa>`: o local não tem polígono próprio, então o `foco` é o IBGE da comarca do local e o enquadramento é o mesmo da comarca. Medido: `/local/FOR0050` e `/comarca/MUN0047` (Linhares) dão **zoom 10,5** e o mesmo centro; a estrutura central abre sem foco, no estado inteiro |
+| Acessibilidade | `PAGINAS` foi de 8 para **10**: entram `/local/MUN0000` (local-sede) e o primeiro fórum que a comarca descoberta linka (local) — nenhuma chave é fixa, pelo mesmo motivo do passo 4. `acessibilidade.mjs` OK: sem violação A/AA em claro e escuro nas duas telas, **15 e 10 controles** medidos no celular com **0 abaixo de 44 px**, mapa com `role="img"` + descrição. O painel perdeu o `tabindex="0"`: com links dentro, o teclado alcança a rolagem pelo próprio conteúdo (a comarca também) |
+| Prova | Pest **84 testes / 742 asserções** (6 novos em `LocalTest`); Pint limpo; Larastan **0 erros**; `enquadramento.mjs` verde na home (8,25 / 7,75 / 6,75) e na comarca (12,5) |
+
+O que custou para chegar aqui:
+
+- **`No` sem `endereco`/`cep` no docblock.** `ObterLocal` lê o endereço próprio da unidade (18 dos 856 nós
+  têm um); o Larastan acusou propriedade indefinida e a correção foi anotar as colunas no modelo, não
+  silenciar a análise.
+- **Hash qualquer expandia os 30 setores.** O `x-init` só olhava se havia `location.hash`; agora procura o
+  elemento antes de abrir tudo, então âncora morta não vira "ver todos".
+- **O botão de cópia vivia dentro da listagem por canal.** Duplicar o listener na página do local seria a
+  segunda cópia da mesma regra; ele virou módulo e a listagem passou a usá-lo também.

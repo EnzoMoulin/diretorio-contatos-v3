@@ -673,31 +673,9 @@
 @endsection
 @push('scripts')
 <script>
-        document.addEventListener('click', function (evento) {
-            var botao = evento.target.closest('[data-copiar]');
-            if (!botao) { return; }
+        // O "copiar" da tabela vem do listener delegado em resources/js/copiar.js
+        // (ligado no app.js): uma implementação só para a listagem e o local.
 
-            var rotulo = botao.querySelector('.rotulo-copiar');
-            var original = rotulo.textContent;
-
-            var pronto = function () {
-                rotulo.textContent = 'copiado';
-                window.setTimeout(function () { rotulo.textContent = original; }, 1600);
-            };
-
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(botao.getAttribute('data-copiar')).then(pronto);
-                return;
-            }
-
-            var campo = document.createElement('textarea');
-            campo.value = botao.getAttribute('data-copiar');
-            document.body.appendChild(campo);
-            campo.select();
-            document.execCommand('copy');
-            document.body.removeChild(campo);
-            pronto();
-        });
 
         // O filtro por nó só oferece as unidades do local/comarca escolhidos.
         // O servidor aceita a combinação que vier; aqui é só para a lista de

@@ -1,4 +1,5 @@
 import Alpine from 'alpinejs';
+import { ligarCopiar } from './copiar';
 
 // Tipografia do produto: Space Grotesk (texto e títulos) e JetBrains Mono
 // (números, ramais e rótulos). Auto-hospedadas via Fontsource — sem CDN, OFL 1.1.
@@ -9,4 +10,8 @@ import '@fontsource/jetbrains-mono/latin-400.css';
 import '@fontsource/jetbrains-mono/latin-500.css';
 
 window.Alpine = Alpine;
+
+// Cópia delegada: vale para a listagem por canal e para a página do local.
+ligarCopiar();
+
 Alpine.start();

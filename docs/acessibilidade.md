@@ -70,7 +70,8 @@ foi provada antes de entrar no ruleset.
 - O axe cobre parte dos critérios (a estimativa usual é 30–40%); o gate não substitui
   revisão manual nem teste com leitor de tela. Ele impede regressão barata, que é o que
   mais acontece.
-- A tela de mapa ainda não existe; a regra de alternativa textual está armada e passa a
-  valer no primeiro mapa.
-- O gate mede as telas públicas (`/` e `/ramais`). Tela nova entra em `PAGINAS`, no topo do
+- A regra de alternativa textual do mapa vale desde a fatia 2: capa, comarca e página do
+  local têm mapa e precisam de `role="img"` + nome acessível ou de texto equivalente.
+- O gate mede as telas públicas — capa, comarca, Sede e página do local, as três listagens
+  por canal, a folha A4 e o índice de ramais. Tela nova entra em `PAGINAS`, no topo do
   `acessibilidade.mjs`, e no mesmo commit que a cria.
