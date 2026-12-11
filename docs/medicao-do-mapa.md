@@ -41,7 +41,7 @@ pixels do container) — não de `mapa.getBounds()`, que é o viewport e devolvi
 passo 3 a régua comparava página com container e passava sem medir; agora ela reprova um estado que
 encoste na legenda ou saia do retângulo livre.
 
-Rota que ainda não desenha mapa — a `/comarca/{chave}` até o passo 4 — falha com **"mapa ausente"**
+Tela que ainda não desenha mapa — as listagens de `/telefones`, `/emails`, `/whatsapp` e `/ramais` — falha com **"mapa ausente"**
 e sai `1`, de propósito. Use `--tolerar-ausente` para rodar antes do mapa e só ver o relatório.
 
 ## Contrato que a aplicação precisa cumprir
@@ -106,9 +106,10 @@ Duas correções de moldura que o passo 2 obrigou, porque os números antigos n�
 - **O inset não fica a 224 px do canto.** No protótipo ele está em `x 80`, `y 668` (16 px à direita do
   rail, 24 do pé). A régua só cobra o tamanho, mas o comentário e este documento diziam 224.
 
-A lista de comarcas saiu da capa neste passo (volta no passo 4): a home agora é o mapa com o painel de
-resumo. O teste `HierarquiaTest` passou a provar o mapa e o código IBGE no `#malha-dados` no lugar da
-lista.
+A lista de comarcas saiu da capa neste passo e voltou no passo 4, junto com a rota `/comarca/{chave}` — a
+home volta a ser mapa **e** lista. O teste `HierarquiaTest` passou a provar o mapa e o código IBGE no
+`#malha-dados` no lugar da lista; o contrato de contagem (comarcas + Sede, nunca "locais") foi para o
+cabeçalho do painel, e quem cobre a lista e o painel é o `ComarcasTest`.
 
 ## Passo 3, entregue (10/12/2026)
 
@@ -143,3 +144,25 @@ o vão entre o inset (à esquerda) e a legenda (à direita) é 390 px, então n�
 dois com 12 px. O enquadramento fica no centro e a legenda cobre o canto sudeste do *bbox* — oceano,
 não município; a regra volta a fechar em 1440×900, 1408×768 e 390×844, que são os cenários medidos.
 
+## Passo 4, entregue (10/12/2026)
+
+| O que | Onde / medida |
+| --- | --- |
+| Lista da capa | `ListarComarcas` + `inicio.blade.php`: **69 comarcas + a estrutura central**, ordem do catálogo (`ordem_num, ordem_idx, nome`) e **70 links** para `/comarca/{chave}`. Seção é rótulo do bloco contíguo ("Grande Vitória", depois "Interior"), nunca reordenação: comarca da RMGV fora do bloco abre seção própria em vez de desaparecer. Linha de **44 px** de altura mínima, nome em uma linha só (reticências), meta "2 fóruns · 26 unidades" e contatos em numeração tabular |
+| Painel da comarca | `ObterComarca` + `comarca.blade.php`: cabeçalho (olho, nome, código IBGE), bloco de três números com **61,5 px** em 1440×900 e um cartão por fórum com endereço e "15 unidades · 81 contatos". A soma dos cartões fecha com o topo (Vitória: 15 + 11 = 26 unidades, 81 + 85 = 166 contatos). O cartão ainda não é link: `/local/{chave}` é o passo 5 |
+| Estrutura central | `MUN0000` é **local**, não comarca: a mesma view abre sem polígono ("sem polígono no mapa · contatos da administração central"), troca "fóruns" por "—" e lista as unidades, com a linha "Sem unidade" quando há contato solto no local (Sede: 5 de 286) |
+| Foco do mapa | `<x-mapa :foco>` entrega `#malha-dados` `{comarcas, foco}`; `mapa.js` enquadra o município da comarca aberta — **zoom 12,5** em 1440×900 —, destaca (accent, `fillOpacity` 0,46) e **recua o resto da malha** (0,12 contra 0,3 de preenchimento), porque o contorno de 1,6 px sozinho não separava a comarca do estado |
+| Rota | `GET /comarca/{chave}` serve comarca e estrutura central; chave inexistente, arquivada ou de outro tipo (`FOR0001`) responde **404** — o que não está no banco não vira página vazia |
+| Acessibilidade | `PAGINAS` do harness ganhou a comarca e a sede. A chave da comarca **não é fixa**: o script abre a `/` e mede a rota do primeiro link de comarca da lista — no CI o seed é o sintético e as chaves saem da factory, então `MUN0001` responde 404 e uma chave fixa derrubava o job. O painel da comarca recebe `tabindex="0"` + anel de foco próprio, porque rola sem controle focável dentro |
+| Prova | Pest **76 testes / 694 asserções**; `node tests/medicoes/enquadramento.mjs` verde nos três cenários da home e, com `COMARCA=MUN0001`, **12,5** na comarca; `acessibilidade.mjs` OK nas 8 páginas, sem violação A/AA em claro e escuro |
+
+Três correções de moldura que o passo 4 obrigou:
+
+- **O bloco de números desaparecia na Sede.** `.numeros-mapa` é item flex do painel e tem `overflow: hidden`:
+  o mínimo automático do item vai a zero, e com a lista passando da altura o bloco encolhia a **2 px** (só
+  borda e gap) — o Vitória parecia certo porque o conteúdo cabia. `flex: none` devolve os 61,5 px.
+- **A classe era `numeros-tres`; o CSS cobrava `.tres`.** Os três números ficavam na grade 2×2 com uma
+  célula vazia. O seletor passou a `.numeros-mapa.numeros-tres`, e a captura mostra as três colunas.
+- **`scrollable-region-focusable` no painel da comarca.** A Sede só tem texto dentro de uma região que
+  rola: sem controle focável, o teclado não alcança a rolagem. O `aside` recebeu `tabindex="0"` com um
+  anel de foco que não depende do padrão do navegador.

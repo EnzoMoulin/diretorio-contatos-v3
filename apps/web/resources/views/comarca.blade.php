@@ -1,0 +1,106 @@
+@extends('layouts.consulta')
+
+@section('titulo', 'Ramal · '.$comarca['nome'])
+@section('corpo-classe', 'rota-mapa')
+@section('area-classe', 'area-mapa')
+
+@section('conteudo')
+    <x-mapa :comarcas="$codigosIbge"
+            :foco="$focoIbge"
+            rotulo="Mapa do Espírito Santo com a comarca de {{ $comarca['nome'] }}"
+            descricao="{{ $comarca['sede']
+                ? 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. A estrutura central não tem polígono: o mapa fica no estado inteiro. As unidades e os contatos dela estão no painel.'
+                : 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE, com o município de '.$comarca['nome'].' destacado. Os fóruns e os números da comarca estão no painel.' }}" />
+
+    {{-- Painel da comarca (fatia 2, passo 4 da #75): cabeçalho, os três números
+         e a lista de fóruns. O cartão do fórum ainda não é link — /local/{chave}
+         é o passo seguinte, e cartão que parece clicável e não abre é pior do
+         que cartão de leitura. O painel rola e a Sede só tem texto lá dentro:
+         sem controle focável, o teclado não alcança a rolagem, e o axe cobra
+         (`scrollable-region-focusable`) — daí o `tabindex="0"` no próprio. --}}
+    <aside class="painel-mapa painel-comarca" aria-labelledby="painel-titulo" tabindex="0">
+        <header class="cabeca-comarca">
+            <p class="painel-olho">{{ $comarca['sede'] ? 'estrutura central' : 'comarca' }}</p>
+            <h1 id="painel-titulo">{{ $comarca['nome'] }}</h1>
+            <p class="comarca-chave">
+                @if ($comarca['codigo_ibge'])
+                    IBGE {{ $comarca['codigo_ibge'] }}
+                @else
+                    sem polígono no mapa · contatos da administração central
+                @endif
+            </p>
+        </header>
+
+        <dl class="numeros-mapa numeros-tres">
+            <div>
+                <dt>fóruns</dt>
+                <dd>{{ $comarca['numeros']['foruns'] ?: '—' }}</dd>
+            </div>
+            <div>
+                <dt>unidades</dt>
+                <dd>{{ $comarca['numeros']['unidades'] }}</dd>
+            </div>
+            <div>
+                <dt>contatos</dt>
+                <dd>{{ number_format($comarca['numeros']['contatos'], 0, ',', '.') }}</dd>
+            </div>
+        </dl>
+
+        @if ($comarca['foruns'])
+            <section class="bloco-comarca" aria-labelledby="titulo-foruns">
+                <h2 class="secao-titulo" id="titulo-foruns">fóruns</h2>
+
+                <ul class="lista-foruns">
+                    @foreach ($comarca['foruns'] as $forum)
+                        <li>
+                            <article class="cartao-forum">
+                                <h3 class="cartao-forum-nome">{{ $forum['nome'] }}</h3>
+
+                                @if ($forum['endereco'])
+                                    <p class="cartao-forum-end">{{ $forum['endereco'] }}</p>
+                                @endif
+
+                                <p class="cartao-forum-meta">
+                                    {{ $forum['unidades'] }} {{ $forum['unidades'] === 1 ? 'unidade' : 'unidades' }}
+                                    <span aria-hidden="true">·</span>
+                                    {{ $forum['contatos'] }} {{ $forum['contatos'] === 1 ? 'contato' : 'contatos' }}
+                                </p>
+                            </article>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
+        @if ($comarca['sede'])
+            <section class="bloco-comarca" aria-labelledby="titulo-unidades">
+                <h2 class="secao-titulo" id="titulo-unidades">unidades</h2>
+
+                <ul class="lista-unidades">
+                    @if ($comarca['contatos_sem_no'] > 0)
+                        <li class="linha-comarca">
+                            <span class="linha-texto">
+                                <span class="linha-nome">Sem unidade</span>
+                                <span class="linha-meta">contatos do próprio local</span>
+                            </span>
+                            <span class="linha-contagem">
+                                <span class="sr-only">contatos: </span>{{ $comarca['contatos_sem_no'] }}
+                            </span>
+                        </li>
+                    @endif
+
+                    @foreach ($comarca['unidades'] as $unidade)
+                        <li class="linha-comarca">
+                            <span class="linha-texto">
+                                <span class="linha-nome">{{ $unidade['nome'] }}</span>
+                            </span>
+                            <span class="linha-contagem">
+                                <span class="sr-only">contatos: </span>{{ $unidade['contatos'] }}
+                            </span>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+    </aside>
+@endsection

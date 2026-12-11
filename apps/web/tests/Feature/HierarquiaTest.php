@@ -73,9 +73,13 @@ it('mostra a capa com os totais do diretório', function () {
         ->assertSee('id="mapa"', false)
         ->assertSee('role="img"', false)
         ->assertSee('3205309')
-        // O número do contrato em `locais` é `comarcas + Sede`; chamá-lo de
-        // "locais" na tela colocava 70 locais ao lado de 72 fóruns, quando a
-        // tabela `locais` tem 73 (72 fóruns + a Sede).
-        ->assertSee('comarcas e Sede')
+        // A lista de comarcas saiu da capa na fatia 2 e voltou no passo 4; o
+        // cabeçalho do painel é quem carrega o contrato de contagem — comarcas
+        // + Sede, nunca "locais" (a tabela `locais` tem 73: 72 fóruns + a Sede).
+        // Chamar o número de "locais" colocava 70 ao lado de 72 fóruns.
+        ->assertSee('e a estrutura central')
+        ->assertSee('estrutura central · sem polígono no mapa')
+        ->assertSee('Vitória')
+        ->assertSee('data-comarca', false)
         ->assertDontSee('<small>locais</small>', false);
 });

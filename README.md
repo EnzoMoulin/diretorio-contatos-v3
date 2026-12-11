@@ -27,7 +27,9 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   já desenha o mapa: os 78 municípios do IBGE (UF 32) estão versionados em `apps/web/resources/malha/`,
   a home é o mapa com o painel de resumo e o recorte enquadra em 8,25 (1440×900), 7,75 (1408×768) e 6,75
   (390×844) — inset da Grande Vitória e legenda, os dois como obstáculo do recorte (12 px de folga). A
-  lista de comarcas e a rota `/comarca/{chave}` são o próximo passo.
+  lista de comarcas voltou à capa (69 + a estrutura central, na ordem do catálogo) e cada linha abre
+  `/comarca/{chave}`, que enquadra o município em 12,5, destaca a comarca e lista os fóruns com os números
+  que fecham com o topo; `MUN0000` (a Sede, que é local) usa a mesma view. O próximo passo é `/local/{chave}`.
 - **Em aberto** ([issues](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues)): o mapa geocodificado por CEP (#5), o
   plano de testes com rastreabilidade (#10) e a tela de busca com resultados agrupados por tipo (#64).
 - **Adiado:** o painel Filament. **Fora de escopo:** o marco v4 (FastAPI), aposentado pelo ADR-010; a especificação fica congelada e só reabre com requisito medido.
