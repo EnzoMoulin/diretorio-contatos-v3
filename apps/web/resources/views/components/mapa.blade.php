@@ -1,8 +1,18 @@
-@props(['comarcas', 'legenda' => [], 'foco' => null, 'rotulo', 'descricao'])
+@props(['comarcas', 'legenda' => [], 'foco' => null, 'destaque' => null, 'rotulo', 'descricao'])
+
+@php
+    // `foco` enquadra e destaca um polígono (comarca aberta). `destaque`
+    // destaca sem enquadrar — é o município sem comarca, que fica no estado
+    // inteiro para o visitante ver a vizinhança. Os nomes vêm da lista do IBGE
+    // porque o GeoJSON só traz `codarea`; o mapa usa os dois para a dica.
+    $municipios = \App\Support\Municipios::todos();
+@endphp
 
 {{-- Superfície do mapa (fatia 2). Vive num componente porque a capa e a comarca
      desenham a mesma malha: muda o rótulo, o texto alternativo e, quando há
-     comarca aberta, o código IBGE que o JS enquadra e destaca. --}}
+     comarca aberta, o código IBGE que o JS enquadra e destaca. A fatia 3,
+     passo 5, acrescenta `destaque`: polígono sem comarca com contorno tracejado
+     e a dica com o nome, sem mudar o enquadramento. --}}
 <div id="mapa" class="mapa" role="img"
      aria-label="{{ $rotulo }}"
      aria-describedby="mapa-descricao"></div>
@@ -34,6 +44,12 @@
             <i class="legenda-hachura" aria-hidden="true"></i>
             <span>sem comarca</span>
         </div>
+        @if ($destaque)
+            <div class="legenda-item">
+                <i class="legenda-foco" aria-hidden="true"></i>
+                <span>município encontrado</span>
+            </div>
+        @endif
     </div>
     <p class="legenda-nota" data-legenda-nota hidden></p>
 </div>
@@ -45,6 +61,13 @@
      casam, desenha os discos de densidade e enquadra o `foco` quando há
      comarca aberta. O GeoJSON chega pelo Vite, de resources/malha/. --}}
 @push('scripts')
-    <script type="application/json" id="malha-dados">@json(['comarcas' => $comarcas, 'foco' => $foco, 'rotaComarca' => url('/comarca')])</script>
+    <script type="application/json" id="malha-dados">{!! json_encode([
+        'comarcas' => $comarcas,
+        'foco' => $foco,
+        'destaque' => $destaque,
+        'municipios' => $municipios,
+        'rotaComarca' => url('/comarca'),
+        'rotaMunicipio' => url('/municipio'),
+    ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}</script>
     @vite('resources/js/mapa.js')
 @endpush

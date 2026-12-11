@@ -16,6 +16,11 @@ PR #34; este é o esqueleto da aplicação, com Pint, Larastan e Pest ligados.
 - `GET /api/v1/locais?comarca=&tipo=` — os 73 locais (72 fóruns e a Sede `MUN0000`) na
   ordem do catálogo, com `nos` de primeiro nível e o total de `contatos`; é o mapa
   nome→chave que o comparador de contrato esperava.
+- `GET /uteis` — os 11 telefones úteis na ordem do seed, com valor, cópia e discador só
+  para número real (mascarado não abre `tel:`).
+- `GET /municipio/{ibge}` — código IBGE de 7 dígitos: comarca ativa responde **302** para
+  `/comarca/{chave}`; os 9 municípios sem comarca ganham o estado vazio com o mapa
+  destacado; código fora dos 78 responde **404**.
 - `GET /up` — health check do Laravel (usado pelo Render).
 - **Mapa da consulta (item 5, fatia 2 — passos 1 a 3):** os 78 municípios do IBGE (UF 32) estão em
   `resources/malha/`, com crédito e data de coleta no README da pasta; a capa injeta os códigos

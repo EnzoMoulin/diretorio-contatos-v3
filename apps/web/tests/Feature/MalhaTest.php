@@ -48,5 +48,9 @@ it('entrega a lista de comarcas do mapa — chave, IBGE e contagem — para o di
         ->and($dados['comarcas'][0])->toHaveKeys(['chave', 'nome', 'ibge', 'contatos'])
         ->and($dados['comarcas'][0]['contatos'])->toBe(0)
         ->and($dados['foco'])->toBeNull()
-        ->and($dados['rotaComarca'])->toEndWith('/comarca');
+        ->and($dados['destaque'])->toBeNull()
+        ->and($dados['municipios'])->toHaveCount(78)
+        ->and($dados['municipios']['3200102'])->toBe('Afonso Cláudio')
+        ->and($dados['rotaComarca'])->toEndWith('/comarca')
+        ->and($dados['rotaMunicipio'])->toEndWith('/municipio');
 });
