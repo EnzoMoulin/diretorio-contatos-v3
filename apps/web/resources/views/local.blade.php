@@ -37,7 +37,25 @@
             <p class="painel-olho">
                 {{ $local['rotulo'] }}@if ($local['comarca']) · {{ $local['comarca']['nome'] }}@endif
             </p>
-            <h1 id="painel-titulo">{{ $local['nome'] }}</h1>
+
+            <div class="cabeca-titulo">
+                <h1 id="painel-titulo">{{ $local['nome'] }}</h1>
+
+                <div class="cabeca-acoes">
+                    <x-favorito :chave="$local['chave']" :nome="$local['nome']" />
+
+                    @if ($local['tipo'] === 'unidade')
+                        {{-- A unidade é a unidade de impressão (plano §5.5/§5.9):
+                             a ficha sai inteira, com todos os setores abertos. --}}
+                        <button type="button" class="botao-ficha" onclick="window.print()"
+                                aria-label="Imprimir a ficha A4 de {{ $local['nome'] }}"
+                                title="Imprimir ficha A4">
+                            <x-icone nome="impressora" />
+                        </button>
+                    @endif
+                </div>
+            </div>
+
             <p class="local-meta">
                 {{ $local['chave'] }}@if ($local['forum'])<span aria-hidden="true"> · </span>{{ $local['forum']['nome'] }}@endif
             </p>
@@ -181,6 +199,11 @@
                                 <span class="setor-conta">{{ count($setor['contatos']) }}</span>
                                 <span class="setor-seta" aria-hidden="true"><x-icone nome="chevron" /></span>
                             </button>
+
+                            {{-- A estrela é do setor (nó), ao lado do cabeçalho
+                                 recolhível e nunca dentro dele: recolher não
+                                 pode esconder o favorito. --}}
+                            <x-favorito :chave="$setor['chave']" :nome="$setor['nome']" />
                         </h3>
 
                         <div class="setor-corpo" id="setor-{{ $setor['chave'] }}">
@@ -203,6 +226,119 @@
             <p class="local-vazio">
                 Nenhum contato cadastrado {{ $local['tipo'] === 'unidade' ? 'nesta unidade' : 'neste local' }}.
             </p>
+        @endif
+
+        @if ($local['tipo'] === 'unidade')
+            {{-- Ficha A4 (fatia 3, passo 4 da #75): peça própria, oculta na
+                 tela e impressa inteira — todos os setores abertos, inclusive
+                 os recolhidos e os sem canal. No papel o tipo vai à direita do
+                 valor, como no catálogo; na tela é o contrário. --}}
+            <section class="ficha-impressao" aria-hidden="true">
+                <header class="ficha-cabeca">
+                    <div class="ficha-identidade">
+                        <p class="ficha-olho">Ramal · ficha da unidade</p>
+                        <h2 class="ficha-titulo">{{ $local['nome'] }}</h2>
+                        <p class="ficha-meta">
+                            {{ $local['chave'] }}
+                            @if ($local['forum'])<span aria-hidden="true"> · </span>{{ $local['forum']['nome'] }}@endif
+                            @if ($local['comarca'])<span aria-hidden="true"> · </span>{{ $local['comarca']['nome'] }}@endif
+                        </p>
+                        @if ($local['endereco'] !== '')
+                            <p class="ficha-endereco">
+                                {{ $local['endereco'] }}@if ($local['cep'] !== '') · CEP {{ $local['cep'] }}@endif
+                            </p>
+                        @endif
+                    </div>
+
+                    <dl class="ficha-numeros">
+                        <div>
+                            <dt>setores</dt>
+                            <dd>{{ $local['numeros']['setores'] }}</dd>
+                        </div>
+                        <div>
+                            <dt>contatos</dt>
+                            <dd>{{ $local['numeros']['contatos'] }}</dd>
+                        </div>
+                    </dl>
+                </header>
+
+                @php
+                    // Setor homogêneo sobe o tipo para o título e não repete em
+                    // cada linha (plano §5.5); setor misto mantém o tipo ao lado
+                    // do valor. Bloco sem contato não tem tipo.
+                    $tipoUnico = static function (array $contatos): ?string {
+                        $tipos = [];
+
+                        foreach ($contatos as $contato) {
+                            $tipos[$contato['tipo']] = true;
+                        }
+
+                        return count($tipos) === 1 ? (string) array_key_first($tipos) : null;
+                    };
+
+                    $blocos = [];
+
+                    if ($local['contatos']) {
+                        $blocos[] = [
+                            'titulo' => 'Contatos da unidade',
+                            'contatos' => $local['contatos'],
+                            'tipo' => $tipoUnico($local['contatos']),
+                        ];
+                    }
+
+                    foreach ($local['setores'] as $setor) {
+                        $blocos[] = [
+                            'titulo' => $setor['nome'],
+                            'contatos' => $setor['contatos'],
+                            'tipo' => $tipoUnico($setor['contatos']),
+                        ];
+                    }
+                @endphp
+
+                <div class="ficha-corpo @if (count($blocos) <= 4) ficha-corpo--curta @endif">
+                    @foreach ($blocos as $bloco)
+                        <section class="ficha-bloco">
+                            <h3 class="ficha-bloco-titulo">
+                                <span class="ficha-bloco-nome">
+                                    {{ $bloco['titulo'] }}
+                                    @if ($bloco['tipo'] !== null)<em>{{ $bloco['tipo'] }}</em>@endif
+                                </span>
+                                <span class="ficha-bloco-conta">{{ count($bloco['contatos']) }}</span>
+                            </h3>
+
+                            @if ($bloco['contatos'])
+                                <ul class="ficha-lista">
+                                    @foreach ($bloco['contatos'] as $contato)
+                                        @php
+                                            // E-mail e valor comprido ganham a linha
+                                            // inteira: em duas colunas de 78 mm o
+                                            // endereço não cabe ao lado do rótulo.
+                                            $larga = $contato['tipo'] === 'E-mail' || mb_strlen($contato['valor']) > 32;
+                                        @endphp
+                                        <li class="ficha-linha @if ($larga) ficha-linha--larga @endif">
+                                            <span class="ficha-valor">{{ $contato['valor'] }}</span>
+                                            <span class="ficha-canal">
+                                                @if ($bloco['tipo'] === null)
+                                                    {{ $contato['tipo'] }}@if ($contato['descricao'] !== '') · {{ $contato['descricao'] }}@endif
+                                                @else
+                                                    {{ $contato['descricao'] }}
+                                                @endif
+                                            </span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @else
+                                <p class="ficha-vazio">sem canal cadastrado</p>
+                            @endif
+                        </section>
+                    @endforeach
+                </div>
+
+                <footer class="ficha-pe">
+                    <span>Demonstração — dados fictícios · Diretório de contatos do PJES · Ramal</span>
+                    <span>{{ $local['nome'] }} ({{ $local['chave'] }}) · impresso em {{ now()->timezone('America/Sao_Paulo')->format('d/m/Y H:i') }}</span>
+                </footer>
+            </section>
         @endif
     </aside>
 @endsection

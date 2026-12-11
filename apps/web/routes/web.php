@@ -3,6 +3,7 @@
 use App\Http\Controllers\BuscaController;
 use App\Http\Controllers\ComarcaController;
 use App\Http\Controllers\ContatoController;
+use App\Http\Controllers\FavoritosController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\ListagemContatosController;
 use App\Http\Controllers\LocalController;
@@ -27,6 +28,11 @@ Route::get('/local/{chave}', LocalController::class)->name('local');
 // A ficha do contato é a última tela da navegação: o dono (unidade, fórum ou
 // estrutura central) é o título e o caminho de volta.
 Route::get('/contato/{chave}', ContatoController::class)->name('contato');
+
+// Favoritos (fatia 3, passo 4 da #75): a lista vive no navegador e a página
+// resolve os códigos em `/favoritos/dados`. Nada é escrito no banco.
+Route::get('/favoritos', FavoritosController::class)->name('favoritos');
+Route::get('/favoritos/dados', [FavoritosController::class, 'dados'])->name('favoritos.dados');
 
 Route::get('/ramais', RamaisController::class)->name('ramais');
 

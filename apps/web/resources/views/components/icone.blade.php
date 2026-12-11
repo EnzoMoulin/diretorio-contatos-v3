@@ -90,6 +90,17 @@
             <path d="M19 14v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
             @break
 
+        @case('fechar')
+            <path d="M6 6l12 12M18 6 6 18" />
+            @break
+
+        @case('impressora')
+            <path d="M7 8V3.5h10V8" />
+            <rect x="3.5" y="8" width="17" height="8.5" rx="2" />
+            <path d="M7 13h10v7.5H7z" />
+            <path d="M17.5 11h.01" />
+            @break
+
         @default
             <circle cx="12" cy="12" r="8" />
     @endswitch

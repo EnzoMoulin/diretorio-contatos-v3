@@ -54,9 +54,15 @@
         </a>
 
         <header class="cabeca-contato">
-            <h1 id="painel-titulo" class="contato-dono">
-                <a href="{{ $contato['dono']['url'] }}">{{ $contato['dono']['nome'] }}</a>
-            </h1>
+            <div class="cabeca-dono">
+                <h1 id="painel-titulo" class="contato-dono">
+                    <a href="{{ $contato['dono']['url'] }}">{{ $contato['dono']['nome'] }}</a>
+                </h1>
+
+                {{-- O dono do contato é o nó favoritável; no setor o dono é a
+                     unidade, como no caminho de volta. --}}
+                <x-favorito :chave="$contato['dono']['chave']" :nome="$contato['dono']['nome']" />
+            </div>
 
             <p class="contato-rotulo">
                 {{ $contato['tipo'] }}@if ($contato['descricao'] !== '') · {{ $contato['descricao'] }}@endif

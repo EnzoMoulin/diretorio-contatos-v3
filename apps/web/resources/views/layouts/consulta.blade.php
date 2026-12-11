@@ -1,15 +1,14 @@
 @php
     // Rail definitivo do v3.0 (decisão de 10/12/2026): Comarcas · Sede · Telefones ·
     // Ramais · Favoritos, com Gestão no pé. A Sede ganhou tela com a página do
-    // local (/local/MUN0000); Favoritos ainda depende da fatia 3 e aparece como
-    // destino, sem link, para o rail não mudar de forma quando ela chegar. As
-    // três listagens por canal moram dentro de Telefones.
+    // local (/local/MUN0000); Favoritos tem tela própria desde a fatia 3, passo 4.
+    // As três listagens por canal moram dentro de Telefones.
     $destinos = [
         ['rotulo' => 'Comarcas', 'icone' => 'comarcas', 'rota' => 'inicio', 'ativo' => request()->routeIs('inicio')],
         ['rotulo' => 'Sede', 'icone' => 'sede', 'rota' => 'local', 'chave' => 'MUN0000', 'ativo' => request()->route('chave') === 'MUN0000'],
         ['rotulo' => 'Telefones', 'icone' => 'telefones', 'rota' => 'canal.telefones', 'ativo' => request()->routeIs('canal.*')],
         ['rotulo' => 'Ramais', 'icone' => 'ramais', 'rota' => 'ramais', 'ativo' => request()->routeIs('ramais')],
-        ['rotulo' => 'Favoritos', 'icone' => 'favoritos', 'rota' => null, 'ativo' => false, 'nota' => 'em breve'],
+        ['rotulo' => 'Favoritos', 'icone' => 'favoritos', 'rota' => 'favoritos', 'ativo' => request()->routeIs('favoritos')],
     ];
 @endphp
 <!DOCTYPE html>
