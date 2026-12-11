@@ -15,11 +15,12 @@ import urlMalha from '../malha/uf32-municipios.geojson?url';
  * ({ poligonos, semComarca, caixa }) e window.__mapa (getZoom, getBounds,
  * _animandoNoPrimeiroQuadro). Não renomeie sem atualizar a régua.
  *
- * `#malha-dados` traz `{ comarcas, foco, rotaComarca }`: uma linha por comarca
- * com polígono (`chave`, `nome`, `ibge`, `contatos`), o código do município a
- * enquadrar e destacar (na página da comarca) e a base da rota que o disco
- * abre. O JS conta os "sem comarca" cruzando `ibge` com a malha — a verdade é
- * do servidor, não do navegador.
+ * `#malha-dados` traz `{ comarcas, foco, destaque, municipios, rotaComarca,
+ * rotaMunicipio }`: uma linha por comarca com polígono (`chave`, `nome`,
+ * `ibge`, `contatos`), o código do município a enquadrar e destacar (na página
+ * da comarca), o código a só destacar (município sem comarca), os nomes dos 78
+ * municípios (para a dica) e as bases das rotas. O JS conta os "sem comarca"
+ * cruzando `ibge` com a malha — a verdade é do servidor, não do navegador.
  */
 
 const ZOOM_INSET = 9.5;
@@ -93,6 +94,21 @@ const ESTILO_SEM_COMARCA_ATIVO = {
     color: cor('--accent-hover', '#5eead4'),
     weight: 1.6,
 };
+
+/**
+ * Município aberto em `/municipio/{ibge}` (fatia 3, passo 5): continua
+ * hachurado, porque continua sem comarca, mas ganha o contorno tracejado em
+ * accent que a legenda chama de "município encontrado". Sem zoom: a página
+ * precisa da vizinhança para dizer que a ausência é local.
+ */
+const ESTILO_SEM_COMARCA_FOCO = {
+    ...ESTILO_SEM_COMARCA,
+    color: cor('--accent', '#2dd4bf'),
+    weight: 2,
+    dashArray: '6 4',
+};
+
+const ESTILO_SEM_COMARCA_FOCO_ATIVO = { ...ESTILO_SEM_COMARCA_FOCO, weight: 2.4 };
 
 /** Disco de densidade: as cores e o teto de raio do passo 5. */
 const DISCO = {
@@ -523,7 +539,7 @@ async function iniciar() {
         throw new Error('mapa: faltou #mapa ou #malha-dados na página');
     }
 
-    const { comarcas, foco, rotaComarca } = JSON.parse(elDados.textContent);
+    const { comarcas, foco, destaque, municipios, rotaComarca, rotaMunicipio } = JSON.parse(elDados.textContent);
     if (!Array.isArray(comarcas)) {
         throw new Error('mapa: #malha-dados sem a lista de comarcas do mapa');
     }
@@ -568,11 +584,18 @@ async function iniciar() {
 
     const base = foco ? ESTILO_MALHA_RECUADA : ESTILO_MALHA;
     const semComarca = (feature) => !conhecidos.has(String(feature?.properties?.codarea));
+    const focado = (feature) =>
+        destaque !== null && destaque !== undefined && String(feature?.properties?.codarea) === String(destaque);
     const camada = L.geoJSON(desenho, { style: base }).addTo(mapa);
 
     // A hachura entra depois do primeiro quadro: o SVG do renderer só nasce no
     // primeiro `setView`, e criar o padrão antes disso não acha onde pendurar.
-    camada.setStyle((feature) => (semComarca(feature) ? ESTILO_SEM_COMARCA : base));
+    camada.setStyle((feature) => {
+        if (semComarca(feature)) {
+            return focado(feature) ? ESTILO_SEM_COMARCA_FOCO : ESTILO_SEM_COMARCA;
+        }
+        return base;
+    });
 
     // Uma camada por município: o foco (comarca aberta) chega como código IBGE
     // no render; sem foco — capa e estrutura central —, o alvo é o estado.
@@ -585,11 +608,25 @@ async function iniciar() {
             return;
         }
         if (semComarca(parte.feature)) {
+            if (focado(parte.feature)) {
+                parte.setStyle(ativo ? ESTILO_SEM_COMARCA_FOCO_ATIVO : ESTILO_SEM_COMARCA_FOCO);
+                return;
+            }
             parte.setStyle(ativo ? ESTILO_SEM_COMARCA_ATIVO : ESTILO_SEM_COMARCA);
             return;
         }
         parte.setStyle(ativo ? ESTILO_ATIVO : base);
     };
+
+    // O polígono é a única forma de abrir os 9 municípios sem disco: o que tem
+    // comarca vai direto para ela; o que não tem abre `/municipio/{ibge}` e
+    // recebe a resposta (302 ou a página do estado vazio). `codigo` é o
+    // `codarea` da malha, não uma chave do banco.
+    const baseComarca = String(rotaComarca || '/comarca').replace(/\/$/, '');
+    const baseMunicipio = String(rotaMunicipio || '/municipio').replace(/\/$/, '');
+    const comarcaPorIbge = new Map(
+        comarcas.filter((comarca) => comarca.ibge).map((comarca) => [String(comarca.ibge), comarca]),
+    );
 
     camada.eachLayer((parte) => {
         const codigo = parte.feature ? String(parte.feature.properties.codarea) : '';
@@ -598,12 +635,52 @@ async function iniciar() {
         }
         parte.on('mouseover', () => pintar(parte, true));
         parte.on('mouseout', () => pintar(parte, false));
+
+        if (codigo) {
+            parte.on('click', () => {
+                const comarca = comarcaPorIbge.get(codigo);
+
+                window.location.href = comarca
+                    ? `${baseComarca}/${encodeURIComponent(comarca.chave)}`
+                    : `${baseMunicipio}/${codigo}`;
+            });
+        }
+
+        // A dica só existe onde o disco não está: nome do município e a razão
+        // de ele estar hachurado, na mesma frase que o painel usa.
+        const nome = municipios?.[codigo];
+
+        if (semComarca(parte.feature) && nome) {
+            const dica = document.createElement('span');
+            const forte = document.createElement('strong');
+            const meta = document.createElement('span');
+
+            forte.textContent = nome;
+            meta.className = 'dica-meta';
+            meta.textContent = 'sem comarca';
+            dica.append(forte, meta);
+
+            parte.bindTooltip(dica, {
+                className: 'dica-disco',
+                direction: 'top',
+                sticky: true,
+                opacity: 1,
+            });
+        }
     });
 
     camadaFoco = foco ? porCodigo.get(String(foco)) ?? null : null;
     camadaFoco?.setStyle(ESTILO_FOCO);
 
-    const restaurar = (feature) => (camadaFoco && feature === camadaFoco.feature ? ESTILO_FOCO : semComarca(feature) ? ESTILO_SEM_COMARCA : base);
+    const restaurar = (feature) => {
+        if (camadaFoco && feature === camadaFoco.feature) {
+            return ESTILO_FOCO;
+        }
+        if (semComarca(feature)) {
+            return focado(feature) ? ESTILO_SEM_COMARCA_FOCO : ESTILO_SEM_COMARCA;
+        }
+        return base;
+    };
 
     const discos = criarDiscos(mapa, comarcas, centroidesDe(desenho), porCodigo, foco, rotaComarca, maximo, restaurar);
 

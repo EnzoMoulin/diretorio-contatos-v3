@@ -72,6 +72,10 @@
                 <span>Telefones, WhatsApp e e-mails</span>
                 <small>Consultar →</small>
             </a>
+            <a href="{{ route('uteis') }}">
+                <span>Telefones úteis</span>
+                <small>Consultar →</small>
+            </a>
         </div>
     </aside>
 @endsection

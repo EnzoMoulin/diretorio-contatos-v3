@@ -101,6 +101,11 @@
             <path d="M17.5 11h.01" />
             @break
 
+        @case('alerta')
+            <path d="M12 3.6 21 20H3L12 3.6Z" />
+            <path d="M12 9.4v4.8M12 17.4h.01" />
+            @break
+
         @default
             <circle cx="12" cy="12" r="8" />
     @endswitch

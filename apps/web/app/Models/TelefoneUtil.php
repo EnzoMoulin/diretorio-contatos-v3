@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $nome
  * @property string $tipo
  * @property string $valor
+ * @property int $ordem_idx
+ * @property string $fonte
+ * @property \Illuminate\Support\Carbon|null $vigente_desde
  */
 class TelefoneUtil extends Model
 {

@@ -811,3 +811,14 @@ navegador, não a do catálogo, e remover é um clique, sem confirmação. A fic
 `<section class="ficha-impressao">` oculta na tela: A4 retrato, duas colunas de 78 mm, tipo no título
 quando o setor é homogêneo, e-mail em linha inteira e unidade de até quatro blocos em uma coluna com
 corpo maior. Medidas em `docs/medicao-do-mapa.md`, seção "Fatia 3, passo 4".
+
+**Implementado em 11/12/2026 (fatia 3, passo 5 — #75 fechada):** `/uteis` e `/municipio/{ibge}`
+completam a consulta pública. `/uteis` é a lista plana dos 11 números de apoio, na ordem do seed, com
+valor, cópia e `tel:` só quando o número é real — no seed mascarado a página tem 0 `tel:` e diz por
+quê. `/municipio/{ibge}` resolve o código de 7 dígitos contra os 78 nomes do IBGE versionados em
+`resources/malha/municipios.json`: comarca ativa responde **302** para `/comarca/{chave}` (o vínculo
+pode mudar sem o IBGE mudar), comarca arquivada não conta, os 9 sem comarca ganham o estado vazio com
+o mapa no zoom da home e o polígono em destaque, e código fora da lista responde **404** — o estado
+vazio só afirma ausência onde o município existe. A busca mantém o discador para o número real e manda
+o mascarado para `/uteis#chave`. O selo de procedência virou `App\Support\Procedencia`, compartilhado
+com a ficha do contato. Medidas em `docs/medicao-do-mapa.md`, seção "Fatia 3, passo 5".
