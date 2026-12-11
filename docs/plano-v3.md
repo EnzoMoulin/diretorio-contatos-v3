@@ -653,6 +653,11 @@ de valor.
 Não valem: unitário de helper sem regra, snapshot de HTML (quebra a cada classe) e qualquer teste do
 protótipo em `IDEIAS PARA O V3/` (não versionado, camada de dados descartada).
 
+O estado de cada um — e a matriz requisito → teste → invariante que faltava — está em
+`docs/plano-de-testes.md`, fechado com a issue #10 em 11/12/2026: F-13 e F-15 cobertos em parte,
+F-17 coberto na Policy (falta a camada de rota), F-14 e F-16 abertos por falta de escrita e de alvo
+versionado, respectivamente.
+
 ---
 
 ## 14. Critérios para encerrar o planejamento
