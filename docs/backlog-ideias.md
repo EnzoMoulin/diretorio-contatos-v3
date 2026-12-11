@@ -17,7 +17,7 @@ autoriza código agora.
 
 | # | Ideia | Fase | Gatilho | Veredito |
 | :-- | :--- | :--- | :--- | :--- |
-| 01 | Mapa geocodificado (CEP → lat/lon) | v3, busca pública | migrations + seed carregados | **fazer** |
+| 01 | Mapa geocodificado (CEP → lat/lon) | v3, busca pública | migrations + seed carregados | feita em 11/12/2026 (#5) |
 | 02 | Índice de confiança + tela "Saúde da base" | v3, painel | ADR-008 em aberto (procedência no mínimo da v3) | condicional |
 | 03 | Ingestão com quarentena e diff por chave | v4 | v4 ter começado, com "motivo medido" | **fazer** (é o motivo da v4) |
 | 04 | Sinônimos e intenção na busca | v3, busca pública | busca `ILIKE` + `word_similarity` já em pé | feita em 25/11/2026 |
@@ -56,6 +56,18 @@ OSM, sem chave de API e sem plano pago.
 **Cuidado:** coordenada é dado derivado de endereço público de prédio público — publicável, mas a
 fonte e a data entram na tabela, porque geocodificação de CEP erra. Precisão de CEP é aproximada:
 rotular como "aproximado" quando o resultado vier do centroide do CEP.
+
+**Entregue em 11/12/2026 (#5, PR #90).** O que a execução mudou em relação ao plano acima:
+
+- O mapa continuou **vetorial** (malha do IBGE, sem tiles e sem chave de API): o Leaflet entrou como
+  motor de desenho do SVG, não como mapa de tiles, e o ponto do CEP é mais uma camada nele.
+- A BrasilAPI devolve **centro do município**, não centroide do CEP (medido: três CEPs de Vitória →
+  mesmo ponto). A tabela ganhou `precisao` com quatro valores (`endereco`, `cep`, `municipio`,
+  `manual`) e a tela diz "a partir do centro de <cidade>", em vez de prometer distância de rua.
+- Geocodificação real: **70 de 73** locais (21 em nível de rua pelo Nominatim, 49 no centro do
+  município pelo BrasilAPI); 3 pendentes — 1 endereço mascarado no seed e 2 sem match nas duas
+  fontes. Comarca sem coordenada aparece no fim da lista, com traço.
+- A ordem por distância é **em linha reta** (haversine), não rota; a nota do painel diz isso.
 
 ### 02 — Índice de confiança do contato + "Saúde da base"
 

@@ -1,0 +1,196 @@
+<?php
+
+use App\Models\Comarca;
+use App\Models\Local;
+use App\Support\Distancia;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+
+uses(RefreshDatabase::class);
+
+/**
+ * Ideia 01 (#5): CEP → distância.
+ *
+ * A capa ganhou um campo de CEP. Com CEP que resolve, o painel troca a ordem do
+ * catálogo pela ordem de distância em linha reta até o fórum de cada comarca, e
+ * o mapa ganha o ponto de partida. Sem CEP, ou com CEP que não resolve, a capa é
+ * exatamente a de antes — a feature não pode quebrar a porta de entrada.
+ *
+ * A BrasilAPI responde com HTTP falso: o teste não depende de rede nem do CEP
+ * existir de verdade. As coordenadas são as do centro de cada município, que é
+ * o que a API devolve na prática (ver App\Support\Cep).
+ *
+ * @return array{vitoria: Comarca, cachoeiro: Comarca, linhares: Comarca, semGeo: Comarca}
+ */
+function cep_fixture(): array
+{
+    $vitoria = Comarca::factory()->create(['nome' => 'Vitória', 'codigo_ibge' => '3205309', 'ordem_num' => 1]);
+    $cachoeiro = Comarca::factory()->create(['nome' => 'Cachoeiro de Itapemirim', 'codigo_ibge' => '3201209', 'ordem_num' => 2]);
+    $linhares = Comarca::factory()->create(['nome' => 'Linhares', 'codigo_ibge' => '3203205', 'ordem_num' => 3]);
+    $semGeo = Comarca::factory()->create(['nome' => 'São Mateus', 'codigo_ibge' => '3204906', 'ordem_num' => 4]);
+
+    $coordenadas = [
+        'vitoria' => [$vitoria, -20.315564, -40.290724],   // centro de Vitória
+        'cachoeiro' => [$cachoeiro, -20.848933, -41.112927],
+        'linhares' => [$linhares, -19.393611, -40.065000],
+    ];
+
+    foreach ($coordenadas as $quarto) {
+        [$comarca, $lat, $lon] = $quarto;
+
+        $forum = Local::factory()->create([
+            'nome' => 'Fórum de '.$comarca->nome,
+            'tipo' => 'FORUM',
+            'comarca_id' => $comarca->id,
+            'ordem_num' => 1,
+        ]);
+
+        DB::table('locais_geo')->insert([
+            'local_id' => $forum->id,
+            'lat' => $lat,
+            'lon' => $lon,
+            'precisao' => 'endereco',
+            'fonte' => 'nominatim/search',
+            'obtido_em' => '2026-12-11',
+        ]);
+    }
+
+    // São Mateus fica sem coordenada de propósito: ela tem de aparecer no fim,
+    // com traço, e a nota tem de dizer quantas ficaram sem.
+    Local::factory()->create([
+        'nome' => 'Fórum de São Mateus',
+        'tipo' => 'FORUM',
+        'comarca_id' => $semGeo->id,
+        'ordem_num' => 1,
+    ]);
+
+    return ['vitoria' => $vitoria, 'cachoeiro' => $cachoeiro, 'linhares' => $linhares, 'semGeo' => $semGeo];
+}
+
+/** A BrasilAPI devolve o centro de Vitória para qualquer CEP — é o caso real. */
+function fake_brasilapi(): void
+{
+    Http::fake([
+        'brasilapi.com.br/*' => Http::response([
+            'cep' => '29060110',
+            'state' => 'ES',
+            'city' => 'Vitória',
+            'location' => ['coordinates' => ['latitude' => -20.315564, 'longitude' => -40.290724]],
+        ], 200),
+    ]);
+}
+
+/** @return list<string> valores de `data-comarca` na ordem em que a lista os põe */
+function ordem_da_lista(string $html): array
+{
+    $inicio = strpos($html, 'lista-perto');
+    expect($inicio)->not->toBeFalse();
+
+    preg_match_all('/data-comarca="([^"]+)"/', substr($html, (int) $inicio), $achados);
+
+    return $achados[1];
+}
+
+beforeEach(function () {
+    // O store array vive no processo: sem limpar, o CEP de um teste responde no
+    // outro e a contagem de chamadas HTTP mente.
+    Cache::flush();
+});
+
+it('abre sem CEP com o campo e a ordem do catálogo', function () {
+    cep_fixture();
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('Perto de mim')
+        ->assertSee('00000-000')
+        ->assertDontSee('lista-perto', false)
+        ->assertDontSee('Mais perto de');
+});
+
+it('ordena as comarcas pela distância ao CEP e marca a mais próxima', function () {
+    $c = cep_fixture();
+    fake_brasilapi();
+
+    $resposta = $this->get('/?cep=29060-110')->assertOk();
+    $html = $resposta->getContent();
+
+    expect(ordem_da_lista($html))->toBe([
+        $c['vitoria']->chave,
+        $c['cachoeiro']->chave,
+        $c['linhares']->chave,
+        $c['semGeo']->chave,   // sem coordenada: fim da lista, não fora dela
+    ]);
+
+    // A primeira linha é 0 km: o fórum está no ponto do CEP.
+    expect($html)->toContain('Mais perto de Vitória/ES')
+        ->and($html)->toContain('distância em linha reta')
+        ->and($html)->toContain('1 local ficou')
+        ->and($html)->toContain('"origem":{"lat":-20.315564,"lon":-40.290724');
+
+    // As distâncias saem do mesmo cálculo do domínio, arredondadas para km.
+    $km = static fn (float $lat, float $lon): int => (int) round(Distancia::km(-20.315564, -40.290724, $lat, $lon));
+    expect($html)->toContain($km(-20.848933, -41.112927).' km')
+        ->and($html)->toContain($km(-19.393611, -40.065000).' km');
+});
+
+it('recusa CEP com menos de oito dígitos e mantém o catálogo', function () {
+    cep_fixture();
+    Http::fake();
+
+    $this->get('/?cep=2906')
+        ->assertOk()
+        ->assertSee('CEP precisa ter oito dígitos')
+        ->assertDontSee('lista-perto', false);
+
+    Http::assertNothingSent();
+});
+
+it('avisa quando o CEP não existe e não quebra a capa', function () {
+    cep_fixture();
+
+    Http::fake(['brasilapi.com.br/*' => Http::response(['name' => 'CepPromiseError'], 404)]);
+
+    $this->get('/?cep=99999999')
+        ->assertOk()
+        ->assertSee('Não achei esse CEP')
+        ->assertDontSee('lista-perto', false);
+});
+
+it('segue sem ordenar quando a BrasilAPI está fora do ar', function () {
+    cep_fixture();
+
+    Http::fake(static function () {
+        throw new ConnectionException('tempo esgotado');
+    });
+
+    $this->get('/?cep=29060110')
+        ->assertOk()
+        ->assertSee('Não achei esse CEP')
+        ->assertSee('Comarcas');
+});
+
+it('guarda a coordenada do CEP em cache e não consulta de novo', function () {
+    cep_fixture();
+    fake_brasilapi();
+
+    $this->get('/?cep=29060110')->assertOk();
+    $this->get('/?cep=29060110')->assertOk();
+
+    Http::assertSentCount(1);
+});
+
+it('ignora CEP enviado como array', function () {
+    cep_fixture();
+    Http::fake();
+
+    $this->get('/?cep[]=29060110')
+        ->assertOk()
+        ->assertDontSee('lista-perto', false)
+        ->assertDontSee('CEP precisa ter oito dígitos');
+
+    Http::assertNothingSent();
+});

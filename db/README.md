@@ -12,9 +12,11 @@ saíram do baseline em 25/11/2026.
 
 | Arquivo | Papel |
 | :--- | :--- |
-| `schema.sql` | DDL completo e idempotente: extensões, `norm_texto`/`so_digitos`, 8 tabelas (7 de dado + `historico_mensal`, o agregado do expurgo), índices, `CHECK`s, triggers. |
-| `verificar-schema.sql` | 45 invariantes estruturais (44 do arquivo + a idempotência do `schema.sql`): o que cada `CHECK` deve recusar e aceitar. |
+| `schema.sql` | DDL completo e idempotente: extensões, `norm_texto`/`so_digitos`, 9 tabelas (8 de dado + `historico_mensal`, o agregado do expurgo), índices, `CHECK`s, triggers. |
+| `verificar-schema.sql` | 51 invariantes estruturais (50 do arquivo + a idempotência do `schema.sql`): o que cada `CHECK` deve recusar e aceitar. |
 | `carregar-seed.py` | Emite o SQL de carga do `seed_mascarado.json` do v2. Andaime de teste, não o ingestão oficial. |
+| `geocodificar.py` | Resolve os 73 locais do seed para lat/lon (Nominatim por endereço, BrasilAPI pelo centro do município) e grava CSV **fora do git**, em `~/Emprego/Projetos/dados/locais-geo.csv`. Retomável: só consulta o que falta. |
+| `carregar-geo.py` | Leva o CSV a `locais_geo`, idempotente em `local_id` (roda duas vezes, atualiza as mesmas linhas). |
 | `verificar-carga.sql` | 20 invariantes sobre a base carregada (volumes, vínculos, profundidade, procedência, busca). |
 | `verificar-plano.sql` | 5 invariantes de **plano**: prova que o índice GIN serve a `busca_texto ILIKE norm_texto(...)` e que `lower(unaccent(valor))` não usa índice nenhum. |
 | `medir-limiar.sql` | Mede `similarity`/`word_similarity` no vocabulário real e mostra de onde sai o `similarity_threshold` do motor. Não é invariante: é medição, com tabela na tela. |
@@ -61,6 +63,25 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f /tmp/seed-v3.sql
 O SQL emitido abre e fecha a própria transação e **não trunca**: rodar duas vezes no mesmo banco
 falha por chave duplicada. O destino é banco vazio — teste ou Neon recém-criado. É andaime de
 teste, não a ingestão oficial.
+
+## Coordenadas dos locais (ideia 01, #5)
+
+`locais_geo` guarda uma coordenada por local, com `precisao`, `fonte` e `obtido_em`. É dado
+derivado: o CSV **não** entra no git.
+
+```bash
+python3 db/geocodificar.py            # consulta e grava ~/Emprego/Projetos/dados/locais-geo.csv
+python3 db/carregar-geo.py | psql "$DATABASE_URL" -v ON_ERROR_STOP=1
+```
+
+Medido em 11/12/2026: **70 de 73** locais — 21 com `precisao = 'endereco'` (Nominatim achou a rua),
+49 com `'municipio'` (só o centro da cidade; é o que a BrasilAPI devolve) e 3 sem coordenada (1
+endereço mascarado no seed, 2 sem match nas duas fontes). A tela trata ausência: comarca sem
+coordenada vai para o fim da lista e aparece com traço.
+
+A carga do seed **trunca `locais` em cascata** e leva `locais_geo` junto: depois de recarregar o
+seed, rode `db/carregar-geo.py` de novo. O `geocodificar.py` é retomável e não gasta consulta com
+o que já está no CSV.
 
 ## Regras que não são `CHECK`
 
