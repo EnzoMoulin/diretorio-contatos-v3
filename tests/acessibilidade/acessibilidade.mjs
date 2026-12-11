@@ -10,8 +10,8 @@
  *   2. alvo de toque ≥ 44 px num viewport de 390 px — o desenho é desktop-first,
  *      mas o celular é o aparelho de quem está no balcão;
  *   3. mapa com alternativa textual: quando a tela tiver mapa, ele precisa de
- *      `role="img"` + nome acessível ou de texto equivalente. Hoje nenhuma tela
- *      tem mapa; a regra fica armada para a tela que tiver.
+ *      `role="img"` + nome acessível ou de texto equivalente. A capa, a comarca
+ *      e a página do local têm mapa; a regra confere as três.
  *
  * Qualquer violação sai com código 1. O relatório JSON (violações, paradas de
  * Tab e alvos pequenos) é gravado em `relatorio/` para virar artefato do CI.
@@ -41,7 +41,35 @@ const PAGINAS = [
   // seed é o sintético e as chaves saem da factory (MUN0001 não existe lá). A
   // rota medida é a primeira que a capa linka — descoberta em `main()`.
   { rota: '/comarca/MUN0000', nome: 'sede' },
+  // Fatia 3, passo 1: a Sede e um fórum na página do local. O fórum também não
+  // entra com chave fixa — no CI o seed é o sintético e as chaves saem da
+  // factory. A rota medida é a primeira que a comarca descoberta linka.
+  { rota: '/local/MUN0000', nome: 'local-sede' },
+  // Item 5, passo 4: a busca global. A primeira é o estado de repouso; a
+  // segunda tem resultado no seed sintético do CI (a descrição "Atendimento"
+  // dos contatos), então os grupos e a linha de resultado também são medidos.
+  { rota: '/busca', nome: 'busca' },
+  { rota: '/busca?q=atendimento', nome: 'busca-resultados' },
+  // Fatia 3, passo 4: favoritos no navegador e a ficha A4 da unidade. A tela
+  // de favoritos é medida no estado vazio — o CI não tem localStorage. A
+  // ficha é oculta na tela, então a régua de 44 px não a alcança; ela é
+  // provada pelo Pest (o HTML sai inteiro) e pela impressão em PDF.
+  { rota: '/favoritos', nome: 'favoritos' },
 ];
+
+/** Página cujo primeiro fórum define a rota `local` da medição. */
+const DESCOBERTA_LOCAL = {
+  seletor: '.lista-foruns a.cartao-forum',
+};
+
+/** Páginas candidatas cujo primeiro link de contato define a rota `contato`. */
+const DESCOBERTA_CONTATO = {
+  // A Sede (`MUN0000`) tem chave fixa nos dois seeds e contato no banco cheio;
+  // no seed sintético do CI ela não tem nenhum, e o fórum descoberto tem — daí
+  // a lista de candidatas, na ordem, com a página do local descoberto no fim.
+  rotas: ['/local/MUN0000'],
+  seletor: '.lista-contatos a.linha-contato-alvo',
+};
 
 /** Página cujo primeiro link de comarca define a rota `comarca` da medição. */
 const DESCOBERTA = {
@@ -302,6 +330,47 @@ async function main() {
       if (rota) {
         ok(`rota medida: ${rota}`);
         alvos.splice(alvos.length - 1, 0, { rota, nome: 'comarca' });
+
+        // O local medido é o primeiro fórum que a comarca linka.
+        await pagina.goto(BASE + rota, { waitUntil: 'networkidle', timeout: 30000 });
+        const rotaLocal = await pagina.evaluate((seletor) => {
+          const el = document.querySelector(seletor);
+          return el ? new URL(el.getAttribute('href'), location.href).pathname : null;
+        }, DESCOBERTA_LOCAL.seletor);
+
+        if (rotaLocal) {
+          ok(`rota do local medida: ${rotaLocal}`);
+          alvos.splice(alvos.length - 1, 0, { rota: rotaLocal, nome: 'local' });
+        } else {
+          falha('a comarca não linka nenhum fórum — a lista está vazia');
+        }
+
+        // A ficha do contato é o último nível: a rota sai do primeiro link de
+        // contato de uma página do local, porque no CI as chaves são da factory.
+        let rotaContato = null;
+
+        for (const candidata of [...DESCOBERTA_CONTATO.rotas, rotaLocal]) {
+          if (!candidata) {
+            continue;
+          }
+
+          await pagina.goto(BASE + candidata, { waitUntil: 'networkidle', timeout: 30000 });
+          rotaContato = await pagina.evaluate((seletor) => {
+            const el = document.querySelector(seletor);
+            return el ? new URL(el.getAttribute('href'), location.href).pathname : null;
+          }, DESCOBERTA_CONTATO.seletor);
+
+          if (rotaContato) {
+            break;
+          }
+        }
+
+        if (rotaContato) {
+          ok(`rota do contato medida: ${rotaContato}`);
+          alvos.splice(alvos.length - 1, 0, { rota: rotaContato, nome: 'contato' });
+        } else {
+          falha('nenhuma página do local linka contato — a ficha não foi medida');
+        }
       } else {
         falha('a capa não linka nenhuma comarca — a lista está vazia');
       }

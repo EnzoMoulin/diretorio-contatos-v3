@@ -1,14 +1,14 @@
 @php
     // Rail definitivo do v3.0 (decisão de 10/12/2026): Comarcas · Sede · Telefones ·
-    // Ramais · Favoritos, com Gestão no pé. Sede e Favoritos dependem das telas da
-    // fatia 3 — aparecem como destino, sem link, para o rail não mudar de forma
-    // quando elas chegarem. As três listagens por canal moram dentro de Telefones.
+    // Ramais · Favoritos, com Gestão no pé. A Sede ganhou tela com a página do
+    // local (/local/MUN0000); Favoritos tem tela própria desde a fatia 3, passo 4.
+    // As três listagens por canal moram dentro de Telefones.
     $destinos = [
         ['rotulo' => 'Comarcas', 'icone' => 'comarcas', 'rota' => 'inicio', 'ativo' => request()->routeIs('inicio')],
-        ['rotulo' => 'Sede', 'icone' => 'sede', 'rota' => null, 'ativo' => false, 'nota' => 'em breve'],
+        ['rotulo' => 'Sede', 'icone' => 'sede', 'rota' => 'local', 'chave' => 'MUN0000', 'ativo' => request()->route('chave') === 'MUN0000'],
         ['rotulo' => 'Telefones', 'icone' => 'telefones', 'rota' => 'canal.telefones', 'ativo' => request()->routeIs('canal.*')],
         ['rotulo' => 'Ramais', 'icone' => 'ramais', 'rota' => 'ramais', 'ativo' => request()->routeIs('ramais')],
-        ['rotulo' => 'Favoritos', 'icone' => 'favoritos', 'rota' => null, 'ativo' => false, 'nota' => 'em breve'],
+        ['rotulo' => 'Favoritos', 'icone' => 'favoritos', 'rota' => 'favoritos', 'ativo' => request()->routeIs('favoritos')],
     ];
 @endphp
 <!DOCTYPE html>
@@ -43,17 +43,18 @@
             <small>Diretório de contatos</small>
         </a>
 
-        {{-- A busca global (`/busca`, #64) entra na fatia 3. Até lá o campo leva
-             ao índice de ramais, que é a única busca que existe: número → pessoa. --}}
-        <form class="busca-topo" method="get" action="{{ route('ramais') }}" role="search">
+        {{-- A busca global (`/busca`, #64) é a mesma em todas as telas: nome,
+             número e o léxico de sinônimos. O campo do topo leva para ela e
+             guarda o termo quando a página aberta é a da busca. --}}
+        <form class="busca-topo" method="get" action="{{ route('busca') }}" role="search">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                  stroke-linecap="round" aria-hidden="true">
                 <circle cx="10.5" cy="10.5" r="6.5" />
                 <path d="m15.4 15.4 4.1 4.1" />
             </svg>
-            <label class="sr-only" for="busca-topo">Número do ramal</label>
-            <input id="busca-topo" name="q" type="search" inputmode="numeric" autocomplete="off"
-                   placeholder="Número do ramal" value="{{ request()->routeIs('ramais') ? request('q') : '' }}">
+            <label class="sr-only" for="busca-topo">Buscar no diretório</label>
+            <input id="busca-topo" name="q" type="search" autocomplete="off" data-busca-campo
+                   placeholder="Buscar no diretório" value="{{ request()->routeIs('busca') ? request('q') : '' }}">
         </form>
 
         <span class="selo-demo">Demonstração</span>
@@ -63,7 +64,7 @@
         <nav class="rail" aria-label="Navegação principal">
             @foreach ($destinos as $destino)
                 @if ($destino['rota'])
-                    <a class="rail-item" href="{{ route($destino['rota']) }}"
+                    <a class="rail-item" href="{{ route($destino['rota'], $destino['chave'] ?? []) }}"
                        @if ($destino['ativo']) aria-current="page" @endif>
                         <x-icone :nome="$destino['icone']" />
                         <span>{{ $destino['rotulo'] }}</span>
@@ -95,7 +96,7 @@
             <div class="gaveta-painel">
                 @foreach ($destinos as $destino)
                     @if ($destino['rota'])
-                        <a class="rail-item" href="{{ route($destino['rota']) }}" @click="menu = false"
+                        <a class="rail-item" href="{{ route($destino['rota'], $destino['chave'] ?? []) }}" @click="menu = false"
                            @if ($destino['ativo']) aria-current="page" @endif>
                             <x-icone :nome="$destino['icone']" />
                             <span>{{ $destino['rotulo'] }}</span>

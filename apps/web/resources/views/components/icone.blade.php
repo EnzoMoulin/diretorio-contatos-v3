@@ -23,6 +23,23 @@
             <path d="M9.5 3.5 7.5 20.5M16.5 3.5l-2 17M3.8 8.8h16.4M3 15.2h16.4" />
             @break
 
+        @case('busca')
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="m15.4 15.4 4.1 4.1" />
+            @break
+
+        @case('local')
+            <path d="M4 20.5V8l8-4 8 4v12.5" />
+            <path d="M2.5 20.5h19" />
+            <path d="M9.5 20.5v-6h5v6" />
+            @break
+
+        @case('setor')
+            <path d="m12 3.2 8 4.4-8 4.4-8-4.4 8-4.4Z" />
+            <path d="m4 12 8 4.4 8-4.4" />
+            <path d="m4 16.4 8 4.4 8-4.4" />
+            @break
+
         @case('favoritos')
             <path d="m12 3.9 2.5 5.2 5.6.8-4 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-4 5.6-.8L12 3.9Z" />
             @break
@@ -34,6 +51,54 @@
 
         @case('chevron')
             <path d="m9.5 5.5 6.5 6.5-6.5 6.5" />
+            @break
+
+        @case('voltar')
+            <path d="M19 12H5" />
+            <path d="m11 6-6 6 6 6" />
+            @break
+
+        @case('compartilhar')
+            <circle cx="18" cy="5.5" r="2.5" />
+            <circle cx="6" cy="12" r="2.5" />
+            <circle cx="18" cy="18.5" r="2.5" />
+            <path d="m8.3 10.7 7.4-4M8.3 13.3l7.4 4" />
+            @break
+
+        @case('telefone')
+            <path d="M6.2 3.5h3l1.3 3.6-2 1.4a11.5 11.5 0 0 0 5 5l1.4-2 3.6 1.3v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.2 5.7a2 2 0 0 1 2-2.2Z" />
+            @break
+
+        @case('ramal')
+            <path d="M6 9h12M6 15h12" />
+            <path d="M9 4 7 20M17 4l-2 16" />
+            @break
+
+        @case('email')
+            <rect x="3" y="5" width="18" height="14" rx="2.5" />
+            <path d="m4.5 7.5 7.1 5.2a1 1 0 0 0 1.2 0l7.1-5.2" />
+            @break
+
+        @case('whatsapp')
+            <path d="M20 11.7A8 8 0 0 1 8.4 19L4 20l1-4.3A8 8 0 1 1 20 11.7Z" />
+            <path d="M9.2 9.4c.4-.5.9-.4 1.2.1l.6 1a.8.8 0 0 1-.2 1l-.5.4a5.4 5.4 0 0 0 2.4 2.4l.4-.5a.8.8 0 0 1 1-.2l1 .6c.5.3.6.8.1 1.2a2.4 2.4 0 0 1-2.6.3 8 8 0 0 1-3.7-3.7 2.4 2.4 0 0 1 .3-2.6Z" />
+            @break
+
+        @case('externo')
+            <path d="M14 4h6v6" />
+            <path d="M20 4 11 13" />
+            <path d="M19 14v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+            @break
+
+        @case('fechar')
+            <path d="M6 6l12 12M18 6 6 18" />
+            @break
+
+        @case('impressora')
+            <path d="M7 8V3.5h10V8" />
+            <rect x="3.5" y="8" width="17" height="8.5" rx="2" />
+            <path d="M7 13h10v7.5H7z" />
+            <path d="M17.5 11h.01" />
             @break
 
         @default

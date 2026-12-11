@@ -151,11 +151,11 @@ não município; a regra volta a fechar em 1440×900, 1408×768 e 390×844, que 
 | O que | Onde / medida |
 | --- | --- |
 | Lista da capa | `ListarComarcas` + `inicio.blade.php`: **69 comarcas + a estrutura central**, ordem do catálogo (`ordem_num, ordem_idx, nome`) e **70 links** para `/comarca/{chave}`. Seção é rótulo do bloco contíguo ("Grande Vitória", depois "Interior"), nunca reordenação: comarca da RMGV fora do bloco abre seção própria em vez de desaparecer. Linha de **44 px** de altura mínima, nome em uma linha só (reticências), meta "2 fóruns · 26 unidades" e contatos em numeração tabular |
-| Painel da comarca | `ObterComarca` + `comarca.blade.php`: cabeçalho (olho, nome, código IBGE), bloco de três números com **61,5 px** em 1440×900 e um cartão por fórum com endereço e "15 unidades · 81 contatos". A soma dos cartões fecha com o topo (Vitória: 15 + 11 = 26 unidades, 81 + 85 = 166 contatos). O cartão ainda não é link: `/local/{chave}` é o próximo passo do plano |
+| Painel da comarca | `ObterComarca` + `comarca.blade.php`: cabeçalho (olho, nome, código IBGE), bloco de três números com **61,5 px** em 1440×900 e um cartão por fórum com endereço e "15 unidades · 81 contatos". A soma dos cartões fecha com o topo (Vitória: 15 + 11 = 26 unidades, 81 + 85 = 166 contatos). O cartão virou link para `/local/{chave}` na fatia 3 |
 | Estrutura central | `MUN0000` é **local**, não comarca: a mesma view abre sem polígono ("sem polígono no mapa · contatos da administração central"), troca "fóruns" por "—" e lista as unidades, com a linha "Sem unidade" quando há contato solto no local (Sede: 5 de 286) |
 | Foco do mapa | `<x-mapa :foco>` entrega `#malha-dados` com o código IBGE a enquadrar; `mapa.js` enquadra o município da comarca aberta — **zoom 12,5** em 1440×900 —, destaca (accent, `fillOpacity` 0,46) e **recua o resto da malha** (0,12 contra 0,3 de preenchimento), porque o contorno de 1,6 px sozinho não separava a comarca do estado |
 | Rota | `GET /comarca/{chave}` serve comarca e estrutura central; chave inexistente, arquivada ou de outro tipo (`FOR0001`) responde **404** — o que não está no banco não vira página vazia |
-| Acessibilidade | `PAGINAS` do harness ganhou a comarca e a sede. A chave da comarca **não é fixa**: o script abre a `/` e mede a rota do primeiro link de comarca da lista — no CI o seed é o sintético e as chaves saem da factory, então `MUN0001` responde 404 e uma chave fixa derrubava o job. O painel da comarca recebe `tabindex="0"` + anel de foco próprio, porque rola sem controle focável dentro |
+| Acessibilidade | `PAGINAS` do harness ganhou a comarca e a sede. A chave da comarca **não é fixa**: o script abre a `/` e mede a rota do primeiro link de comarca da lista — no CI o seed é o sintético e as chaves saem da factory, então `MUN0001` responde 404 e uma chave fixa derrubava o job. O painel da comarca recebeu `tabindex="0"` + anel de foco próprio, porque rolava sem controle focável dentro; os links do passo seguinte tornaram o atributo dispensável e ele saiu (ver fatia 3) |
 | Prova | Pest **76 testes / 694 asserções**; `node tests/medicoes/enquadramento.mjs` verde nos três cenários da home e, com `COMARCA=MUN0001`, **12,5** na comarca; `acessibilidade.mjs` OK nas 8 páginas, sem violação A/AA em claro e escuro |
 
 Três correções de moldura que o passo 4 obrigou:
@@ -195,3 +195,98 @@ O que custou para chegar aqui:
   `max-width: 176px`, ela fica à direita do desenho.
 - **Amostra da hachura em 12 px lia como “proibido”.** Duas linhas num quadrado pequeno viram um
   risco diagonal; a amostra foi a 14 px com a mesma espessura do padrão (1,6 px), e aí lê como textura.
+
+## Fatia 3, passo 1, entregue (10/12/2026)
+
+A página do local é a primeira tela de **detalhe** da Direção A: a mesma rota resolve os três níveis que
+têm tela (fórum, estrutura central e unidade) e o setor continua sem tela própria, como o §5.9 fixou.
+
+| O que | Onde / medida |
+| --- | --- |
+| Rota | `GET /local/{chave}` com `ObterLocal` + `LocalController` + `local.blade.php`. Chave inexistente, arquivada ou de setor sob unidade arquivada responde **404**; setor ativo responde **302** para `/local/{unidade}#{chave}` (o pai pode mudar sem a chave do setor mudar, então o navegador não guarda o destino) |
+| Contatos do local | O bloco sem título do catálogo abre a lista: a consulta força `descricao = 'Geral'` ao topo e só depois aplica `ordem_num, ordem_idx, chave`. O seed põe o Geral fora do primeiro lugar em **70 dos 73 locais** — sem a força, o contato geral de cada fórum apareceria no meio da lista. Fórum de Linhares (`FOR0050`): **5 contatos diretos**, 19 unidades e **41 contatos** na régua |
+| Setores | Seção com `id="{chave}"` e cabeçalho `<button>` com `aria-expanded` + `aria-controls`: recolher esconde só as linhas, nunca a seção nem a contagem. Setor sem contato diz "sem canal cadastrado" (ausência é informação, §5.9.2). Unidade com mais de **8** setores abre com os três primeiros e **um** controle "ver os N setores" — o HTML sai com todos e o recorte é do JS, então sem JS a lista aparece inteira. Extremo medido: "Desembargadores" (`UNI0667`), **30 setores e 38 contatos** |
+| Âncora | Chegada com `#UNI####` (link direto, favorito, busca) expande a seção e rola até ela: medido em 1440×900 com o painel em 84 px, o alvo chega a **98 px** (`scroll-margin-top` 12). O `:target` pinta o bloco com 7% do accent, e o botão troca para "ver os três primeiros" — a âncora não fica escondida atrás do recorte |
+| Endereço e cópia | Endereço com CEP, "Google Maps" (`target=_blank` + aviso de nova aba) e "copiar"; e-mail em `mailto:` com cópia. O `copiar` saiu de dentro da listagem e virou `resources/js/copiar.js`, delegado uma vez no `app.js`: uma implementação para as duas telas, com fallback de `execCommand` |
+| Navegação | O cartão do fórum na comarca, a linha da unidade e o destino **Sede** do rail (agora `/local/MUN0000`) levam à página. A trilha é Comarcas › comarca › fórum, sem repetir o nível atual — o `h1` já diz onde se está |
+| Mapa | O mesmo `<x-mapa>`: o local não tem polígono próprio, então o `foco` é o IBGE da comarca do local e o enquadramento é o mesmo da comarca. Medido: `/local/FOR0050` e `/comarca/MUN0047` (Linhares) dão **zoom 10,5** e o mesmo centro; a estrutura central abre sem foco, no estado inteiro |
+| Acessibilidade | `PAGINAS` foi de 8 para **10**: entram `/local/MUN0000` (local-sede) e o primeiro fórum que a comarca descoberta linka (local) — nenhuma chave é fixa, pelo mesmo motivo do passo 4. `acessibilidade.mjs` OK: sem violação A/AA em claro e escuro nas duas telas, **15 e 10 controles** medidos no celular com **0 abaixo de 44 px**, mapa com `role="img"` + descrição. O painel perdeu o `tabindex="0"`: com links dentro, o teclado alcança a rolagem pelo próprio conteúdo (a comarca também) |
+| Prova | Pest **84 testes / 742 asserções** (6 novos em `LocalTest`); Pint limpo; Larastan **0 erros**; `enquadramento.mjs` verde na home (8,25 / 7,75 / 6,75) e na comarca (12,5) |
+
+O que custou para chegar aqui:
+
+- **`No` sem `endereco`/`cep` no docblock.** `ObterLocal` lê o endereço próprio da unidade (18 dos 856 nós
+  têm um); o Larastan acusou propriedade indefinida e a correção foi anotar as colunas no modelo, não
+  silenciar a análise.
+- **Hash qualquer expandia os 30 setores.** O `x-init` só olhava se havia `location.hash`; agora procura o
+  elemento antes de abrir tudo, então âncora morta não vira "ver todos".
+- **O botão de cópia vivia dentro da listagem por canal.** Duplicar o listener na página do local seria a
+  segunda cópia da mesma regra; ele virou módulo e a listagem passou a usá-lo também.
+
+## Fatia 3, passo 2, entregue (11/12/2026)
+
+A ficha do contato é a **última tela** da Direção A: não há nível abaixo dela, então ela não lista
+setores nem filhos — fecha com o valor, as ações e o caminho de volta. A unidade manda no topo e no
+"voltar"; o valor é o que se copia.
+
+| O que | Onde / medida |
+| --- | --- |
+| Rota | `GET /contato/{chave}` com `ObterContato` + `ContatoController` + `contato.blade.php`. Chave inexistente, contato de local arquivado ou de nó arquivado responde **404** — a mesma regra da página do local e da comarca |
+| Dono e "voltar" | O título é o **dono** do contato: unidade (contato de setor), fórum (contato do próprio local) ou estrutura central (`MUN0000`, que na v3 é local). O chip "voltar" aponta para `/local/{dono}` — com `#UNI####` quando o contato é de setor — e o `aria-label` diz o destino ("Voltar para unidade · Secretaria"). Nunca `history.back()`: link direto, favorito e busca chegam sem histórico. Medido: `C000002` → `/local/UNI0011#UNI0040`; `C001803` (Sede) → `/local/MUN0000`, rótulo "estrutura central" |
+| Hierarquia | Rótulo `tipo · setor` em mono caixa alta e valor em destaque: telefone em **20 px** (1,25 rem) e e-mail em **17 px** (1,0625 rem) — o endereço longo cabe nos 390 px sem cortar. Medido em `C001803` (Telefone · Geral) e `C000001` (`3jecivel-vitoria@exemplo.jus.br`, E-mail · Institucional) |
+| Ações por tipo | Telefone e ramal: copiar + `tel:`; e-mail: copiar + `mailto:`; WhatsApp: copiar + `wa.me` **só com número completo**. O `tel:` existe no HTML mas o CSS o esconde fora do celular (`.so-celular`), então no desktop não há botão de ligar; número mascarado (contém `X`) não gera `wa.me` nem `tel:` — a ficha explica "número mascarado na demonstração" no `title`. Medido: o seed tem **1.510 contatos mascarados** e os 297 restantes são e-mails, então a ficha real mostra copiar + compartilhar (e "abrir e-mail" no e-mail); o "ligar" só aparece com número discável, e é o teste que o cobre |
+| Compartilhar | `navigator.share` quando existe, com queda para cópia do **link canônico** (`route('contato', chave)`), não o texto da tela: quem recebe abre a mesma ficha. O aviso sai em `role="status"` + `aria-live="polite"` e o toast some em 2,4 s |
+| Irmãos | "outros contatos" lista o que é do **mesmo dono** — mesmo local e mesmo nó — sem repetir o próprio, na ordem do catálogo (`scopeNaOrdemDoCatalogo`, o mesmo escopo da página do local). Medido: `C001803` tem **4** irmãos; `C000746` (ramal de setor) tem **0** e o bloco não aparece |
+| Endereço | Do dono, com fallback nó → local, e o par endereço/CEP sai **do mesmo nó** (CEP de um endereço com rua de outro não existe). Link "Google Maps" com `target=_blank` e aviso de nova aba, mais "copiar" do endereço completo. Medido: `C000002` → "…Edifício Manhattan Work Center. Vitória/ES CEP 29045-250" uma vez só |
+| Mapa | O mesmo `<x-mapa>` com o `foco` no IBGE da comarca do dono: `C000002` (Vitória) abre em **zoom 12,5**, o mesmo da comarca; a ficha da Sede usa o mesmo enquadramento da página do local |
+| Linha do local | A linha de contato ganhou alvo: `a.linha-contato-alvo` leva à ficha e o botão copiar fica **fora** do `<a>`, para o toque na cópia não abrir a ficha. O `sr-only` do valor mascarado continua dentro do link |
+| Acessibilidade | `PAGINAS` foi de 10 para **11**: a ficha entra com a chave descoberta no primeiro `a.linha-contato-alvo` de uma página do local — tenta `/local/MUN0000` e depois o fórum descoberto, porque a Sede do seed sintético do CI não tem contato e o fórum tem. `acessibilidade.mjs` OK: **0 violações** A/AA em claro e escuro, **13 controles** medidos no celular com **0 abaixo de 44 px** — o `h1` virou alvo de 44 px e o link da comarca, que fica dentro de `<p>`, segue isento pela régua |
+| Prova | Pest **93 testes / 792 asserções** (9 novos em `ContatoTest`); Pint limpo; Larastan **0 erros**; build do Vite OK |
+
+O que custou para chegar aqui:
+
+- **CEP era o endereço de novo.** `endereco()` recebia a coluna como string e caía no nó, então o CEP
+  voltava igual ao endereço quando o nó tinha rua e CEP vazio. A correção foi resolver o **nó que doa o
+  endereço** uma vez e ler as duas colunas dele — o teste passou a cobrar o par na query do Maps.
+- **A constraint da tabela `contatos` recusa ramal de quatro dígitos.** `contato_numero_tem_digito`
+  exige 8–13 dígitos ou `XX` de máscara; fixture com `1234` quebrou o insert. Nos testes, ramal é
+  mascarado (`XXXX`) ou telefone completo.
+- **O título linkado media 29 px no celular.** A régua de 44 px não isenta link dentro de `h1`; o
+  `.contato-dono a` virou `inline-flex` com `min-height: 44px` na media query.
+- **Ramal mascarado gerava `tel:` vazio.** `preg_replace` de `XXXX` devolve `''` e o botão abriria o
+  discador sem número; a condição passou a exigir número completo (`strlen($discavel) >= 8`) e não
+  mascarado — o seed inteiro é mascarado, então foi o teste que pegou, não a tela.
+
+## Fatia 3, passo 4, entregue (11/12/2026)
+
+Favoritos e ficha A4, medidos no Chromium do Playwright contra o seed real (`UNI0667`,
+"Desembargadores": 30 setores e 38 contatos) e as fixtures de `FavoritosTest`/`FichaImpressaoTest`.
+
+- **A estrela é de nó e não muda a tela.** `aria-pressed` alterna sem recarregar; a chave
+  `ramal:favoritos` guarda `{"v":1,"chaves":[…]}` e sobrevive ao reload. 32×32 px no desktop e 44×44 px
+  em 390 px, ao lado do título e fora do botão recolhível do setor — recolher não esconde o favorito.
+- **`/favoritos` em 390 px não estoura:** zero de `scrollWidth` excedente, item de 68 px com o nome e o
+  metadado em duas linhas (o contexto é o que diferencia dois favoritos de mesmo nome) e o "X" em
+  44×44 px, separado do link. No desktop o item tem 59 px e o "X", 36×36.
+- **A ficha A4 sai em duas folhas com o seed cheio.** 30 blocos e 38 linhas, colunas de 78 mm, margem
+  de tinta de 14,8 mm no topo e 12 mm nas laterais; a folha 1 termina em 19,6 mm e nada é cortado. O
+  setor homogêneo imprime o tipo no título (`GABINETE … · RAMAL`), então a linha repete só o nome.
+- **O rodapé fixo do protótipo não sobrevive ao Chrome.** `position: fixed; bottom: 0` ancora na caixa
+  de conteúdo: a última linha de contato passa por baixo dele (visto na folha 1 antes da correção) e
+  `bottom` negativo não é pintado — sai do papel. A nota de demonstração passou a fechar a peça em
+  fluxo, e o plano §5.5 registra a medida; repetir a nota a cada folha exigiria fatiar a ficha à mão.
+- **O gate de acessibilidade cobre a tela nova:** `/favoritos` entra no estado vazio (contexto sem
+  `localStorage`), 21 regras A/AA sem violação nos dois temas e 5 controles, nenhum abaixo de 44 px.
+
+O que custou:
+
+- **O `fixed` do rodapé.** Duas tentativas antes de aceitar a medida: `bottom: 0` cobria o último
+  contato e `bottom: -16 mm`/`-9 mm` desaparecia. A saída foi o rodapé em fluxo — a nota fecha a ficha
+  mesmo que não se repita.
+- **O metadado truncado no celular.** `white-space: nowrap` com reticências comia o contexto
+  ("Sede Administrativa") e sobrava `38 c…`; no celular ele quebra em duas linhas, com `\u00a0` entre
+  número e palavra para não separar "38" de "contatos".
+- **O teste cobrava o que a tela não tem.** A primeira versão de `FavoritosTest` esperava a estrela do
+  setor na página do **fórum**; a estrela do fórum é do fórum, e os setores só existem na página da
+  unidade. Passou a medir a ficha recortando o HTML a partir de `class="ficha-impressao"`, porque a
+  lista da tela também escreve `Ramal · Balcão` — a asserção precisava do papel, não da página.

@@ -25,6 +25,11 @@ use Illuminate\Support\Str;
  *     como alternativas (OU);
  *   - cada resultado carrega `pontuacao` (0..1) para ordenar, mas o conjunto é o
  *     mesmo da consulta canônica — pontuação ordena, não filtra.
+ *   - o subtítulo do resultado é a origem, não o nome repetido: no nó é a
+ *     unidade pai (quando há) e no contato é a unidade onde ele mora, sempre com
+ *     a comarca. `valor` e `canal` entram como campos aditivos — a tela precisa
+ *     do número em campo próprio para exibir e acionar, e o contrato do v2 não
+ *     os tem, então ninguém depende deles.
  */
 final class Buscar
 {
@@ -42,7 +47,7 @@ final class Buscar
     ];
 
     /**
-     * @return array{termo: string, expansao: list<string>, total: int, resultados: list<array{tipo: string, chave: string, rotulo: string, contexto: string|null, pontuacao: float}>}
+     * @return array{termo: string, expansao: list<string>, total: int, resultados: list<array{tipo: string, chave: string, rotulo: string, contexto: string|null, valor: string|null, canal: string|null, pontuacao: float}>}
      */
     public function executar(string $consulta, int $limite = self::LIMITE_PADRAO, bool $expandir = true): array
     {
@@ -56,7 +61,7 @@ final class Buscar
         $expansao = $expandir ? $this->expansao($termo) : [];
         $unidades = $expansao === [] ? [$termo] : $expansao;
 
-        /** @var array<string, array{tipo: string, chave: string, rotulo: string, contexto: string|null, pontuacao: float}> $achados */
+        /** @var array<string, array{tipo: string, chave: string, rotulo: string, contexto: string|null, valor: string|null, canal: string|null, pontuacao: float}> $achados */
         $achados = [];
 
         foreach ($unidades as $unidade) {
@@ -131,7 +136,7 @@ final class Buscar
      * trigrama (ou por trecho literal), e a pontuação é a melhor palavra.
      *
      * @param  list<string>  $termos
-     * @return list<array{tipo: string, chave: string, rotulo: string, contexto: string|null, pontuacao: float}>
+     * @return list<array{tipo: string, chave: string, rotulo: string, contexto: string|null, valor: string|null, canal: string|null, pontuacao: float}>
      */
     private function consultar(array $termos): array
     {
@@ -140,35 +145,49 @@ final class Buscar
         $linhas = DB::select(<<<'SQL'
             WITH trechos AS (
                 SELECT 'comarca' AS tipo, c.chave, c.nome AS rotulo, ''::text AS contexto,
+                       NULL::text AS valor, NULL::text AS canal,
                        norm_texto(c.nome) AS alvo
                   FROM comarcas c
                  WHERE c.arquivado_em IS NULL
                 UNION ALL
                 SELECT 'local', l.chave, l.nome, coalesce(cm.nome, ''),
+                       NULL, NULL,
                        norm_texto(l.nome)
                   FROM locais l
                   LEFT JOIN comarcas cm ON cm.id = l.comarca_id
                  WHERE l.arquivado_em IS NULL
                 UNION ALL
-                SELECT 'no', n.chave, n.nome, l.nome || coalesce(' · ' || cm.nome, ''),
+                -- O setor não repete o próprio nome no subtítulo: quem o localiza
+                -- é a unidade pai (ou o fórum, quando é o primeiro nível).
+                SELECT 'no', n.chave, n.nome,
+                       coalesce(pai.nome, l.nome) || coalesce(' · ' || cm.nome, ''),
+                       NULL, NULL,
                        norm_texto(n.nome)
                   FROM nos n
                   JOIN locais l ON l.id = n.local_id
+                  LEFT JOIN nos pai ON pai.id = n.pai_id
                   LEFT JOIN comarcas cm ON cm.id = l.comarca_id
                  WHERE n.arquivado_em IS NULL
                 UNION ALL
+                -- Mesma origem do nó para o contato: a unidade que tem página, não
+                -- o setor onde o ramal está pendurado.
                 SELECT 'contato', ct.chave, ct.tipo || ' ' || ct.valor,
-                       coalesce(nn.nome, l.nome) || coalesce(' · ' || cm.nome, ''),
+                       coalesce(pai.nome, nn.nome, l.nome) || coalesce(' · ' || cm.nome, ''),
+                       ct.valor, ct.tipo,
                        ct.busca_texto
                   FROM contatos ct
                   JOIN locais l ON l.id = ct.local_id
                   LEFT JOIN nos nn ON nn.id = ct.no_id
+                  LEFT JOIN nos pai ON pai.id = nn.pai_id
                   LEFT JOIN comarcas cm ON cm.id = l.comarca_id
                 UNION ALL
-                SELECT 'util', u.chave, u.nome, u.tipo, u.busca_texto
+                SELECT 'util', u.chave, u.nome, u.tipo,
+                       u.valor, u.tipo,
+                       u.busca_texto
                   FROM telefones_uteis u
             )
             SELECT tipo, chave, rotulo, NULLIF(contexto, '') AS contexto,
+                   valor, canal,
                    max(word_similarity(t.termo, alvo))::float8 AS pontuacao
               FROM trechos
              CROSS JOIN unnest(string_to_array(?::text, ' ')) AS t(termo)
@@ -178,7 +197,7 @@ final class Buscar
                     WHERE NOT (word_similarity(z.termo, alvo) >= ?
                                OR alvo LIKE '%' || z.termo || '%')
                    )
-             GROUP BY tipo, chave, rotulo, contexto
+             GROUP BY tipo, chave, rotulo, contexto, valor, canal
              ORDER BY pontuacao DESC, rotulo
             SQL, [$lista, $lista, self::LIMIAR]);
 
@@ -192,6 +211,8 @@ final class Buscar
                 'chave' => (string) $campos['chave'],
                 'rotulo' => (string) $campos['rotulo'],
                 'contexto' => $campos['contexto'] === null ? null : (string) $campos['contexto'],
+                'valor' => $campos['valor'] === null ? null : (string) $campos['valor'],
+                'canal' => $campos['canal'] === null ? null : (string) $campos['canal'],
                 'pontuacao' => round((float) $campos['pontuacao'], 3),
             ];
         }

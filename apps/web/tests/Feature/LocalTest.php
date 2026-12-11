@@ -1,0 +1,187 @@
+<?php
+
+use App\Models\Comarca;
+use App\Models\Contato;
+use App\Models\Local;
+use App\Models\No;
+
+uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+
+/**
+ * Página do local — fatia 3, passo 1 da #75.
+ *
+ * A mesma rota resolve os três níveis com tela: fórum, estrutura central e
+ * unidade. O que estes testes provam é a regra (ordem, Geral primeiro, seção
+ * por setor, 302 do setor e 404 do que não existe); os totais do seed são
+ * medidos pela comparação com o banco cheio, como no resto da suíte.
+ *
+ * @return array{comarca: Comarca, forum: Local, secretaria: No, protocolo: No, balcao: No, arquivo: No}
+ */
+function local_fixture(): array
+{
+    $comarca = Comarca::factory()->create([
+        'nome' => 'Linhares',
+        'codigo_ibge' => '3203205',
+        'ordem_num' => 1,
+    ]);
+
+    $forum = Local::factory()->create([
+        'nome' => 'Fórum de Linhares',
+        'tipo' => 'FORUM',
+        'comarca_id' => $comarca->id,
+        'endereco' => 'Rua Exemplo, 101',
+        'cep' => '29900-000',
+        'email' => 'linhares@exemplo.jus.br',
+    ]);
+
+    // Ordem do catálogo de propósito fora do alfabeto: Protocolo (1) antes de
+    // Secretaria (2), como no seed.
+    $protocolo = No::factory()->create([
+        'local_id' => $forum->id, 'nome' => 'Protocolo', 'pai_id' => null, 'ordem_num' => 1,
+    ]);
+
+    $secretaria = No::factory()->create([
+        'local_id' => $forum->id, 'nome' => 'Secretaria', 'pai_id' => null, 'ordem_num' => 2,
+    ]);
+
+    $balcao = No::factory()->create([
+        'local_id' => $forum->id, 'nome' => 'Balcão', 'pai_id' => $secretaria->id, 'ordem_num' => 1,
+    ]);
+
+    // Setor sem canal: a página diz isso em texto, não some com a seção.
+    $arquivo = No::factory()->create([
+        'local_id' => $forum->id, 'nome' => 'Arquivo', 'pai_id' => $secretaria->id, 'ordem_num' => 2,
+    ]);
+
+    // O Geral entra por último na ordem do catálogo: a página o puxa para cima.
+    Contato::factory()->create([
+        'local_id' => $forum->id, 'no_id' => null, 'tipo' => 'E-mail',
+        'valor' => 'forum@exemplo.jus.br', 'descricao' => 'Institucional',
+        'ordem_num' => 1, 'ordem_idx' => 1,
+    ]);
+
+    Contato::factory()->create([
+        'local_id' => $forum->id, 'no_id' => null, 'tipo' => 'Telefone',
+        'valor' => '(27) 3372-XXXX', 'descricao' => 'Geral',
+        'ordem_num' => 1, 'ordem_idx' => 2,
+    ]);
+
+    Contato::factory()->create([
+        'local_id' => $forum->id, 'no_id' => $protocolo->id, 'tipo' => 'Ramal',
+        'valor' => 'XXXX', 'descricao' => '',
+    ]);
+
+    Contato::factory()->create([
+        'local_id' => $forum->id, 'no_id' => $balcao->id, 'tipo' => 'Telefone',
+        'valor' => '(27) 3333-0001', 'descricao' => 'Balcão',
+    ]);
+
+    return compact('comarca', 'forum', 'protocolo', 'secretaria', 'balcao', 'arquivo');
+}
+
+it('abre o fórum com o Geral primeiro, as unidades em ordem e os números da régua', function () {
+    ['forum' => $forum, 'protocolo' => $protocolo] = local_fixture();
+
+    $this->get('/local/'.$forum->chave)
+        ->assertOk()
+        ->assertSee('Fórum de Linhares')
+        // O contato do próprio local vem antes das unidades, e o Geral abre o
+        // bloco mesmo tendo ordem maior que o e-mail.
+        ->assertSeeInOrder(['Telefone · Geral', 'E-mail · Institucional'], false)
+        ->assertSeeInOrder(['<span class="linha-nome">Protocolo</span>', '<span class="linha-nome">Secretaria</span>'], false)
+        // A unidade é link: é o último nível da navegação.
+        ->assertSee('href="'.route('local', $protocolo->chave).'"', false)
+        // 2 unidades e 4 contatos: 2 do local, 1 do Protocolo e 1 do Balcão.
+        ->assertSeeInOrder(['<dt>unidades</dt>', '<dd>2</dd>', '<dt>contatos</dt>', '<dd>4</dd>'], false)
+        // Endereço do local com o mapa externo e a cópia.
+        ->assertSee('Rua Exemplo, 101')
+        ->assertSee('https://www.google.com/maps/search/?api=1&amp;query=', false)
+        ->assertSee('linhares@exemplo.jus.br');
+});
+
+it('abre a unidade com cada setor como seção ancorada e o vazio declarado', function () {
+    ['secretaria' => $secretaria, 'balcao' => $balcao, 'arquivo' => $arquivo] = local_fixture();
+
+    $this->get('/local/'.$secretaria->chave)
+        ->assertOk()
+        ->assertSee('Secretaria')
+        // O setor é seção com âncora: id da chave e cabeçalho que recolhe.
+        ->assertSee('id="'.$balcao->chave.'"', false)
+        ->assertSee('aria-controls="setor-'.$balcao->chave.'"', false)
+        ->assertSeeInOrder(['Balcão', 'Arquivo'], false)
+        // Setor sem contato não desaparece: diz que não há canal.
+        ->assertSee('sem canal cadastrado')
+        // 2 setores e 1 contato (o do Balcão; o Arquivo não tem).
+        ->assertSeeInOrder(['<dt>setores</dt>', '<dd>2</dd>', '<dt>contatos</dt>', '<dd>1</dd>'], false);
+});
+
+it('redireciona o setor para a unidade com a âncora dele', function () {
+    ['secretaria' => $secretaria, 'balcao' => $balcao] = local_fixture();
+
+    $this->get('/local/'.$balcao->chave)
+        ->assertRedirect(route('local', $secretaria->chave).'#'.$balcao->chave);
+});
+
+it('abre a estrutura central como local, com as unidades dela', function () {
+    $sede = Local::factory()->sede()->create(['nome' => 'Sede Administrativa']);
+
+    $unidade = No::factory()->create(['local_id' => $sede->id, 'nome' => 'Presidência', 'pai_id' => null]);
+    Contato::factory()->create(['local_id' => $sede->id, 'no_id' => null]);
+    Contato::factory()->create(['local_id' => $sede->id, 'no_id' => $unidade->id]);
+
+    $this->get('/local/'.$sede->chave)
+        ->assertOk()
+        ->assertSee('estrutura central')
+        ->assertSee('Presidência')
+        ->assertSeeInOrder(['<dt>unidades</dt>', '<dd>1</dd>', '<dt>contatos</dt>', '<dd>2</dd>'], false);
+});
+
+it('só oferece "ver todos" quando a unidade passa de oito setores', function () {
+    $forum = Local::factory()->create(['nome' => 'Fórum de Linhares']);
+    $unidade = No::factory()->create(['local_id' => $forum->id, 'nome' => 'Secretaria', 'pai_id' => null]);
+
+    foreach (range(1, 9) as $i) {
+        No::factory()->create([
+            'local_id' => $forum->id, 'nome' => 'Setor '.$i, 'pai_id' => $unidade->id, 'ordem_num' => $i,
+        ]);
+    }
+
+    $this->get('/local/'.$unidade->chave)
+        ->assertOk()
+        ->assertSee('ver os 9 setores')
+        // As nove seções saem no HTML: o recorte dos três primeiros é do JS.
+        ->assertSee('Setor 9');
+
+    $forum2 = Local::factory()->create(['nome' => 'Fórum de Vitória']);
+    $unidade2 = No::factory()->create(['local_id' => $forum2->id, 'nome' => 'Protocolo', 'pai_id' => null]);
+
+    $this->get('/local/'.$unidade2->chave)
+        ->assertOk()
+        ->assertDontSee('ver os');
+});
+
+it('responde 404 para chave que não existe, está arquivada ou é setor órfão', function () {
+    ['forum' => $forum, 'secretaria' => $secretaria, 'balcao' => $balcao] = local_fixture();
+
+    $arquivado = Local::factory()->create(['arquivado_em' => now()]);
+    $noArquivado = No::factory()->create([
+        'local_id' => $forum->id, 'nome' => 'Antigo', 'arquivado_em' => now(),
+    ]);
+
+    $paiArquivado = No::factory()->create([
+        'local_id' => $forum->id, 'nome' => 'Unidade antiga', 'arquivado_em' => now(),
+    ]);
+    $filhoAtivo = No::factory()->create([
+        'local_id' => $forum->id, 'nome' => 'Setor ativo', 'pai_id' => $paiArquivado->id,
+    ]);
+
+    $this->get('/local/UNI0000')->assertNotFound();
+    $this->get('/local/'.$arquivado->chave)->assertNotFound();
+    $this->get('/local/'.$noArquivado->chave)->assertNotFound();
+    // Setor ativo sob unidade arquivada não tem tela: o pai não é destino.
+    $this->get('/local/'.$filhoAtivo->chave)->assertNotFound();
+
+    // A unidade em si continua abrindo.
+    $this->get('/local/'.$secretaria->chave)->assertOk();
+    $this->get('/local/'.$balcao->chave)->assertRedirect();
+});

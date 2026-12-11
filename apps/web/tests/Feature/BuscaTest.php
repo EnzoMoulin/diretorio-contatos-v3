@@ -141,6 +141,26 @@ it('não devolve mais que o teto de 20, mesmo pedindo 50', function () {
         ->and($resposta['resultados'])->toHaveCount(20);
 });
 
+it('devolve valor e canal como campos aditivos do resultado', function () {
+    busca_fixture();
+
+    $contato = Contato::query()->firstOrFail();
+
+    $resposta = $this->getJson('/api/v1/busca?q=cartorio&limite=20')->assertOk()->json();
+
+    $linha = collect($resposta['resultados'])->firstWhere('tipo', 'contato');
+
+    expect($linha['valor'])->toBe($contato->valor)
+        ->and($linha['canal'])->toBe($contato->tipo)
+        ->and($linha['rotulo'])->toBe($contato->tipo.' '.$contato->valor);
+
+    // Comarca, local e nó não têm valor nem canal: os campos existem e são nulos,
+    // para o cliente não precisar de `isset` diferente por tipo.
+    $no = collect($resposta['resultados'])->firstWhere('tipo', 'no');
+
+    expect($no['valor'])->toBeNull()->and($no['canal'])->toBeNull();
+});
+
 it('consulta vazia devolve lista vazia, não o diretório inteiro', function () {
     busca_fixture();
 

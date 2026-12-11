@@ -1006,20 +1006,1464 @@ a.linha-comarca:hover {
     }
 }
 
+/* ── Página do local — fatia 3, passo 1 da #75 ────────────────────────────
+   A mesma rota serve fórum, estrutura central e unidade. O painel herda as
+   medidas do painel da comarca (424 px, rolagem própria); aqui ganham forma a
+   trilha, o bloco de endereço, a linha de contato e a seção de setor recolhível.
+   Trilha, cópia e endereço sobem para 44 px no celular: são alvos de toque. */
+.painel-local {
+    gap: 16px;
+}
+
+.trilha ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.trilha li {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 14px;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* O separador é do item, não texto: o leitor de tela não lê "›". */
+.trilha li + li::before {
+    content: "›";
+    flex: none;
+    font-size: 11px;
+    line-height: 1;
+    color: color-mix(in srgb, var(--text-muted) 55%, transparent);
+}
+
+.trilha a {
+    display: inline-flex;
+    align-items: center;
+    max-width: 24ch;
+    min-height: 20px;
+    overflow: hidden;
+    color: var(--text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    border-bottom: 1px solid transparent;
+}
+
+.trilha a:hover {
+    color: var(--accent);
+    border-bottom-color: currentColor;
+}
+
+.local-meta {
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.bloco-local {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--bg);
+}
+
+.local-endereco {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text);
+}
+
+.local-cep {
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+}
+
+.acoes-local {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.acao-local {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--text-muted);
+    font-size: 11px;
+    text-decoration: none;
+}
+
+.acao-local svg {
+    width: 13px;
+    height: 13px;
+}
+
+.acao-local:hover {
+    border-color: var(--control-border);
+    color: var(--text);
+}
+
+.local-email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.local-email a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.local-email a:hover {
+    border-bottom-color: currentColor;
+}
+
+.botao-copiar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--fonte-texto);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.botao-copiar:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.botao-copiar:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.lista-contatos {
+    display: flex;
+    flex-direction: column;
+    margin: 0 -6px;
+    padding: 0;
+    list-style: none;
+}
+
+.linha-contato {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 7px 6px;
+}
+
+.linha-contato + .linha-contato {
+    border-top: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
+}
+
+.contato-icone {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-top: 1px;
+    border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+    color: var(--accent);
+}
+
+.contato-icone svg {
+    width: 14px;
+    height: 14px;
+}
+
+.contato-texto {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.contato-valor {
+    font-family: var(--fonte-mono);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.contato-tipo {
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--text-muted);
+}
+
+/* Ficha do contato (fatia 3, passo 2): a última tela da navegação. O título é
+   o dono — unidade, fórum ou estrutura central — e o valor, que é o que se
+   copia, vem em mono e maior que o corpo: telefone em 1,25 rem, e-mail em
+   1,0625 rem para o endereço longo quebrar antes de vazar. */
+.voltar-contato {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--text-muted);
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.voltar-contato svg {
+    width: 13px;
+    height: 13px;
+}
+
+.voltar-contato:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.voltar-contato:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.cabeca-contato {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.contato-dono {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+}
+
+.contato-dono a {
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--text-muted) 45%, transparent);
+}
+
+.contato-dono a:hover {
+    border-bottom-color: var(--accent);
+    color: var(--accent);
+}
+
+.contato-rotulo {
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.contato-grande {
+    margin: 2px 0 0;
+    font-family: var(--fonte-mono);
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.contato-grande-email {
+    font-size: 1.0625rem;
+}
+
+.acoes-contato {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.acao-principal {
+    min-height: 30px;
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 500;
+}
+
+.acao-principal:hover {
+    border-color: var(--accent-hover);
+    background: var(--accent-hover);
+    color: var(--on-accent);
+}
+
+.acao-desligada {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.so-celular {
+    display: none;
+}
+
+.selo-procedencia {
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: color-mix(in srgb, var(--text-muted) 80%, transparent);
+}
+
+.local-comarca {
+    margin: 0;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.local-comarca a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+}
+
+.local-comarca a:hover {
+    text-decoration-thickness: 2px;
+}
+
+/* O alvo da linha virou link para a ficha: ícone, texto e seta num só alvo;
+   a cópia fica fora dele para o toque no botão não abrir a ficha. */
+.linha-contato-alvo {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+.linha-contato-alvo:hover .contato-valor {
+    color: var(--accent);
+}
+
+.linha-contato-alvo:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
+.linha-seta {
+    display: inline-flex;
+    flex: none;
+    align-self: center;
+    margin-left: auto;
+    color: color-mix(in srgb, var(--text-muted) 55%, transparent);
+}
+
+.linha-seta svg {
+    width: 13px;
+    height: 13px;
+}
+
+/* Aviso de cópia/compartilhamento: `role=status` já anuncia; o toast só dá o
+   retorno visual de 2,4 s. */
+.toast {
+    position: fixed;
+    bottom: calc(var(--topbar) + 16px);
+    left: 50%;
+    z-index: 60;
+    margin: 0;
+    padding: 8px 14px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--fonte-mono);
+    font-size: 11px;
+    opacity: 0;
+    transform: translate(-50%, 8px);
+    transition: opacity 160ms ease, transform 160ms ease;
+    pointer-events: none;
+}
+
+.toast-visivel {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.bloco-setores {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ver-todos {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    min-height: 30px;
+    margin-left: -2px;
+    padding: 0 9px;
+    border: 1px dashed var(--rule);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.ver-todos:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.setor {
+    border-top: 1px solid var(--rule);
+    scroll-margin-top: 12px;
+}
+
+/* Chegada por âncora (#UNI0027): a seção chega destacada, sem piscar. */
+.setor:target {
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.setor-titulo {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+}
+
+.setor-botao {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 6px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.setor-botao:hover {
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+}
+
+.setor-botao:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.setor-nome {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.setor-conta {
+    flex: none;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+}
+
+/* Seta aponta para baixo aberto e para a direita fechado. */
+.setor-seta {
+    display: inline-flex;
+    flex: none;
+    color: color-mix(in srgb, var(--text-muted) 55%, transparent);
+    transform: rotate(90deg);
+    transition: transform 0.18s ease;
+}
+
+.setor-seta svg {
+    width: 13px;
+    height: 13px;
+}
+
+.setor-botao[aria-expanded="false"] .setor-seta {
+    transform: rotate(0deg);
+}
+
+.setor-corpo {
+    padding: 0 6px 10px;
+}
+
+.setor-vazio {
+    margin: 2px 0 4px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+}
+
+.local-vazio {
+    margin: 0;
+    padding: 14px 12px;
+    border: 1px dashed var(--rule);
+    border-radius: 10px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+
+/* O cartão do fórum agora abre /local/{chave}: ganha a seta e o realce. */
+a.cartao-forum {
+    position: relative;
+    display: block;
+    padding-right: 26px;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+a.cartao-forum:hover {
+    border-color: var(--control-border);
+    background: var(--surface);
+}
+
+.cartao-forum-seta {
+    position: absolute;
+    top: 11px;
+    right: 10px;
+    display: inline-flex;
+    color: color-mix(in srgb, var(--text-muted) 55%, transparent);
+}
+
+.cartao-forum-seta svg {
+    width: 13px;
+    height: 13px;
+}
+
+/* ── Busca — item 5, passo 4 da #75 ───────────────────────────────────────
+   O painel é o da comarca/local: mesma largura, mesma rolagem. A busca só
+   acrescenta o campo (44 px, rótulo visível), os grupos com contagem rotulada e
+   a linha de resultado, que aproveita a anatomia de `.linha-comarca`: 44 px de
+   alvo, nome em uma linha, origem em mono embaixo. */
+.cabeca-busca h1 {
+    overflow-wrap: anywhere;
+}
+
+.busca-form {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.busca-form label {
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.busca-campo {
+    position: relative;
+    display: flex;
+    gap: 6px;
+}
+
+.busca-campo svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    translate: 0 -50%;
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.busca-campo input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px 0 34px;
+    border: 1px solid var(--control-border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+}
+
+.busca-campo input::placeholder {
+    color: var(--text-muted);
+}
+
+.busca-campo button {
+    flex: none;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--control-border);
+    border-radius: 9px;
+    background: var(--chip-bg);
+    color: var(--accent);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.busca-campo button:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--control-border));
+}
+
+.busca-sugestoes {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.busca-sugestoes-rotulo {
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.busca-sugestoes ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.busca-sugestoes a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--text);
+    font-size: 12.5px;
+    text-decoration: none;
+}
+
+.busca-sugestoes a:hover {
+    border-color: var(--control-border);
+    background: var(--surface);
+}
+
+.busca-nota,
+.busca-corte {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.busca-nota b,
+.busca-corte b {
+    font-weight: 500;
+    color: var(--text);
+}
+
+.busca-aviso {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--control-border);
+    border-radius: 10px;
+    background: var(--surface);
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text);
+}
+
+/* Um número só: o total, não o recorte. */
+.busca-numeros {
+    grid-template-columns: 1fr;
+}
+
+.busca-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.titulo-grupo {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.titulo-num {
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+}
+
+.lista-busca {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 0 -8px;
+    padding: 0;
+    list-style: none;
+}
+
+.linha-busca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 8px;
+    border-radius: 9px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+a.linha-busca:hover {
+    background: color-mix(in srgb, var(--surface) 85%, transparent);
+}
+
+.busca-icone {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    color: var(--accent);
+}
+
+.busca-icone svg {
+    width: 15px;
+    height: 15px;
+}
+
+.busca-titulo {
+    font-size: 14px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.busca-mono {
+    font-family: var(--fonte-mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+}
+
+@media (max-width: 767px) {
+    .painel-local {
+        gap: 14px;
+    }
+
+    .trilha ol {
+        gap: 0 10px;
+    }
+
+    .trilha li {
+        gap: 10px;
+    }
+
+    .trilha a,
+    .acao-local,
+    .ver-todos,
+    .botao-copiar,
+    .voltar-contato,
+    .linha-contato-alvo {
+        min-height: 44px;
+    }
+
+    /* Discar só existe no aparelho que disca. */
+    .so-celular {
+        display: inline-flex;
+    }
+
+    /* O título é link de volta: no celular, alvo de 44 px como os demais. */
+    .contato-dono a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .voltar-contato,
+    .linha-contato-alvo {
+        align-items: center;
+    }
+}
+
+/* ── Favoritos e ficha A4 — fatia 3, passo 4 da #75 ───────────────────────
+   Estrela do nó: 32 px no desktop e 44 px no celular (régua de toque). O
+   estado é o `aria-pressed`, não uma classe — o leitor de tela ouve o mesmo
+   que a cor mostra. A ficha é peça de papel: oculta na tela, inteira na
+   impressão. */
+.favorito-botao,
+.botao-ficha {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.favorito-botao svg,
+.botao-ficha svg {
+    width: 16px;
+    height: 16px;
+}
+
+.favorito-botao:hover,
+.botao-ficha:hover {
+    border-color: var(--rule);
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    color: var(--accent);
+}
+
+.favorito-botao[aria-pressed="true"] {
+    color: var(--accent);
+}
+
+/* Estrela preenchida quando guardada; o contorno continua legível no hover. */
+.favorito-botao[aria-pressed="true"] svg {
+    fill: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.favorito-botao:focus-visible,
+.botao-ficha:focus-visible,
+.favorito-remover:focus-visible,
+.favorito-link:focus-visible,
+.favoritos-acao:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.cabeca-titulo {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.cabeca-titulo h1 {
+    flex: 1;
+    min-width: 0;
+}
+
+.cabeca-acoes {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+    margin-top: 8px;
+}
+
+.cabeca-dono {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.cabeca-dono .contato-dono {
+    flex: 1;
+    min-width: 0;
+}
+
+/* A estrela fica ao lado do botão que recolhe, nunca dentro dele. */
+.setor-titulo {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.setor-titulo .setor-botao {
+    flex: 1 1 auto;
+    width: auto;
+}
+
+.setor-titulo .favorito-botao {
+    margin-right: 4px;
+}
+
+/* Lista de favoritos: uma coluna de leitura, sem mapa. */
+.area-favoritos {
+    display: flex;
+    justify-content: center;
+    min-height: calc(100vh - var(--topbar));
+    padding: 44px 20px 64px;
+}
+
+.favoritos {
+    width: min(560px, 100%);
+}
+
+.favoritos-cabeca h1 {
+    margin: 10px 0 8px;
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+}
+
+.favoritos-texto {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.favoritos-conta {
+    margin: 26px 0 6px;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.favoritos-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule);
+}
+
+.favorito-item {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    border-bottom: 1px solid var(--rule);
+}
+
+.favorito-link {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 58px;
+    padding: 10px 2px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.favorito-marca {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    color: var(--accent);
+}
+
+.favorito-marca svg {
+    width: 14px;
+    height: 14px;
+    fill: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.favorito-texto {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.favorito-nome {
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.3;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.favorito-meta {
+    overflow: hidden;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.favorito-seta {
+    display: inline-flex;
+    flex: none;
+    color: color-mix(in srgb, var(--text-muted) 55%, transparent);
+}
+
+.favorito-seta svg {
+    width: 13px;
+    height: 13px;
+}
+
+.favorito-link:hover .favorito-nome {
+    color: var(--accent-soft);
+}
+
+.favorito-remover {
+    display: inline-flex;
+    flex: none;
+    align-self: center;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin-left: 4px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.favorito-remover svg {
+    width: 14px;
+    height: 14px;
+}
+
+.favorito-remover:hover {
+    border-color: var(--rule);
+    color: var(--text);
+}
+
+.favoritos-cartao {
+    margin-top: 26px;
+    padding: 26px 22px;
+    border: 1px dashed var(--rule);
+    border-radius: 14px;
+}
+
+.favoritos-cartao-titulo {
+    margin: 0 0 6px;
+    font-size: 15px;
+}
+
+.favoritos-acao {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 16px;
+    padding: 0 14px;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    border-radius: 10px;
+    color: var(--accent-soft);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.favoritos-acao:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.favoritos-vazio {
+    margin: 26px 0 0;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.favoritos-nota {
+    margin: 16px 0 0;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+/* A ficha só existe no papel. */
+.ficha-impressao {
+    display: none;
+}
+
+/* `x-cloak` esconde o que o Alpine ainda não pintou — sem ele, a tela de
+   favoritos pisca "carregando" e a lista antes do primeiro frame. */
+[x-cloak] {
+    display: none !important;
+}
+
+@media (max-width: 767px) {
+    .favorito-botao,
+    .botao-ficha {
+        width: 44px;
+        height: 44px;
+    }
+
+    .favorito-remover {
+        width: 44px;
+        height: 44px;
+    }
+
+    .area-favoritos {
+        padding: 28px 14px 56px;
+    }
+
+    .cabeca-acoes {
+        margin-top: 4px;
+    }
+
+    /* No celular o metadado quebra em duas linhas em vez de truncar: o
+       contexto ("Sede Administrativa") é a informação que diferencia dois
+       favoritos de mesmo nome. */
+    .favorito-nome,
+    .favorito-meta {
+        overflow: visible;
+        white-space: normal;
+        text-overflow: clip;
+    }
+
+    .favorito-meta {
+        line-height: 1.35;
+    }
+}
+
 @media print {
+    @page {
+        size: A4 portrait;
+        margin: 14mm 12mm;
+    }
+
     .topbar,
     .rail,
     .botao-menu,
-    .gaveta {
+    .gaveta,
+    .trilha,
+    .cabeca-local,
+    .numeros-mapa,
+    .bloco-local,
+    .bloco-contatos,
+    .bloco-comarca,
+    .bloco-setores,
+    .local-vazio,
+    #mapa,
+    #inset,
+    .legenda,
+    .mapa-credito {
         display: none !important;
+    }
+
+    html,
+    body {
+        height: auto;
+        background: #fff;
+    }
+
+    body {
+        overflow: visible;
+        color: #111;
     }
 
     .moldura {
         display: block;
+        min-height: 0;
     }
 
-    .area {
+    .area,
+    .area-mapa {
+        height: auto;
         padding: 0;
+        overflow: visible;
+    }
+
+    .painel-mapa {
+        position: static;
+        top: auto;
+        right: auto;
+        bottom: auto;
+        width: auto;
+        max-width: none;
+        height: auto;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: #fff;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        overflow: visible;
+        color: #111;
+    }
+
+    .ficha-impressao {
+        display: block;
+        padding-bottom: 3mm;
+    }
+
+    .ficha-cabeca {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8mm;
+        padding-bottom: 3mm;
+        border-bottom: 1.4pt solid #111;
+    }
+
+    .ficha-olho {
+        margin: 0;
+        font-family: var(--fonte-mono);
+        font-size: 7.5pt;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    .ficha-titulo {
+        margin: 1.5mm 0 1mm;
+        font-size: 16pt;
+        font-weight: 600;
+        line-height: 1.15;
+    }
+
+    .ficha-meta,
+    .ficha-endereco {
+        margin: 0;
+        font-size: 8pt;
+        line-height: 1.4;
+        color: #333;
+    }
+
+    .ficha-numeros {
+        display: flex;
+        flex: none;
+        gap: 6mm;
+        margin: 0;
+    }
+
+    .ficha-numeros div {
+        text-align: right;
+    }
+
+    .ficha-numeros dd {
+        margin: 0;
+        font-size: 16pt;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+    }
+
+    .ficha-numeros dt {
+        margin-top: 1mm;
+        font-family: var(--fonte-mono);
+        font-size: 7pt;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .ficha-corpo {
+        margin-top: 4mm;
+        columns: 2 78mm;
+        column-gap: 8mm;
+    }
+
+    /* Unidade pequena: uma coluna com corpo maior, senão a folha sai com um
+       quinto de tinta (plano §5.5). */
+    .ficha-corpo--curta {
+        columns: 1;
+    }
+
+    .ficha-corpo--curta .ficha-bloco {
+        margin-bottom: 6mm;
+    }
+
+    .ficha-corpo--curta .ficha-bloco-titulo {
+        font-size: 9.5pt;
+    }
+
+    .ficha-corpo--curta .ficha-linha {
+        padding: 1.1mm 0;
+    }
+
+    .ficha-corpo--curta .ficha-valor {
+        font-size: 10pt;
+    }
+
+    .ficha-corpo--curta .ficha-canal {
+        font-size: 7.5pt;
+    }
+
+    .ficha-bloco {
+        break-inside: avoid;
+        margin: 0 0 4.5mm;
+    }
+
+    .ficha-bloco-titulo {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 3mm;
+        margin: 0 0 1mm;
+        padding-bottom: 0.8mm;
+        border-bottom: 0.6pt solid #999;
+        font-size: 8.5pt;
+        font-weight: 600;
+    }
+
+    .ficha-bloco-nome {
+        display: flex;
+        align-items: baseline;
+        gap: 2mm;
+        min-width: 0;
+    }
+
+    /* Setor homogêneo: o tipo sobe para o título em vez de repetir em cada
+       linha (plano §5.5). */
+    .ficha-bloco-nome em {
+        font-family: var(--fonte-mono);
+        font-size: 6.5pt;
+        font-style: normal;
+        font-weight: 400;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #555;
+    }
+
+    .ficha-bloco-conta {
+        flex: none;
+        font-family: var(--fonte-mono);
+        font-size: 7pt;
+        font-weight: 400;
+        color: #555;
+    }
+
+    .ficha-lista {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .ficha-linha {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 3mm;
+        padding: 0.7mm 0;
+        break-inside: avoid;
+        border-bottom: 0.4pt dotted #ccc;
+    }
+
+    /* E-mail e valor comprido: valor em cima, rótulo embaixo, linha inteira. */
+    .ficha-linha--larga {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.3mm;
+    }
+
+    .ficha-linha--larga .ficha-canal {
+        max-width: 100%;
+        text-align: left;
+    }
+
+    .ficha-valor {
+        font-family: var(--fonte-mono);
+        font-size: 8.5pt;
+        font-variant-numeric: tabular-nums;
+        color: #111;
+    }
+
+    .ficha-canal {
+        flex: none;
+        max-width: 55%;
+        font-size: 7pt;
+        line-height: 1.25;
+        text-align: right;
+        color: #444;
+    }
+
+    .ficha-vazio {
+        margin: 0;
+        font-size: 7.5pt;
+        color: #666;
+    }
+
+    /* Rodapé em fluxo, no fim da peça. Medido: no Chrome o `position: fixed`
+       só pinta dentro da caixa de conteúdo — `bottom` negativo sai do papel e
+       não aparece, e `bottom: 0` faz o texto que chega ao pé da folha passar
+       por baixo dele. Em fluxo a nota de demonstração fecha a ficha sem cobrir
+       contato nenhum; ela não repete a cada página. */
+    .ficha-pe {
+        display: flex;
+        justify-content: space-between;
+        gap: 4mm;
+        margin-top: 6mm;
+        padding-top: 2mm;
+        border-top: 0.5pt solid #999;
+        font-family: var(--fonte-mono);
+        font-size: 6.5pt;
+        letter-spacing: 0.04em;
+        color: #555;
     }
 
     .folha {

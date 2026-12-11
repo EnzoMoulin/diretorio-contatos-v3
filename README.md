@@ -17,10 +17,11 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
 
 ## Estado
 
-- **Na `main`:** busca na API com léxico de sinônimos (`GET /api/v1/busca`); listagens por canal em
-  `/telefones` (1.019), `/emails` (297) e `/whatsapp` (47), com filtro por comarca, local, unidade ou
-  setor e folha A4 do recorte; índice reverso de ramais em `/ramais` (444 ramais); autorização por
-  escopo (`DiretorioPolicy`) com testes.
+- **Na `main`:** busca na API com léxico de sinônimos (`GET /api/v1/busca`) e a busca global em
+  `/busca` com resultados agrupados por tipo; listagens por canal em `/telefones` (1.019), `/emails`
+  (297) e `/whatsapp` (47), com filtro por comarca, local, unidade ou setor e folha A4 do recorte;
+  índice reverso de ramais em `/ramais` (444 ramais); autorização por escopo (`DiretorioPolicy`) com
+  testes.
 - **Em andamento — item 5 (#75), consulta pública:** a moldura da Direção A está no ar (topbar de 56 px,
   rail de 64 px, tema escuro dos tokens do §5.2, tipografia auto-hospedada) e as quatro telas já vivem
   dentro dela; o conteúdo segue com a paleta provisória até a repintura das próximas fatias. A **fatia 2**
@@ -29,9 +30,24 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   (390×844) — inset da Grande Vitória e legenda, os dois como obstáculo do recorte (12 px de folga). A
   lista de comarcas voltou à capa (69 + a estrutura central, na ordem do catálogo) e cada linha abre
   `/comarca/{chave}`, que enquadra o município em 12,5, destaca a comarca e lista os fóruns com os números
-  que fecham com o topo; `MUN0000` (a Sede, que é local) usa a mesma view. O próximo passo é `/local/{chave}`.
-- **Em aberto** ([issues](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues)): o mapa geocodificado por CEP (#5), o
-  plano de testes com rastreabilidade (#10) e a tela de busca com resultados agrupados por tipo (#64).
+  que fecham com o topo; `MUN0000` (a Sede, que é local) usa a mesma view. A **fatia 3 fechou** pela página
+  do local e pela ficha do contato: `/local/{chave}` serve fórum, estrutura central e unidade com os
+  contatos do próprio local, os setores como seção ancorada (o setor responde 302 para a unidade com `#`)
+  e o endereço com mapa externo e cópia — e cada linha de contato leva a `/contato/{chave}`, a última tela
+  da navegação: a unidade é o título, `tipo · setor` é o rótulo e o valor vem em destaque, com copiar,
+  `tel:` no celular, `wa.me` só com número completo, compartilhar e endereço no Maps. O "voltar" segue o
+  **dono** do contato — unidade com a âncora do setor, fórum ou estrutura central —, nunca o histórico do
+  navegador. A **busca global** entrou em `/busca` (#64): campo no topo e no painel (Ctrl/⌘ K foca, mas
+  não é o único caminho), resultados agrupados por tipo com a **origem** no subtítulo, `total` como
+  número de destaque e corte em 20 anunciado; cada linha abre a tela que já existe e o telefone útil
+  disca quando o valor não está mascarado. Os **favoritos** entraram em `/favoritos`: a estrela é sempre
+  de um nó (fórum, unidade ou setor, nunca do contato), as chaves moram no `localStorage` e a lista
+  respeita a ordem do navegador — código que não existe mais sai calado. Toda **unidade** imprime a
+  **ficha A4** (`window.print()` no cabeçalho): peça própria, setores em duas colunas, o recolhido
+  também sai e a nota de demonstração fecha a folha. O próximo passo é `/uteis` e `/municipio/{ibge}`,
+  que fecham a fatia 3.
+- **Em aberto** ([issues](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues)): o mapa geocodificado por CEP (#5) e o
+  plano de testes com rastreabilidade (#10).
 - **Adiado:** o painel Filament. **Fora de escopo:** o marco v4 (FastAPI), aposentado pelo ADR-010; a especificação fica congelada e só reabre com requisito medido.
 - **Deploy:** blueprint do Render pronto (`render.yaml`, Postgres no Neon); vem depois do item 5 e antes do admin, para a primeira URL pública já nascer com a Direção A.
 
@@ -41,7 +57,7 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
 | :--- | :--- |
 | Autorização por escopo e gestão de acesso | `apps/web/app/Escopo/`, `apps/web/app/Policies/DiretorioPolicy.php`, `apps/web/app/Actions/ConcederAcesso.php`, `apps/web/tests/Feature/EscopoTest.php` |
 | Leitura com filtros, paginação e contagem por canal | `apps/web/app/Actions/ListarContatos.php`, `apps/web/tests/Feature/ListagemContatosTest.php` |
-| Busca com sinônimos | `apps/web/app/Actions/Buscar.php`, `apps/web/tests/Feature/BuscaTest.php` |
+| Busca com sinônimos e a tela de resultados | `apps/web/app/Actions/Buscar.php`, `apps/web/resources/views/busca.blade.php`, `apps/web/tests/Feature/BuscaTest.php`, `apps/web/tests/Feature/BuscaTelaTest.php` |
 | Malha do mapa e a contagem de "sem comarca" | `apps/web/resources/malha/`, `apps/web/resources/js/mapa.js`, `apps/web/tests/Feature/MalhaTest.php` |
 | Modelo de dados e invariantes | `db/schema.sql`, `db/README.md` |
 | CI | `.github/workflows/laravel.yml` (Pint, Larastan, Pest e acessibilidade) e `testes.yml` (privacidade, DDL em Postgres 16 e contrato v2 × v3 sob demanda) |
@@ -74,6 +90,9 @@ está em `tests/e2e/` e vira o e2e da aplicação quando a rota do mapa existir.
 | **Mapa da consulta** (item 5, fatia 2 — passo 2): a home é o mapa, com Leaflet sem tiles e a malha vetorial; `enquadrar()` recorta no maior múltiplo de 0,25 que cabe na área livre (**8,25** em 1440×900 · **7,75** em 1408×768 · **6,75** em 390×844), inset da Grande Vitória em 144×208 e painel de resumo de 424 px | `apps/web/resources/js/mapa.js`, `apps/web/resources/views/inicio.blade.php`, `tests/medicoes/enquadramento.mjs` |
 | **Legenda e obstáculos** (item 5, fatia 2 — passo 3): a legenda (202×76) fica na base direita, oposta ao recorte e no mesmo pé, e descreve só o que o mapa desenha hoje; `desviar()` trata legenda e inset como obstáculo (12 px de folga, horizontal antes do vertical) e a régua passou a medir a **caixa desenhada** (`window.__malha.caixa`), não o viewport — em 1440×900 o estado desliza 17 px para longe da legenda | `apps/web/resources/views/inicio.blade.php`, `apps/web/resources/css/app.css`, `apps/web/resources/js/mapa.js`, `tests/medicoes/enquadramento.mjs` |
 | **Listagens de contatos por canal** (issue #43): `GET /api/v1/contatos` com `tipo` (`Telefone`, `WhatsApp`, `Ramal`, `E-mail`, `Fax`), comarca, local, nó e `q`; nó inclui os filhos, paginação com teto de 200 e contagem por canal no recorte; as três telas (`/telefones`, `/whatsapp`, `/emails`) com filtro por comarca, local, unidade ou setor e busca, e a **folha A4 do recorte** (`canal.*.impressao`), o recorte inteiro e sem os controles da tela | `apps/web/app/Actions/ListarContatos.php`, `apps/web/resources/views/lista-contatos-impressao.blade.php` |
+| **Página do local** (item 5, fatia 3 — passo 1): `GET /local/{chave}` serve fórum, estrutura central e unidade; contatos do próprio local com o "Geral" no topo, setores como seção com âncora (`#UNI####`, o setor responde **302** para a unidade), "+8 setores" abre com os três primeiros, endereço com Google Maps e cópia; o `copiar` virou módulo único (`resources/js/copiar.js`) | `apps/web/app/Actions/ObterLocal.php`, `apps/web/app/Http/Controllers/LocalController.php`, `apps/web/resources/views/local.blade.php`, `apps/web/tests/Feature/LocalTest.php` |
+| **Ficha do contato** (item 5, fatia 3 — passo 2): `GET /contato/{chave}` com a unidade no título, `tipo · setor` no rótulo e o valor em destaque (e-mail 1,0625 rem, telefone 1,25 rem); copiar, `tel:` só no celular, `wa.me` só com número completo, `mailto:`, compartilhar com `navigator.share` e queda para cópia do link, endereço do dono no Google Maps e os outros contatos do mesmo dono; o "voltar" segue o dono (unidade com âncora do setor, fórum ou estrutura central), nunca `history.back()`; contato de nó ou local arquivado responde **404** | `apps/web/app/Actions/ObterContato.php`, `apps/web/app/Http/Controllers/ContatoController.php`, `apps/web/resources/views/contato.blade.php`, `apps/web/tests/Feature/ContatoTest.php` |
+| **Favoritos e ficha A4** (item 5, fatia 3 — passo 4): a estrela é de nó (fórum, unidade, setor) com `aria-pressed` e 32 px (44 px no celular); as chaves vão para `localStorage` (`ramal:favoritos`) e `GET /favoritos/dados` resolve nome, tipo, contexto, contagem e destino — chave inexistente sai calada. `/favoritos` respeita a ordem do navegador e remove em um clique. A ficha da unidade é uma `<section>` oculta na tela, A4 retrato em duas colunas, tipo no título quando o setor é homogêneo, e-mail em linha inteira, nota de demonstração no pé | `apps/web/app/Actions/ResolverFavoritos.php`, `apps/web/resources/js/favoritos.js`, `apps/web/resources/views/favoritos.blade.php`, `apps/web/resources/views/local.blade.php` |
 | **Mapa nome→chave do comparador** (issue #43): `GET /api/v1/locais` com `comarca` (`MUN####`) e `tipo` (`FORUM`/`SEDE`), os 73 locais na ordem do catálogo com a Sede (`MUN0000`) primeiro, `nos` de primeiro nível e o total de `contatos` | `apps/web/app/Actions/ListarLocais.php`, `apps/web/tests/Feature/LocaisTest.php` |
 | **Nós de um local para o comparador** (issue #43): `GET /api/v1/locais/{chave}/nos` com os nós de primeiro nível ativos na ordem do catálogo, `contatos` por subárvore e `contatos_sem_no` — o bloco sem título do catálogo, que o v2 chamava de "Atendimento geral" | `apps/web/app/Actions/ListarNosDoLocal.php`, `apps/web/tests/Feature/NosDoLocalTest.php` |
 | **Escopo e autorização por nó** (item 3): `EscopoResolvido` calculado uma vez por requisição, `DiretorioPolicy`, `Contato::editaveisPor()`, `ConcederAcesso`/`RevogarAcesso` com chave validada e `auditoria` das tabelas do app | `apps/web/app/Escopo`, `apps/web/app/Policies`, `apps/web/app/Actions`, `apps/web/tests/Feature/EscopoTest.php` |
@@ -227,15 +246,43 @@ página. O `@media print` da tela continua imprimindo só a página; a peça com
 
 `GET /api/v1/busca?q=<termo>&limite=<1..20>` responde `termo`, `expansao`, `total` e `resultados` —
 cada resultado com `tipo` (`comarca`, `local`, `no`, `contato`, `util`), `chave`, `rotulo`,
-`contexto` e `pontuacao`. A varredura é trigrama (`pg_trgm`) sobre o texto normalizado
-(`norm_texto`: sem acento, sem caixa) de 2.816 trechos, ordenada por semelhança; `total` é o tamanho
-antes do corte e `limite` para em 20, sem devolver erro para quem pede mais.
+`contexto`, `pontuacao` e os aditivos `valor` e `canal` (nulos em comarca, local e nó; o número e o
+tipo do canal em contato e telefone útil — o v2 não os tem, então ninguém depende deles). A varredura
+é trigrama (`pg_trgm`) sobre o texto normalizado (`norm_texto`: sem acento, sem caixa) de 2.816
+trechos, ordenada por semelhança; `total` é o tamanho antes do corte e `limite` para em 20, sem
+devolver erro para quem pede mais.
+
+O `contexto` é a **origem**, não o nome repetido: no nó é a unidade pai (quando existe) e no contato
+é a unidade onde ele mora, sempre com a comarca. Sem isso a busca por "cartório" devolvia dezenas de
+linhas "Cartório" sem dizer qual vara — o subtítulo agora é `1ª Vara da Infância e da Juventude ·
+Cariacica`.
 
 Trigramas resolvem erro de digitação, não vocabulário: `reconhecimento de firma` e `cartorio` não
 têm trigrama em comum e são a mesma pergunta. Por isso existe um léxico curado à mão
 (`apps/web/database/seeders/SinonimoSeeder.php`, 39 termos) que **substitui** o termo digitado por
 frases canônicas. O critério de aceite é literal e está em teste: a consulta com sinônimo devolve
 **exatamente** o conjunto da consulta canônica — mesma ordem, mesmo `total`, não uma lista parecida.
+
+### Na tela (`/busca`)
+
+A tela é o painel sobre o mapa, como a comarca e o local: o mapa orienta e cada polígono abre a
+comarca dele. O campo tem rótulo visível, botão e `maxlength` de 80; `Ctrl/⌘ K` foca o campo da
+página (ou o do topo, nas outras telas) — atalho, nunca o único caminho.
+
+- **Grupos na ordem fixa** com contagem rotulada: comarcas, locais, unidades e setores, contatos,
+  telefones úteis. Grupo vazio não aparece.
+- **Número de destaque é `total`**, não o recorte: a consulta pede o teto de 20 e a tela avisa
+  "Mostrando os 20 primeiros — refine a busca para ver o resto" quando há mais.
+- **Expansão visível**: quando o léxico substitui o termo, a tela diz "Também buscando: …" (e no
+  vazio, diz que expandiu e não achou).
+- **Destino é o que já existe**: comarca → `/comarca/{chave}`, local e nó → `/local/{chave}` (setor
+  cai na unidade com a âncora), contato → `/contato/{chave}`. Telefone útil não tem página: a linha
+  inteira disca (`tel:`), abre `mailto:` ou `wa.me` — só quando o valor não está mascarado.
+- **Estados**: repouso com sugestões ("cartório", "reconhecimento de firma", "vara cível",
+  "protocolo", "herança"), vazio com o termo e a dica, e falha de consulta com aviso no painel — a
+  página e o mapa continuam de pé.
+- **Acessibilidade**: `/busca` e `/busca?q=atendimento` entram no harness de WCAG 2.1 AA; o mapa
+  mantém `role="img"` com o texto alternativo e a linha de resultado tem 44 px de alvo.
 
 ### O que muda na prática
 
@@ -267,8 +314,10 @@ expansão vazia antes de o `CHECK` do banco derrubar o `migrate --seed`.
   conta do trigrama. Termo novo é decisão de revisão, não aprendizado automático.
 - `pontuacao` ordena, não filtra: o conjunto é o da consulta canônica, e a nota serve para o
   desempate na tela.
-- A tabela fala de linhas do banco, não de telas; agrupar contatos por nó na interface é trabalho da
-  interface de busca (#64).
+- A tabela fala de linhas do banco, não de telas. A tela agrupa por **tipo** e corta em 20; agrupar
+  contatos por unidade dentro do resultado é leitura da página do local, não da busca.
+- A busca da tela não compõe com filtros de comarca, local ou ano: o recorte é o do termo. Paginação
+  do resultado também não entrou — nenhum caso de uso pediu mais de 20 de uma vez.
 
 ## Fluxo de contribuição
 
