@@ -24,3 +24,11 @@
 # apps/web/tests/Feature/ListagemContatosTest.php: o mesmo número do fixture,
 # com o DDD, como aparece no href `tel:` que a tela monta.
 2733330002
+# CEPs usados como exemplo e fixture da busca por CEP (ideia 01, #5): oito
+# dígitos casam com a heurística de telefone, mas CEP de rua é endereço público
+# — não é contato de pessoa. Os três últimos são os casos que a normalização
+# precisa recusar (nove dígitos, zero à esquerda) e o CEP inexistente do teste.
+29060110
+99999999
+290601100
+09060110

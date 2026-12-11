@@ -539,7 +539,7 @@ async function iniciar() {
         throw new Error('mapa: faltou #mapa ou #malha-dados na página');
     }
 
-    const { comarcas, foco, destaque, municipios, rotaComarca, rotaMunicipio } = JSON.parse(elDados.textContent);
+    const { comarcas, foco, destaque, origem, municipios, rotaComarca, rotaMunicipio } = JSON.parse(elDados.textContent);
     if (!Array.isArray(comarcas)) {
         throw new Error('mapa: #malha-dados sem a lista de comarcas do mapa');
     }
@@ -737,6 +737,23 @@ async function iniciar() {
     });
 
     window.__mapa = mapa;
+
+    // Ideia 01 (#5): o ponto de partida do CEP. Fica numa pane própria, acima
+    // dos discos, porque não é comarca nem contagem — é de onde a distância foi
+    // medida. Sem tooltip e sem clique: quem explica é a nota do painel.
+    if (origem && Number.isFinite(origem.lat) && Number.isFinite(origem.lon)) {
+        mapa.createPane('origem');
+        mapa.getPane('origem').style.zIndex = 460;
+        const centro = [origem.lat, origem.lon];
+        L.circleMarker(centro, {
+            pane: 'origem', radius: 11, color: cor('--accent', '#e8b64c'),
+            weight: 1, opacity: 0.4, fill: false, interactive: false,
+        }).addTo(mapa);
+        L.circleMarker(centro, {
+            pane: 'origem', radius: 4.5, color: cor('--bg', '#0b0e11'), weight: 2,
+            fillColor: cor('--accent', '#e8b64c'), fillOpacity: 1, interactive: false,
+        }).addTo(mapa);
+    }
 
     // Contado no fim: o enquadramento redesenha os polígonos, e o `fill` da
     // hachura só aparece no desenho final.

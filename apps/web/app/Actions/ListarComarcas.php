@@ -121,14 +121,26 @@ final class ListarComarcas
                   FROM locais l
                  WHERE l.arquivado_em IS NULL
             )
+            -- Uma coordenada por comarca: a do fórum de menor ordem. A Sede não
+            -- entra (não tem comarca) e comarca sem coordenada fica com NULL —
+            -- a tela sabe viver sem ela (ideia 01, #5).
+            , geo_comarca AS (
+                SELECT DISTINCT ON (l.comarca_id) l.comarca_id, g.lat, g.lon, g.precisao
+                  FROM locais l
+                  JOIN locais_geo g ON g.local_id = l.id
+                 WHERE l.comarca_id IS NOT NULL AND l.arquivado_em IS NULL
+                 ORDER BY l.comarca_id, l.ordem_num NULLS LAST, l.ordem_idx, l.chave
+            )
             SELECT c.chave, c.nome, c.codigo_ibge,
                    coalesce(sum(CASE WHEN pl.tipo = 'FORUM' THEN 1 ELSE 0 END), 0) AS foruns,
                    coalesce(sum(pl.unidades), 0) AS unidades,
-                   coalesce(sum(pl.contatos), 0) AS contatos
+                   coalesce(sum(pl.contatos), 0) AS contatos,
+                   gc.lat, gc.lon, gc.precisao
               FROM comarcas c
               LEFT JOIN por_local pl ON pl.comarca_id = c.id
+              LEFT JOIN geo_comarca gc ON gc.comarca_id = c.id
              WHERE c.arquivado_em IS NULL
-             GROUP BY c.id, c.chave, c.nome, c.codigo_ibge, c.ordem_num, c.ordem_idx
+             GROUP BY c.id, c.chave, c.nome, c.codigo_ibge, c.ordem_num, c.ordem_idx, gc.lat, gc.lon, gc.precisao
              ORDER BY c.ordem_num, c.ordem_idx, c.nome
             SQL;
 
@@ -148,6 +160,11 @@ final class ListarComarcas
                 'foruns' => (int) $campos['foruns'],
                 'unidades' => (int) $campos['unidades'],
                 'contatos' => (int) $campos['contatos'],
+                'geo' => $campos['lat'] === null ? null : [
+                    'lat' => (float) $campos['lat'],
+                    'lon' => (float) $campos['lon'],
+                    'precisao' => (string) $campos['precisao'],
+                ],
             ];
         }
 
@@ -231,8 +248,10 @@ final class ListarComarcas
                      WHERE n.local_id = l.id AND n.arquivado_em IS NULL AND n.pai_id IS NULL) AS unidades,
                    (SELECT count(*) FROM contatos ct
                      WHERE ct.local_id = l.id
-                       AND (ct.no_id IS NULL OR ct.no_id IN (SELECT a.id FROM arvore a WHERE a.local_id = l.id))) AS contatos
+                       AND (ct.no_id IS NULL OR ct.no_id IN (SELECT a.id FROM arvore a WHERE a.local_id = l.id))) AS contatos,
+                   g.lat, g.lon, g.precisao
               FROM locais l
+              LEFT JOIN locais_geo g ON g.local_id = l.id
              WHERE l.tipo = 'SEDE' AND l.arquivado_em IS NULL
              ORDER BY l.ordem_num NULLS LAST, l.ordem_idx, l.chave
             SQL;
@@ -251,6 +270,11 @@ final class ListarComarcas
                 'nome' => (string) $campos['nome'],
                 'unidades' => (int) $campos['unidades'],
                 'contatos' => (int) $campos['contatos'],
+                'geo' => $campos['lat'] === null ? null : [
+                    'lat' => (float) $campos['lat'],
+                    'lon' => (float) $campos['lon'],
+                    'precisao' => (string) $campos['precisao'],
+                ],
             ];
         }
 

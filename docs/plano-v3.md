@@ -154,6 +154,12 @@ Laravel, que é o `healthCheckPath` do `render.yaml` — **sem tocar no banco** 
 não pode ser reiniciado em cascata). Seed idempotente na subida.
 Leitura pública; escrita só autenticada.
 
+**Pendência da ideia 01 no deploy:** as coordenadas vivem em `db/locais-geo.csv`, dado derivado que não
+entra no git — sem o `db/carregar-geo.py` depois do seed, a capa sobe sem distância (ordem do catálogo,
+sem ponto de partida: degrada calado, não quebra). O passo entra no `entrypoint.sh` ou numa tarefa do
+Render quando o item 7 for feito; decidir então se o CSV é versionado (só `chave` + coordenada, como a
+malha do IBGE) para a subida ser autossuficiente.
+
 ---
 
 ## 4. Revisão do material recebido (o que fica, o que corrige, o que sai)
@@ -526,6 +532,12 @@ implementa.
 O item 3 não porta o `test_regras` inteiro: dos 20 casos, 3 são de escopo, 7 são do fluxo de pedidos
 por HTTP (item 6) e 3 exigem `motivo_recusa`; a tabela de paridade dos 36 casos está em
 `docs/paridade-testes-v2.md`.
+
+Fora dos sete itens, a **ideia 01 do backlog** (mapa por CEP, #5, PR #90) entrou em 11/12/2026: `/?cep=`
+ordena as comarcas pela distância em linha reta até o fórum, desenha o ponto de partida no mapa e
+declara a precisão (`endereco`/`cep`/`municipio`). `locais_geo` virou a 9ª tabela do baseline, com 6
+invariantes novas (76 PASS no host) e 70 de 73 locais geocodificados — os 49 vindos do centro do
+município são a razão de a tela não prometer distância de rua.
 
 Depois do `v3.0`: exportação CSV (fila `sync`), favoritos com conta (sincronização do `localStorage`),
 notificações.

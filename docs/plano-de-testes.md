@@ -4,6 +4,10 @@ _Fechado em 11/12/2026 (issue #10). Números medidos nesta data: suíte **123 te
 (CI do `21034cac`, marco da fatia 3), DDL **70 PASS** no host com o seed do v2, acessibilidade em **16 páginas × 2 temas**,
 Pint/Larastan/Pest/Blade/DDL/privacidade/imagem rodando no CI._
 
+_Atualizado com a ideia 01 (#5, PR #90): suíte **142 testes / 979 asserções** (CI do PR #90), DDL_
+_**76 PASS**_ _no host (50 invariantes estruturais) e a capa com CEP — cada variação dela em_
+_`MapaPorCepTest`._
+
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
 (`arquivo::nome`) e a invariante de banco (`db/verificar-schema.sql`) que sustenta a regra.
@@ -16,7 +20,7 @@ migra para pytest/Cypress: a suíte dele fica onde está (`diretorio-contatos-v2
 **Regra de honestidade dos números:** contagem que vai para README sai de `.contagens` +
 `scripts/verificar-contagens.py` (job `Contagens citadas`), e contagem de teste sai do log do CI, nunca
 de estimativa. O texto da #10 citava "66 invariantes" e `scripts/contagens.json` — os dois eram do
-tempo da preparação; hoje são **44 invariantes estruturais** (+ idempotência do DDL) e o manifesto
+tempo da preparação; hoje são **50 invariantes estruturais** (+ idempotência do DDL) e o manifesto
 deste repositório é `.contagens`.
 
 ## Camadas e onde cada uma roda
@@ -28,7 +32,7 @@ deste repositório é `.contagens`.
 | 3 | Feature | `php artisan test` (Pest) | CI, Postgres 16 com `migrate --seed` | rotas, actions, resources e views |
 | 4 | Blade e rotas | job `Blade e rotas (sem servidor)` | CI, todo push/PR | toda view compila e todo `route()` resolve |
 | 5 | Acessibilidade | `node tests/acessibilidade/acessibilidade.mjs` | CI, Chromium fixado em `ubuntu-24.04` | axe-core WCAG 2.1 A/AA, alvo ≥ 44 px, foco por Tab, nos dois temas |
-| 6 | DDL e invariantes | `db/testar-schema.sh` | CI (Postgres 16, **sem seed**) e host (com seed) | as 44 invariantes estruturais; carga e plano só no host |
+| 6 | DDL e invariantes | `db/testar-schema.sh` | CI (Postgres 16, **sem seed**) e host (com seed) | as 50 invariantes estruturais; carga e plano só no host |
 | 7 | Privacidade | `python3 scripts/varrer_privacidade.py` | CI, todo push/PR | telefone/e-mail reais e marca institucional na árvore versionada |
 | 8 | Contrato v2 × v3 | `python3 scripts/comparar-contrato.py --v2 … --v3 …` | CI, `workflow_dispatch` | paridade campo a campo com o v2 |
 | 9 | Imagem de produção | `docker build` + `docker run` contra Postgres vazio | CI, todo push/PR | Dockerfile, baseline, entrypoint, `/up` e segundo start |
@@ -125,7 +129,7 @@ Hoje a Policy é provada **sem HTTP**: não existe tela de gestão. Quando o adm
 tela de escrita herda a Policy e passa a exigir teste de rota — a paridade dos 36 casos do v2 está
 mapeada em `docs/paridade-testes-v2.md`.
 
-### 7. Banco: as 44 invariantes estruturais
+### 7. Banco: as 50 invariantes estruturais
 
 `db/verificar-schema.sql` guarda as regras que o banco não deixa violar. "Quem pode violar hoje" é a
 coluna que importa: **a aplicação não escreve**, então quase tudo é guardado só pelo DDL — a coluna
@@ -133,7 +137,7 @@ coluna que importa: **a aplicação não escreve**, então quase tudo é guardad
 
 | # | Invariante (paráfrase fiel do rótulo) | Prova hoje | Teste exigido com escrita |
 | :-- | :--- | :--- | :--- |
-| 1 | as 8 tabelas do baseline existem | job `DDL e invariantes`; migration baseline | — |
+| 1 | as 9 tabelas do baseline existem | job `DDL e invariantes`; migration baseline | — |
 | 2 | `busca_digitos`/`busca_texto` são calculadas na escrita | DDL (trigger) | ao editar contato |
 | 3 | grafia com ponto normaliza para só dígitos | DDL | ao editar contato |
 | 4 | fixo sem hífen normaliza para 10 dígitos | DDL | ao editar contato |
@@ -177,11 +181,37 @@ coluna que importa: **a aplicação não escreve**, então quase tudo é guardad
 | 42 | `/contatos?local=` só com `no_id` nulo devolve o bloco do local | `ContatosTest` (filtro por local) | — |
 | 43 | escopo por comarca resolve por `local.comarca_id`, sem `COALESCE` | `EscopoTest` | — |
 | 44 | invisibilidade por subárvore roda como na §5.3 | `EscopoTest`: "aplica o mesmo escopo na consulta de contatos" | — |
+| 45 | local aceita uma coordenada aproximada | DDL | carga de coordenada (`db/carregar-geo.py`) |
+| 46 | segunda coordenada para o mesmo local é recusada | DDL | carga de coordenada |
+| 47 | precisão fora da lista (`endereco`/`cep`/`municipio`/`manual`) é recusada | DDL | carga de coordenada |
+| 48 | latitude fora da faixa é recusada | DDL | carga de coordenada |
+| 49 | coordenada sem fonte é recusada | DDL | carga de coordenada |
+| 50 | apagar local leva a coordenada junto | DDL (cascata) | excluir local |
 
 As 20 invariantes de **carga** e as 5 de **plano** também rodam em `db/testar-schema.sh`, mas só com
 `SEED_JSON` — o job do CI roda sem seed, de propósito (não pendurar o CI de push na disponibilidade do
-repositório irmão). Medida de hoje no host: **70 PASS** (44 estruturais + idempotência + 20 de carga +
+repositório irmão). Medida de hoje no host: **76 PASS** (50 estruturais + idempotência + 20 de carga +
 5 de plano).
+
+### 7b. Capa por CEP (ideia 01, #5)
+
+A feature mudou a capa, não o contrato de leitura: o CEP vive na query (`/?cep=`), não em sessão. O
+que os testes provam — e o que eles deliberadamente não provam:
+
+| Requisito | Prova |
+| :--- | :--- |
+| Sem CEP, a capa é o catálogo (nada quebra) | `MapaPorCepTest`: "abre sem CEP com o campo e a ordem do catálogo" |
+| CEP válido ordena por distância e mostra km | `MapaPorCepTest`: "ordena as comarcas pela distância"; ordem extraída dos `data-comarca` |
+| Comarca sem coordenada vai ao fim, com traço | o mesmo teste (São Mateus no fixture, sem `locais_geo`) |
+| O mapa recebe o ponto de partida | o mesmo teste: `"origem":{...}` no `#malha-dados` |
+| CEP malformado, inexistente ou API fora do ar não derrubam a capa | 3 casos (`assertOk` + aviso + catálogo) |
+| A coordenada do CEP é consultada uma vez | `Http::assertSentCount(1)` em duas requisições |
+| Haversine e normalização | `DistanciaTest` (3 casos + dataset de 9 grafias) |
+| Regras de `locais_geo` no banco | invariantes 45–50 do `verificar-schema.sql` |
+
+**O que não é provado:** a geocodificação em si (rede, Nominatim/BrasilAPI) e a precisão da coordenada
+— o CSV é dado derivado, fora do git, e a tela declara o grau (`endereco`, `cep`, `municipio`) em vez
+de prometer rua. Medido à mão em 11/12/2026: 70 de 73 locais, 21 em nível de rua.
 
 ### 8. Deploy e imagem
 
@@ -212,7 +242,7 @@ em 11/12/2026 e fechou a mesma linha de conferência.
 | Lacuna | Por que | Gatilho para fechar |
 | :--- | :--- | :--- |
 | **Escrita** (criar, editar, arquivar, excluir, aprovar pedido) | não existe rota de escrita; a Policy é provada sem HTTP | item 6 (admin) — cada tela herda a Policy e exige teste de rota contra Postgres, nunca SQLite (F-14) |
-| **Invariantes de carga no CI** | dependem do seed do v2, que mora no repositório irmão | rodar `db/testar-schema.sh` com `SEED_JSON` antes de release (hoje feito à mão: 70 PASS) |
+| **Invariantes de carga no CI** | dependem do seed do v2, que mora no repositório irmão | rodar `db/testar-schema.sh` com `SEED_JSON` antes de release (hoje feito à mão: 76 PASS) |
 | **Geometria do mapa** (enquadramento, discos, legenda, inset) | depende de viewport, CSS compilado e `window.__malha`; o Pest roda `withoutVite()` | já existe a régua (`tests/medicoes/`); virar gate quando o e2e do mapa tiver alvo versionado |
 | **Fumaça de console (`pageerror === 0`)** | `tests/e2e/fumaca.js` mede o protótipo, que é gitignored | no dia em que a rota com `#mapa` existir no `apps/web`, o mesmo script aponta para a URL do app |
 | **Ficha A4 impressa** | é `<section>` oculta; a régua de 44 px não a alcança | provada por Pest (HTML inteiro) e por PDF medido à mão |

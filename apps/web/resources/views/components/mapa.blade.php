@@ -1,4 +1,4 @@
-@props(['comarcas', 'legenda' => [], 'foco' => null, 'destaque' => null, 'rotulo', 'descricao'])
+@props(['comarcas', 'legenda' => [], 'foco' => null, 'destaque' => null, 'origem' => null, 'rotulo', 'descricao'])
 
 @php
     // `foco` enquadra e destaca um polígono (comarca aberta). `destaque`
@@ -65,6 +65,7 @@
         'comarcas' => $comarcas,
         'foco' => $foco,
         'destaque' => $destaque,
+        'origem' => $origem,
         'municipios' => $municipios,
         'rotaComarca' => url('/comarca'),
         'rotaMunicipio' => url('/municipio'),

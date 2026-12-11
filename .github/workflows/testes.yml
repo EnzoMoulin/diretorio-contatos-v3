@@ -164,8 +164,8 @@ jobs:
           resto=${medido#*|}
           tabelas=${resto%%|*}
           baseline=${resto#*|}
-          test "$migrations" = "3"
-          test "$tabelas" -ge 17
+          test "$migrations" = "4"
+          test "$tabelas" -ge 18
           test "$baseline" = "t"
       - name: O léxico de sinônimos entra pela semente do entrypoint
         run: |
