@@ -189,7 +189,8 @@ it('ignora CEP enviado como array', function () {
 
     $this->get('/?cep[]=29060110')
         ->assertOk()
-        ->assertSee('CEP precisa ter oito dígitos');
+        ->assertDontSee('lista-perto', false)
+        ->assertDontSee('CEP precisa ter oito dígitos');
 
     Http::assertNothingSent();
 });
