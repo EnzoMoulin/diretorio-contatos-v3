@@ -400,7 +400,7 @@ todo PR e push — a imagem não é construída localmente (não há Docker aqui
    o health check em `/up`.
 3. **Primeiro deploy**: o `entrypoint.sh` roda `config:cache`, `migrate --force` e a
    semente do léxico de sinônimos antes de abrir a porta, então o banco vazio nasce com as
-   **17 tabelas** (8 do DDL + 8 de identidade/sessões + `migrations`) e com os 39 termos de
+   **18 tabelas** (9 do DDL + 8 de identidade/sessões + `migrations`) e com os 39 termos de
    `sinonimos`. O `/up` não toca no banco: se o Neon cair, o
    serviço não entra em reinício em cascata. No wake do free tier o `migrate --force` e o
    `db:seed` rodam de novo e são no-op.
