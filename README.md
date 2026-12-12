@@ -22,7 +22,7 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   (297) e `/whatsapp` (47), com filtro por comarca, local, unidade ou setor e folha A4 do recorte;
   índice reverso de ramais em `/ramais` (444 ramais); autorização por escopo (`DiretorioPolicy`) com
   testes.
-- **Em andamento — item 5 (#75), consulta pública:** a moldura da Direção A está no ar (topbar de 56 px,
+- **Consulta pública — item 5 (#75), fechada:** a moldura da Direção A está no ar (topbar de 56 px,
   rail de 64 px, tema escuro dos tokens do §5.2, tipografia auto-hospedada) e as quatro telas já vivem
   dentro dela; o conteúdo segue com a paleta provisória até a repintura das próximas fatias. A **fatia 2**
   já desenha o mapa: os 78 municípios do IBGE (UF 32) estão versionados em `apps/web/resources/malha/`,
@@ -52,8 +52,8 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   partida no mapa e diz de onde mediu (o centro do município, não a sua rua) — 70 dos 73 locais têm
   coordenada derivada de endereço, em `locais_geo`, com precisão, fonte e data.
 - **Em aberto** ([issues](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues)): o deploy no
-  Render com Neon (item 7) e o painel Filament (item 6).
-- **Adiado:** o painel Filament. **Fora de escopo:** o marco v4 (FastAPI), aposentado pelo ADR-010; a especificação fica congelada e só reabre com requisito medido.
+  Render com Neon (item 7) — a consulta pública e a ideia 01 fecharam.
+- **Adiado:** o painel Filament (item 6). **Fora de escopo:** o marco v4 (FastAPI), aposentado pelo ADR-010; a especificação fica congelada e só reabre com requisito medido.
 - **Deploy:** blueprint do Render pronto (`render.yaml`, Postgres no Neon); vem depois do item 5 e antes do admin, para a primeira URL pública já nascer com a Direção A.
 
 ## O que olhar no código
@@ -81,11 +81,11 @@ lê rótulo e lugar — a diferença é decisão registrada em `docs/paridade-co
 
 O protótipo navegável da direção A, em Laravel + TALL, vive fora do repositório (`IDEIAS PARA O V3/`,
 no `.gitignore`) e foi validado em nove rodadas de revisão, três delas com o Claude; a fumaça dele
-está em `tests/e2e/` e vira o e2e da aplicação quando a rota do mapa existir.
+está em `tests/e2e/` e serviu de referência para o e2e das telas da consulta.
 
 | Já feito | Onde |
 | :--- | :--- |
-| Decisão de stack: **Laravel 13 + Postgres (Neon), um serviço Docker no Render free**; TALL e Filament decididos, ainda não instalados (ver *Stack*) | `docs/arquitetura-v3.md` |
+| Decisão de stack: **Laravel 13 + Postgres (Neon), um serviço Docker no Render free**; TALL instalado (Vite 8 + Tailwind 4 + Alpine 3), Filament adiado (ver *Stack*) | `docs/arquitetura-v3.md` |
 | DDL completo e idempotente do banco `db_diretorio`, com invariantes e expurgo LGPD | `db/schema.sql`, `db/README.md` |
 | **Migrations da camada de banco**: baseline que executa o `schema.sql`, identidade/escopo (`usuarios`, `acessos`, `pedidos`, `auditoria`) e sessions/cache do framework | `apps/web/database/migrations`, `apps/web/database/README.md` |
 | **Esqueleto Laravel 13 em `apps/web/`**: models, factories sintéticas, seeders (seed mascarado da v2 por caminho), action + resource + controller da primeira leitura, capa em Blade | `apps/web/`, `apps/web/README.md` |
@@ -128,10 +128,10 @@ está em `tests/e2e/` e vira o e2e da aplicação quando a rota do mapa existir.
 ## Stack
 
 - **Laravel 13 / PHP 8.4** serve HTML e JSON do mesmo processo (Blade).
-- A stack decidida inclui **Tailwind + Alpine** no front e **Filament** no backoffice, mas **nenhum
-  dos três está instalado ainda**: hoje as views usam CSS próprio e o app não tem `package.json`
-  nem `livewire`/`filament` no `composer.lock`. É o que fecha a lacuna de Laravel no portfólio sem
-  construir dois backends.
+- O front é **Vite 8 + Tailwind 4 + Alpine 3**, instalado na fatia 1 da consulta; as telas usam a
+  moldura da Direção A e os tokens do `app.css`, sem CDN. O **Filament** do backoffice continua
+  adiado (item 6): não há `livewire`/`filament` no `composer.lock`, e o admin será decidido quando
+  chegar a vez dele. É o que fecha a lacuna de Laravel no portfólio sem construir dois backends.
 - **Postgres no Neon free**, fora do Render: o Postgres free do Render expira em 30 dias e o
   demo quebraria sozinho.
 - **FastAPI na v4, fora de escopo** (ADR-010): a especificação fica congelada; só entra com medição que justifique — importação com
@@ -349,7 +349,7 @@ issue (problema) → branch → commits semânticos → PR ("Closes #N") → CI 
 | Workflow | Dispara em | Prova |
 | :--- | :--- | :--- |
 | `testes.yml` → `Varredura de privacidade` | todo push e PR | nenhum telefone/e-mail real e nenhum nome de pessoa fora do padrão sintético |
-| `testes.yml` → `DDL e invariantes (Postgres 16)` | todo push e PR | `db/schema.sql` aplica duas vezes (idempotência) e as 45 invariantes estruturais passam |
+| `testes.yml` → `DDL e invariantes (Postgres 16)` | todo push e PR | `db/schema.sql` aplica duas vezes (idempotência) e as 50 invariantes estruturais passam |
 | `testes.yml` → `Varredura do seed (a pedido)` | `workflow_dispatch` | o seed da v2, clonado na hora, também está limpo |
 | `testes.yml` → `Contrato v2 × v3 (a pedido)` | `workflow_dispatch` | compara a v3 com o fixture do v2 com `--exigir-completo`: rota de leitura que desaparecer reprova |
 | `laravel.yml` → Pint, Larastan, Pest, Blade/rotas | todo push e PR | estilo PSR-12, tipos nível 5, fluxos de feature em Postgres 16 e compilação de view/rotas |
@@ -361,20 +361,18 @@ commit; o squash preserva um commit por funcionalidade na `main`.
 ## Roadmap
 
 O que ainda não existe está em [issues](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues),
-não em promessa de README. Duas listas se complementam:
+não em promessa de README. O ciclo da consulta fechou — #43 (paridade), #64 (busca), #75 (consulta
+pública) e #10 (plano de testes) —, e o que resta é o deploy (item 7) e o backoffice (item 6,
+adiado). `docs/backlog-ideias.md` guarda as ideias com fase, gatilho e veredito, inclusive as
+descartadas e o motivo; issue sem gatilho não entra em execução.
 
-- **issues abertas** — trabalho reconhecido: o mapa geocodificado (#5) e o plano de testes com
-  rastreabilidade (#10);
-- `docs/backlog-ideias.md` — ideias com fase, gatilho e veredito, inclusive as descartadas e o
-  motivo. Issue sem gatilho não entra em execução.
-
-Com o esqueleto fechado, a prioridade seguinte é o **mapa geocodificado** (issue #5). A **#43
-fechou** nas telas, na API e no comparador: `GET /api/v1/contatos`, as três telas com os filtros do
-v2 — inclusive o nó, que inclui os filhos —, o copiar, o `tel:`/`mailto:`/`wa.me`, a folha A4 por
-recorte e, do outro lado, o comparador de contrato consumindo `/api/v1/locais`,
-`/api/v1/locais/{chave}/nos` e `/api/v1/contatos`, com `--exigir-completo` no job a pedido. Ficaram
-duas lacunas **declaradas**, não silenciosas: `unidade_id` não é comparável por nome e o `q` de
-`contatos` mede outra coisa na v3.
+A prioridade seguinte é **publicar**: o mapa, a consulta e a ideia 01 estão na `main`, e a primeira
+URL pública nasce com a Direção A. A **#43 fechou** nas telas, na API e no comparador: `GET
+/api/v1/contatos`, as três telas com os filtros do v2 — inclusive o nó, que inclui os filhos —, o
+copiar, o `tel:`/`mailto:`/`wa.me`, a folha A4 por recorte e, do outro lado, o comparador de
+contrato consumindo `/api/v1/locais`, `/api/v1/locais/{chave}/nos` e `/api/v1/contatos`, com
+`--exigir-completo` no job a pedido. Ficaram duas lacunas **declaradas**, não silenciosas:
+`unidade_id` não é comparável por nome e o `q` de `contatos` mede outra coisa na v3.
 
 ## Deploy
 
@@ -422,7 +420,7 @@ todo PR e push — a imagem não é construída localmente (não há Docker aqui
    (select count(*) from locais), (select count(*) from nos),
    (select count(*) from contatos)"` → `69|73|856|1807`.
 
-**Ainda não deployado (10/12/2026).**
+**Ainda não deployado (11/12/2026).**
 
 ## Documentos
 
