@@ -416,9 +416,20 @@ todo PR e push — a imagem não é construída localmente (não há Docker aqui
    vazio, e rodar duas vezes falha por chave duplicada. **Não** rodar
    `php artisan db:seed` no container: sem o volume do v2 o seeder cai nos 12 contatos
    sintéticos e a demo parece defeito.
+
+   As coordenadas são dado derivado e também não entram na imagem; carregue o CSV
+   produzido por `db/geocodificar.py` (idempotente por `local_id`, 70 locais):
+
+   ```bash
+   python3 db/carregar-geo.py --csv <caminho-do-csv> | psql "$DB_URL" -v ON_ERROR_STOP=1
+   ```
+
+   Sem esse passo o mapa funciona, mas perde a distância e a ordenação por CEP —
+   degrada calado. Linha cujo `chave` não existe na base é reportada em stderr.
 5. **Conferir**: `psql "$DB_URL" -tAc "select (select count(*) from comarcas),
    (select count(*) from locais), (select count(*) from nos),
-   (select count(*) from contatos)"` → `69|73|856|1807`.
+   (select count(*) from contatos), (select count(*) from locais_geo)"` →
+   `69|73|856|1807|70`.
 
 **Ainda não deployado (11/12/2026).**
 
