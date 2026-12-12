@@ -218,7 +218,7 @@ de prometer rua. Medido à mão em 11/12/2026: 70 de 73 locais, 21 em nível de 
 | Requisito | Prova |
 | :--- | :--- |
 | o Dockerfile constrói com contexto na raiz e o DDL entra na imagem | job `Imagem de produção` |
-| `migrate --force` cria as 17 tabelas num Postgres vazio | mesmo job (mede `migrations` = 3 e as 17 tabelas) |
+| `migrate --force` cria as 18 tabelas num Postgres vazio | mesmo job (mede `migrations` = 4 e as 18 tabelas) |
 | o léxico de sinônimos entra no boot (39 termos) | mesmo job (mede a expansão de um termo) |
 | `/up` não toca no banco | mesmo job (`/up` responde com o banco recém-subido) |
 | segundo start (wake do free tier) não quebra | mesmo job (`docker restart`) |
