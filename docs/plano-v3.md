@@ -154,11 +154,13 @@ Laravel, que é o `healthCheckPath` do `render.yaml` — **sem tocar no banco** 
 não pode ser reiniciado em cascata). Seed idempotente na subida.
 Leitura pública; escrita só autenticada.
 
-**Pendência da ideia 01 no deploy:** as coordenadas vivem em `db/locais-geo.csv`, dado derivado que não
-entra no git — sem o `db/carregar-geo.py` depois do seed, a capa sobe sem distância (ordem do catálogo,
-sem ponto de partida: degrada calado, não quebra). O passo entra no `entrypoint.sh` ou numa tarefa do
-Render quando o item 7 for feito; decidir então se o CSV é versionado (só `chave` + coordenada, como a
-malha do IBGE) para a subida ser autossuficiente.
+**Coordenadas no deploy (ideia 01):** o passo manual já está no runbook, em `README.md` § Deploy —
+`python3 db/carregar-geo.py --csv <caminho-do-csv> | psql "$DB_URL"` depois do seed, com a conferência
+de `locais_geo` (70 linhas). O CSV é dado derivado e não entra na imagem nem no git; sem o passo, o
+mapa sobe na ordem do catálogo, sem distância e sem ponto de partida — degrada calado, não quebra.
+Continua em aberto para o item 7 só a automação: se o passo vira `entrypoint.sh`/tarefa do Render ou se
+um CSV mínimo (`chave` + coordenada, como a malha do IBGE) é versionado para a subida ser
+autossuficiente. Hoje o runbook é a garantia.
 
 ---
 
