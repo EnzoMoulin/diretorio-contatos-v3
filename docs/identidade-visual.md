@@ -1,7 +1,7 @@
 # v3 — Identidade visual e arquitetura de interface (Fase 1)
 
 > **Status: DIREÇÃO ESCOLHIDA (11/11/2026), confirmada em 14/11/2026 — implementação
-> no item 5 do `v3.0` (issue #75), ainda não iniciado.**
+> executada no item 5 do `v3.0` (issue #75), na `main` desde 26/11/2026.**
 > O Enzo confirmou a **Direção A — Mapa protagonista** como direção do v3, a ser
 > implementada em **Laravel (Blade + TALL)**, e não em Python/JS. A medida final (tokens,
 > geometria, componentes e mapa) mora na §5 do `docs/plano-v3.md`; este arquivo registra a decisão.

@@ -154,11 +154,13 @@ Laravel, que é o `healthCheckPath` do `render.yaml` — **sem tocar no banco** 
 não pode ser reiniciado em cascata). Seed idempotente na subida.
 Leitura pública; escrita só autenticada.
 
-**Pendência da ideia 01 no deploy:** as coordenadas vivem em `db/locais-geo.csv`, dado derivado que não
-entra no git — sem o `db/carregar-geo.py` depois do seed, a capa sobe sem distância (ordem do catálogo,
-sem ponto de partida: degrada calado, não quebra). O passo entra no `entrypoint.sh` ou numa tarefa do
-Render quando o item 7 for feito; decidir então se o CSV é versionado (só `chave` + coordenada, como a
-malha do IBGE) para a subida ser autossuficiente.
+**Coordenadas no deploy (ideia 01):** o passo manual já está no runbook, em `README.md` § Deploy —
+`python3 db/carregar-geo.py --csv <caminho-do-csv> | psql "$DB_URL"` depois do seed, com a conferência
+de `locais_geo` (70 linhas). O CSV é dado derivado e não entra na imagem nem no git; sem o passo, o
+mapa sobe na ordem do catálogo, sem distância e sem ponto de partida — degrada calado, não quebra.
+Continua em aberto para o item 7 só a automação: se o passo vira `entrypoint.sh`/tarefa do Render ou se
+um CSV mínimo (`chave` + coordenada, como a malha do IBGE) é versionado para a subida ser
+autossuficiente. Hoje o runbook é a garantia.
 
 ---
 
@@ -563,6 +565,24 @@ notificações.
   interação local (abas, filtros, folha) sem ida ao servidor.
 - **Rail definitivo com cinco destinos** — Comarcas · Sede · Telefones · Ramais · Favoritos —, com
   Gestão no pé e as três listagens por canal em abas dentro de Telefones, mantendo o rótulo do F-11.
+
+### Decisão de 11/12/2026 (admin na demo, depois do deploy)
+
+- **A ordem fica: deploy (item 7) → admin (item 6).** Não é impedimento técnico — nada no admin
+  depende do deploy, nem o contrário; é prioridade. A candidatura só existe com a v3 no ar (limite
+  31/01/2027), o admin não é vitrine para quem tem 30 s, e o primeiro deploy fica mais barato com a
+  superfície atual do que com Filament, `/admin` autenticado e mais rotas dentro da imagem.
+- **O admin entra na demo em três peças**, em ordem de custo: (1) `/admin` real, com conta `demo` no
+  papel `DEMO` — a Policy do item 3 já diz que `DEMO` só lê, então o visitante vê telas, histórico e
+  fluxo sem poder alterar; (2) as Solicitações sobem com pedidos sintéticos, para a tela não nascer
+  vazia; (3) a escrita demonstrada por **screencast de 60–90 s, legendado e sem voz** — criar
+  contato, editar e ver o histórico mudar.
+- **Nunca credencial de escrita publicada**, e o README não promete "CRUD completo" antes de
+  `/admin` e `/admin/login` entrarem em `PAGINAS` (axe + alvo de toque de 44 px), como as 16 rotas
+  públicas.
+- **D-1 continua aberta**, com a proposta registrada: `admin@` com escrita e `demo@` só leitura,
+  senhas longas e trocadas antes de qualquer divulgação. Ela é pré-requisito do item 6, não do
+  deploy.
 
 ---
 
