@@ -758,6 +758,14 @@ body.app {
     border-top-color: var(--rule);
 }
 
+/* A dica do recorte (#104): a miniatura tem 144 px de largura, então a mesma
+   dica do disco entra em escala menor — fonte e padding menores, sem mudar a
+   frase. */
+.leaflet-tooltip.dica-inset {
+    padding: 2px 6px 3px;
+    font-size: 11px;
+}
+
 .legenda-nota {
     margin: 0;
     font-family: var(--fonte-mono);
@@ -974,6 +982,43 @@ body.app {
 .pino-aprox .pino-alvo > span {
     background: transparent;
     border-style: dashed;
+}
+
+/* Pino próprio da Sede (#104): brasão de 18 px com o glifo de colunas, não o
+   losango do fórum. O objeto é outro — a Sede é a porta de entrada do
+   diretório —, e o losango continua querendo dizer "prédio do fórum". Fica
+   depois das regras acima de propósito: mesma especificidade, vence a última.
+   No aproximado o brasão mantém o preenchimento (o glifo depende dele) e só o
+   contorno fica tracejado. */
+.pino-sede .pino-alvo > span {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    transform: none;
+    border-radius: 5px;
+    border-color: var(--bg);
+    background: var(--mapa-disco);
+    color: var(--bg);
+}
+
+.pino-sede .pino-alvo > span svg {
+    width: 12px;
+    height: 12px;
+}
+
+.pino-sede:hover .pino-alvo > span,
+.pino-sede.pino-ativo .pino-alvo > span,
+.pino-sede.pino-espelho .pino-alvo > span {
+    transform: scale(1.12);
+    background: var(--mapa-ink);
+    border-color: var(--bg);
+    color: var(--bg);
+}
+
+.pino-sede.pino-aprox .pino-alvo > span {
+    border-style: dashed;
+    border-color: var(--mapa-ink);
 }
 
 /* O cartão do fórum acende junto com o losango — e a dica diz que há segundo
@@ -1464,6 +1509,14 @@ body.app {
 
 a.linha-comarca:hover {
     background: color-mix(in srgb, var(--surface) 85%, transparent);
+}
+
+/* A linha da comarca acesa pelo mapa (#104): o espelho de §5.5, agora sem
+   cartão de fórum. A barra teal à esquerda é a mesma do `.cartao-forum.espelho`
+   — o par mapa/lista tem de ler como um objeto só. */
+a.linha-comarca.espelho {
+    background: color-mix(in srgb, var(--surface) 85%, transparent);
+    box-shadow: inset 3px 0 0 var(--mapa-disco);
 }
 
 .linha-texto {

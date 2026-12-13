@@ -9,10 +9,13 @@
             :pinos="$pinos"
             :legenda="$legenda"
             :foco="$focoIbge"
+            :foco-ponto="$focoPonto"
             rotulo="Mapa do Espírito Santo com {{ $local['comarca'] ? 'a comarca de '.$local['comarca']['nome'] : 'a estrutura central' }}"
             descricao="{{ $local['comarca']
                 ? 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE, com a comarca de '.$local['comarca']['nome'].' em foco. Os contatos de '.$local['nome'].' estão no painel.'
-                : 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. A estrutura central não tem polígono: o mapa fica no estado inteiro. Os contatos de '.$local['nome'].' estão no painel.' }}" />
+                : ($focoPonto
+                    ? 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE, com a estrutura central em foco no ponto dela. Os contatos de '.$local['nome'].' estão no painel.'
+                    : 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. A estrutura central não tem polígono nem coordenada: o mapa fica no estado inteiro. Os contatos de '.$local['nome'].' estão no painel.') }}" />
 
     {{-- Página do local (fatia 3, passo 1 da #75): fórum, estrutura central e
          unidade na mesma rota. O setor não tem tela — a chave dele chega aqui

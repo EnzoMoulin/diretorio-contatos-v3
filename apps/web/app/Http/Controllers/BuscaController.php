@@ -46,6 +46,12 @@ final class BuscaController extends Controller
         // tela seria mapa mentindo.
         $destaque = $comarcas->executar($resultado['resultados']);
 
+        // A Sede (local, sem polígono) só tem uma resposta no mapa: o ponto
+        // dela, quando `locais_geo` tem a coordenada. Sem coordenada, sobra a
+        // faixa "sem posição no mapa" — o fallback da #104.
+        $sedeGeo = $lista['sede'][0]['geo'] ?? null;
+        $soNaSede = $destaque['sede'] && $destaque['destaques'] === [];
+
         return view('busca', [
             'termo' => $termo,
             'resultado' => $resultado,
@@ -55,6 +61,8 @@ final class BuscaController extends Controller
             'legenda' => $lista['legenda'],
             'destaques' => $destaque['destaques'],
             'destaqueSede' => $destaque['sede'],
+            'focoPonto' => $soNaSede ? $sedeGeo : null,
+            'faixaSede' => $soNaSede && $sedeGeo === null,
         ]);
     }
 }

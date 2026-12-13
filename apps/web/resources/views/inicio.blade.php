@@ -97,7 +97,9 @@
                 </div>
 
                 @foreach ($perto['linhas'] as $linha)
-                    <a class="linha-comarca" href="{{ route('comarca', $linha['chave']) }}" data-comarca="{{ $linha['chave'] }}">
+                    <a class="linha-comarca" href="{{ route('comarca', $linha['chave']) }}"
+                       data-comarca="{{ $linha['chave'] }}"
+                       @if ($linha['ibge'] !== '') data-ibge="{{ $linha['ibge'] }}" @endif>
                         <span class="linha-texto">
                             <span class="linha-nome">{{ $linha['nome'] }}</span>
                             <span class="linha-meta">
@@ -152,7 +154,12 @@
                     </div>
 
                     @foreach ($grupo['comarcas'] as $comarca)
-                        <a class="linha-comarca" href="{{ route('comarca', $comarca['chave']) }}" data-comarca="{{ $comarca['chave'] }}">
+                        {{-- `data-ibge` é o que o mapa lê para acender esta linha
+                             no hover do polígono (e o contrário): a chave da
+                             comarca não serve para achar a malha. --}}
+                        <a class="linha-comarca" href="{{ route('comarca', $comarca['chave']) }}"
+                           data-comarca="{{ $comarca['chave'] }}"
+                           @if ($comarca['codigo_ibge'] !== '') data-ibge="{{ $comarca['codigo_ibge'] }}" @endif>
                             <span class="linha-texto">
                                 <span class="linha-nome">{{ $comarca['nome'] }}</span>
                                 <span class="linha-meta">
