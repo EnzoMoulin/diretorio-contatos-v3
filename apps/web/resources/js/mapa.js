@@ -386,6 +386,24 @@ function estiloInset(feature, estado) {
 }
 
 /**
+ * Onde a dica cabe dentro do recorte de 144 px. A caixa medida é ~76×34 px
+ * (a mais larga é "Cariacica · 137 contatos"): sem espaço em cima, a dica
+ * desce; encostada à esquerda, abre à direita; à direita, abre à esquerda.
+ */
+const direcaoDaDica = (ponto, tamanho) => {
+    if (ponto.y - 34 < 0) {
+        return 'bottom';
+    }
+    if (ponto.x - 40 < 0) {
+        return 'right';
+    }
+    if (ponto.x + 40 > tamanho.x) {
+        return 'left';
+    }
+    return 'top';
+};
+
+/**
  * Miniatura da Grande Vitória — só nasce quando o inset fica visível.
  *
  * O recorte é atalho de seleção, não lupa: o município responde ao mesmo gesto
@@ -456,7 +474,10 @@ function criarInset(geo, estado) {
             parte.bindTooltip(dica, {
                 className: 'dica-disco dica-inset',
                 direction: 'top',
-                sticky: true,
+                // Ancorada no centro do município, não no cursor: o recorte tem
+                // 144 px e a dica fica a poucos pixels da borda — seguindo o
+                // mouse ela sairia da miniatura sem aviso.
+                sticky: false,
                 opacity: 1,
             });
         }
@@ -469,6 +490,25 @@ function criarInset(geo, estado) {
     });
 
     mini.fitBounds(camada.getBounds(), { animate: false, padding: [3, 3] });
+
+    // A caixa da dica tem ~76 px de largura e o recorte 144: centrada, ela sai
+    // pela borda em Guarapari e Fundão. O `auto` do Leaflet só olha o quadrante
+    // do ponto, não o tamanho da caixa — então a direção é escolhida aqui, com
+    // o centro de cada município já projetado no quadro.
+    const tamanho = mini.getSize();
+
+    camada.eachLayer((parte) => {
+        const dica = parte.getTooltip();
+
+        if (!dica) {
+            return;
+        }
+
+        const ponto = mini.latLngToContainerPoint(parte.getBounds().getCenter());
+
+        dica.options.direction = direcaoDaDica(ponto, tamanho);
+    });
+
     return mini;
 }
 
