@@ -16,10 +16,12 @@
  *   window.__malha         → `{ poligonos: n, semComarca: n, caixa: { esquerda, topo, direita, base } }`
  *   [data-mapa="inset"]    → o inset da Grande Vitória
  *   [data-mapa="legenda"]  → a legenda
+ *   [data-mapa="zoom"]     → o controle de zoom (dois botões de 44 px)
+ *   .perto-mapa            → a pílula "Perto de mim" (quando visível)
  *
  * Uso:
  *   node tests/medicoes/enquadramento.mjs http://127.0.0.1:8000
- *   COMARCA=MUN3205309 node tests/medicoes/enquadramento.mjs http://127.0.0.1:8000
+ *   COMARCA=MUN0001 node tests/medicoes/enquadramento.mjs http://127.0.0.1:8000
  *
  * Sem `window.__mapa` a régua falha alto, de propósito: "mapa ausente" é
  * resposta, não motivo para passar em silêncio. `--tolerar-ausente` só reporta.
@@ -88,6 +90,24 @@ for (const c of CENARIOS) {
             desenho: window.__malha?.caixa ?? null,
             inset: caixa('[data-mapa="inset"]'),
             legenda: caixa('[data-mapa="legenda"]'),
+            pilula: caixa('.perto-mapa'),
+            // Controle de zoom: a caixa do grupo e cada botão, para a régua
+            // cobrar alvo de 44 px e o canto (alto à direita).
+            zoomCtl: (() => {
+                const grupo = document.querySelector('[data-mapa="zoom"]');
+                if (!grupo || grupo.hidden || grupo.getClientRects().length === 0) return null;
+                const b = grupo.getBoundingClientRect();
+                return {
+                    x: b.left - r.left,
+                    y: b.top - r.top,
+                    w: Math.round(b.width),
+                    h: Math.round(b.height),
+                    botoes: [...grupo.querySelectorAll('button')].map((botao) => {
+                        const rb = botao.getBoundingClientRect();
+                        return { w: Math.round(rb.width), h: Math.round(rb.height) };
+                    }),
+                };
+            })(),
             malha: window.__malha
                 ? { poligonos: window.__malha.poligonos, semComarca: window.__malha.semComarca }
                 : null,
@@ -130,22 +150,59 @@ for (const c of CENARIOS) {
     }
 
     // O inset só existe com zoom baixo e viewport larga (16 px à direita do
-    // rail e 24 do pé, 144×208 — medido no protótipo).
+    // rail, 144×208 — medido no protótipo). O pé é 92, e não 24: a pílula
+    // "Perto de mim" ocupa o pé da mesma coluna (44 px + 16 de intervalo).
     const deveTerInset = m.zoom < 9.5 && c.largura >= 1280;
     if (deveTerInset) {
         if (!m.inset) {
             falha('inset ausente (zoom < 9,5 e viewport ≥ 1280)');
         } else if (Math.round(m.inset.w) !== 144 || Math.round(m.inset.h) !== 208) {
             falha(`inset ${Math.round(m.inset.w)}×${Math.round(m.inset.h)}, esperado 144×208`);
-        } else if (Math.round(m.inset.x) !== 16 || Math.round(m.inset.y + m.inset.h) !== m.container.h - 24) {
-            falha(`inset fora do canto (x ${Math.round(m.inset.x)}, pé ${Math.round(m.inset.y + m.inset.h)}), esperado x 16 e pé ${m.container.h - 24}`);
+        } else if (Math.round(m.inset.x) !== 16 || Math.round(m.inset.y + m.inset.h) !== m.container.h - 92) {
+            falha(`inset fora do canto (x ${Math.round(m.inset.x)}, pé ${Math.round(m.inset.y + m.inset.h)}), esperado x 16 e pé ${m.container.h - 92}`);
         } else {
-            ok('inset 144×208, x 16 e pé 24');
+            ok('inset 144×208, x 16 e pé 92 (acima da pílula)');
         }
     } else if (m.inset) {
         falha(`inset visível fora da regra (zoom ${m.zoom}, viewport ${c.largura})`);
     } else {
         ok('inset desligado, como manda a regra');
+    }
+
+    // Controle de zoom: alvo visível para um recurso que antes só existia no
+    // gesto. No desktop a borda direita é a da legenda (painel + 40) e o topo
+    // é o da área livre (28); no celular, 12 do topo e 12 da direita. Cada
+    // botão é alvo de 44 px, a mesma régua do resto da moldura.
+    if (!m.zoomCtl) {
+        falha('controle de zoom ausente: o mapa precisa de alvo visível, não só de roda');
+    } else {
+        const doisAlvos = m.zoomCtl.botoes.length >= 2 && m.zoomCtl.botoes.every((b) => b.w >= 44 && b.h >= 44);
+        const bordaEsperada = movel ? m.container.w - 12 : m.container.w - (m.painel.w + 40);
+        const topoEsperado = movel ? 12 : 28;
+        const perto = (a, b) => Math.abs(a - b) <= 1;
+
+        if (!doisAlvos) {
+            falha(`botões de zoom ${JSON.stringify(m.zoomCtl.botoes.map((b) => `${b.w}×${b.h}`))}, esperado 44×44`);
+        } else if (!perto(m.zoomCtl.x + m.zoomCtl.w, bordaEsperada) || !perto(m.zoomCtl.y, topoEsperado)) {
+            falha(`zoom com borda ${Math.round(m.zoomCtl.x + m.zoomCtl.w)} e topo ${Math.round(m.zoomCtl.y)}, esperado ${bordaEsperada} e ${topoEsperado}`);
+        } else {
+            ok(`zoom ${m.zoomCtl.w}×${m.zoomCtl.h}: ${m.zoomCtl.botoes.length} botões de 44 px no canto alto direito`);
+        }
+    }
+
+    // A pílula "Perto de mim" é o pé da coluna da esquerda. Com o inset na
+    // tela, os dois não podem se sobrepor — era o defeito de 13/12/2026, com o
+    // botão cobrindo o card. Sem a pílula (navegador sem geolocalização), não
+    // há o que medir.
+    if (m.inset && m.pilula) {
+        const sobrepoe = m.pilula.x < m.inset.x + m.inset.w
+            && m.pilula.x + m.pilula.w > m.inset.x
+            && m.pilula.y < m.inset.y + m.inset.h
+            && m.pilula.y + m.pilula.h > m.inset.y;
+
+        sobrepoe
+            ? falha('a pílula "Perto de mim" cobre o inset da Grande Vitória')
+            : ok(`pílula abaixo do inset, ${Math.round(m.pilula.y - (m.inset.y + m.inset.h))} px de intervalo`);
     }
 
     // A legenda é do desktop e mora no lado oposto ao recorte, no mesmo pé.

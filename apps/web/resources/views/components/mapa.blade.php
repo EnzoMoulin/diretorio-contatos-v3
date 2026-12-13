@@ -54,6 +54,26 @@
     <p class="legenda-nota" data-legenda-nota hidden></p>
 </div>
 
+{{-- Zoom do mapa: dois botões de 44 px no canto alto direito, a mesma borda da
+     legenda e o topo do painel. O mapa responde a roda, pinça e duplo toque
+     desde o primeiro quadro, mas sem alvo na tela o recurso não se descobre; o
+     canto oposto é da pílula "Perto de mim". `mapa.js` liga o clique, o passo
+     de 0,5 (encaixado em 0,25) e o desabilitado nos limites 6 e 13. --}}
+<div class="mapa-zoom" data-mapa="zoom" role="group" aria-label="Zoom do mapa">
+    <button class="mapa-zoom-botao" type="button" data-zoom="mais" aria-label="Aproximar o mapa">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+        </svg>
+    </button>
+    <button class="mapa-zoom-botao" type="button" data-zoom="menos" aria-label="Afastar o mapa">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 12h14" />
+        </svg>
+    </button>
+</div>
+
 <p class="mapa-credito">Fonte: IBGE — malha municipal, UF 32</p>
 
 {{-- Malha do mapa (fatia 2): as comarcas com polígono vêm do banco e vão no

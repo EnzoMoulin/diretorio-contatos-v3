@@ -158,6 +158,7 @@ const raioDe = (contatos, maximo) => (4 + 13 * Math.sqrt(contatos / Math.max(max
 const elMapa = document.getElementById('mapa');
 const elInset = document.getElementById('inset');
 const elInsetMapa = document.getElementById('inset-mapa');
+const elZoom = document.querySelector('[data-mapa="zoom"]');
 const elPainel = document.querySelector('.painel-mapa');
 const elDados = document.getElementById('malha-dados');
 
@@ -364,6 +365,48 @@ function criarInset(geo) {
     camada.eachLayer(aoPassarMouse);
     mini.fitBounds(camada.getBounds(), { animate: false, padding: [3, 3] });
     return mini;
+}
+
+/**
+ * Controle de zoom visível (13/12/2026). O Leaflet já respondia a roda, pinça,
+ * duplo toque e caixa — o que faltava era alvo na tela: sem botão, o recurso
+ * não se descobre, e foi o que o dono cobrou no mapa da capa. Dois botões de
+ * 44 px (a régua de toque da moldura), passo de 0,5 encaixado no `zoomSnap` de
+ * 0,25, desabilitados nos limites do mapa. Clicar marca o mapa como "mexido",
+ * senão o `resize` devolveria o recorte por cima da escolha da pessoa.
+ */
+function ligarZoom(mapa, aoMexer) {
+    if (!elZoom) {
+        return null;
+    }
+
+    const mais = elZoom.querySelector('[data-zoom="mais"]');
+    const menos = elZoom.querySelector('[data-zoom="menos"]');
+    const minimo = mapa.getMinZoom();
+    const maximo = mapa.getMaxZoom();
+    const passo = 0.5;
+
+    const atualizar = () => {
+        const zoom = mapa.getZoom();
+        if (mais) {
+            mais.disabled = zoom >= maximo - 0.001;
+        }
+        if (menos) {
+            menos.disabled = zoom <= minimo + 0.001;
+        }
+    };
+
+    mais?.addEventListener('click', () => {
+        aoMexer();
+        mapa.zoomIn(passo);
+    });
+    menos?.addEventListener('click', () => {
+        aoMexer();
+        mapa.zoomOut(passo);
+    });
+
+    atualizar();
+    return atualizar;
 }
 
 /**
@@ -609,7 +652,12 @@ async function iniciar() {
         zoomControl: false,
         attributionControl: false,
         keyboard: false,
-        scrollWheelZoom: false,
+        // A roda, o duplo toque, a pinça e a caixa (shift+arrastar) ficam
+        // ligados no Leaflet; a roda é a forma mais direta de chegar perto de
+        // uma comarca, e o controle visível (`ligarZoom`) dá o caminho de um
+        // clique. O teclado fica fora: role="img" não deve virar região
+        // focável — os botões cobrem o caminho por teclado.
+        scrollWheelZoom: true,
     });
 
     // Discos numa pane acima dos polígonos: o hover do município não pode
@@ -758,6 +806,11 @@ async function iniciar() {
     };
     elMapa.addEventListener('pointerdown', marcarMexido, { once: true });
     elMapa.addEventListener('wheel', marcarMexido, { once: true, passive: true });
+
+    // Zoom visível: clicar marca "mexido" e os botões se desabilitam nos
+    // limites (6 e 13) a cada zoomend.
+    const atualizarZoom = ligarZoom(mapa, marcarMexido);
+    mapa.on('zoomend', () => atualizarZoom?.());
 
     let espera = null;
     window.addEventListener('resize', () => {

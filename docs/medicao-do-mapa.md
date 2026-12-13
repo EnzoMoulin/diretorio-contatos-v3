@@ -15,26 +15,31 @@ Este documento é o recorte de medição, não a especificação visual — a es
 | Enquadramento da comarca | **zoom 12,5** em 1440×900 | `plano-v3.md` §5 (passo 4) |
 | Enquadramento no celular | **zoom 6,75** em 390×844 | protótipo e v3, `enquadramento.mjs` |
 | Área livre (retângulo do enquadramento) | rail 64 + 28 à esquerda · painel 424 + 28 à direita · 28 acima e abaixo (topbar 56 entra no topo) | protótipo e v3 |
-| Inset "Grande Vitória" | **144 × 208 px**, 16 px à direita do rail e 24 do pé (caixa em `x 80`, `y 668` em 1440×900), só com **zoom < 9,5** e viewport **≥ 1280** | protótipo e v3, `enquadramento.mjs` |
+| Inset "Grande Vitória" | **144 × 208 px**, 16 px à direita do rail e **92** do pé (caixa em `x 80`, `y 600` em 1440×900, 16 px acima da pílula "Perto de mim"), só com **zoom < 9,5** e viewport **≥ 1280** | protótipo e v3, `enquadramento.mjs` |
+| Controle de zoom | dois botões de **44 × 44 px** (grupo 46 × 90), no alto à direita: **28 px** do topo e borda direita na da legenda (painel + 40); no celular, 12 px do topo e 12 da direita | v3, `enquadramento.mjs` (13/12/2026) |
 | Malha municipal | **78 polígonos**, **9 sem comarca** (hachura) | IBGE, UF 32 |
 | Município pequeno | extensão < 0,6° ganha `pad(0.14)` | protótipo |
 
 Duas regras que a régua cobra e que não são de gosto: o zoom é o maior múltiplo de **0,25** que cabe,
 aplicado **sem animação** no primeiro quadro (animar deixava o mapa em 7 e saltava depois); e legenda
 e inset entram como **obstáculo** — o recorte desliza para o lado oposto, com 12 px de folga, e nunca
-fica sob eles.
+fica sob eles. Os outros dois controles flutuantes não são obstáculo, são composição: o **zoom** no
+alto à direita e a **pílula "Perto de mim"** no pé da coluna da esquerda, com o inset acima dela.
+
+A pílula e o inset dividem a coluna da esquerda desde 13/12/2026: o inset senta em `bottom: 92`
+(44 px da pílula + 16 de intervalo) para o botão não cobrir o card — a régua reprova a sobreposição.
 
 ## A régua é executável
 
 ```bash
 node tests/medicoes/enquadramento.mjs http://127.0.0.1:8000
-COMARCA=MUN3205309 node tests/medicoes/enquadramento.mjs http://127.0.0.1:8000
+COMARCA=MUN0001 node tests/medicoes/enquadramento.mjs http://127.0.0.1:8000
 ```
 
 Mede, por cenário (`home` 1440×900, `home-1408` 1408×768, `celular` 390×844, `comarca` com
 `COMARCA=`): zoom, retângulo desenhado do estado e as quatro margens dentro do retângulo livre, inset,
-legenda, cobertura por legenda/inset, contagem de polígonos, rolagem horizontal e `pageerror`. Sai `1`
-quando algo não bate.
+legenda, cobertura por legenda/inset, controle de zoom (dois alvos de 44 px no canto alto) e a pílula
+fora do inset, contagem de polígonos, rolagem horizontal e `pageerror`. Sai `1` quando algo não bate.
 
 As margens e a cobertura saem da **caixa desenhada** (`window.__malha.caixa`, publicada pelo mapa em
 pixels do container) — não de `mapa.getBounds()`, que é o viewport e devolvia sempre `0/0/0/0`. Até o
@@ -54,6 +59,8 @@ Nada além disto, e nada disto é detalhe interno — é o que permite medir de 
 | `window.__malha` | `{ poligonos: 78, semComarca: 9, caixa: { esquerda, topo, direita, base } }` — a caixa é o retângulo desenhado em px do container |
 | `[data-mapa="inset"]` | o inset da Grande Vitória |
 | `[data-mapa="legenda"]` | a legenda |
+| `[data-mapa="zoom"]` | o controle de zoom (dois botões de 44 px, no canto alto direito) |
+| `.perto-mapa` | a pílula "Perto de mim" (medida só quando está visível) |
 
 Exposição em produção — **a decidir**, não decidido: o mais simples é `window.__mapa` existir sempre
 (custa nada e não revela dado), mas se o dono preferir não deixar o mapa acessível pelo console na URL
@@ -321,3 +328,34 @@ Telefones úteis e município sem comarca, medidos no Chromium do Playwright con
 - **Prova:** Pest **123 testes / 936 asserções** (14 novos em `UteisTest`+`MunicipioTest`, `MalhaTest`
   ampliado); build do Vite OK; `php -l` limpo. Pint/Larastan ficaram para o CI (o PHP local era o 8.3);
   desde 13/12/2026 os dois rodam aqui com o PHP 8.6 do `PATH` — ver `docs/convencoes-laravel.md`.
+
+## Zoom visível e a pílula fora do inset (13/12/2026)
+
+Dois achados do dono no mapa da capa, com captura: o botão **"Perto de mim"** cobria o inset da Grande
+Vitória, e o mapa não tinha **como dar zoom** sem gesto. O Leaflet já respondia a duplo toque, pinça e
+caixa; a roda estava desligada e não havia alvo na tela. O §5.5 do plano já previa o controle ("à
+direita, alinhado com a borda do painel; no celular no canto superior direito") — faltava na
+implementação.
+
+| O que | Onde / medida |
+| --- | --- |
+| Coluna da esquerda | o pé é da pílula (44 px em `bottom: 32`); o inset sobe para `bottom: 92` — 16 px de intervalo e a mesma borda de 16 px do card —, e o crédito segue em `bottom: 6`. Medido em 1440×900: pílula 136×44 em `x 80`/`y 824`, inset `x 80`/`y 600` (base 808), 16 px entre os dois; em 1408×768, pílula em `y 692` e inset em `y 468`–`676` |
+| Controle de zoom | `components/mapa.blade.php` + `app.css` + `mapa.js`: grupo **46×90** com dois botões de **44×44**, `role="group"` com nome e `aria-label` por botão; passo **0,5** encaixado no `zoomSnap` 0,25; `disabled` nos limites **6** e **13**, sincronizado no `zoomend`; o clique marca `estado.mexido` para o `resize` não devolver o recorte |
+| Roda | `scrollWheelZoom: true`. O `+` leva 8,25 → 8,75 → 9,25 → **9,75** (o inset some na terceira), a roda leva 9,75 → 12 e os botões param em **6** e **13** com `disabled` |
+| Celular | a pílula vai para `top/left: 12` e o zoom para `top/right: 12`, os dois com 44 px e sem sobreposição em 390×844 |
+| Régua | cobra o controle (presença, 44 px por botão, canto alto à direita) e **reprova a pílula sobre o inset**; o inset passou a ser cobrado em `pé 92`. Chave nova `zoomCtl` — `zoom` já era o número do mapa |
+| Prova | `enquadramento.mjs` verde nos três cenários (inset `x 16`/`pé 92`, "pílula abaixo do inset, 16 px", zoom `46×90`); Pest **145 testes / 996 asserções**; acessibilidade **16 páginas, 0 violações, 0 alvos < 44 px**; build do Vite OK |
+
+O que custou:
+
+- **Media query antes da base não vence.** O bloco de 767 px de `.perto-mapa` vinha **antes** da
+  declaração base; com a mesma especificidade vence a última, então `bottom: auto` era sobrescrito por
+  `bottom: 32` e a pílula esticava a altura toda (136×744 medidos em 390×844). A regra móvel passou para
+  depois das declarações de base — o defeito existia desde a fatia 4 e ninguém tinha medido a caixa do
+  contêiner, só a do botão.
+- **Chave de métrica não pode colidir.** A caixa do controle entrou como `zoom` no objeto da régua e
+  sobrescreveu o número do mapa: o esperado `8.25` passou a comparar com `[object Object]`. Renomeada
+  para `zoomCtl`.
+- **Mover o inset não mexe no recorte nos cenários medidos.** Em 1440×900 o estado desenha 479×783 e
+  está a 17 px da legenda, longe da coluna da esquerda; em 1408×768 e 390×844 o inset nem entra como
+  obstáculo. A régua confirma as quatro margens depois da mudança.
