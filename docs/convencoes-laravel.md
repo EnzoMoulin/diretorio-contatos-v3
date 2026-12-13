@@ -53,7 +53,11 @@ Pest, que reverteria a régua do plano (§3.2).
 (wrapper `~/.local/bin/php` sobre o binário de `~/.local/opt/php86`, vindo do PPA `ondrej/php`, sem
 `sudo`, pasta persistente; receita na skill `diretorio-contatos-v3`), e o **CI e a imagem acompanharam**:
 `PHP_VERSION: '8.6'` em `laravel.yml` e no job `contrato`, e `php:8.6-fpm-alpine` no Dockerfile (tag
-conferida no Docker Hub). O que a tabela acima descreve é o estado do scaffold em 25/11, não o de hoje:
+conferida no Docker Hub). A imagem 8.6 do upstream também mudou duas coisas que o build cobrou: ela é
+**ZTS** (`--enable-zts`, `extension_dir` em `no-debug-zts-20261112`) e **não traz mais `mbstring` nem
+`opcache` compilados do jeito antigo** — o opcache virou estático obrigatório (não dá para pedir
+`.so`) e a mbstring saiu do build padrão, então o Dockerfile instala a mbstring e confere as duas com
+`php -m`. O que a tabela acima descreve é o estado do scaffold em 25/11, não o de hoje:
 `php -l`, `pint --test`, `phpstan analyse` e `artisan test` (145 testes / 996 asserções, 20 s) rodam
 localmente e `artisan` sobe. **O piso declarado continua `^8.4`** no `composer.json`: quem exige `^8.4`
 é o Pest, não o Laravel, e subir o piso só para acompanhar o runtime obrigaria a regerar o

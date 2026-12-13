@@ -45,15 +45,27 @@ FROM php:8.6-fpm-alpine AS runtime
 # icu-dev  -> intl
 # libzip-dev -> zip
 # postgresql-dev -> pdo_pgsql (Neon)
+# oniguruma-dev -> mbstring
 #
-# opcache **não** entra na lista: no PHP 8.6 ele só é construído estático
-# (`PHP_NEW_EXTENSION([opcache], ..., [no], ...)` no php-src), então o
-# `make install` não gera `modules/opcache.so` e o build morre em
-# `cp: can't stat 'modules/*'`. Ele já vem no binário da imagem — o `php -m`
-# abaixo confirma em vez de supor.
+# Duas diferenças do 8.4 para o 8.6 que o build cobra:
+#
+# 1. opcache **não** entra na lista: no PHP 8.6 ele é sempre construído
+#    estático (`PHP_NEW_EXTENSION([opcache], ..., [no], ...)` no php-src), então
+#    o `make install` não gera `modules/opcache.so` e o build morre em
+#    `cp: can't stat 'modules/*'`. Ele já vem no binário.
+# 2. mbstring **saiu** dos padrões da imagem: no 8.4 o Dockerfile do upstream
+#    trazia `--enable-mbstring` (e o `oniguruma-dev`, que servia a ele — a 8.6
+#    não traz nenhum dos dois). Sem a extensão, `artisan db:seed` morre em
+#    `mb_strimwidth()` no Termwind, e a busca da app — que usa `mb_strpos` —
+#    quebraria em produção.
+#
+# O `php -m` no fim falha apontando qual extensão sumiu, em vez de deixar isso
+# para a primeira execução dentro do container.
 RUN apk add --no-cache nginx gettext icu-dev libzip-dev postgresql-dev oniguruma-dev \
-    && docker-php-ext-install -j"$(nproc)" intl pdo_pgsql zip pcntl \
-    && php -m | grep -qi 'zend opcache' \
+    && docker-php-ext-install -j"$(nproc)" intl pdo_pgsql zip pcntl mbstring \
+    && for e in 'Zend OPcache' mbstring intl pdo_pgsql zip pcntl; do \
+         php -m | grep -qixF "$e" || { echo "extensão ausente na imagem: $e" >&2; exit 1; }; \
+       done \
     && rm -rf /var/cache/apk/*
 
 COPY apps/web/docker/producao/php.ini /usr/local/etc/php/conf.d/zz-app.ini
