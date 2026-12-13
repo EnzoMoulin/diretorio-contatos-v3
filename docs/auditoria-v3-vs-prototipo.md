@@ -77,7 +77,7 @@ em **13/12/2026**, por marcador no código (não por memória):
 | `[data-theme=light]` | `app.css` | ✅ |
 | folha de três alturas (`data-folha`, `--altura-folha`, puxador) | `app.css` + `gaveta.js` | ✅ |
 | cue de 8 px no painel | `app.css` (`.painel-cue`) | ✅ |
-| aba Sede (rail) | `layouts/consulta.blade.php` | ✅ aponta para `/comarca/MUN0000` |
+| aba Sede (rail) | `layouts/consulta.blade.php` | ✅ aponta para `/local/MUN0000` (13/12, noite) — a página do local é a tela da Sede; `/comarca/MUN0000` responde 302 |
 | `Ctrl K` visível no campo | `kbd.atalho-busca` | ✅ (13/12) |
 | `aviso-sede` "sem posição no mapa" | substituído pelo pino aceso | **Mecanismo trocado**: a Sede tem ponto desde a #104 |
 | `POST /entrar` | — | **Adiado** (item 6) |
