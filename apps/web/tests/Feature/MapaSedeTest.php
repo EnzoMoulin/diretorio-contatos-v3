@@ -59,24 +59,21 @@ function sede_do_mapa(string $html): array
     return json_decode($achado[1], true, 512, JSON_THROW_ON_ERROR);
 }
 
-it('enquadra a Sede no ponto dela quando há coordenada', function () {
+it('manda a página da comarca da Sede para o local dela', function () {
+    // A Sede é local: desde 13/12 a rota da comarca responde 302 para a página
+    // do local, e é lá que o mapa enquadra o ponto. O teste garante que o link
+    // antigo (`/comarca/MUN0000`) chega na tela certa em vez de montar uma
+    // segunda página para o mesmo nome.
     $f = sede_fixture();
 
-    $dados = sede_do_mapa($this->get('/comarca/'.$f['sede']->chave)->assertOk()->getContent());
-
-    expect($dados['foco'])->toBeNull()
-        ->and($dados['focoPonto'])->toBe([
-            'lat' => -20.320247,
-            'lon' => -40.337021,
-            'precisao' => 'endereco',
-        ])
-        ->and(array_column($dados['pinos'], 'tipo'))->toContain('SEDE');
+    $this->get('/comarca/'.$f['sede']->chave)
+        ->assertRedirect(route('local', $f['sede']->chave));
 });
 
 it('volta ao estado inteiro quando a Sede não tem coordenada', function () {
     $f = sede_fixture(comCoordenada: false);
 
-    $dados = sede_do_mapa($this->get('/comarca/'.$f['sede']->chave)->assertOk()->getContent());
+    $dados = sede_do_mapa($this->get('/local/'.$f['sede']->chave)->assertOk()->getContent());
 
     expect($dados['foco'])->toBeNull()
         ->and($dados['focoPonto'])->toBeNull()

@@ -1057,6 +1057,29 @@ body.app {
     border-color: var(--mapa-disco);
 }
 
+/* Declutter da Sede (13/12): quando o Fórum Cível cai no mesmo pixel, o brasão
+   desloca-se para o primeiro canto livre (o JS escolhe) e a haste volta ao
+   ponto exato — o pin continua dizendo onde a Sede está, sem tapar o losango.
+   O desvio é em `.pino-alvo` e a haste em `.pino` para o `scale` do hover não
+   brigar com o `translate`. */
+.pino-sede.pino-desviado .pino-alvo {
+    transform: translate(var(--desvio-x, 0), var(--desvio-y, 0));
+}
+
+.pino-sede.pino-desviado::after {
+    content: '';
+    position: absolute;
+    left: 22px;
+    top: 22px;
+    width: var(--haste, 24px);
+    height: 1.5px;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--mapa-disco) 65%, transparent);
+    transform-origin: left center;
+    rotate: var(--haste-angulo, 225deg);
+    pointer-events: none;
+}
+
 /* O cartão do fórum acende junto com o losango — e a dica diz que há segundo
    toque no celular, senão o primeiro toque parece quebrado. */
 .pino-toque {
@@ -1297,6 +1320,22 @@ body.app {
     margin: 0 -8px;
     padding: 0;
     list-style: none;
+}
+
+/* Rótulo da coluna de contatos (13/12): o número solto à direita não dizia do
+   que era. Alinha com `.linha-contagem`, que termina 31 px antes da borda da
+   linha — 8 de padding + 13 da seta + 10 do gap. `aria-hidden` porque cada
+   linha já diz "contatos: N" para o leitor de tela. */
+.lista-cabecalho {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 8px;
+    padding: 2px 23px 3px 0;
+    font-family: var(--fonte-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--text-muted) 80%, transparent);
 }
 
 .secao-lista {
