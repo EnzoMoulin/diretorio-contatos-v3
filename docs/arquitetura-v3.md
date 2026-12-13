@@ -14,7 +14,7 @@ foram aposentados pelo `adr-010-backend-unico-em-laravel.md`, e o plano vigente 
 
 ## Decisão
 
-**v3 — Laravel 13 (PHP 8.3+) + TALL (Tailwind, Alpine, Livewire) + Filament + Postgres (Neon),
+**v3 — Laravel 13 (PHP 8.4+) + TALL (Tailwind, Alpine, Livewire) + Filament + Postgres (Neon),
 em um único serviço Docker no Render free.** HTML e JSON saem do mesmo processo.
 
 **v4 — serviço FastAPI separado (fora de escopo pelo ADR-010)**, apontado para o mesmo Postgres do Neon, com trabalho
@@ -94,7 +94,8 @@ Arquivos escritos e não executados: `Dockerfile`, `docker/nginx.conf.template`,
 
 Verificado de fato: `sh -n` no entrypoint (sintaxe ok), `render.yaml` (YAML válido, 18 env
 vars), existência das imagens-base `php:8.4-fpm-alpine`, `composer:2` e `node:22-alpine` no
-Docker Hub.
+Docker Hub. *(A base do runtime passou a `php:8.6-fpm-alpine` em 13/12/2026, com a tag
+conferida no Docker Hub; o resto da verificação continua valendo.)*
 
 **Não verificado:** o build da imagem. Não há Docker nesta máquina e o código Laravel ainda
 não existe. O primeiro build de verdade é o primeiro deploy no Render — o caminho de validação

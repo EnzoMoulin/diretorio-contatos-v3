@@ -21,7 +21,7 @@ muda). Quem rodar precisa do protótipo em disco e do Playwright.
 Gatilho único: a página do mapa existir em `apps/web` — rota com `#mapa` e `window.__mapa`, que é o
 que estes casos medem. Nesse dia o job é curto, porque o alvo já é a aplicação e o script não muda:
 
-1. `setup-php` 8.4 + `composer install` em `apps/web`, migrar e semear;
+1. `setup-php` 8.6 + `composer install` em `apps/web`, migrar e semear;
 2. subir em `127.0.0.1:8001` e esperar `/up` responder;
 3. `npm i playwright` + `npx playwright install --with-deps chromium` e
    `BASE_URL=http://127.0.0.1:8001 node tests/e2e/fumaca.js --json`.

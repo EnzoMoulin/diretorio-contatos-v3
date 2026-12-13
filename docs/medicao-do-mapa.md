@@ -319,4 +319,5 @@ Telefones úteis e município sem comarca, medidos no Chromium do Playwright con
 - **Acessibilidade:** `/uteis` e `/municipio/3201159` entraram no harness; 0 violações A/AA nos dois
   temas (27 e 23 regras), 14 e 4 controles no celular, nenhum abaixo de 44 px; foco visível em todos.
 - **Prova:** Pest **123 testes / 936 asserções** (14 novos em `UteisTest`+`MunicipioTest`, `MalhaTest`
-  ampliado); build do Vite OK; `php -l` limpo. Pint/Larastan ficam para o CI (PHP local 8.3).
+  ampliado); build do Vite OK; `php -l` limpo. Pint/Larastan ficaram para o CI (o PHP local era o 8.3);
+  desde 13/12/2026 os dois rodam aqui com o PHP 8.6 do `PATH` — ver `docs/convencoes-laravel.md`.

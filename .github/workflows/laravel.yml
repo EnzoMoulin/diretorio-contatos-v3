@@ -30,7 +30,7 @@ defaults:
     working-directory: apps/web
 
 env:
-  PHP_VERSION: '8.4'
+  PHP_VERSION: '8.6'
 
 jobs:
   # O filtro de `paths` passou a casar quando as migrations de `apps/web/database/` foram
