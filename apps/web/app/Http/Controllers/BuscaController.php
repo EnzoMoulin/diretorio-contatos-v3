@@ -45,6 +45,7 @@ final class BuscaController extends Controller
             'resultado' => $resultado,
             'falhou' => $falhou,
             'mapa' => $lista['mapa'],
+            'pinos' => $lista['pinos'],
             'legenda' => $lista['legenda'],
         ]);
     }

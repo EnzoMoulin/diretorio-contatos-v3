@@ -6,6 +6,7 @@
 
 @section('conteudo')
     <x-mapa :comarcas="$mapa"
+            :pinos="$pinos"
             :legenda="$legenda"
             rotulo="Mapa do Espírito Santo com os contatos por comarca"
             descricao="Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE, com um disco por comarca proporcional ao número de contatos. Os resultados da busca estão no painel." />

@@ -6,6 +6,7 @@
 
 @section('conteudo')
     <x-mapa :comarcas="$mapa"
+            :pinos="$pinos"
             :legenda="$legenda"
             :destaque="$municipio['ibge']"
             rotulo="Mapa do Espírito Santo com o município de {{ $municipio['nome'] }} destacado"

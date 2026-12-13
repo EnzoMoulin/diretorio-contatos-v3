@@ -73,7 +73,10 @@
     --malha-fill: #c2d1de;
     --mapa-disco: #0b6b62;
     --mapa-disco-contorno: rgb(11 107 98 / 0.65);
-    --mapa-ink: #ffffff;
+    /* Tinta do pino de fórum: no escuro é clara (losango branco sobre o mapa),
+       no claro é escura — o desenho segue o wireframe, que troca o losango de
+       cor junto com o tema. */
+    --mapa-ink: #08141f;
 }
 
 @theme {
@@ -818,6 +821,78 @@ body.app {
 
 #inset-mapa.leaflet-container {
     background: transparent;
+}
+
+/* Pino de fórum (item 1 da #97): losango de 13 px no meio de um alvo de 44 px,
+   como o wireframe. Lê como prédio, não como densidade — o disco é redondo e
+   teal, o pino é um losango que troca de cor com o tema (`--mapa-ink`): claro no
+   escuro, escuro no claro. Sem repintura no JS, os tokens fazem a troca. */
+.pino {
+    background: none;
+    border: 0;
+}
+
+.pino-alvo {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+.pino-alvo > span {
+    width: 13px;
+    height: 13px;
+    transform: rotate(45deg);
+    background: var(--mapa-ink);
+    border: 1.5px solid var(--mapa-disco);
+    box-shadow: 0 3px 10px -2px rgb(0 0 0 / 0.75);
+    transition:
+        transform 0.15s ease,
+        background 0.15s ease;
+}
+
+/* Aceso: hover no ponteiro, primeiro toque no celular, fórum aberto e o
+   espelho do cartão no painel (§5.5). */
+.pino:hover .pino-alvo > span,
+.pino-ativo .pino-alvo > span,
+.pino-espelho .pino-alvo > span {
+    transform: rotate(45deg) scale(1.22);
+    background: var(--mapa-disco);
+    border-color: var(--mapa-ink);
+}
+
+.pino-ativo .pino-alvo > span {
+    box-shadow:
+        0 0 0 2px var(--mapa-disco-contorno),
+        0 3px 10px -2px rgb(0 0 0 / 0.75);
+}
+
+/* Posição aproximada (precisão de município ou CEP): vazado, e a dica diz por quê. */
+.pino-aprox .pino-alvo > span {
+    background: transparent;
+    border-style: dashed;
+}
+
+/* O cartão do fórum acende junto com o losango — e a dica diz que há segundo
+   toque no celular, senão o primeiro toque parece quebrado. */
+.pino-toque {
+    display: none;
+    margin-top: 2px;
+    font-size: 10.5px;
+    color: var(--text-muted);
+}
+
+.pino-abrir {
+    color: var(--accent);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+    .pino-toque {
+        display: block;
+    }
 }
 
 /* Zoom do mapa: dois botões de 44 px no canto alto direito, alinhados à
@@ -1981,6 +2056,14 @@ a.cartao-forum {
 a.cartao-forum:hover {
     border-color: var(--control-border);
     background: var(--surface);
+}
+
+/* O cartão aceso pelo losango (§5.5): mesma ideia do hover, com o teal da
+   figura na barra da esquerda para o par ficar óbvio. */
+a.cartao-forum.espelho {
+    border-color: var(--mapa-disco);
+    background: var(--surface);
+    box-shadow: inset 3px 0 0 var(--mapa-disco);
 }
 
 .cartao-forum-seta {

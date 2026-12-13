@@ -30,6 +30,7 @@ class MunicipioController extends Controller
             // O município sem comarca não tem disco; o mapa continua com todos
             // os discos da base para o painel não mentir sobre a vizinhança.
             'mapa' => $lista['mapa'],
+            'pinos' => $lista['pinos'],
             'legenda' => $lista['legenda'],
         ]);
     }

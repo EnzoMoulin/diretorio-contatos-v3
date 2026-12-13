@@ -19,6 +19,7 @@
 
 @section('conteudo')
     <x-mapa :comarcas="$lista['mapa']"
+            :pinos="$lista['pinos']"
             :legenda="$lista['legenda']"
             :origem="$origem"
             rotulo="Mapa das comarcas do Espírito Santo"
