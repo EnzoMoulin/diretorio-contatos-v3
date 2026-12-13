@@ -4,15 +4,21 @@
      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     @switch($nome)
         @case('comarcas')
-            <path d="M3 6.6 9 4.2l6 2.4 6-2.4v13.2l-6 2.4-6-2.4-6 2.4V6.6Z" />
-            <path d="M9 4.2v13.2M15 6.6v13.2" />
+            {{-- Pino do protótipo: a aba é o mapa das comarcas, e o pino diz
+                 "lugar" mais rápido que o mapa dobrado, que a 20 px virava três
+                 losangos sem leitura. --}}
+            <path d="M12 20.6c0 0-6.4-6-6.4-10.4a6.4 6.4 0 1 1 12.8 0c0 4.4-6.4 10.4-6.4 10.4Z" />
+            <circle cx="12" cy="10" r="2.4" />
             @break
 
         @case('sede')
-            <path d="M4 20.5V9.5h9v11" />
-            <path d="M13 13.5h6.5v7" />
-            <path d="M2.5 20.5h19" />
-            <path d="M7 12.5h3M7 16h3M15.5 16.5h1.5" />
+            {{-- O Palácio da Justiça: frontão, arquitrave, três colunas e o
+                 embasamento. Substitui o prédio de dois volumes, que a 20 px
+                 lia como duas caixas e não dizia "tribunal". --}}
+            <path d="M3.4 9.2 12 4.1l8.6 5.1" />
+            <path d="M2.2 9.2h19.6" />
+            <path d="M6 12.2v5.5M12 12.2v5.5M18 12.2v5.5" />
+            <path d="M3.4 20.1h17.2" />
             @break
 
         @case('telefones')

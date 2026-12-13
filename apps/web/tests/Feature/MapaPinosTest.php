@@ -8,16 +8,18 @@ use Illuminate\Support\Facades\DB;
 uses(RefreshDatabase::class);
 
 /**
- * Pinos dos fóruns no mapa (item 1 da #97).
+ * Pinos dos locais no mapa (item 1 da #97; Sede na #104).
  *
- * A regra é do dado: só fórum ativo com coordenada em `locais_geo` vira pino, e
- * a precisão decide o desenho — `endereco` cheio, `municipio`/`cep` vazado com
- * `aprox`. O que é do navegador (zoom 10,25, alvo de 44 px, dica) é medido em
- * `tests/medicoes/pinos.mjs`; aqui se prova o que o servidor manda.
+ * A regra é do dado: local ativo com coordenada em `locais_geo` vira pino, e a
+ * precisão decide o desenho — `endereco` cheio, `municipio`/`cep` vazado com
+ * `aprox`. O `tipo` viaja no pino porque a Sede ganha marcador próprio; o que é
+ * do navegador (zoom 10,25, alvo de 44 px, dica, brasão) é medido em
+ * `tests/medicoes/pinos.mjs` e `tests/medicoes/sede.mjs`; aqui se prova o que o
+ * servidor manda.
  *
  * @return array{comarca: Comarca, exato: Local, aproximado: Local, semCoordenada: Local, arquivado: Local, sede: Local}
  */
-function pinos_fixture(): array
+function pinos_fixture(bool $sedeComCoordenada = true): array
 {
     $comarca = Comarca::factory()->create([
         'nome' => 'Vitória',
@@ -33,8 +35,8 @@ function pinos_fixture(): array
         'nome' => 'Fórum Criminal', 'tipo' => 'FORUM', 'comarca_id' => $comarca->id, 'ordem_num' => 2,
     ]);
 
-    // Sem coordenada, arquivado e a Sede: fora do mapa por três motivos
-    // diferentes, e cada um tem de ficar de fora sozinho.
+    // Sem coordenada, arquivado e a Sede sem coordenada: fora do mapa por três
+    // motivos diferentes, e cada um tem de ficar de fora sozinho.
     $semCoordenada = Local::factory()->create([
         'nome' => 'Juizado Especial', 'tipo' => 'FORUM', 'comarca_id' => $comarca->id, 'ordem_num' => 3,
     ]);
@@ -50,8 +52,11 @@ function pinos_fixture(): array
         [$exato, -20.315564, -40.290724, 'endereco'],
         [$aproximado, -20.277345, -40.300166, 'municipio'],
         [$arquivado, -20.300000, -40.300000, 'endereco'],
-        [$sede, -20.320000, -40.310000, 'endereco'],
     ];
+
+    if ($sedeComCoordenada) {
+        $coordenadas[] = [$sede, -20.320000, -40.310000, 'endereco'];
+    }
 
     foreach ($coordenadas as [$local, $lat, $lon, $precisao]) {
         DB::table('locais_geo')->insert([
@@ -82,13 +87,15 @@ function dados_do_mapa(string $html): array
     return $dados;
 }
 
-it('manda só fórum ativo com coordenada, com a precisão no desenho', function () {
+it('manda fórum ativo com coordenada e a Sede com o tipo dela, com a precisão no desenho', function () {
     $f = pinos_fixture();
 
     $dados = dados_do_mapa($this->get('/')->assertOk()->getContent());
 
-    expect($dados['pinos'])->toHaveCount(2);
-    expect(array_column($dados['pinos'], 'chave'))->toBe([$f['exato']->chave, $f['aproximado']->chave]);
+    expect($dados['pinos'])->toHaveCount(3);
+    expect(array_column($dados['pinos'], 'chave'))
+        ->toBe([$f['exato']->chave, $f['aproximado']->chave, $f['sede']->chave]);
+    expect(array_column($dados['pinos'], 'tipo'))->toBe(['FORUM', 'FORUM', 'SEDE']);
 
     $exato = $dados['pinos'][0];
     expect($exato['nome'])->toBe('Fórum Cível')
@@ -100,10 +107,18 @@ it('manda só fórum ativo com coordenada, com a precisão no desenho', function
 
     // Precisão de município: o losango vazado e a dica "posição aproximada".
     expect($dados['pinos'][1]['aprox'])->toBeTrue();
+
+    // A Sede não tem comarca: o pino existe pelo `tipo`, e é ele que decide o
+    // desenho no JS — não a ausência de comarca.
+    $sede = $dados['pinos'][2];
+    expect($sede['comarca'])->toBeNull()
+        ->and($sede['comarca_nome'])->toBe('')
+        ->and($sede['lat'])->toBe(-20.32)
+        ->and($sede['lon'])->toBe(-40.31);
 });
 
-it('não inventa pino para o que não tem coordenada, está arquivado ou é a Sede', function () {
-    $f = pinos_fixture();
+it('não inventa pino para o que não tem coordenada, está arquivado ou é a Sede sem coordenada', function () {
+    $f = pinos_fixture(sedeComCoordenada: false);
 
     $chaves = array_column(dados_do_mapa($this->get('/')->assertOk()->getContent())['pinos'], 'chave');
 
@@ -112,12 +127,12 @@ it('não inventa pino para o que não tem coordenada, está arquivado ou é a Se
         ->and($chaves)->not->toContain($f['sede']->chave);
 });
 
-it('leva a mesma lista de pinos e a rota do fórum para as telas com mapa', function () {
+it('leva a mesma lista de pinos e a rota do local para as telas com mapa', function () {
     $f = pinos_fixture();
 
     $dados = dados_do_mapa($this->get('/comarca/'.$f['comarca']->chave)->assertOk()->getContent());
 
-    expect($dados['pinos'])->toHaveCount(2)
+    expect($dados['pinos'])->toHaveCount(3)
         ->and($dados['rotaLocal'])->toBe(url('/local'))
         ->and($dados['foco'])->toBe('3205309');
 });

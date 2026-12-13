@@ -104,6 +104,32 @@ it('conta fórum, unidade e contato com a régua do painel', function () {
         ->assertSee('Linhares');
 });
 
+it('nomeia a coluna de contatos e conta as comarcas no rótulo da seção', function () {
+    // 13/12: o número à direita não dizia do que era, e "Grande Vitória · 7"
+    // deixava a unidade implícita. O rótulo da coluna e a palavra no fim da
+    // seção dizem as duas coisas sem abrir a linha.
+    Comarca::factory()->create(['nome' => 'Vitória', 'codigo_ibge' => '3205309', 'ordem_num' => 1]);
+    Comarca::factory()->create(['nome' => 'Serra', 'codigo_ibge' => '3205002', 'ordem_num' => 2]);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('<div class="lista-cabecalho" aria-hidden="true"><span>contatos</span></div>', false)
+        ->assertSee('Grande Vitória')
+        ->assertSee('· 2 comarcas');
+});
+
+it('põe a Sede em seção própria, com o link da página do local', function () {
+    // A Sede não é comarca: na mesma lista ela lia como uma. A seção
+    // "Estrutura central" separa — e a linha abre a página do local, a mesma
+    // do pino no mapa (13/12).
+    $sede = Local::factory()->sede()->create(['nome' => 'Sede Administrativa']);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSeeInOrder(['Estrutura central', 'Sede Administrativa', 'sem polígono no mapa'], false)
+        ->assertSee('href="'.route('local', $sede->chave).'"', false);
+});
+
 it('entrega disco de densidade e amostra de legenda com a contagem do painel', function () {
     ['comarca' => $comarca] = comarcas_fixture();
 
@@ -141,24 +167,18 @@ it('abre a comarca com os números, os fóruns e o foco do mapa', function () {
         ->assertSee('"foco":"3203205"', false);
 });
 
-it('abre a estrutura central como local, sem polígono no mapa', function () {
+it('manda a comarca da Sede para a página do local, que é a tela dela', function () {
+    // A Sede não é comarca (13/12): a tela dela é a do local — setores,
+    // contatos e ficha. A rota da comarca responde 302 para não montar uma
+    // segunda tela para o mesmo nome, e o link antigo não vira 404.
     $sede = Local::factory()->sede()->create(['nome' => 'Sede Administrativa']);
 
-    $unidade = No::factory()->create(['local_id' => $sede->id, 'nome' => 'Presidência', 'pai_id' => null]);
-    Contato::factory()->create(['local_id' => $sede->id, 'no_id' => null]);
-    Contato::factory()->create(['local_id' => $sede->id, 'no_id' => $unidade->id]);
-
     $this->get('/comarca/'.$sede->chave)
+        ->assertRedirect(route('local', $sede->chave));
+
+    $this->get('/local/'.$sede->chave)
         ->assertOk()
-        ->assertSee('estrutura central')
-        ->assertSee('sem polígono no mapa')
-        ->assertSee('Presidência')
-        // O local tem 1 contato solto: a linha "Sem unidade" existe para a
-        // soma das unidades fechar com o total.
-        ->assertSee('Sem unidade')
-        ->assertSeeInOrder(['<dt>fóruns</dt>', '<dd>—</dd>', '<dt>unidades</dt>', '<dd>1</dd>', '<dt>contatos</dt>', '<dd>2</dd>'], false)
-        // Sem comarca não há polígono para destacar: o mapa fica no estado.
-        ->assertSee('"foco":null', false);
+        ->assertSee('Sede Administrativa');
 });
 
 it('responde 404 para comarca que não existe ou está arquivada', function () {

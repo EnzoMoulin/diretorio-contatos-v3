@@ -15,18 +15,27 @@ import urlMalha from '../malha/uf32-municipios.geojson?url';
  * ({ poligonos, semComarca, caixa }) e window.__mapa (getZoom, getBounds,
  * _animandoNoPrimeiroQuadro). Não renomeie sem atualizar a régua.
  *
- * `#malha-dados` traz `{ comarcas, pinos, foco, destaque, destaques, municipios,
- * rotaComarca, rotaLocal, rotaMunicipio }`: uma linha por comarca com polígono
- * (`chave`, `nome`, `ibge`, `contatos`), uma por fórum com coordenada
- * (`chave`, `nome`, `comarca`, `lat`, `lon`, `aprox`), o código do município a
- * enquadrar e destacar (na página da comarca), o código a só destacar
- * (município sem comarca), os IBGE que a busca acende (sem pino e sem zoom), os
- * nomes dos 78 municípios (para a dica) e as bases das rotas. O JS conta os
- * "sem comarca" cruzando `ibge` com a malha — a verdade é do servidor, não do
- * navegador.
+ * `#malha-dados` traz `{ comarcas, pinos, foco, focoPonto, destaque, destaques,
+ * destaqueSede, municipios, rotaComarca, rotaLocal, rotaMunicipio }`: uma linha
+ * por comarca com polígono (`chave`, `nome`, `ibge`, `contatos`), uma por local
+ * com coordenada (`chave`, `nome`, `tipo`, `comarca`, `lat`, `lon`, `aprox` —
+ * fórum ou Sede, e o `tipo` decide o marcador), o código do município a
+ * enquadrar e destacar (na página da comarca), o ponto a enquadrar quando não
+ * há polígono (a Sede, #104), o código a só destacar (município sem comarca),
+ * os IBGE que a busca acende (sem pino e sem zoom), a Sede no resultado da
+ * busca, os nomes dos 78 municípios (para a dica) e as bases das rotas. O JS
+ * conta os "sem comarca" cruzando `ibge` com a malha — a verdade é do servidor,
+ * não do navegador.
+ *
+ * Espelho painel ↔ mapa (#104): a linha da comarca na capa carrega `data-ibge`,
+ * o mesmo número que a malha usa. Um IBGE aceso acende os três desenhos — o
+ * polígono grande, o município do recorte e a linha do painel.
  */
 
 const ZOOM_INSET = 9.5;
+
+/** Sede enquadrada (#104): zoom de bairro, acima do zoom de pino. */
+const ZOOM_SEDE = 11.25;
 
 /** Fórum só vira pino no zoom de comarca: no estado inteiro, 70 losangos sobre os discos são ruído. */
 const ZOOM_PINOS = 10.25;
@@ -324,8 +333,10 @@ function desviar(cx, cy, meia, tamanho, livre) {
 /**
  * Enquadra `camada` no retângulo livre do `mapa`, sem animação.
  * Estado pequeno (extensão < 0,6°) ganha 14% de respiro para não colar nas bordas.
+ * `zoomFixo` ignora a conta do `getBoundsZoom`: é o caso do ponto (a Sede não é
+ * extensão, é um lugar — o zoom de bairro é decisão, não resultado).
  */
-function enquadrar(camada, mapa) {
+function enquadrar(camada, mapa, zoomFixo = null) {
     const bruto = camada.getBounds();
     const extensao = Math.max(
         Math.abs(bruto.getNorthEast().lat - bruto.getSouthWest().lat),
@@ -338,7 +349,7 @@ function enquadrar(camada, mapa) {
     const folga = L.point(livre.tl[0] + livre.br[0], livre.tl[1] + livre.br[1]);
 
     const brutoZoom = mapa.getBoundsZoom(alvo, false, folga);
-    const zoom = Math.floor(brutoZoom / PASSO_ZOOM) * PASSO_ZOOM;
+    const zoom = zoomFixo ?? Math.floor(brutoZoom / PASSO_ZOOM) * PASSO_ZOOM;
 
     const nw = mapa.project(alvo.getNorthWest(), zoom);
     const se = mapa.project(alvo.getSouthEast(), zoom);
@@ -373,6 +384,24 @@ function estiloInset(feature, estado) {
 
     return estado.acesa(feature) ? ESTILO_INSET_REALCE : ESTILO_MALHA_RECUADA;
 }
+
+/**
+ * Onde a dica cabe dentro do recorte de 144 px. A caixa medida é ~76×34 px
+ * (a mais larga é "Cariacica · 137 contatos"): sem espaço em cima, a dica
+ * desce; encostada à esquerda, abre à direita; à direita, abre à esquerda.
+ */
+const direcaoDaDica = (ponto, tamanho) => {
+    if (ponto.y - 34 < 0) {
+        return 'bottom';
+    }
+    if (ponto.x - 40 < 0) {
+        return 'right';
+    }
+    if (ponto.x + 40 > tamanho.x) {
+        return 'left';
+    }
+    return 'top';
+};
 
 /**
  * Miniatura da Grande Vitória — só nasce quando o inset fica visível.
@@ -410,19 +439,76 @@ function criarInset(geo, estado) {
 
     camada.eachLayer((parte) => {
         const codigo = String(parte.feature.properties.codarea);
+        const nome = estado.municipios?.[codigo];
+        const comarca = estado.comarcaPorIbge?.(codigo) ?? null;
 
-        parte.on('mouseover', () => {
-            parte.setStyle(ESTILO_ATIVO);
-            estado.pairar(codigo, true);
-        });
-        parte.on('mouseout', () => {
-            parte.setStyle(estiloInset(parte.feature, estado));
-            estado.pairar(codigo, false);
-        });
+        // O recorte não tem disco (o nome vem do IBGE, não do banco) e a
+        // miniatura tem 144 px de largura: a dica é compacta e o hover acende
+        // os três desenhos por `realcar` — o polígono grande, este município e
+        // a linha da comarca no painel.
+        //
+        // A frase é a mesma do disco e do polígono grande (13/12): nome e
+        // contagem. A miniatura era o único desenho que respondia só o nome —
+        // e é justamente onde os sete municípios da Grande Vitória ficam
+        // pequenos e colados, o lugar em que o número mais ajuda a escolher.
+        if (nome) {
+            const dica = document.createElement('span');
+            const forte = document.createElement('strong');
+            const meta = document.createElement('span');
+
+            forte.textContent = nome;
+            dica.append(forte);
+
+            if (comarca) {
+                meta.className = 'dica-meta';
+                meta.textContent = `${comarca.contatos} ${comarca.contatos === 1 ? 'contato' : 'contatos'}`;
+            } else if (estado.semComarca?.(codigo)) {
+                meta.className = 'dica-meta';
+                meta.textContent = 'sem comarca';
+            }
+
+            if (meta.textContent) {
+                dica.append(meta);
+            }
+
+            parte.bindTooltip(dica, {
+                className: 'dica-disco dica-inset',
+                direction: 'top',
+                // Ancorada no centro do município, não no cursor: o recorte tem
+                // 144 px e a dica fica a poucos pixels da borda — seguindo o
+                // mouse ela sairia da miniatura sem aviso.
+                sticky: false,
+                opacity: 1,
+            });
+        }
+
+        estado.insetPorCodigo.set(codigo, parte);
+
+        parte.on('mouseover', () => estado.realcar(codigo, true));
+        parte.on('mouseout', () => estado.realcar(codigo, false));
         parte.on('click', () => estado.navegar(codigo));
     });
 
     mini.fitBounds(camada.getBounds(), { animate: false, padding: [3, 3] });
+
+    // A caixa da dica tem ~76 px de largura e o recorte 144: centrada, ela sai
+    // pela borda em Guarapari e Fundão. O `auto` do Leaflet só olha o quadrante
+    // do ponto, não o tamanho da caixa — então a direção é escolhida aqui, com
+    // o centro de cada município já projetado no quadro.
+    const tamanho = mini.getSize();
+
+    camada.eachLayer((parte) => {
+        const dica = parte.getTooltip();
+
+        if (!dica) {
+            return;
+        }
+
+        const ponto = mini.latLngToContainerPoint(parte.getBounds().getCenter());
+
+        dica.options.direction = direcaoDaDica(ponto, tamanho);
+    });
+
     return mini;
 }
 
@@ -657,7 +743,7 @@ function centroidesDe(geo) {
  * O disco é o único lugar do mapa em que a comarca se abre: o nome e a
  * contagem da dica são a mesma frase do painel.
  */
-function criarDiscos(mapa, comarcas, centros, porCodigo, foco, rota, maximo, restaurar, comResultado = new Set()) {
+function criarDiscos(mapa, comarcas, centros, porCodigo, foco, rota, maximo, restaurar, comResultado = new Set(), espelhar = () => {}) {
     const camada = new Map();
     const baseRota = String(rota || '/comarca').replace(/\/$/, '');
 
@@ -716,10 +802,17 @@ function criarDiscos(mapa, comarcas, centros, porCodigo, foco, rota, maximo, res
             const municipio = porCodigo.get(String(comarca.ibge));
 
             ponto.on('mouseover', () => {
+                // A linha da comarca acende no painel (§5.5): antes o disco só
+                // pintava o polígono, e o espelho existia apenas no sentido
+                // contrário. `espelhar` faz o realce e, se a linha estiver fora
+                // da vista do painel, rola até ela — um destaque que ninguém vê
+                // não é destaque.
+                espelhar(comarca.ibge, true);
                 municipio?.setStyle(apagado ? ESTILO_MALHA_RECUADA : ESTILO_ATIVO);
                 ponto.setStyle({ fillOpacity: apagado ? 0.32 : 0.95 });
             });
             ponto.on('mouseout', () => {
+                espelhar(comarca.ibge, false);
                 if (municipio) {
                     municipio.setStyle(restaurar(municipio.feature));
                 }
@@ -733,16 +826,29 @@ function criarDiscos(mapa, comarcas, centros, porCodigo, foco, rota, maximo, res
 }
 
 /**
- * Pinos dos fóruns (item 1 da #97): losango de 13 px num alvo de 44 px, a
- * partir de `ZOOM_PINOS` — no estado inteiro, 70 losangos sobre os discos
- * viram ruído. A coordenada é a de `locais_geo`; `aprox` (precisão de
+ * Pinos dos locais (item 1 da #97; Sede na #104): losango de 13 px num alvo de
+ * 44 px, a partir de `ZOOM_PINOS` — no estado inteiro, 70 losangos sobre os
+ * discos viram ruído. A coordenada é a de `locais_geo`; `aprox` (precisão de
  * município ou CEP) desenha o losango vazado, e a dica diz o motivo.
  *
- * O pino abre o fórum (`/local/{chave}`) e acende o polígono da comarca no
+ * A Sede não usa losango: é um `divIcon` de brasão (18 px, canto arredondado,
+ * glifo de colunas) no mesmo alvo de 44 px. O desenho é outro porque o objeto é
+ * outro — a Sede é a porta de entrada do diretório, não mais um fórum; e o
+ * losango continua querendo dizer "prédio do fórum". `sedeAcesa` marca o pino
+ * quando a busca inteira caiu nela.
+ *
+ * O pino abre o local (`/local/{chave}`) e acende o polígono da comarca no
  * hover. No celular vale a gramática do resto do mapa: o primeiro toque abre a
  * dica, o segundo navega.
  */
-function criarPinos(mapa, pinos, ibgePorChave, porCodigo, restaurar, rota) {
+
+/**
+ * Glifo da Sede: o frontão do Palácio da Justiça sobre três colunas e o
+ * embasamento — a leitura de tribunal que as três barras soltas não davam.
+ */
+const GLIFO_SEDE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 9.1 12 3.9l8.4 5.2"/><path d="M2.4 9.1h19.2"/><path d="M6.2 12.1v5.7M12 12.1v5.7M17.8 12.1v5.7"/><path d="M3.6 20.2h16.8"/></svg>';
+
+function criarPinos(mapa, pinos, ibgePorChave, porCodigo, restaurar, rota, sedeAcesa = false) {
     if (!Array.isArray(pinos) || pinos.length === 0) {
         return { atualizar: () => {}, porChave: new Map(), cartoes: new Map() };
     }
@@ -775,18 +881,29 @@ function criarPinos(mapa, pinos, ibgePorChave, porCodigo, restaurar, rota) {
     for (const p of pinos) {
         const ibge = ibgePorChave.get(String(p.comarca ?? ''));
         const parte = porCodigo.get(String(ibge ?? '')) ?? null;
+        const sede = String(p.tipo ?? 'FORUM') === 'SEDE';
 
         const alvo = L.marker([p.lat, p.lon], {
             pane: 'pinos',
+            // O brasão da Sede fica acima dos losangos: o Palácio e o Fórum Cível
+            // de Vitória estão a 240 m um do outro, e o losango cobria metade do
+            // brasão. `zIndexOffset` ordena dentro do mesmo pane.
+            zIndexOffset: sede ? 500 : 0,
             keyboard: false,
             bubblingMouseEvents: false,
             icon: L.divIcon({
-                className: `pino${p.aprox ? ' pino-aprox' : ''}`,
-                html: `<span class="pino-alvo" aria-hidden="true" data-chave="${p.chave}"><span></span></span>`,
+                className: ['pino', sede ? 'pino-sede' : null, p.aprox ? 'pino-aprox' : null].filter(Boolean).join(' '),
+                html: `<span class="pino-alvo" aria-hidden="true" data-chave="${p.chave}"><span>${sede ? GLIFO_SEDE : ''}</span></span>`,
                 iconSize: [44, 44],
                 iconAnchor: [22, 22],
             }),
         });
+
+        if (sede && sedeAcesa) {
+            alvo.on('add', function () {
+                this.getElement()?.classList.add('pino-ativo');
+            });
+        }
 
         const dica = document.createElement('span');
         const nome = document.createElement('strong');
@@ -795,7 +912,10 @@ function criarPinos(mapa, pinos, ibgePorChave, porCodigo, restaurar, rota) {
 
         nome.textContent = p.nome;
         meta.className = 'dica-meta';
-        meta.textContent = [p.comarca_nome, p.aprox ? 'posição aproximada' : null].filter(Boolean).join(' · ');
+        meta.textContent = [
+            sede ? 'estrutura central' : p.comarca_nome,
+            p.aprox ? 'posição aproximada' : null,
+        ].filter(Boolean).join(' · ');
 
         // No celular, o primeiro toque abre a dica e o segundo navega: sem esta
         // linha o pino parece quebrado no primeiro toque.
@@ -831,6 +951,44 @@ function criarPinos(mapa, pinos, ibgePorChave, porCodigo, restaurar, rota) {
         grupo.addLayer(alvo);
     }
 
+    // Declutter da Sede (13/12): o Palácio e o Fórum Cível de Vitória estão a
+    // 240 m um do outro — uns 4 px no zoom de abertura, e menos de 26 px até o
+    // zoom de bairro. O `zIndexOffset` só decidia quem ficava por cima; o
+    // brasão continuava tapando metade do losango. Aqui o brasão sai do ponto
+    // para o primeiro canto livre e uma haste volta ao ponto exato: os dois
+    // pinos aparecem, e o lugar da Sede não mente. Acima do zoom 14 a distância
+    // já passa de 34 px e o desvio some sozinho.
+    const sedePino = pinos.find((p) => String(p.tipo ?? 'FORUM') === 'SEDE') ?? null;
+    const outrosPinos = sedePino ? pinos.filter((p) => p !== sedePino) : [];
+    const CANTOS = [[-17, -17], [17, -17], [-17, 17], [17, 17]];
+
+    const desviarSede = () => {
+        const el = sedePino ? porChave.get(String(sedePino.chave))?.getElement() : null;
+
+        if (!el) {
+            return;
+        }
+
+        const ponto = mapa.latLngToContainerPoint([sedePino.lat, sedePino.lon]);
+        const outros = outrosPinos.map((o) => mapa.latLngToContainerPoint([o.lat, o.lon]));
+        const perto = outros.some((b) => Math.hypot(b.x - ponto.x, b.y - ponto.y) < 34);
+
+        if (!perto) {
+            el.classList.remove('pino-desviado');
+            return;
+        }
+
+        const livre = CANTOS.find(([dx, dy]) =>
+            outros.every((b) => Math.hypot(b.x - (ponto.x + dx), b.y - (ponto.y + dy)) >= 20),
+        ) ?? CANTOS[0];
+
+        el.classList.add('pino-desviado');
+        el.style.setProperty('--desvio-x', `${livre[0]}px`);
+        el.style.setProperty('--desvio-y', `${livre[1]}px`);
+        el.style.setProperty('--haste', `${Math.hypot(livre[0], livre[1]).toFixed(1)}px`);
+        el.style.setProperty('--haste-angulo', `${Math.round((Math.atan2(livre[1], livre[0]) * 180) / Math.PI)}deg`);
+    };
+
     if (aberto) {
         destacarAberto(aberto);
     }
@@ -850,6 +1008,8 @@ function criarPinos(mapa, pinos, ibgePorChave, porCodigo, restaurar, rota) {
         } else if (!visivel && mapa.hasLayer(grupo)) {
             mapa.removeLayer(grupo);
         }
+
+        desviarSede();
 
         // A régua lê a pane, mas o número é a resposta para "os pinos estão na
         // tela?" sem depender de contar DOM no meio de animação.
@@ -929,7 +1089,7 @@ async function iniciar() {
         throw new Error('mapa: faltou #mapa ou #malha-dados na página');
     }
 
-    const { comarcas, pinos = [], foco, destaque, destaques = [], destaqueSede = false, origem, municipios, rotaComarca, rotaLocal, rotaMunicipio } = JSON.parse(elDados.textContent);
+    const { comarcas, pinos = [], foco, focoPonto = null, destaque, destaques = [], destaqueSede = false, origem, municipios, rotaComarca, rotaLocal, rotaMunicipio } = JSON.parse(elDados.textContent);
     if (!Array.isArray(comarcas)) {
         throw new Error('mapa: #malha-dados sem a lista de comarcas do mapa');
     }
@@ -1064,11 +1224,70 @@ async function iniciar() {
             : `${baseMunicipio}/${codigo}`;
     };
 
-    const pintarCodigo = (codigo, ativo) => {
-        const parte = porCodigo.get(String(codigo));
+    // Espelho painel ↔ mapa (#104): as linhas da capa carregam `data-ibge`, o
+    // mesmo código da malha. Um dicionário só — a lista por distância e a do
+    // catálogo são excludentes, então não há duas linhas para o mesmo IBGE.
+    const linhasPorIbge = new Map(
+        [...document.querySelectorAll('[data-ibge]')].map((el) => [String(el.dataset.ibge), el]),
+    );
+
+    // O estado do realce existe antes das camadas: o recorte nasce depois, mas
+    // os ouvintes do polígono já podem chamar a função.
+    const estado = {
+        mini: null,
+        insetPorCodigo: new Map(),
+        municipios,
+        // O recorte usa as mesmas duas perguntas do mapa grande na dica do
+        // município: a comarca daquele IBGE (para a contagem) e se ele não tem
+        // comarca. Ficam no `estado` porque o `criarInset` monta a dica antes
+        // destes mapas existirem no escopo de `iniciar`.
+        comarcaPorIbge: (codigo) => comarcaPorIbge.get(String(codigo)) ?? null,
+        semComarca: (codigo) => !conhecidos.has(String(codigo)),
+        mexido: false,
+        navegar: irParaMunicipio,
+        realcar: null,
+        temDestaque,
+        acesa,
+        zoomEstado: 0,
+    };
+
+    /**
+     * Um IBGE aceso acende os três desenhos: o polígono do mapa grande, o
+     * município do recorte e a linha da comarca no painel. É o contrato da
+     * #104 nos dois sentidos — o hover (ou o foco, no painel) de qualquer um
+     * dos três chama daqui. Polígono recuado pela busca continua recuado: o
+     * realce não afirma resultado que a lista não mostrou.
+     */
+    const realcar = (codigo, ativo) => {
+        const chave = String(codigo);
+        const parte = porCodigo.get(chave);
 
         if (parte) {
             pintar(parte, ativo);
+        }
+
+        const noRecorte = estado.insetPorCodigo.get(chave);
+
+        if (noRecorte) {
+            noRecorte.setStyle(ativo ? ESTILO_ATIVO : estiloInset(noRecorte.feature, estado));
+        }
+
+        linhasPorIbge.get(chave)?.classList.toggle('espelho', ativo);
+    };
+
+    estado.realcar = realcar;
+
+    /**
+     * Disco → painel (§5.5). O disco acende a linha da comarca como o polígono
+     * faz; a diferença é que ele também traz a linha para a vista quando ela
+     * está fora do painel — o disco é um alvo pequeno e discreto, e quem mira
+     * nele espera ver a lista responder.
+     */
+    const espelharDisco = (codigo, ativo) => {
+        realcar(codigo, ativo);
+
+        if (ativo) {
+            linhasPorIbge.get(String(codigo))?.scrollIntoView({ block: 'nearest' });
         }
     };
 
@@ -1077,26 +1296,42 @@ async function iniciar() {
         if (codigo) {
             porCodigo.set(codigo, parte);
         }
-        parte.on('mouseover', () => pintar(parte, true));
-        parte.on('mouseout', () => pintar(parte, false));
+        parte.on('mouseover', () => realcar(codigo, true));
+        parte.on('mouseout', () => realcar(codigo, false));
 
         if (codigo) {
             parte.on('click', () => irParaMunicipio(codigo));
         }
 
-        // A dica só existe onde o disco não está: nome do município e a razão
-        // de ele estar hachurado, na mesma frase que o painel usa.
+        // A dica do município existe em todo polígono — o recorte já tinha e o
+        // mapa grande só tinha no hachurado. O nome vem do IBGE; no município
+        // com disco, a dica do disco (comarca e contagem) é a que aparece por
+        // cima, e esta responde no resto do polígono. A contagem entra aqui
+        // também: a área do município é a maior parte do alvo do ponteiro, e
+        // antes só o disco — 18 px no meio dela — dizia o número.
         const nome = municipios?.[codigo];
 
-        if (semComarca(parte.feature) && nome) {
+        if (nome) {
             const dica = document.createElement('span');
             const forte = document.createElement('strong');
-            const meta = document.createElement('span');
+            const comarca = comarcaPorIbge.get(String(codigo));
 
             forte.textContent = nome;
-            meta.className = 'dica-meta';
-            meta.textContent = 'sem comarca';
-            dica.append(forte, meta);
+            dica.append(forte);
+
+            if (comarca) {
+                const meta = document.createElement('span');
+
+                meta.className = 'dica-meta';
+                meta.textContent = `${comarca.contatos} ${comarca.contatos === 1 ? 'contato' : 'contatos'}`;
+                dica.append(meta);
+            } else if (semComarca(parte.feature)) {
+                const meta = document.createElement('span');
+
+                meta.className = 'dica-meta';
+                meta.textContent = 'sem comarca';
+                dica.append(meta);
+            }
 
             parte.bindTooltip(dica, {
                 className: 'dica-disco',
@@ -1106,6 +1341,21 @@ async function iniciar() {
             });
         }
     });
+
+    // Painel → mapa (#104): a linha da comarca acende o polígono e o município
+    // do recorte. O foco entra junto com o hover porque o mapa é `role="img"` —
+    // quem navega por teclado passa pela lista do painel, não pelos polígonos.
+    // Comarca sem polígono no desenho não tem o que acender.
+    for (const [codigo, linha] of linhasPorIbge) {
+        if (!porCodigo.has(codigo)) {
+            continue;
+        }
+
+        linha.addEventListener('mouseenter', () => realcar(codigo, true));
+        linha.addEventListener('mouseleave', () => realcar(codigo, false));
+        linha.addEventListener('focus', () => realcar(codigo, true));
+        linha.addEventListener('blur', () => realcar(codigo, false));
+    }
 
     camadaFoco = foco ? porCodigo.get(String(foco)) ?? null : null;
     camadaFoco?.setStyle(ESTILO_FOCO);
@@ -1123,33 +1373,54 @@ async function iniciar() {
         return acesa(feature) ? base : ESTILO_MALHA_RECUADA;
     };
 
-    const discos = criarDiscos(mapa, comarcas, centroidesDe(desenho), porCodigo, foco, rotaComarca, maximo, restaurar, comResultado);
+    const discos = criarDiscos(mapa, comarcas, centroidesDe(desenho), porCodigo, foco, rotaComarca, maximo, restaurar, comResultado, espelharDisco);
 
     window.__malha.discos = discos.size;
 
-    const camadaPinos = criarPinos(mapa, pinos, ibgePorChave, porCodigo, restaurar, rotaLocal);
+    const camadaPinos = criarPinos(mapa, pinos, ibgePorChave, porCodigo, restaurar, rotaLocal, destaqueSede === true);
     ligarEspelho(camadaPinos);
 
-    const alvo = camadaFoco ?? camada;
+    // A Sede não tem polígono: o foco dela é um ponto, e o zoom é decisão (de
+    // bairro), não conta do `getBoundsZoom` — um retângulo de lado zero daria o
+    // zoom máximo. `alvoPonto` cumpre o mesmo contrato de camada (`getBounds`),
+    // para `enquadrar` e `publicarCaixa` não precisarem de dois caminhos.
+    const pontoFoco = focoPonto && Number.isFinite(Number(focoPonto.lat)) && Number.isFinite(Number(focoPonto.lon))
+        ? L.latLng(Number(focoPonto.lat), Number(focoPonto.lon))
+        : null;
+    const alvoPonto = pontoFoco ? { getBounds: () => L.latLngBounds(pontoFoco, pontoFoco) } : null;
+    const alvo = camadaFoco ?? alvoPonto ?? camada;
+    const zoomAlvo = !camadaFoco && pontoFoco ? ZOOM_SEDE : null;
+    const enquadrarAlvo = () => enquadrar(alvo, mapa, zoomAlvo);
+
+    // Contrato das réguas (`tests/medicoes`), do mesmo tipo de `caixa` e
+    // `pinos`: o ponto enquadrado e os elementos do polígono e do recorte por
+    // código. Não é API do site — é o que o navegador não deixa medir de fora.
+    if (window.__malha) {
+        const livre = areaLivre();
+        const tamanho = mapa.getSize();
+
+        window.__malha.focoPonto = pontoFoco ? { lat: pontoFoco.lat, lon: pontoFoco.lng } : null;
+        window.__malha.poligono = (codigo) => porCodigo.get(String(codigo))?.getElement() ?? null;
+        window.__malha.recorte = (codigo) => estado.insetPorCodigo.get(String(codigo))?.getElement() ?? null;
+        // Retângulo livre do mapa em pixels do container (o que sobra do lado do
+        // painel). É o que diz se o pino da Sede caiu fora do visível.
+        window.__malha.livre = {
+            esquerda: livre.tl[0],
+            topo: livre.tl[1],
+            direita: tamanho.x - livre.br[0],
+            base: tamanho.y - livre.br[1],
+        };
+    }
 
     // Enquadra, decide o inset e enquadra de novo se ele apareceu: a primeira
     // passada não pode ver um obstáculo que ainda está `hidden`.
-    enquadrar(alvo, mapa);
+    enquadrarAlvo();
     criarHachura(mapa);
 
-    const estado = {
-        mini: null,
-        mexido: false,
-        navegar: irParaMunicipio,
-        pairar: pintarCodigo,
-        temDestaque,
-        acesa,
-        zoomEstado: mapa.getZoom(),
-    };
     const visivelAntes = elInset ? !elInset.hidden : false;
     atualizarInset(mapa, desenho, estado);
     if ((elInset ? !elInset.hidden : false) !== visivelAntes) {
-        enquadrar(alvo, mapa);
+        enquadrarAlvo();
     }
     const chip = ligarChip(mapa, porCodigo, camada, estado);
     chip?.medirEstado();
@@ -1168,7 +1439,7 @@ async function iniciar() {
     // desde que a pessoa ainda não tenha mexido no mapa.
     document.fonts?.ready.then(() => {
         if (!estado.mexido) {
-            enquadrar(alvo, mapa);
+            enquadrarAlvo();
             chip?.medirEstado();
             chip?.atualizar();
             publicarCaixa(mapa, alvo);
@@ -1201,7 +1472,7 @@ async function iniciar() {
         clearTimeout(espera);
         espera = setTimeout(() => {
             if (!estado.mexido) {
-                enquadrar(alvo, mapa);
+                enquadrarAlvo();
                 chip?.medirEstado();
             }
             atualizarInset(mapa, desenho, estado);

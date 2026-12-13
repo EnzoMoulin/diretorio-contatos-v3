@@ -174,7 +174,7 @@ body.app {
 .busca-topo input {
     width: 100%;
     height: 44px;
-    padding: 0 12px 0 36px;
+    padding: 0 66px 0 36px;
     border: 1px solid var(--control-border);
     border-radius: 9px;
     background: var(--surface);
@@ -193,6 +193,25 @@ body.app {
     top: 50%;
     translate: 0 -50%;
     color: var(--text-muted);
+    pointer-events: none;
+}
+
+/* Atalho visível (Ctrl/Cmd+K, de `atalho.js`): o campo sempre respondeu ao
+   atalho, mas só quem já sabia. `aria-hidden` porque o rótulo do campo é o que
+   o leitor de tela anuncia; no celular não há teclado, então sai. */
+.atalho-busca {
+    position: absolute;
+    right: 9px;
+    top: 50%;
+    translate: 0 -50%;
+    padding: 3px 7px;
+    border: 1px solid var(--control-border);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--surface) 60%, transparent);
+    color: var(--text-muted);
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.05em;
     pointer-events: none;
 }
 
@@ -409,6 +428,15 @@ body.app {
         flex-basis: 100%;
         max-width: none;
         margin: 0;
+    }
+
+    /* Sem teclado físico, o atalho não tem o que anunciar. */
+    .atalho-busca {
+        display: none;
+    }
+
+    .busca-topo input {
+        padding-right: 12px;
     }
 
     .moldura {
@@ -758,6 +786,21 @@ body.app {
     border-top-color: var(--rule);
 }
 
+/* A dica do recorte troca de lado perto da borda (13/12) e a seta do Leaflet
+   fica presa embaixo, apontando para o lado errado nas outras três direções —
+   na miniatura de 144 px a caixa é o próprio ponteiro. */
+.leaflet-tooltip.dica-inset::before {
+    display: none;
+}
+
+/* A dica do recorte (#104): a miniatura tem 144 px de largura, então a mesma
+   dica do disco entra em escala menor — fonte e padding menores, sem mudar a
+   frase. */
+.leaflet-tooltip.dica-inset {
+    padding: 2px 6px 3px;
+    font-size: 11px;
+}
+
 .legenda-nota {
     margin: 0;
     font-family: var(--fonte-mono);
@@ -974,6 +1017,74 @@ body.app {
 .pino-aprox .pino-alvo > span {
     background: transparent;
     border-style: dashed;
+}
+
+/* Pino próprio da Sede (#104): brasão de 20 px com o frontão do Palácio da
+   Justiça, não o losango do fórum. O objeto é outro — a Sede é a porta de
+   entrada do diretório —, e o losango continua querendo dizer "prédio do fórum".
+   O brasão troca de cor com o tema (`--mapa-ink`, com o glifo no `--bg`) e não é
+   verde-água como o disco: a Sede cai exatamente em cima do disco de Vitória, e
+   com o mesmo preenchimento o brasão sumia dentro dele. O anel da cor do fundo
+   separa os dois contornos.
+   Fica depois das regras acima de propósito: mesma especificidade, vence a
+   última. No aproximado o brasão mantém o preenchimento (o glifo depende dele)
+   e só o contorno fica tracejado. */
+.pino-sede .pino-alvo > span {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    transform: none;
+    border: 1.5px solid var(--mapa-disco);
+    border-radius: 7px;
+    background: var(--mapa-ink);
+    color: var(--bg);
+    box-shadow:
+        0 0 0 2px var(--bg),
+        0 4px 12px -3px rgb(0 0 0 / 0.8);
+}
+
+.pino-sede .pino-alvo > span svg {
+    width: 15px;
+    height: 15px;
+}
+
+/* Aceso: inverte (verde-água com o glifo do fundo) e cresce um pouco. */
+.pino-sede:hover .pino-alvo > span,
+.pino-sede.pino-ativo .pino-alvo > span,
+.pino-sede.pino-espelho .pino-alvo > span {
+    transform: scale(1.12);
+    background: var(--mapa-disco);
+    border-color: var(--mapa-ink);
+    color: var(--bg);
+}
+
+.pino-sede.pino-aprox .pino-alvo > span {
+    border-style: dashed;
+    border-color: var(--mapa-disco);
+}
+
+/* Declutter da Sede (13/12): quando o Fórum Cível cai no mesmo pixel, o brasão
+   desloca-se para o primeiro canto livre (o JS escolhe) e a haste volta ao
+   ponto exato — o pin continua dizendo onde a Sede está, sem tapar o losango.
+   O desvio é em `.pino-alvo` e a haste em `.pino` para o `scale` do hover não
+   brigar com o `translate`. */
+.pino-sede.pino-desviado .pino-alvo {
+    transform: translate(var(--desvio-x, 0), var(--desvio-y, 0));
+}
+
+.pino-sede.pino-desviado::after {
+    content: '';
+    position: absolute;
+    left: 22px;
+    top: 22px;
+    width: var(--haste, 24px);
+    height: 1.5px;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--mapa-disco) 65%, transparent);
+    transform-origin: left center;
+    rotate: var(--haste-angulo, 225deg);
+    pointer-events: none;
 }
 
 /* O cartão do fórum acende junto com o losango — e a dica diz que há segundo
@@ -1218,6 +1329,22 @@ body.app {
     list-style: none;
 }
 
+/* Rótulo da coluna de contatos (13/12): o número solto à direita não dizia do
+   que era. Alinha com `.linha-contagem`, que termina 31 px antes da borda da
+   linha — 8 de padding + 13 da seta + 10 do gap. `aria-hidden` porque cada
+   linha já diz "contatos: N" para o leitor de tela. */
+.lista-cabecalho {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 8px;
+    padding: 2px 23px 3px 0;
+    font-family: var(--fonte-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--text-muted) 80%, transparent);
+}
+
 .secao-lista {
     display: flex;
     align-items: baseline;
@@ -1460,10 +1587,36 @@ body.app {
     border-radius: 9px;
     color: var(--text);
     text-decoration: none;
+    transition:
+        background 0.12s ease,
+        box-shadow 0.12s ease;
 }
 
 a.linha-comarca:hover {
-    background: color-mix(in srgb, var(--surface) 85%, transparent);
+    background: color-mix(in srgb, var(--mapa-disco) 13%, transparent);
+    box-shadow: inset 2px 0 0 color-mix(in srgb, var(--mapa-disco) 60%, transparent);
+}
+
+a.linha-comarca:hover .linha-contagem {
+    color: var(--text);
+}
+
+/* A linha da comarca acesa pelo mapa (#104): o espelho de §5.5, agora sem
+   cartão de fórum. A barra teal à esquerda é a mesma do `.cartao-forum.espelho`
+   — o par mapa/lista tem de ler como um objeto só. Mais forte que o hover: o
+   realce vem de fora (o ponteiro está no mapa) e precisa ser encontrado no
+   canto do olho. */
+a.linha-comarca.espelho {
+    background: color-mix(in srgb, var(--mapa-disco) 22%, transparent);
+    box-shadow: inset 3px 0 0 var(--mapa-disco);
+}
+
+a.linha-comarca.espelho .linha-nome {
+    color: var(--text);
+}
+
+a.linha-comarca.espelho .linha-contagem {
+    color: var(--text);
 }
 
 .linha-texto {
@@ -2072,6 +2225,12 @@ a.linha-comarca:hover {
     scroll-margin-top: 12px;
 }
 
+/* Chegada por âncora (#contatos, vinda da linha "Sem unidade" da estrutura
+   central): a seção chega inteira, sem o título colado no topo. */
+#contatos {
+    scroll-margin-top: 12px;
+}
+
 /* Chegada por âncora (#UNI0027): a seção chega destacada, sem piscar. */
 .setor:target {
     border-radius: 10px;
@@ -2173,15 +2332,16 @@ a.cartao-forum {
 }
 
 a.cartao-forum:hover {
-    border-color: var(--control-border);
-    background: var(--surface);
+    border-color: color-mix(in srgb, var(--mapa-disco) 55%, var(--control-border));
+    background: color-mix(in srgb, var(--mapa-disco) 9%, var(--surface));
 }
 
 /* O cartão aceso pelo losango (§5.5): mesma ideia do hover, com o teal da
-   figura na barra da esquerda para o par ficar óbvio. */
+   figura na barra da esquerda para o par ficar óbvio. Mais forte que o hover,
+   pelo mesmo motivo da linha da comarca. */
 a.cartao-forum.espelho {
     border-color: var(--mapa-disco);
-    background: var(--surface);
+    background: color-mix(in srgb, var(--mapa-disco) 15%, var(--surface));
     box-shadow: inset 3px 0 0 var(--mapa-disco);
 }
 

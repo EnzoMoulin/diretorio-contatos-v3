@@ -66,7 +66,7 @@ for (let i = 0; i < 4; i++) {
 await page.waitForTimeout(300);
 
 const noZoom = await page.evaluate(() => {
-    const alvos = [...document.querySelectorAll('#mapa .pino .pino-alvo')];
+    const alvos = [...document.querySelectorAll('#mapa .pino:not(.pino-sede) .pino-alvo')];
     const losangos = alvos.map((a) => getComputedStyle(a.querySelector('span')));
     const caixa = alvos[0]?.getBoundingClientRect();
 
@@ -106,7 +106,7 @@ if (!noZoom.losango || noZoom.losango.w !== '13px' || noZoom.losango.h !== '13px
 
 // Dica: nome do fórum e comarca, sem inventar exatidão quando aproximada.
 const dica = await page.evaluate(() => {
-    const alvo = document.querySelector('#mapa .pino .pino-alvo');
+    const alvo = document.querySelector('#mapa .pino:not(.pino-sede) .pino-alvo');
 
     if (!alvo) return null;
     alvo.closest('.pino').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
@@ -130,7 +130,7 @@ if (!dica) {
 // Clique no pino: abre o fórum. Dispatch direto no alvo — o centro do alvo pode
 // estar debaixo do painel e o clique de coordenada seria interceptado.
 await page.evaluate(() => {
-    document.querySelector('#mapa .pino .pino-alvo').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    document.querySelector('#mapa .pino:not(.pino-sede) .pino-alvo').dispatchEvent(new MouseEvent('click', { bubbles: true }));
 });
 await page.waitForURL(/\/local\/[A-Za-z]{3}\d{4}/, { timeout: 5000 }).catch(() => {});
 
