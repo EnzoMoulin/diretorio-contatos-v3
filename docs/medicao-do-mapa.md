@@ -359,3 +359,36 @@ O que custou:
 - **Mover o inset não mexe no recorte nos cenários medidos.** Em 1440×900 o estado desenha 479×783 e
   está a 17 px da legenda, longe da coluna da esquerda; em 1408×768 e 390×844 o inset nem entra como
   obstáculo. A régua confirma as quatro margens depois da mudança.
+
+## Pinos de fórum e o inset clicável (13/12/2026)
+
+As duas primeiras peças da #97 que faltavam no mapa: **fórum com marcador** e **município do inset
+clicável**. O protótipo era a régua (`IDEIAS PARA O V3/wireframe/resources/js/mapa.js`, `montarPinos` e
+`montarInset`), e o §5.5 já tinha decidido o desenho: losango, não pino de gota; alvo de 44 px; do zoom de
+comarca em diante; vazado quando a posição é aproximada; **fórum e losango acendendo um ao outro**.
+
+| O que | Onde / medida |
+| --- | --- |
+| Dado | `ListarComarcas` passou a devolver `pinos`: `chave`, `nome`, `comarca` (chave), `comarca_nome`, `lat`, `lon`, `aprox`. É `locais_geo` × `locais` (`tipo = 'FORUM'`, ativo); no seed real, **70 pinos**, sendo **49 vazados** (`precisao` `municipio`/`cep`) e **21 cheios** (`endereco`). O fórum sem coordenada e a Sede não viram pino |
+| Payload | `<x-mapa>` ganhou `pinos` e `rotaLocal`; as seis telas com mapa e a capa passam o array. `window.__malha` ganhou `pinos` (total) e `pinosNaTela` (camada ligada ou não) |
+| Desenho | `resources/js/mapa.js` (`criarPinos`) + `app.css`: losango de **13 px** num alvo de **44 px** (`divIcon` de 44, `iconAnchor` 22), pane própria em **455** — acima dos discos (450) e abaixo do ponto do CEP (460). Vazado é `border-style: dashed`; aceso é preenchimento teal com anel |
+| Zoom | `ZOOM_PINOS = 10.25`: no estado inteiro (8,25) nenhum pino; quatro cliques no `+` levam a **10,25**, e os 70 entram. Na comarca e no fórum, a página já nasce com pino |
+| Dica | nome em `<strong>` e meta em `.dica-meta` (`Vitória · posição aproximada`); no celular entra o "Toque de novo **Abrir ›**", porque o primeiro toque só abre a dica |
+| Clique | pino → `/local/{chave}`; no fórum aberto o próprio pino nasce aceso (`.pino-ativo`). No celular, primeiro toque abre a dica e o segundo navega |
+| Espelho (§5.5) | `comarca.blade.php` passou a marcar o cartão com `data-forum`; `ligarEspelho()` acende o pino e abre a dica no hover **e no foco** do cartão, e o hover do pino acende o cartão (`.espelho`, barra teal à esquerda) |
+| Inset | o recorte deixou de ser lupa e virou atalho: clique no município usa a mesma função do polígono grande — comarca quando tem, `/municipio/{ibge}` quando não —, e o hover acende o polígono correspondente no mapa principal |
+| Régua | `node tests/medicoes/pinos.mjs`: 70 no payload, 0 no estado inteiro, 70 no zoom 10,25, alvo 44×44, losango 13 px, 49 vazados, dica com nome, clique abrindo o fórum, **70 pinos já no primeiro quadro da página do fórum**, pino aceso, 7 municípios no inset com `cursor: pointer`, clique abrindo a comarca, espelho nos dois sentidos e zero `pageerror` |
+| Prova | Pest **148 testes / 1.023 asserções** (3 novos em `MapaPinosTest`), PHPStan **0**, Pint OK, build do Vite OK, acessibilidade **16 páginas, 0 violações A/AA** nos dois temas |
+
+O que custou:
+
+- **`--mapa-ink` não servia para o pino no tema claro.** O token existia branco nos dois temas (ninguém o
+  usava); no claro, o losango cheio ficava branco sobre mapa claro e sumia. O wireframe usa `#08141f` no
+  claro — o token passou a esse valor, e o losango troca de cor com o tema sem repintura no JS.
+- **Enquadramento antes do `zoomend`.** Em comarca e fórum, o `enquadrar()` inicial roda antes de o
+  listener existir; a camada só entrava no primeiro zoom manual e essas páginas abriam **sem pino**. A
+  régua passou a cobrar pino no primeiro quadro da página do fórum, e `camadaPinos.atualizar()` é chamado
+  depois do enquadramento final.
+- **Mapa é `role="img"`, então o município do inset não é botão.** O protótipo torna cada `<path>` um
+  `role="button"` com Tab; aqui o caminho de teclado é o painel (os polígonos grandes já são atalhos de
+  mouse e a lista de comarcas carrega a navegação). O cursor `pointer` e o hover ficam iguais aos do mapa.

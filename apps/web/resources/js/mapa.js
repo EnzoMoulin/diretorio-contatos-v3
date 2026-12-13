@@ -15,15 +15,20 @@ import urlMalha from '../malha/uf32-municipios.geojson?url';
  * ({ poligonos, semComarca, caixa }) e window.__mapa (getZoom, getBounds,
  * _animandoNoPrimeiroQuadro). Não renomeie sem atualizar a régua.
  *
- * `#malha-dados` traz `{ comarcas, foco, destaque, municipios, rotaComarca,
- * rotaMunicipio }`: uma linha por comarca com polígono (`chave`, `nome`,
- * `ibge`, `contatos`), o código do município a enquadrar e destacar (na página
- * da comarca), o código a só destacar (município sem comarca), os nomes dos 78
- * municípios (para a dica) e as bases das rotas. O JS conta os "sem comarca"
- * cruzando `ibge` com a malha — a verdade é do servidor, não do navegador.
+ * `#malha-dados` traz `{ comarcas, pinos, foco, destaque, municipios,
+ * rotaComarca, rotaLocal, rotaMunicipio }`: uma linha por comarca com polígono
+ * (`chave`, `nome`, `ibge`, `contatos`), uma por fórum com coordenada
+ * (`chave`, `nome`, `comarca`, `lat`, `lon`, `aprox`), o código do município a
+ * enquadrar e destacar (na página da comarca), o código a só destacar
+ * (município sem comarca), os nomes dos 78 municípios (para a dica) e as bases
+ * das rotas. O JS conta os "sem comarca" cruzando `ibge` com a malha — a
+ * verdade é do servidor, não do navegador.
  */
 
 const ZOOM_INSET = 9.5;
+
+/** Fórum só vira pino no zoom de comarca: no estado inteiro, 70 losangos sobre os discos são ruído. */
+const ZOOM_PINOS = 10.25;
 const PASSO_ZOOM = 0.25;
 const MARGEM = { desktop: 28, movel: 10 };
 
@@ -332,13 +337,14 @@ function enquadrar(camada, mapa) {
     mapa._animandoNoPrimeiroQuadro = false;
 }
 
-function aoPassarMouse(camada) {
-    camada.on('mouseover', () => camada.setStyle(ESTILO_ATIVO));
-    camada.on('mouseout', () => camada.setStyle(ESTILO_MALHA));
-}
-
-/** Miniatura da Grande Vitória — só nasce quando o inset fica visível. */
-function criarInset(geo) {
+/**
+ * Miniatura da Grande Vitória — só nasce quando o inset fica visível.
+ *
+ * O recorte é atalho de seleção, não lupa: o município responde ao mesmo gesto
+ * do polígono grande — comarca quando tem, `/municipio/{ibge}` quando não —,
+ * e o hover acende o polígono correspondente no mapa principal.
+ */
+function criarInset(geo, estado) {
     if (!elInsetMapa) {
         return null;
     }
@@ -362,7 +368,21 @@ function criarInset(geo) {
         inertia: false,
     });
     const camada = L.geoJSON(recorte, { style: ESTILO_MALHA }).addTo(mini);
-    camada.eachLayer(aoPassarMouse);
+
+    camada.eachLayer((parte) => {
+        const codigo = String(parte.feature.properties.codarea);
+
+        parte.on('mouseover', () => {
+            parte.setStyle(ESTILO_ATIVO);
+            estado.pairar(codigo, true);
+        });
+        parte.on('mouseout', () => {
+            parte.setStyle(ESTILO_MALHA);
+            estado.pairar(codigo, false);
+        });
+        parte.on('click', () => estado.navegar(codigo));
+    });
+
     mini.fitBounds(camada.getBounds(), { animate: false, padding: [3, 3] });
     return mini;
 }
@@ -423,7 +443,7 @@ function atualizarInset(mapa, geo, estado) {
         return;
     }
     if (!estado.mini) {
-        estado.mini = criarInset(geo);
+        estado.mini = criarInset(geo, estado);
     } else {
         estado.mini.invalidateSize();
     }
@@ -587,7 +607,174 @@ function criarDiscos(mapa, comarcas, centros, porCodigo, foco, rota, maximo, res
     return camada;
 }
 
-/** Quantos polígonos receberam a hachura — o número que a régua cobra. */
+/**
+ * Pinos dos fóruns (item 1 da #97): losango de 13 px num alvo de 44 px, a
+ * partir de `ZOOM_PINOS` — no estado inteiro, 70 losangos sobre os discos
+ * viram ruído. A coordenada é a de `locais_geo`; `aprox` (precisão de
+ * município ou CEP) desenha o losango vazado, e a dica diz o motivo.
+ *
+ * O pino abre o fórum (`/local/{chave}`) e acende o polígono da comarca no
+ * hover. No celular vale a gramática do resto do mapa: o primeiro toque abre a
+ * dica, o segundo navega.
+ */
+function criarPinos(mapa, pinos, ibgePorChave, porCodigo, restaurar, rota) {
+    if (!Array.isArray(pinos) || pinos.length === 0) {
+        return { atualizar: () => {}, porChave: new Map(), cartoes: new Map() };
+    }
+
+    const baseRota = String(rota || '/local').replace(/\/$/, '');
+    const grupo = L.layerGroup();
+    const porChave = new Map();
+    let escolhido = null;
+
+    // O cartão do fórum no painel (§5.5): o mesmo objeto visto duas vezes. O
+    // mapa guarda o cartão pela chave e acende os dois juntos.
+    const cartoes = new Map(
+        [...document.querySelectorAll('[data-forum]')].map((el) => [String(el.dataset.forum), el]),
+    );
+
+    // Acima dos discos (450) e abaixo do ponto do CEP (460): o fórum é alvo de
+    // clique e não pode ficar debaixo do círculo de densidade.
+    mapa.createPane('pinos');
+    mapa.getPane('pinos').style.zIndex = 455;
+
+    // O fórum aberto marca o próprio pino: no zoom da comarca, saber qual dos
+    // losangos é a página atual. O `add` é onde o elemento do marcador existe.
+    const aberto = window.location.pathname.match(/\/local\/([A-Za-z]{3}[0-9]{4})\/?$/)?.[1];
+    const destacarAberto = (chave) => {
+        porChave.get(String(chave ?? ''))?.on('add', function () {
+            this.getElement()?.classList.add('pino-ativo');
+        });
+    };
+
+    for (const p of pinos) {
+        const ibge = ibgePorChave.get(String(p.comarca ?? ''));
+        const parte = porCodigo.get(String(ibge ?? '')) ?? null;
+
+        const alvo = L.marker([p.lat, p.lon], {
+            pane: 'pinos',
+            keyboard: false,
+            bubblingMouseEvents: false,
+            icon: L.divIcon({
+                className: `pino${p.aprox ? ' pino-aprox' : ''}`,
+                html: `<span class="pino-alvo" aria-hidden="true" data-chave="${p.chave}"><span></span></span>`,
+                iconSize: [44, 44],
+                iconAnchor: [22, 22],
+            }),
+        });
+
+        const dica = document.createElement('span');
+        const nome = document.createElement('strong');
+        const meta = document.createElement('span');
+        const toque = document.createElement('span');
+
+        nome.textContent = p.nome;
+        meta.className = 'dica-meta';
+        meta.textContent = [p.comarca_nome, p.aprox ? 'posição aproximada' : null].filter(Boolean).join(' · ');
+
+        // No celular, o primeiro toque abre a dica e o segundo navega: sem esta
+        // linha o pino parece quebrado no primeiro toque.
+        toque.className = 'pino-toque';
+        toque.innerHTML = 'Toque de novo <span class="pino-abrir">Abrir ›</span>';
+
+        dica.append(nome, meta, toque);
+        alvo.bindTooltip(dica, { className: 'dica-disco', direction: 'top', offset: [0, -16], opacity: 1 });
+
+        alvo.on('mouseover', () => {
+            parte?.setStyle(ESTILO_ATIVO);
+            cartoes.get(String(p.chave))?.classList.add('espelho');
+        });
+        alvo.on('mouseout', () => {
+            if (parte) {
+                parte.setStyle(restaurar(parte.feature));
+            }
+            cartoes.get(String(p.chave))?.classList.remove('espelho');
+        });
+        alvo.on('click', () => {
+            if (movel() && escolhido !== alvo) {
+                escolhido?.closeTooltip();
+                escolhido?.getElement()?.classList.remove('pino-ativo');
+                escolhido = alvo;
+                alvo.getElement()?.classList.add('pino-ativo');
+                alvo.openTooltip();
+                return;
+            }
+            window.location.href = `${baseRota}/${encodeURIComponent(p.chave)}`;
+        });
+
+        porChave.set(String(p.chave), alvo);
+        grupo.addLayer(alvo);
+    }
+
+    if (aberto) {
+        destacarAberto(aberto);
+    }
+
+    // Toque no mapa fecha a dica do primeiro toque.
+    mapa.on('click', () => {
+        escolhido?.closeTooltip();
+        escolhido?.getElement()?.classList.remove('pino-ativo');
+        escolhido = null;
+    });
+
+    const atualizar = () => {
+        const visivel = mapa.getZoom() >= ZOOM_PINOS;
+
+        if (visivel && !mapa.hasLayer(grupo)) {
+            grupo.addTo(mapa);
+        } else if (!visivel && mapa.hasLayer(grupo)) {
+            mapa.removeLayer(grupo);
+        }
+
+        // A régua lê a pane, mas o número é a resposta para "os pinos estão na
+        // tela?" sem depender de contar DOM no meio de animação.
+        if (window.__malha) {
+            window.__malha.pinosNaTela = visivel ? porChave.size : 0;
+        }
+    };
+
+    return { atualizar, porChave, cartoes };
+}
+
+/**
+ * Painel → mapa: hover ou foco no cartão do fórum acende o losango e abre a
+ * dica dele. O caminho de teclado do mapa é o painel (o mapa é `role="img"`),
+ * então o foco do cartão é o que substitui o hover de quem não usa mouse.
+ */
+function ligarEspelho({ porChave, cartoes }) {
+    for (const [chave, cartao] of cartoes) {
+        const pino = porChave.get(chave);
+
+        if (!pino) {
+            continue;
+        }
+
+        const aceso = (valor) => {
+            const elemento = pino.getElement();
+
+            cartao.classList.toggle('espelho', valor);
+
+            if (!elemento) {
+                return; // fora do zoom de pino: só o cartão responde
+            }
+            elemento.classList.toggle('pino-espelho', valor);
+
+            if (valor) {
+                pino.openTooltip();
+            } else {
+                pino.closeTooltip();
+            }
+        };
+
+        cartao.addEventListener('mouseenter', () => aceso(true));
+        cartao.addEventListener('mouseleave', () => aceso(false));
+        cartao.addEventListener('focus', () => aceso(true));
+        cartao.addEventListener('blur', () => aceso(false));
+    }
+}
+
+/**
+ * Quantos polígonos receberam a hachura — o número que a régua cobra. */
 function contarHachurados(mapa) {
     const svg = mapa.getPane('overlayPane')?.querySelector('svg');
 
@@ -617,7 +804,7 @@ async function iniciar() {
         throw new Error('mapa: faltou #mapa ou #malha-dados na página');
     }
 
-    const { comarcas, foco, destaque, origem, municipios, rotaComarca, rotaMunicipio } = JSON.parse(elDados.textContent);
+    const { comarcas, pinos = [], foco, destaque, origem, municipios, rotaComarca, rotaLocal, rotaMunicipio } = JSON.parse(elDados.textContent);
     if (!Array.isArray(comarcas)) {
         throw new Error('mapa: #malha-dados sem a lista de comarcas do mapa');
     }
@@ -636,6 +823,8 @@ async function iniciar() {
         poligonos: geo.features.length,
         semComarca: geo.features.filter((f) => !conhecidos.has(String(f.properties.codarea))).length,
         discos: 0,
+        pinos: pinos.length,
+        pinosNaTela: 0,
         hachurados: 0,
         caixa: null,
     };
@@ -710,6 +899,25 @@ async function iniciar() {
     const comarcaPorIbge = new Map(
         comarcas.filter((comarca) => comarca.ibge).map((comarca) => [String(comarca.ibge), comarca]),
     );
+    const ibgePorChave = new Map(comarcas.map((comarca) => [String(comarca.chave), String(comarca.ibge)]));
+
+    // O mesmo gesto no polígono grande e no recorte do inset: comarca quando o
+    // município tem uma, `/municipio/{ibge}` quando não tem.
+    const irParaMunicipio = (codigo) => {
+        const comarca = comarcaPorIbge.get(String(codigo));
+
+        window.location.href = comarca
+            ? `${baseComarca}/${encodeURIComponent(comarca.chave)}`
+            : `${baseMunicipio}/${codigo}`;
+    };
+
+    const pintarCodigo = (codigo, ativo) => {
+        const parte = porCodigo.get(String(codigo));
+
+        if (parte) {
+            pintar(parte, ativo);
+        }
+    };
 
     camada.eachLayer((parte) => {
         const codigo = parte.feature ? String(parte.feature.properties.codarea) : '';
@@ -720,13 +928,7 @@ async function iniciar() {
         parte.on('mouseout', () => pintar(parte, false));
 
         if (codigo) {
-            parte.on('click', () => {
-                const comarca = comarcaPorIbge.get(codigo);
-
-                window.location.href = comarca
-                    ? `${baseComarca}/${encodeURIComponent(comarca.chave)}`
-                    : `${baseMunicipio}/${codigo}`;
-            });
+            parte.on('click', () => irParaMunicipio(codigo));
         }
 
         // A dica só existe onde o disco não está: nome do município e a razão
@@ -769,6 +971,9 @@ async function iniciar() {
 
     window.__malha.discos = discos.size;
 
+    const camadaPinos = criarPinos(mapa, pinos, ibgePorChave, porCodigo, restaurar, rotaLocal);
+    ligarEspelho(camadaPinos);
+
     const alvo = camadaFoco ?? camada;
 
     // Enquadra, decide o inset e enquadra de novo se ele apareceu: a primeira
@@ -776,7 +981,7 @@ async function iniciar() {
     enquadrar(alvo, mapa);
     criarHachura(mapa);
 
-    const estado = { mini: null, mexido: false };
+    const estado = { mini: null, mexido: false, navegar: irParaMunicipio, pairar: pintarCodigo };
     const visivelAntes = elInset ? !elInset.hidden : false;
     atualizarInset(mapa, desenho, estado);
     if ((elInset ? !elInset.hidden : false) !== visivelAntes) {
@@ -784,6 +989,12 @@ async function iniciar() {
     }
     publicarCaixa(mapa, alvo);
     preencherLegenda(window.__malha.poligonos, window.__malha.semComarca);
+
+    // Só agora o zoom é o do enquadramento: na comarca e no local ele já nasce
+    // acima de `ZOOM_PINOS`, e a primeira passada de `enquadrar` aconteceu antes
+    // do `zoomend` existir. Sem esta linha, as páginas que abrem com zoom de
+    // comarca ficariam sem pino nenhum.
+    camadaPinos.atualizar();
 
     // A largura da legenda depende do webfont: enquadrar antes dele mede uma
     // caixa menor e o estado acaba encostando nela. Refaz quando a fonte chega,
@@ -799,6 +1010,10 @@ async function iniciar() {
         atualizarInset(mapa, desenho, estado);
         publicarCaixa(mapa, alvo);
     });
+
+    // Pino entra e sai com o zoom: no estado inteiro, só disco; do zoom de
+    // comarca em diante, o fórum fica no mapa.
+    mapa.on('zoomend', () => camadaPinos.atualizar());
 
     // Uma vez que a pessoa mexe no mapa, o resize não rouba mais o recorte.
     const marcarMexido = () => {

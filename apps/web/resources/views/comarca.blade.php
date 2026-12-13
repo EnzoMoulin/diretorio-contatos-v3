@@ -6,6 +6,7 @@
 
 @section('conteudo')
     <x-mapa :comarcas="$mapa"
+            :pinos="$pinos"
             :legenda="$legenda"
             :foco="$focoIbge"
             rotulo="Mapa do Espírito Santo com a comarca de {{ $comarca['nome'] }}"
@@ -53,7 +54,9 @@
                 <ul class="lista-foruns">
                     @foreach ($comarca['foruns'] as $forum)
                         <li>
-                            <a class="cartao-forum" href="{{ route('local', $forum['chave']) }}">
+                            {{-- O mesmo fórum em dois lugares (§5.5): o losango no mapa
+                                 acha o cartão por esta chave e os dois acendem juntos. --}}
+                            <a class="cartao-forum" href="{{ route('local', $forum['chave']) }}" data-forum="{{ $forum['chave'] }}">
                                 <span class="cartao-forum-seta" aria-hidden="true"><x-icone nome="chevron" /></span>
                                 <h3 class="cartao-forum-nome">{{ $forum['nome'] }}</h3>
 

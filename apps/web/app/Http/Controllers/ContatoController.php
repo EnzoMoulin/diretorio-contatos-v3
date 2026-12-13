@@ -23,6 +23,7 @@ class ContatoController extends Controller
         return view('contato', [
             'contato' => $contato,
             'mapa' => $lista['mapa'],
+            'pinos' => $lista['pinos'],
             'legenda' => $lista['legenda'],
             'focoIbge' => $contato['comarca']['ibge'] ?? null,
         ]);

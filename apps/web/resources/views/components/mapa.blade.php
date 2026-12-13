@@ -1,4 +1,4 @@
-@props(['comarcas', 'legenda' => [], 'foco' => null, 'destaque' => null, 'origem' => null, 'rotulo', 'descricao'])
+@props(['comarcas', 'pinos' => [], 'legenda' => [], 'foco' => null, 'destaque' => null, 'origem' => null, 'rotulo', 'descricao'])
 
 @php
     // `foco` enquadra e destaca um polígono (comarca aberta). `destaque`
@@ -83,11 +83,13 @@
 @push('scripts')
     <script type="application/json" id="malha-dados">{!! json_encode([
         'comarcas' => $comarcas,
+        'pinos' => $pinos,
         'foco' => $foco,
         'destaque' => $destaque,
         'origem' => $origem,
         'municipios' => $municipios,
         'rotaComarca' => url('/comarca'),
+        'rotaLocal' => url('/local'),
         'rotaMunicipio' => url('/municipio'),
     ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}</script>
     @vite('resources/js/mapa.js')
