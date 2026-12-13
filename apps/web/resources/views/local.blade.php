@@ -339,7 +339,7 @@
                 </div>
 
                 <footer class="ficha-pe">
-                    <span>Demonstração — dados fictícios · Diretório de contatos do PJES · Ramal</span>
+                    <span>Demonstração — dados fictícios · Diretório de contatos do Espírito Santo · Ramal</span>
                     <span>{{ $local['nome'] }} ({{ $local['chave'] }}) · impresso em {{ now()->timezone('America/Sao_Paulo')->format('d/m/Y H:i') }}</span>
                 </footer>
             </section>

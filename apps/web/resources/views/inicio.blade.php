@@ -57,8 +57,10 @@
     </div>
 
     {{-- A capa é a porta de entrada (fatia 2, passo 4 da #75): o mapa do estado
-         e, no painel, a lista completa em ordem de catálogo — Sede primeiro,
-         depois Grande Vitória e Interior. Cada linha abre /comarca/{chave}.
+         e, no painel, a lista completa em ordem de catálogo — a estrutura
+         central em seção própria (13/12: a Sede não é comarca, e na mesma
+         lista ela lia como uma), depois Grande Vitória e Interior. Cada comarca
+         abre /comarca/{chave}; a Sede abre a página do local dela.
          Com `?cep=`, a lista troca para ordem de distância (ideia 01). --}}
     <aside class="painel-mapa painel-comarcas" aria-labelledby="painel-titulo">
         <header class="cabeca-lista">
@@ -134,11 +136,23 @@
             </p>
         @else
             <nav class="lista-comarcas" aria-label="Comarcas por região">
+                {{-- O número da direita não dizia do que era: o rótulo nomeia a
+                     coluna. `aria-hidden` porque cada linha já anuncia
+                     "contatos: N" — repetir aqui dobraria a leitura. --}}
+                <div class="lista-cabecalho" aria-hidden="true"><span>contatos</span></div>
+
+                @if (count($lista['sede']) > 0)
+                    <div class="secao-lista">
+                        <span>Estrutura central</span>
+                        <span class="secao-conta" aria-hidden="true">· {{ count($lista['sede']) }} {{ count($lista['sede']) === 1 ? 'local' : 'locais' }}</span>
+                    </div>
+                @endif
+
                 @foreach ($lista['sede'] as $sede)
-                    <a class="linha-comarca" href="{{ route('comarca', $sede['chave']) }}" data-comarca="{{ $sede['chave'] }}">
+                    <a class="linha-comarca" href="{{ route('local', $sede['chave']) }}" data-comarca="{{ $sede['chave'] }}">
                         <span class="linha-texto">
                             <span class="linha-nome">{{ $sede['nome'] }}</span>
-                            <span class="linha-meta">estrutura central · sem polígono no mapa</span>
+                            <span class="linha-meta">sem polígono no mapa</span>
                         </span>
                         <span class="linha-contagem">
                             <span class="sr-only">contatos: </span>{{ $sede['contatos'] }}
@@ -150,7 +164,7 @@
                 @foreach ($lista['grupos'] as $grupo)
                     <div class="secao-lista">
                         <span>{{ $grupo['rotulo'] }}</span>
-                        <span class="secao-conta" aria-hidden="true">· {{ count($grupo['comarcas']) }}</span>
+                        <span class="secao-conta" aria-hidden="true">· {{ count($grupo['comarcas']) }} {{ count($grupo['comarcas']) === 1 ? 'comarca' : 'comarcas' }}</span>
                     </div>
 
                     @foreach ($grupo['comarcas'] as $comarca)

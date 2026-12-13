@@ -1,13 +1,14 @@
 @php
     // Rail definitivo do v3.0 (decisão de 10/12/2026): Comarcas · Sede · Telefones ·
     // Ramais · Favoritos, com Gestão no pé. As três listagens por canal moram dentro
-    // de Telefones. A Sede é o atalho para a primeira linha da aba Comarcas — o
-    // mesmo destino (`/comarca/MUN0000`), e não a página do local, que antes abria
-    // outra tela para o mesmo nome (ver docs/auditoria-v3-vs-prototipo.md).
+    // de Telefones. A Sede abre a página do local (`/local/MUN0000`), a mesma do
+    // pino no mapa — setores, contatos e ficha. Até 13/12 o rail e o painel
+    // mandavam para `/comarca/MUN0000`, que montava outra tela para o mesmo nome;
+    // a rota da comarca ficou só como atalho para links antigos (302).
     $destinos = [
         ['rotulo' => 'Comarcas', 'icone' => 'comarcas', 'rota' => 'inicio', 'ativo' => request()->routeIs('inicio')],
-        ['rotulo' => 'Sede', 'icone' => 'sede', 'rota' => 'comarca', 'chave' => 'MUN0000',
-            'ativo' => request()->route('chave') === 'MUN0000' && request()->routeIs('comarca', 'local')],
+        ['rotulo' => 'Sede', 'icone' => 'sede', 'rota' => 'local', 'chave' => 'MUN0000',
+            'ativo' => request()->route('chave') === 'MUN0000' && request()->routeIs('local')],
         ['rotulo' => 'Telefones', 'icone' => 'telefones', 'rota' => 'canal.telefones', 'ativo' => request()->routeIs('canal.*', 'uteis')],
         ['rotulo' => 'Ramais', 'icone' => 'ramais', 'rota' => 'ramais', 'ativo' => request()->routeIs('ramais')],
         ['rotulo' => 'Favoritos', 'icone' => 'favoritos', 'rota' => 'favoritos', 'ativo' => request()->routeIs('favoritos')],
@@ -22,7 +23,7 @@
     {{-- O visitante pode chegar com coordenadas na URL (`/?lat=&lon=`, do botão
          "Perto de mim"); o Referer não leva caminho para fora. --}}
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>@yield('titulo', 'Ramal · diretório de contatos')</title>
+    <title>@yield('titulo', 'Ramal · diretório de contatos do Espírito Santo')</title>
     {{-- Tema: o escuro é o padrão mesmo com `prefers-color-scheme: light`; só
          uma escolha gravada troca. Roda antes da folha de estilo para o
          primeiro quadro já nascer no tema certo. --}}
@@ -59,7 +60,11 @@
                 <circle cx="17.5" cy="19.5" r="2.1" fill="currentColor" />
             </svg>
             <b>Ramal</b>
-            <small>Diretório de contatos</small>
+            {{-- A linha da marca diz o conteúdo, não a categoria (13/12): "ramais
+                 e contatos" é o que o produto entrega — o ramal é o nome, e a
+                 busca cobre os dois. "Diretório de contatos" repetia o título da
+                 página e não dizia do que o diretório era feito. --}}
+            <small>Ramais e contatos do Espírito Santo</small>
         </a>
 
         {{-- A busca global (`/busca`, #64) é a mesma em todas as telas: nome,
