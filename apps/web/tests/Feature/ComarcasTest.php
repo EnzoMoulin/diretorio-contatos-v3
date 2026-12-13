@@ -156,6 +156,9 @@ it('abre a estrutura central como local, sem polígono no mapa', function () {
         // O local tem 1 contato solto: a linha "Sem unidade" existe para a
         // soma das unidades fechar com o total.
         ->assertSee('Sem unidade')
+        // A linha não é beco sem saída: leva à seção dos contatos soltos na
+        // página do local, que é onde eles aparecem.
+        ->assertSee('href="'.route('local', $sede->chave).'#contatos"', false)
         ->assertSeeInOrder(['<dt>fóruns</dt>', '<dd>—</dd>', '<dt>unidades</dt>', '<dd>1</dd>', '<dt>contatos</dt>', '<dd>2</dd>'], false)
         // Sem comarca não há polígono para destacar: o mapa fica no estado.
         ->assertSee('"foco":null', false);
