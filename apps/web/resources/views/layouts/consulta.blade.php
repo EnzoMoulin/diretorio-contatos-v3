@@ -17,7 +17,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0B1220">
+    {{-- O visitante pode chegar com coordenadas na URL (`/?lat=&lon=`, do botão
+         "Perto de mim"); o Referer não leva caminho para fora. --}}
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>@yield('titulo', 'Ramal · diretório de contatos')</title>
+    {{-- Tema: o escuro é o padrão mesmo com `prefers-color-scheme: light`; só
+         uma escolha gravada troca. Roda antes da folha de estilo para o
+         primeiro quadro já nascer no tema certo. --}}
+    <script>
+        try {
+            var escolhido = localStorage.getItem('ramal:tema');
+            if (escolhido === 'light' || escolhido === 'dark') {
+                document.documentElement.dataset.theme = escolhido;
+            }
+        } catch (erro) { /* navegador sem storage: fica no escuro */ }
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('estilos')
 </head>
@@ -58,6 +72,20 @@
         </form>
 
         <span class="selo-demo">Demonstração</span>
+
+        {{-- Alternador de tema (fatia 4). `aria-pressed` diz qual tema está
+             ligado: falso = escuro (o padrão), verdadeiro = claro. --}}
+        <button class="botao-tema" type="button" data-tema-botao aria-pressed="false" aria-label="Tema claro">
+            <svg class="glifo-sol" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.2" />
+                <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7" />
+            </svg>
+            <svg class="glifo-lua" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2Z" />
+            </svg>
+        </button>
     </header>
 
     <div class="moldura">

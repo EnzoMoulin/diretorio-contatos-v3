@@ -194,3 +194,45 @@ it('ignora CEP enviado como array', function () {
 
     Http::assertNothingSent();
 });
+
+it('ordena pelo ponto do GPS sem passar por serviço nenhum', function () {
+    cep_fixture();
+    Http::fake();
+
+    // Três casas decimais, como o navegador manda (perto.js).
+    $this->get('/?lat=-20.316&lon=-40.291')
+        ->assertOk()
+        ->assertSee('lista-perto', false)
+        ->assertSee('Mais perto de sua localização')
+        ->assertSee('a partir de você')
+        ->assertSee('o ponto não é guardado');
+
+    // O GPS não passa pela BrasilAPI: o ponto vai só para o nosso processo.
+    Http::assertNothingSent();
+});
+
+it('prefere o CEP quando os dois vêm na URL', function () {
+    cep_fixture();
+    fake_brasilapi();
+
+    $this->get('/?cep=29060110&lat=-20.316&lon=-40.291')
+        ->assertOk()
+        ->assertSee('lista-perto', false)
+        ->assertDontSee('a partir de você');
+
+    Http::assertSentCount(1);
+});
+
+it('ignora o ponto fora do Espírito Santo sem avisar', function () {
+    cep_fixture();
+    Http::fake();
+
+    // São Paulo: fora da caixa do estado. A capa volta ao catálogo, calada.
+    $this->get('/?lat=-23.5505&lon=-46.6333')
+        ->assertOk()
+        ->assertDontSee('lista-perto', false)
+        ->assertDontSee('a partir de você')
+        ->assertDontSee('Não achei');
+
+    Http::assertNothingSent();
+});

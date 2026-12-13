@@ -33,6 +33,7 @@ class LocalController extends Controller
         return view('local', [
             'local' => $local,
             'mapa' => $lista['mapa'],
+            'pinos' => $lista['pinos'],
             'legenda' => $lista['legenda'],
             'focoIbge' => $local['comarca']['ibge'] ?? null,
         ]);

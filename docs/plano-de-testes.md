@@ -98,6 +98,8 @@ O corpus de 39 termos e as consultas medidas estão em `docs/busca.md`.
 | lista de comarcas do mapa (chave, IBGE, contagem) para disco e hachura | `MalhaTest` + `ComarcasTest` ("entrega disco de densidade…") |
 | enquadramento 8,25 / 7,75 / 6,75; legenda e inset como obstáculo | `tests/medicoes/enquadramento.mjs` (manual; falha com "mapa ausente" se a malha não estiver publicada) |
 | `window.__malha` com 78 polígonos e 9 sem comarca | `MalhaTest` (contagem contra `comarcas.codigo_ibge`) |
+| payload de `pinos`: só fórum ativo com coordenada, `aprox` pela precisão, sem Sede | `MapaPinosTest` — 3 casos |
+| pinos na tela (13 px em alvo de 44 px, zoom 10,25, espelho cartão↔pino) e clique no município do inset | `tests/medicoes/pinos.mjs` (manual; mesma regra do enquadramento) |
 
 Geometria é medida na régua, não no Pest: ela depende de viewport e de asset compilado, e o Pest roda
 com `withoutVite()` — por desenho, o HTML sai sem CSS.

@@ -25,6 +25,7 @@ class ComarcaController extends Controller
         return view('comarca', [
             'comarca' => $comarca,
             'mapa' => $lista['mapa'],
+            'pinos' => $lista['pinos'],
             'legenda' => $lista['legenda'],
             // Só comarca tem polígono; a sede abre o mapa no estado inteiro.
             'focoIbge' => $comarca['codigo_ibge'],

@@ -3,9 +3,14 @@
 @php
     // Ideia 01 (#5): quando o CEP resolve, o painel muda de ordem. O mapa é o
     // mesmo — o estado inteiro —, mas ganha o ponto de partida do visitante.
+    // A fatia 4 acrescenta o GPS: mesma ordem, mesma tela, só muda de onde a
+    // distância foi medida — e a frase precisa dizer isso.
     $cidade = $origem['cidade'] ?? '';
     $uf = $origem['uf'] ?? '';
     $localidade = trim($cidade.($uf !== '' ? '/'.$uf : ''));
+    $deOnde = $localidade !== ''
+        ? $localidade
+        : (($fonte ?? null) === 'gps' ? 'sua localização' : 'seu CEP');
 @endphp
 
 @section('titulo', 'Ramal · comarcas do Espírito Santo')
@@ -14,10 +19,42 @@
 
 @section('conteudo')
     <x-mapa :comarcas="$lista['mapa']"
+            :pinos="$lista['pinos']"
             :legenda="$lista['legenda']"
             :origem="$origem"
             rotulo="Mapa das comarcas do Espírito Santo"
             descricao="Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. Cada município é um polígono; nove deles não têm comarca. A lista com as comarcas e a estrutura central fica no painel." />
+
+    {{-- Perto de mim flutuando no mapa (fatia 4): um toque em vez de oito
+         dígitos. Nasce escondido e só aparece quando `perto.js` liga o
+         comportamento — sem JavaScript, o CEP no painel continua sendo o
+         caminho. Com o GPS já aplicado, a pílula vira o estado e oferece
+         "limpar", que volta à ordem do catálogo. --}}
+    <div class="perto-mapa" data-perto-mapa hidden>
+        @if (($fonte ?? null) === 'gps')
+            <span class="perto-mapa-acao perto-mapa-ativo">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3.2" />
+                    <circle cx="12" cy="12" r="7.5" />
+                    <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22" />
+                </svg>
+                <span>a partir de você</span>
+            </span>
+            <a class="perto-mapa-acao perto-mapa-limpar" href="{{ route('inicio') }}">limpar</a>
+        @else
+            <button class="perto-mapa-acao" type="button" data-perto>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3.2" />
+                    <circle cx="12" cy="12" r="7.5" />
+                    <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22" />
+                </svg>
+                <span data-perto-rotulo>Perto de mim</span>
+            </button>
+        @endif
+        <p class="perto-mapa-nota" data-perto-nota role="status" hidden></p>
+    </div>
 
     {{-- A capa é a porta de entrada (fatia 2, passo 4 da #75): o mapa do estado
          e, no painel, a lista completa em ordem de catálogo — Sede primeiro,
@@ -55,7 +92,7 @@
         @if ($perto)
             <nav class="lista-comarcas lista-perto" aria-label="Comarcas por distância">
                 <div class="secao-lista">
-                    <span>Mais perto de {{ $localidade !== '' ? $localidade : 'seu CEP' }}</span>
+                    <span>Mais perto de {{ $deOnde }}</span>
                     <a class="secao-acao" href="{{ route('inicio') }}">ordem do catálogo</a>
                 </div>
 
@@ -82,8 +119,12 @@
             </nav>
 
             <p class="perto-nota">
-                Distância em linha reta, a partir do centro de
-                {{ $localidade !== '' ? $localidade : 'seu município' }} — não é rota.
+                @if (($fonte ?? null) === 'gps')
+                    Distância em linha reta a partir do ponto que o navegador informou (GPS ou rede, sem alta precisão) — não é rota, e o ponto não é guardado.
+                @else
+                    Distância em linha reta, a partir do centro de
+                    {{ $localidade !== '' ? $localidade : 'seu município' }} — não é rota.
+                @endif
                 @if ($perto['sem_geo'] > 0)
                     {{ $perto['sem_geo'] }} {{ $perto['sem_geo'] === 1 ? 'local ficou' : 'locais ficaram' }}
                     sem coordenada e {{ $perto['sem_geo'] === 1 ? 'aparece' : 'aparecem' }} no fim da lista.

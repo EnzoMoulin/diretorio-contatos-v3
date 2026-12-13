@@ -20,6 +20,7 @@
 
 @section('conteudo')
     <x-mapa :comarcas="$mapa"
+            :pinos="$pinos"
             :legenda="$legenda"
             :foco="$focoIbge"
             rotulo="Mapa do Espírito Santo com {{ $contato['comarca'] ? 'a comarca de '.$contato['comarca']['nome'] : 'a estrutura central' }}"

@@ -15,26 +15,31 @@ Este documento é o recorte de medição, não a especificação visual — a es
 | Enquadramento da comarca | **zoom 12,5** em 1440×900 | `plano-v3.md` §5 (passo 4) |
 | Enquadramento no celular | **zoom 6,75** em 390×844 | protótipo e v3, `enquadramento.mjs` |
 | Área livre (retângulo do enquadramento) | rail 64 + 28 à esquerda · painel 424 + 28 à direita · 28 acima e abaixo (topbar 56 entra no topo) | protótipo e v3 |
-| Inset "Grande Vitória" | **144 × 208 px**, 16 px à direita do rail e 24 do pé (caixa em `x 80`, `y 668` em 1440×900), só com **zoom < 9,5** e viewport **≥ 1280** | protótipo e v3, `enquadramento.mjs` |
+| Inset "Grande Vitória" | **144 × 208 px**, 16 px à direita do rail e **92** do pé (caixa em `x 80`, `y 600` em 1440×900, 16 px acima da pílula "Perto de mim"), só com **zoom < 9,5** e viewport **≥ 1280** | protótipo e v3, `enquadramento.mjs` |
+| Controle de zoom | dois botões de **44 × 44 px** (grupo 46 × 90), no alto à direita: **28 px** do topo e borda direita na da legenda (painel + 40); no celular, 12 px do topo e 12 da direita | v3, `enquadramento.mjs` (13/12/2026) |
 | Malha municipal | **78 polígonos**, **9 sem comarca** (hachura) | IBGE, UF 32 |
 | Município pequeno | extensão < 0,6° ganha `pad(0.14)` | protótipo |
 
 Duas regras que a régua cobra e que não são de gosto: o zoom é o maior múltiplo de **0,25** que cabe,
 aplicado **sem animação** no primeiro quadro (animar deixava o mapa em 7 e saltava depois); e legenda
 e inset entram como **obstáculo** — o recorte desliza para o lado oposto, com 12 px de folga, e nunca
-fica sob eles.
+fica sob eles. Os outros dois controles flutuantes não são obstáculo, são composição: o **zoom** no
+alto à direita e a **pílula "Perto de mim"** no pé da coluna da esquerda, com o inset acima dela.
+
+A pílula e o inset dividem a coluna da esquerda desde 13/12/2026: o inset senta em `bottom: 92`
+(44 px da pílula + 16 de intervalo) para o botão não cobrir o card — a régua reprova a sobreposição.
 
 ## A régua é executável
 
 ```bash
 node tests/medicoes/enquadramento.mjs http://127.0.0.1:8000
-COMARCA=MUN3205309 node tests/medicoes/enquadramento.mjs http://127.0.0.1:8000
+COMARCA=MUN0001 node tests/medicoes/enquadramento.mjs http://127.0.0.1:8000
 ```
 
 Mede, por cenário (`home` 1440×900, `home-1408` 1408×768, `celular` 390×844, `comarca` com
 `COMARCA=`): zoom, retângulo desenhado do estado e as quatro margens dentro do retângulo livre, inset,
-legenda, cobertura por legenda/inset, contagem de polígonos, rolagem horizontal e `pageerror`. Sai `1`
-quando algo não bate.
+legenda, cobertura por legenda/inset, controle de zoom (dois alvos de 44 px no canto alto) e a pílula
+fora do inset, contagem de polígonos, rolagem horizontal e `pageerror`. Sai `1` quando algo não bate.
 
 As margens e a cobertura saem da **caixa desenhada** (`window.__malha.caixa`, publicada pelo mapa em
 pixels do container) — não de `mapa.getBounds()`, que é o viewport e devolvia sempre `0/0/0/0`. Até o
@@ -54,6 +59,8 @@ Nada além disto, e nada disto é detalhe interno — é o que permite medir de 
 | `window.__malha` | `{ poligonos: 78, semComarca: 9, caixa: { esquerda, topo, direita, base } }` — a caixa é o retângulo desenhado em px do container |
 | `[data-mapa="inset"]` | o inset da Grande Vitória |
 | `[data-mapa="legenda"]` | a legenda |
+| `[data-mapa="zoom"]` | o controle de zoom (dois botões de 44 px, no canto alto direito) |
+| `.perto-mapa` | a pílula "Perto de mim" (medida só quando está visível) |
 
 Exposição em produção — **a decidir**, não decidido: o mais simples é `window.__mapa` existir sempre
 (custa nada e não revela dado), mas se o dono preferir não deixar o mapa acessível pelo console na URL
@@ -321,3 +328,103 @@ Telefones úteis e município sem comarca, medidos no Chromium do Playwright con
 - **Prova:** Pest **123 testes / 936 asserções** (14 novos em `UteisTest`+`MunicipioTest`, `MalhaTest`
   ampliado); build do Vite OK; `php -l` limpo. Pint/Larastan ficaram para o CI (o PHP local era o 8.3);
   desde 13/12/2026 os dois rodam aqui com o PHP 8.6 do `PATH` — ver `docs/convencoes-laravel.md`.
+
+## Zoom visível e a pílula fora do inset (13/12/2026)
+
+Dois achados do dono no mapa da capa, com captura: o botão **"Perto de mim"** cobria o inset da Grande
+Vitória, e o mapa não tinha **como dar zoom** sem gesto. O Leaflet já respondia a duplo toque, pinça e
+caixa; a roda estava desligada e não havia alvo na tela. O §5.5 do plano já previa o controle ("à
+direita, alinhado com a borda do painel; no celular no canto superior direito") — faltava na
+implementação.
+
+| O que | Onde / medida |
+| --- | --- |
+| Coluna da esquerda | o pé é da pílula (44 px em `bottom: 32`); o inset sobe para `bottom: 92` — 16 px de intervalo e a mesma borda de 16 px do card —, e o crédito segue em `bottom: 6`. Medido em 1440×900: pílula 136×44 em `x 80`/`y 824`, inset `x 80`/`y 600` (base 808), 16 px entre os dois; em 1408×768, pílula em `y 692` e inset em `y 468`–`676` |
+| Controle de zoom | `components/mapa.blade.php` + `app.css` + `mapa.js`: grupo **46×90** com dois botões de **44×44**, `role="group"` com nome e `aria-label` por botão; passo **0,5** encaixado no `zoomSnap` 0,25; `disabled` nos limites **6** e **13**, sincronizado no `zoomend`; o clique marca `estado.mexido` para o `resize` não devolver o recorte |
+| Roda | `scrollWheelZoom: true`. O `+` leva 8,25 → 8,75 → 9,25 → **9,75** (o inset some na terceira), a roda leva 9,75 → 12 e os botões param em **6** e **13** com `disabled` |
+| Celular | a pílula vai para `top/left: 12` e o zoom para `top/right: 12`, os dois com 44 px e sem sobreposição em 390×844 |
+| Régua | cobra o controle (presença, 44 px por botão, canto alto à direita) e **reprova a pílula sobre o inset**; o inset passou a ser cobrado em `pé 92`. Chave nova `zoomCtl` — `zoom` já era o número do mapa |
+| Prova | `enquadramento.mjs` verde nos três cenários (inset `x 16`/`pé 92`, "pílula abaixo do inset, 16 px", zoom `46×90`); Pest **145 testes / 996 asserções**; acessibilidade **16 páginas, 0 violações, 0 alvos < 44 px**; build do Vite OK |
+
+O que custou:
+
+- **Media query antes da base não vence.** O bloco de 767 px de `.perto-mapa` vinha **antes** da
+  declaração base; com a mesma especificidade vence a última, então `bottom: auto` era sobrescrito por
+  `bottom: 32` e a pílula esticava a altura toda (136×744 medidos em 390×844). A regra móvel passou para
+  depois das declarações de base — o defeito existia desde a fatia 4 e ninguém tinha medido a caixa do
+  contêiner, só a do botão.
+- **Chave de métrica não pode colidir.** A caixa do controle entrou como `zoom` no objeto da régua e
+  sobrescreveu o número do mapa: o esperado `8.25` passou a comparar com `[object Object]`. Renomeada
+  para `zoomCtl`.
+- **Mover o inset não mexe no recorte nos cenários medidos.** Em 1440×900 o estado desenha 479×783 e
+  está a 17 px da legenda, longe da coluna da esquerda; em 1408×768 e 390×844 o inset nem entra como
+  obstáculo. A régua confirma as quatro margens depois da mudança.
+
+## Pinos de fórum e o inset clicável (13/12/2026)
+
+As duas primeiras peças da #97 que faltavam no mapa: **fórum com marcador** e **município do inset
+clicável**. O protótipo era a régua (`IDEIAS PARA O V3/wireframe/resources/js/mapa.js`, `montarPinos` e
+`montarInset`), e o §5.5 já tinha decidido o desenho: losango, não pino de gota; alvo de 44 px; do zoom de
+comarca em diante; vazado quando a posição é aproximada; **fórum e losango acendendo um ao outro**.
+
+| O que | Onde / medida |
+| --- | --- |
+| Dado | `ListarComarcas` passou a devolver `pinos`: `chave`, `nome`, `comarca` (chave), `comarca_nome`, `lat`, `lon`, `aprox`. É `locais_geo` × `locais` (`tipo = 'FORUM'`, ativo); no seed real, **70 pinos**, sendo **49 vazados** (`precisao` `municipio`/`cep`) e **21 cheios** (`endereco`). O fórum sem coordenada e a Sede não viram pino |
+| Payload | `<x-mapa>` ganhou `pinos` e `rotaLocal`; as seis telas com mapa e a capa passam o array. `window.__malha` ganhou `pinos` (total) e `pinosNaTela` (camada ligada ou não) |
+| Desenho | `resources/js/mapa.js` (`criarPinos`) + `app.css`: losango de **13 px** num alvo de **44 px** (`divIcon` de 44, `iconAnchor` 22), pane própria em **455** — acima dos discos (450) e abaixo do ponto do CEP (460). Vazado é `border-style: dashed`; aceso é preenchimento teal com anel |
+| Zoom | `ZOOM_PINOS = 10.25`: no estado inteiro (8,25) nenhum pino; quatro cliques no `+` levam a **10,25**, e os 70 entram. Na comarca e no fórum, a página já nasce com pino |
+| Dica | nome em `<strong>` e meta em `.dica-meta` (`Vitória · posição aproximada`); no celular entra o "Toque de novo **Abrir ›**", porque o primeiro toque só abre a dica |
+| Clique | pino → `/local/{chave}`; no fórum aberto o próprio pino nasce aceso (`.pino-ativo`). No celular, primeiro toque abre a dica e o segundo navega |
+| Espelho (§5.5) | `comarca.blade.php` passou a marcar o cartão com `data-forum`; `ligarEspelho()` acende o pino e abre a dica no hover **e no foco** do cartão, e o hover do pino acende o cartão (`.espelho`, barra teal à esquerda) |
+| Inset | o recorte deixou de ser lupa e virou atalho: clique no município usa a mesma função do polígono grande — comarca quando tem, `/municipio/{ibge}` quando não —, e o hover acende o polígono correspondente no mapa principal |
+| Régua | `node tests/medicoes/pinos.mjs`: 70 no payload, 0 no estado inteiro, 70 no zoom 10,25, alvo 44×44, losango 13 px, 49 vazados, dica com nome, clique abrindo o fórum, **70 pinos já no primeiro quadro da página do fórum**, pino aceso, 7 municípios no inset com `cursor: pointer`, clique abrindo a comarca, espelho nos dois sentidos e zero `pageerror` |
+| Prova | Pest **148 testes / 1.023 asserções** (3 novos em `MapaPinosTest`), PHPStan **0**, Pint OK, build do Vite OK, acessibilidade **16 páginas, 0 violações A/AA** nos dois temas |
+
+O que custou:
+
+- **`--mapa-ink` não servia para o pino no tema claro.** O token existia branco nos dois temas (ninguém o
+  usava); no claro, o losango cheio ficava branco sobre mapa claro e sumia. O wireframe usa `#08141f` no
+  claro — o token passou a esse valor, e o losango troca de cor com o tema sem repintura no JS.
+- **Enquadramento antes do `zoomend`.** Em comarca e fórum, o `enquadrar()` inicial roda antes de o
+  listener existir; a camada só entrava no primeiro zoom manual e essas páginas abriam **sem pino**. A
+  régua passou a cobrar pino no primeiro quadro da página do fórum, e `camadaPinos.atualizar()` é chamado
+  depois do enquadramento final.
+- **Mapa é `role="img"`, então o município do inset não é botão.** O protótipo torna cada `<path>` um
+  `role="button"` com Tab; aqui o caminho de teclado é o painel (os polígonos grandes já são atalhos de
+  mouse e a lista de comarcas carrega a navegação). O cursor `pointer` e o hover ficam iguais aos do mapa.
+
+## Destaque da busca e o chip Grande Vitória (13/12/2026)
+
+As duas peças da #97 que faltavam do §5.5: o mapa **respondendo à busca** e o **atalho da Grande
+Vitória** onde o recorte não está. O protótipo era a régua (`IDEIAS PARA O V3/wireframe`), mas a busca
+daqui é outra: devolve comarca, local, nó e contato, e o mapa só sabe acender município — daí a
+`App\Actions\ComarcasDoResultado`, que resolve cada linha até a comarca que a contém.
+
+| O que | Onde / medida |
+| --- | --- |
+| Contrato | `<x-mapa>` ganhou `destaques` (IBGE das comarcas com resultado, sem pino e sem zoom) e `destaqueSede`; `BuscaController` calcula os dois a partir do **recorte exibido** (`$resultado['resultados']`), não do total: acender comarca fora da página seria o mapa mentindo |
+| Resolução | `ComarcasDoResultado`: chave de comarca direto; `comarca_id` do local; local do nó; local do contato. Telefone útil **não acende** — é lista do estado, não de comarca |
+| Aceso × recuado | comarca com resultado mantém o polígono e ganha o disco com anel claro (`fill-opacity` 0,3; disco `weight` 2); as outras 54 vão a `0.12` e o disco a `0.2`/`0.4`; os 9 sem comarca mantêm a hachura, apagada (`0.35`/`0.5`) |
+| Recorte | o inset repete a leitura: anel de 2 px (`ESTILO_INSET_REALCE`) no que tem resultado, `0.7` no resto. Em `q=cartorio`, **5 dos 7** da RMGV |
+| Legenda | amostra `.legenda-anel` 14×14 ("com resultado") só quando há destaque |
+| Sede | a Sede é local (`MUN0000`), sem polígono: quando o resultado inteiro cai nela, a faixa `.aviso-sede` ("Resultado na Sede Administrativa · sem posição no mapa") leva para `/local/MUN0000`. Com qualquer comarca acesa, a faixa não aparece — o mapa já respondeu |
+| Chip | `.mapa-chip` 146×44 no desktop em `x 80`/`pé 92` (o lugar do recorte) e, no celular, acima da folha (`pé = altura da folha + 34`); nasce `hidden`; enquadra os 7 e troca o rótulo para "Todo o estado" (o mesmo botão desfaz) |
+| Quando aparece | a regra é uma só, `recorteCabe()`: **o chip existe onde o recorte não está** — celular, janela estreita ou zoom ≥ 9,5 — e sai acima de `ZOOM_PINOS` (10,25), salvo na volta da região. Em 1440×900, o `+` leva 8,25 → 9,75 e o chip entra; o clique enquadra a região em **zoom 10** |
+| Régua | `node tests/medicoes/destaque.mjs`: 5 cenários (desktop com resultado, desktop Sede, desktop sem termo, celular com resultado, celular Sede), 30 conferências — contagem de polígonos por `fill-opacity`, anéis do recorte, amostra da legenda, altura e canto do chip, a ida e a volta do enquadramento, a faixa a 44 px e fora do zoom |
+| Prova | Pest **153 testes / 1.047 asserções** (5 novos em `BuscaDestaqueTest`), acessibilidade **16 páginas, 0 violações, 0 alvos < 44 px**, `malha`/`enquadramento`/`pinos` verdes, build do Vite OK |
+
+O que custou:
+
+- **A ordem dos ouvintes de `zoomend` mentiu no chip.** O `atualizarInset` é ligado ao mapa **depois** do
+  `ligarChip`, então o chip lia `#inset.hidden` antes de o recorte ser recalculado e ficava escondido em
+  9,75. A regra virou função (`recorteCabe`), lida pelos dois — o chip não depende mais de ordem.
+- **`opacity` no polígono não apaga o preenchimento.** O `style` do Leaflet só leva `opacity` para o
+  traço; a hachura recuada continuava com `fill-opacity: 1`. Quem recua o padrão é `fillOpacity` (0,35).
+- **O `style` do `L.geoJSON` recebe a *feature*, não a camada.** O inset chamava `parte.feature` no
+  seletor de estilo e recebia `undefined`; os sete municípios saíam recuados mesmo com resultado.
+- **Ícone sem `width`/`height` mede o contêiner.** O `<svg>` do `x-icone` é dimensionado por CSS em todo
+  o app; a faixa da Sede, sem regra, esticou o ícone para 357 px e a pílula para 359. A faixa declara
+  16×16.
+- **"com resultado" também é texto da descrição do mapa.** A primeira asserção do Pest procurava a
+  frase no HTML inteiro e achava a legenda *e* a descrição; a amostra passou a ser cobrada pela classe
+  (`legenda-anel`), que só existe com destaque.

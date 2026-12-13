@@ -21,6 +21,7 @@
     --rule: #1e2d44;
     --chip-bg: #16314a;
     --danger: #ff8a80;
+    --scrim: rgb(11 18 32 / 0.72);
 
     /* Malha municipal: as mesmas cores que resources/js/mapa.js lê, para a
        amostra da legenda não divergir do desenho. */
@@ -38,6 +39,44 @@
 
     --fonte-texto: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     --fonte-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    color-scheme: dark;
+}
+
+/* Tema claro — fatia 4 da #75 (12/12/2026). O escuro continua sendo o padrão
+   mesmo com `prefers-color-scheme: light`: o claro só entra quando há escolha
+   gravada no navegador (`ramal:tema`), e o alternador da topbar é a única porta.
+   Pares medidos em WCAG 2.1 AA, com os valores abaixo:
+     texto sobre fundo        16,5:1      texto suave sobre fundo   6,0:1
+     acento sobre fundo        6,0:1      branco sobre o acento     6,4:1
+     borda de controle         3,9:1      contorno da malha         3,1:1
+   O acento escurece no claro: o turquesa do tema escuro (#2dd4bf) não passa em
+   AA como texto sobre branco — o disco do mapa usa `--mapa-disco`, que é a cor
+   de figura, e por isso não herda o escurecimento. */
+[data-theme="light"] {
+    color-scheme: light;
+
+    --bg: #f6f8fa;
+    --surface: #ffffff;
+    --text: #101a24;
+    --accent: #0b6b62;
+    --accent-hover: #0a5a52;
+    --on-accent: #ffffff;
+    --text-muted: #4c6175;
+    --control-border: #6d8399;
+    --rule: #d7e0e8;
+    --chip-bg: #e3f1ee;
+    --danger: #b3261e;
+    --scrim: rgb(16 26 36 / 0.55);
+
+    --malha-contorno: #7a90a6;
+    --malha-fill: #c2d1de;
+    --mapa-disco: #0b6b62;
+    --mapa-disco-contorno: rgb(11 107 98 / 0.65);
+    /* Tinta do pino de fórum: no escuro é clara (losango branco sobre o mapa),
+       no claro é escura — o desenho segue o wireframe, que troca o losango de
+       cor junto com o tema. */
+    --mapa-ink: #08141f;
 }
 
 @theme {
@@ -180,6 +219,39 @@ body.app {
     border-radius: 9px;
     background: var(--surface);
     color: var(--text);
+}
+
+/* Alternador de tema (fatia 4). Um dos dois glifos aparece por vez: no escuro
+   o sol (vai para o claro), no claro a lua (volta para o escuro). O alvo é de
+   44 px como todo controle da moldura. */
+.botao-tema {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border: 1px solid var(--control-border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+}
+
+.botao-tema:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.botao-tema .glifo-lua {
+    display: none;
+}
+
+[data-theme="light"] .botao-tema .glifo-sol {
+    display: none;
+}
+
+[data-theme="light"] .botao-tema .glifo-lua {
+    display: block;
 }
 
 /* ------------------------------------------------------------------ rail */
@@ -366,7 +438,7 @@ body.app {
         z-index: 60;
         display: grid;
         grid-template-columns: minmax(0, 280px) 1fr;
-        background: rgb(11 18 32 / 0.72);
+        background: var(--scrim);
     }
 
     .gaveta-painel {
@@ -647,6 +719,15 @@ body.app {
     background: transparent;
 }
 
+/* A comarca com resultado na busca (item 2 da #97): é o disco aceso — anel
+   claro em volta do preenchimento, a mesma fórmula do JS (`destacado`). */
+.legenda-item i.legenda-anel {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--mapa-ink);
+    background: var(--mapa-disco);
+}
+
 /* Dica do disco: nome e contagem, a mesma frase do painel. */
 .leaflet-tooltip.dica-disco {
     padding: 4px 8px 5px;
@@ -704,12 +785,109 @@ body.app {
     pointer-events: none;
 }
 
-/* Inset da Grande Vitória: 144×208, 16 px à direita do rail e 24 do pé. */
+/* Chip da Grande Vitória (item 3 da #97): o atalho do recorte quando o recorte
+   não está na tela — zoom acima de 9,5 ou celular. No desktop ele ocupa o
+   lugar do inset (`bottom: 92`, acima da pílula); no celular, sobe para o canto
+   oposto ao crédito. `[hidden]` precisa da regra: `display` vence o atributo. */
+.mapa-chip {
+    position: absolute;
+    z-index: 480;
+    left: 16px;
+    bottom: 92px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 15px;
+    border: 1px solid var(--control-border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 10px 26px -18px rgb(0 0 0 / 0.8);
+}
+
+.mapa-chip[hidden] {
+    display: none;
+}
+
+.mapa-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--chip-bg);
+}
+
+.mapa-chip svg {
+    flex: none;
+    color: var(--accent);
+}
+
+.mapa-chip:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Faixa da Sede (item 2 da #97): a Sede é local e não tem polígono. Quando o
+   resultado inteiro cai nela, o mapa aceso fica vazio — a faixa diz onde o
+   resultado está e leva para a página da Sede. Canto alto esquerdo, o único
+   livre do mapa; a faixa só existe na busca, que não tem a pílula do "Perto de
+   mim" para disputar o canto. */
+.aviso-sede {
+    position: absolute;
+    z-index: 480;
+    top: 12px;
+    left: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100% - var(--painel) - 72px);
+    min-height: 44px;
+    padding: 0 8px 0 14px;
+    border: 1px solid var(--control-border);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    color: var(--text);
+    font-size: 13px;
+    text-decoration: none;
+    box-shadow: 0 10px 26px -18px rgb(0 0 0 / 0.8);
+}
+
+.aviso-sede span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.aviso-sede:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.aviso-sede svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+}
+
+.aviso-sede:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Inset da Grande Vitória: 144×208, 16 px à direita do rail. O pé da coluna
+   é da pílula "Perto de mim" (44 px de alvo): o inset senta 16 px acima dela,
+   em `bottom: 92`, em vez de disputar o canto — que era o defeito visto em
+   13/12/2026, com o botão cobrindo o card. No celular os dois saem do mapa
+   (o inset por media query, a pílula para o canto alto). */
 .inset {
     position: absolute;
     z-index: 400;
     left: 16px;
-    bottom: 24px;
+    bottom: 92px;
     width: 144px;
     height: 208px;
     display: flex;
@@ -747,6 +925,126 @@ body.app {
     background: transparent;
 }
 
+/* Pino de fórum (item 1 da #97): losango de 13 px no meio de um alvo de 44 px,
+   como o wireframe. Lê como prédio, não como densidade — o disco é redondo e
+   teal, o pino é um losango que troca de cor com o tema (`--mapa-ink`): claro no
+   escuro, escuro no claro. Sem repintura no JS, os tokens fazem a troca. */
+.pino {
+    background: none;
+    border: 0;
+}
+
+.pino-alvo {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+.pino-alvo > span {
+    width: 13px;
+    height: 13px;
+    transform: rotate(45deg);
+    background: var(--mapa-ink);
+    border: 1.5px solid var(--mapa-disco);
+    box-shadow: 0 3px 10px -2px rgb(0 0 0 / 0.75);
+    transition:
+        transform 0.15s ease,
+        background 0.15s ease;
+}
+
+/* Aceso: hover no ponteiro, primeiro toque no celular, fórum aberto e o
+   espelho do cartão no painel (§5.5). */
+.pino:hover .pino-alvo > span,
+.pino-ativo .pino-alvo > span,
+.pino-espelho .pino-alvo > span {
+    transform: rotate(45deg) scale(1.22);
+    background: var(--mapa-disco);
+    border-color: var(--mapa-ink);
+}
+
+.pino-ativo .pino-alvo > span {
+    box-shadow:
+        0 0 0 2px var(--mapa-disco-contorno),
+        0 3px 10px -2px rgb(0 0 0 / 0.75);
+}
+
+/* Posição aproximada (precisão de município ou CEP): vazado, e a dica diz por quê. */
+.pino-aprox .pino-alvo > span {
+    background: transparent;
+    border-style: dashed;
+}
+
+/* O cartão do fórum acende junto com o losango — e a dica diz que há segundo
+   toque no celular, senão o primeiro toque parece quebrado. */
+.pino-toque {
+    display: none;
+    margin-top: 2px;
+    font-size: 10.5px;
+    color: var(--text-muted);
+}
+
+.pino-abrir {
+    color: var(--accent);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+    .pino-toque {
+        display: block;
+    }
+}
+
+/* Zoom do mapa: dois botões de 44 px no canto alto direito, alinhados à
+   legenda (mesmo `right`) e ao topo do painel. O Leaflet já respondia a roda,
+   pinça e duplo toque, mas sem alvo na tela o recurso não se descobre — e o
+   canto oposto é da pílula "Perto de mim". A caixa é a mesma dos outros
+   controles flutuantes: vidro, borda de 1 px e 44 px de alvo por botão. */
+.mapa-zoom {
+    position: absolute;
+    z-index: 400;
+    top: 28px;
+    right: calc(var(--painel) + 40px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    box-shadow: 0 10px 26px -20px rgb(0 0 0 / 0.8);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.mapa-zoom-botao {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.mapa-zoom-botao + .mapa-zoom-botao {
+    border-top: 1px solid var(--rule);
+}
+
+.mapa-zoom-botao:hover:not(:disabled) {
+    background: var(--chip-bg);
+    color: var(--accent);
+}
+
+.mapa-zoom-botao:disabled {
+    color: var(--text-muted);
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
 @media (max-width: 767px) {
     /* Sem a busca, a topbar do mapa fica numa linha só: a área livre do
        enquadramento mede o que a régua espera (6,75 em 390×844). */
@@ -771,12 +1069,94 @@ body.app {
         right: 0;
         bottom: 0;
         width: auto;
-        height: 56dvh;
+        height: var(--altura-folha, 56dvh);
         max-height: 92dvh;
         gap: 14px;
         padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
         border-radius: 18px 18px 0 0;
         border-bottom: 0;
+        transition: height 220ms ease;
+    }
+
+    /* Folha de três alturas (fatia 4 da #75): a variável mora no `<html>` para
+       o crédito do mapa e a pílula do "Perto de mim" acompanharem a folha sem
+       cada um recalcular a própria conta. `meia` é o estado de entrada — o mesmo
+       56 dvh da régua de enquadramento (6,75 em 390×844). */
+    :root {
+        --altura-folha: 56dvh;
+    }
+
+    [data-folha="recolhida"] {
+        --altura-folha: 16dvh;
+    }
+
+    [data-folha="cheia"] {
+        --altura-folha: 88dvh;
+    }
+
+    /* O puxador nasce no JS: sem JavaScript a folha continua fixa como antes. */
+    .puxador {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: calc(100% + 32px);
+        min-height: 44px;
+        margin: -14px -16px 0;
+        padding: 8px 0 4px;
+        border: 0;
+        border-radius: 18px 18px 0 0;
+        background: color-mix(in srgb, var(--surface) 94%, transparent);
+        color: var(--text-muted);
+        touch-action: none;
+        cursor: grab;
+    }
+
+    .puxador:active {
+        cursor: grabbing;
+    }
+
+    .puxador-traco {
+        display: block;
+        width: 40px;
+        height: 4px;
+        border-radius: 999px;
+        background: currentColor;
+        opacity: 0.55;
+    }
+
+    .puxador:focus-visible {
+        outline-offset: -3px;
+    }
+
+    .mapa-credito {
+        left: 12px;
+        bottom: calc(var(--altura-folha, 56dvh) + 10px);
+    }
+
+    /* O chip da Grande Vitória não tem o canto do inset no celular: sobe acima
+       da folha, no lado oposto ao crédito, e acompanha a altura dela. */
+    .mapa-chip {
+        left: auto;
+        right: 12px;
+        bottom: calc(var(--altura-folha, 56dvh) + 34px);
+    }
+
+    /* A faixa da Sede ocupa o alto do mapa e para antes do zoom (44 + 12 de
+       cada lado); o texto corta com reticências em vez de empurrar o botão. */
+    .aviso-sede {
+        top: 12px;
+        left: 12px;
+        right: 68px;
+        max-width: none;
+    }
+
+    /* O mapa é desenhado no boot com as cores dos tokens; ao trocar o tema,
+       ele repinta as camadas com os valores novos. */
+    .painel-mapa[data-arrastando] {
+        transition: none;
     }
 
     .painel-mapa h1 {
@@ -799,12 +1179,6 @@ body.app {
     .inset,
     .legenda {
         display: none;
-    }
-
-    /* O crédito segue acima da folha, à esquerda como no desktop. */
-    .mapa-credito {
-        left: 12px;
-        bottom: calc(56dvh + 10px);
     }
 }
 
@@ -932,6 +1306,104 @@ body.app {
 .perto-campo button:hover {
     border-color: var(--accent);
     color: var(--accent);
+}
+
+/* Perto de mim flutuando no mapa (fatia 4). O CEP continua no painel e é o
+   caminho sem permissão; a pílula é o atalho do celular, onde digitar oito
+   dígitos é o passo mais caro. No desktop ela é o pé da coluna da esquerda:
+   o inset senta acima dela (16 px de intervalo, mesma borda de 16 px) e a
+   legenda fica no canto oposto. No celular sobe para o canto alto (regra no
+   bloco de 767 px), longe do crédito e da folha. Alvo de 44 px, como todo
+   controle da moldura. */
+.perto-mapa {
+    position: absolute;
+    z-index: 480;
+    left: 16px;
+    bottom: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100% - 56px);
+}
+
+.perto-mapa[hidden] {
+    display: none;
+}
+
+.perto-mapa-acao {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 0 14px;
+    border: 1px solid var(--control-border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    box-shadow: 0 10px 26px -18px rgb(0 0 0 / 0.8);
+}
+
+.perto-mapa-acao svg {
+    flex: none;
+    color: var(--accent);
+}
+
+.perto-mapa-acao:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.perto-mapa-ativo {
+    border-color: var(--accent);
+    color: var(--accent);
+    cursor: default;
+}
+
+.perto-mapa-ativo:hover {
+    color: var(--accent);
+}
+
+.perto-mapa-limpar {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.perto-mapa-nota {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 12px;
+    color: var(--danger);
+}
+
+.perto-mapa-nota a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* No celular a coluna da esquerda não existe: a folha cobre o pé do mapa e o
+   inset sai por media query. A pílula sobe para o canto alto esquerdo e o zoom
+   vai para o oposto. Este bloco vem **depois** de `.perto-mapa` e `.mapa-zoom`
+   de propósito — mesma especificidade, então a última declaração vence; com o
+   bloco antes da base, `bottom: auto` era sobrescrito por `bottom: 32` e a
+   pílula esticava a altura toda (defeito medido em 13/12/2026). */
+@media (max-width: 767px) {
+    .perto-mapa {
+        top: 12px;
+        left: 12px;
+        bottom: auto;
+    }
+
+    .mapa-zoom {
+        top: 12px;
+        right: 12px;
+    }
 }
 
 .perto-dica,
@@ -1705,6 +2177,14 @@ a.cartao-forum:hover {
     background: var(--surface);
 }
 
+/* O cartão aceso pelo losango (§5.5): mesma ideia do hover, com o teal da
+   figura na barra da esquerda para o par ficar óbvio. */
+a.cartao-forum.espelho {
+    border-color: var(--mapa-disco);
+    background: var(--surface);
+    box-shadow: inset 3px 0 0 var(--mapa-disco);
+}
+
 .cartao-forum-seta {
     position: absolute;
     top: 11px;
@@ -2473,6 +2953,30 @@ a.linha-busca:hover {
     }
 }
 
+/* Tema claro: as sombras do escuro são fundas demais sobre fundo claro — a
+   folha, o painel e as pílulas ganham uma sombra curta, só para descolar. */
+[data-theme="light"] .painel-mapa {
+    box-shadow: 0 24px 60px -38px rgb(16 26 36 / 0.45);
+}
+
+[data-theme="light"] .folha {
+    box-shadow: 0 18px 44px -32px rgb(16 26 36 / 0.35);
+}
+
+[data-theme="light"] .perto-mapa-acao {
+    box-shadow: 0 8px 20px -14px rgb(16 26 36 / 0.45);
+}
+
+[data-theme="light"] .leaflet-tooltip.dica-disco {
+    box-shadow: 0 8px 20px -14px rgb(16 26 36 / 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .painel-mapa {
+        transition: none;
+    }
+}
+
 @media print {
     @page {
         size: A4 portrait;
@@ -2494,6 +2998,8 @@ a.linha-busca:hover {
     #mapa,
     #inset,
     .legenda,
+    .mapa-zoom,
+    .perto-mapa,
     .mapa-credito {
         display: none !important;
     }
