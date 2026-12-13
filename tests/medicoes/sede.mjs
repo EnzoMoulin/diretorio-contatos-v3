@@ -2,17 +2,19 @@
  * Régua da Sede no mapa (#104).
  *
  * A Sede é local (`MUN0000`), não comarca: não tem polígono. A #104 deu a ela
- * **pino próprio** — brasão de 18 px com glifo de colunas, no mesmo alvo de
- * 44 px — porque o losango de 13 px continua querendo dizer "prédio do fórum".
+ * **pino próprio** — brasão com frontão e colunas, no mesmo alvo de 44 px —
+ * porque o losango de 13 px continua querendo dizer "prédio do fórum".
  * E o mapa passa a abrir no **ponto** dela, no zoom de bairro (11,25), quando
  * `locais_geo` tem a coordenada; a busca que cai só na Sede acende esse pino em
  * vez de mostrar a faixa "sem posição no mapa".
  *
  * A régua exige o banco de medição com a coordenada da Sede. Sem ela, falha
- * dizendo o que falta — é o único dado que o seed mascarado não traz:
+ * dizendo o que falta — é o único dado que o seed mascarado não traz. O ponto é
+ * o do Palácio da Justiça (Rua Desembargador Homero Mafra, 60 — Enseada do Suá,
+ * CEP 29050-906), o endereço oficial do cabeçalho dos atos do tribunal:
  *
  *   insert into locais_geo (local_id, lat, lon, precisao, fonte, obtido_em)
- *   select id, -20.320247, -40.337021, 'manual', 'medicao-local', current_date
+ *   select id, -20.3139988, -40.2922971, 'endereco', 'nominatim', current_date
  *     from locais where chave = 'MUN0000';
  *
  * Uso:

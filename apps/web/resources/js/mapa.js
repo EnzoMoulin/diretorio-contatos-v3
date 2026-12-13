@@ -678,7 +678,7 @@ function centroidesDe(geo) {
  * O disco é o único lugar do mapa em que a comarca se abre: o nome e a
  * contagem da dica são a mesma frase do painel.
  */
-function criarDiscos(mapa, comarcas, centros, porCodigo, foco, rota, maximo, restaurar, comResultado = new Set()) {
+function criarDiscos(mapa, comarcas, centros, porCodigo, foco, rota, maximo, restaurar, comResultado = new Set(), espelhar = () => {}) {
     const camada = new Map();
     const baseRota = String(rota || '/comarca').replace(/\/$/, '');
 
@@ -737,10 +737,17 @@ function criarDiscos(mapa, comarcas, centros, porCodigo, foco, rota, maximo, res
             const municipio = porCodigo.get(String(comarca.ibge));
 
             ponto.on('mouseover', () => {
+                // A linha da comarca acende no painel (§5.5): antes o disco só
+                // pintava o polígono, e o espelho existia apenas no sentido
+                // contrário. `espelhar` faz o realce e, se a linha estiver fora
+                // da vista do painel, rola até ela — um destaque que ninguém vê
+                // não é destaque.
+                espelhar(comarca.ibge, true);
                 municipio?.setStyle(apagado ? ESTILO_MALHA_RECUADA : ESTILO_ATIVO);
                 ponto.setStyle({ fillOpacity: apagado ? 0.32 : 0.95 });
             });
             ponto.on('mouseout', () => {
+                espelhar(comarca.ibge, false);
                 if (municipio) {
                     municipio.setStyle(restaurar(municipio.feature));
                 }
@@ -770,8 +777,11 @@ function criarDiscos(mapa, comarcas, centros, porCodigo, foco, rota, maximo, res
  * dica, o segundo navega.
  */
 
-/** Glifo da Sede: três colunas e a base — leitura de tribunal em 12 px. */
-const GLIFO_SEDE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9v8M12 9v8M18 9v8M4 20h16"/></svg>';
+/**
+ * Glifo da Sede: o frontão do Palácio da Justiça sobre três colunas e o
+ * embasamento — a leitura de tribunal que as três barras soltas não davam.
+ */
+const GLIFO_SEDE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 9.1 12 3.9l8.4 5.2"/><path d="M2.4 9.1h19.2"/><path d="M6.2 12.1v5.7M12 12.1v5.7M17.8 12.1v5.7"/><path d="M3.6 20.2h16.8"/></svg>';
 
 function criarPinos(mapa, pinos, ibgePorChave, porCodigo, restaurar, rota, sedeAcesa = false) {
     if (!Array.isArray(pinos) || pinos.length === 0) {
@@ -810,6 +820,10 @@ function criarPinos(mapa, pinos, ibgePorChave, porCodigo, restaurar, rota, sedeA
 
         const alvo = L.marker([p.lat, p.lon], {
             pane: 'pinos',
+            // O brasão da Sede fica acima dos losangos: o Palácio e o Fórum Cível
+            // de Vitória estão a 240 m um do outro, e o losango cobria metade do
+            // brasão. `zIndexOffset` ordena dentro do mesmo pane.
+            zIndexOffset: sede ? 500 : 0,
             keyboard: false,
             bubblingMouseEvents: false,
             icon: L.divIcon({
@@ -1152,6 +1166,20 @@ async function iniciar() {
 
     estado.realcar = realcar;
 
+    /**
+     * Disco → painel (§5.5). O disco acende a linha da comarca como o polígono
+     * faz; a diferença é que ele também traz a linha para a vista quando ela
+     * está fora do painel — o disco é um alvo pequeno e discreto, e quem mira
+     * nele espera ver a lista responder.
+     */
+    const espelharDisco = (codigo, ativo) => {
+        realcar(codigo, ativo);
+
+        if (ativo) {
+            linhasPorIbge.get(String(codigo))?.scrollIntoView({ block: 'nearest' });
+        }
+    };
+
     camada.eachLayer((parte) => {
         const codigo = parte.feature ? String(parte.feature.properties.codarea) : '';
         if (codigo) {
@@ -1167,17 +1195,26 @@ async function iniciar() {
         // A dica do município existe em todo polígono — o recorte já tinha e o
         // mapa grande só tinha no hachurado. O nome vem do IBGE; no município
         // com disco, a dica do disco (comarca e contagem) é a que aparece por
-        // cima, e esta responde no resto do polígono.
+        // cima, e esta responde no resto do polígono. A contagem entra aqui
+        // também: a área do município é a maior parte do alvo do ponteiro, e
+        // antes só o disco — 18 px no meio dela — dizia o número.
         const nome = municipios?.[codigo];
 
         if (nome) {
             const dica = document.createElement('span');
             const forte = document.createElement('strong');
+            const comarca = comarcaPorIbge.get(String(codigo));
 
             forte.textContent = nome;
             dica.append(forte);
 
-            if (semComarca(parte.feature)) {
+            if (comarca) {
+                const meta = document.createElement('span');
+
+                meta.className = 'dica-meta';
+                meta.textContent = `${comarca.contatos} ${comarca.contatos === 1 ? 'contato' : 'contatos'}`;
+                dica.append(meta);
+            } else if (semComarca(parte.feature)) {
                 const meta = document.createElement('span');
 
                 meta.className = 'dica-meta';
@@ -1225,7 +1262,7 @@ async function iniciar() {
         return acesa(feature) ? base : ESTILO_MALHA_RECUADA;
     };
 
-    const discos = criarDiscos(mapa, comarcas, centroidesDe(desenho), porCodigo, foco, rotaComarca, maximo, restaurar, comResultado);
+    const discos = criarDiscos(mapa, comarcas, centroidesDe(desenho), porCodigo, foco, rotaComarca, maximo, restaurar, comResultado, espelharDisco);
 
     window.__malha.discos = discos.size;
 

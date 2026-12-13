@@ -65,7 +65,7 @@
             <p class="painel-olho">Espírito Santo</p>
             <h1 id="painel-titulo">Comarcas</h1>
             <p class="painel-resumo">
-                <span>{{ $lista['totais']['comarcas'] }} {{ $lista['totais']['comarcas'] === 1 ? 'comarca' : 'comarcas' }} e a estrutura central</span>
+                <span>{{ $lista['totais']['comarcas'] }} {{ $lista['totais']['comarcas'] === 1 ? 'comarca' : 'comarcas' }} e a Sede</span>
                 <span aria-hidden="true">·</span>
                 <span>{{ number_format($lista['totais']['contatos'], 0, ',', '.') }} contatos</span>
             </p>

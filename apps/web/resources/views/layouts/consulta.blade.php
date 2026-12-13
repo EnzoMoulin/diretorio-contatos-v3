@@ -1,11 +1,13 @@
 @php
     // Rail definitivo do v3.0 (decisão de 10/12/2026): Comarcas · Sede · Telefones ·
-    // Ramais · Favoritos, com Gestão no pé. A Sede ganhou tela com a página do
-    // local (/local/MUN0000); Favoritos tem tela própria desde a fatia 3, passo 4.
-    // As três listagens por canal moram dentro de Telefones.
+    // Ramais · Favoritos, com Gestão no pé. As três listagens por canal moram dentro
+    // de Telefones. A Sede é o atalho para a primeira linha da aba Comarcas — o
+    // mesmo destino (`/comarca/MUN0000`), e não a página do local, que antes abria
+    // outra tela para o mesmo nome (ver docs/auditoria-v3-vs-prototipo.md).
     $destinos = [
         ['rotulo' => 'Comarcas', 'icone' => 'comarcas', 'rota' => 'inicio', 'ativo' => request()->routeIs('inicio')],
-        ['rotulo' => 'Sede', 'icone' => 'sede', 'rota' => 'local', 'chave' => 'MUN0000', 'ativo' => request()->route('chave') === 'MUN0000'],
+        ['rotulo' => 'Sede', 'icone' => 'sede', 'rota' => 'comarca', 'chave' => 'MUN0000',
+            'ativo' => request()->route('chave') === 'MUN0000' && request()->routeIs('comarca', 'local')],
         ['rotulo' => 'Telefones', 'icone' => 'telefones', 'rota' => 'canal.telefones', 'ativo' => request()->routeIs('canal.*', 'uteis')],
         ['rotulo' => 'Ramais', 'icone' => 'ramais', 'rota' => 'ramais', 'ativo' => request()->routeIs('ramais')],
         ['rotulo' => 'Favoritos', 'icone' => 'favoritos', 'rota' => 'favoritos', 'ativo' => request()->routeIs('favoritos')],
@@ -48,10 +50,13 @@
         </button>
 
         <a class="marca-topo" href="{{ route('inicio') }}">
-            <svg width="24" height="24" viewBox="0 0 30 30" fill="none" aria-hidden="true">
-                <path d="M6 26V15a4 4 0 0 1 4-4h10a4 4 0 0 0 4-4V5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-                <circle cx="6" cy="26" r="1.9" fill="currentColor" />
-                <circle cx="24" cy="5" r="1.9" fill="currentColor" />
+            {{-- Marca do protótipo (o "R" com o ponto do ramal): o glifo anterior,
+                 um coto de curva com dois pontos, lia como um desenho solto ao lado
+                 do nome. Este diz a inicial e o ponto fecha o sentido de extensão. --}}
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6.4 19V4.2h4.4a4.35 4.35 0 0 1 0 8.7H6.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M10.7 12.9 17 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <circle cx="17.5" cy="19.5" r="2.1" fill="currentColor" />
             </svg>
             <b>Ramal</b>
             <small>Diretório de contatos</small>
@@ -69,6 +74,9 @@
             <label class="sr-only" for="busca-topo">Buscar no diretório</label>
             <input id="busca-topo" name="q" type="search" autocomplete="off" data-busca-campo
                    placeholder="Buscar no diretório" value="{{ request()->routeIs('busca') ? request('q') : '' }}">
+            {{-- Atalho do protótipo: o campo já responde a Ctrl/Cmd+K (`atalho.js`),
+                 mas nada na tela dizia isso. --}}
+            <kbd class="atalho-busca" aria-hidden="true">Ctrl K</kbd>
         </form>
 
         <span class="selo-demo">Demonstração</span>
