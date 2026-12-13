@@ -8,8 +8,23 @@
     <x-mapa :comarcas="$mapa"
             :pinos="$pinos"
             :legenda="$legenda"
+            :destaques="$destaques"
+            :destaque-sede="$destaqueSede"
             rotulo="Mapa do Espírito Santo com os contatos por comarca"
-            descricao="Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE, com um disco por comarca proporcional ao número de contatos. Os resultados da busca estão no painel." />
+            descricao="Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE, com um disco por comarca proporcional ao número de contatos. As comarcas com resultado na busca estão acesas; os resultados em si estão no painel." />
+
+    {{-- Faixa da Sede (item 2 da #97). A Sede é local (`MUN0000`) e não tem
+         polígono: se o resultado inteiro cai nela, o mapa aceso fica vazio e o
+         cidadão conclui que a busca não achou nada. A faixa diz onde o
+         resultado está e leva para a página da Sede. Só aparece quando não há
+         nenhuma comarca acesa — com comarca acesa, o mapa já respondeu. --}}
+    @if ($destaqueSede && $destaques === [])
+        <a class="aviso-sede" href="{{ route('local', 'MUN0000') }}">
+            <span>Resultado na Sede Administrativa · sem posição no mapa</span>
+            <x-icone nome="chevron" />
+        </a>
+    @endif
+
 
     {{-- Busca global (item 5, passo 4 da #75). A tela é o painel sobre o mapa,
          como as outras: o mapa orienta (cada comarca abre o painel dela) e o

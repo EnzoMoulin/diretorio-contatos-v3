@@ -719,6 +719,15 @@ body.app {
     background: transparent;
 }
 
+/* A comarca com resultado na busca (item 2 da #97): é o disco aceso — anel
+   claro em volta do preenchimento, a mesma fórmula do JS (`destacado`). */
+.legenda-item i.legenda-anel {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--mapa-ink);
+    background: var(--mapa-disco);
+}
+
 /* Dica do disco: nome e contagem, a mesma frase do painel. */
 .leaflet-tooltip.dica-disco {
     padding: 4px 8px 5px;
@@ -774,6 +783,99 @@ body.app {
     letter-spacing: 0.02em;
     color: var(--text-muted);
     pointer-events: none;
+}
+
+/* Chip da Grande Vitória (item 3 da #97): o atalho do recorte quando o recorte
+   não está na tela — zoom acima de 9,5 ou celular. No desktop ele ocupa o
+   lugar do inset (`bottom: 92`, acima da pílula); no celular, sobe para o canto
+   oposto ao crédito. `[hidden]` precisa da regra: `display` vence o atributo. */
+.mapa-chip {
+    position: absolute;
+    z-index: 480;
+    left: 16px;
+    bottom: 92px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 15px;
+    border: 1px solid var(--control-border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 10px 26px -18px rgb(0 0 0 / 0.8);
+}
+
+.mapa-chip[hidden] {
+    display: none;
+}
+
+.mapa-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--chip-bg);
+}
+
+.mapa-chip svg {
+    flex: none;
+    color: var(--accent);
+}
+
+.mapa-chip:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Faixa da Sede (item 2 da #97): a Sede é local e não tem polígono. Quando o
+   resultado inteiro cai nela, o mapa aceso fica vazio — a faixa diz onde o
+   resultado está e leva para a página da Sede. Canto alto esquerdo, o único
+   livre do mapa; a faixa só existe na busca, que não tem a pílula do "Perto de
+   mim" para disputar o canto. */
+.aviso-sede {
+    position: absolute;
+    z-index: 480;
+    top: 12px;
+    left: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100% - var(--painel) - 72px);
+    min-height: 44px;
+    padding: 0 8px 0 14px;
+    border: 1px solid var(--control-border);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    color: var(--text);
+    font-size: 13px;
+    text-decoration: none;
+    box-shadow: 0 10px 26px -18px rgb(0 0 0 / 0.8);
+}
+
+.aviso-sede span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.aviso-sede:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.aviso-sede svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+}
+
+.aviso-sede:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
 
 /* Inset da Grande Vitória: 144×208, 16 px à direita do rail. O pé da coluna
@@ -1032,6 +1134,23 @@ body.app {
     .mapa-credito {
         left: 12px;
         bottom: calc(var(--altura-folha, 56dvh) + 10px);
+    }
+
+    /* O chip da Grande Vitória não tem o canto do inset no celular: sobe acima
+       da folha, no lado oposto ao crédito, e acompanha a altura dela. */
+    .mapa-chip {
+        left: auto;
+        right: 12px;
+        bottom: calc(var(--altura-folha, 56dvh) + 34px);
+    }
+
+    /* A faixa da Sede ocupa o alto do mapa e para antes do zoom (44 + 12 de
+       cada lado); o texto corta com reticências em vez de empurrar o botão. */
+    .aviso-sede {
+        top: 12px;
+        left: 12px;
+        right: 68px;
+        max-width: none;
     }
 
     /* O mapa é desenhado no boot com as cores dos tokens; ao trocar o tema,

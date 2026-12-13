@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Buscar;
+use App\Actions\ComarcasDoResultado;
 use App\Actions\ListarComarcas;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -17,7 +18,7 @@ use Illuminate\View\View;
  */
 final class BuscaController extends Controller
 {
-    public function __invoke(Request $request, Buscar $buscar, ListarComarcas $listar): View
+    public function __invoke(Request $request, Buscar $buscar, ListarComarcas $listar, ComarcasDoResultado $comarcas): View
     {
         $pedido = $request->query('q');
         // 80 é o teto do pedido da API; a tela corta em vez de responder 422 —
@@ -40,6 +41,11 @@ final class BuscaController extends Controller
 
         $lista = $listar->executar();
 
+        // O destaque é do recorte exibido, não do total: o mapa acende o que a
+        // lista mostra — acender comarca de resultado que o cidadão não vê na
+        // tela seria mapa mentindo.
+        $destaque = $comarcas->executar($resultado['resultados']);
+
         return view('busca', [
             'termo' => $termo,
             'resultado' => $resultado,
@@ -47,6 +53,8 @@ final class BuscaController extends Controller
             'mapa' => $lista['mapa'],
             'pinos' => $lista['pinos'],
             'legenda' => $lista['legenda'],
+            'destaques' => $destaque['destaques'],
+            'destaqueSede' => $destaque['sede'],
         ]);
     }
 }

@@ -1,10 +1,12 @@
-@props(['comarcas', 'pinos' => [], 'legenda' => [], 'foco' => null, 'destaque' => null, 'origem' => null, 'rotulo', 'descricao'])
+@props(['comarcas', 'pinos' => [], 'legenda' => [], 'foco' => null, 'destaque' => null, 'destaques' => [], 'destaqueSede' => false, 'origem' => null, 'rotulo', 'descricao'])
 
 @php
     // `foco` enquadra e destaca um polígono (comarca aberta). `destaque`
     // destaca sem enquadrar — é o município sem comarca, que fica no estado
-    // inteiro para o visitante ver a vizinhança. Os nomes vêm da lista do IBGE
-    // porque o GeoJSON só traz `codarea`; o mapa usa os dois para a dica.
+    // inteiro para o visitante ver a vizinhança. `destaques` é a lista de IBGE
+    // que a busca acende: as comarcas do resultado, sem pino e sem zoom. Os
+    // nomes vêm da lista do IBGE porque o GeoJSON só traz `codarea`; o mapa usa
+    // os dois para a dica.
     $municipios = \App\Support\Municipios::todos();
 @endphp
 
@@ -50,6 +52,12 @@
                 <span>município encontrado</span>
             </div>
         @endif
+        @if ($destaques !== [])
+            <div class="legenda-item">
+                <i class="legenda-anel" aria-hidden="true"></i>
+                <span>com resultado</span>
+            </div>
+        @endif
     </div>
     <p class="legenda-nota" data-legenda-nota hidden></p>
 </div>
@@ -76,6 +84,22 @@
 
 <p class="mapa-credito">Fonte: IBGE — malha municipal, UF 32</p>
 
+{{-- Chip da Grande Vitória (item 3 da #97). O recorte (`#inset`) some quando o
+     mapa passa de ZOOM_INSET = 9,5 — e com ele ia embora o único atalho para o
+     enquadramento da região; no celular o recorte não cabe desde o começo. O
+     chip é o mesmo atalho em outra forma, e o rótulo troca para "Todo o estado"
+     quando o enquadramento já é o da região: o mesmo botão desfaz. Nasce oculto
+     porque sem JS não há mapa — botão que não faz nada é pior que botão nenhum.
+     A posição é a do recorte no desktop e acima da folha no celular; `mapa.js`
+     decide quando ele aparece (zoom < ZOOM_PINOS) e o que ele enquadra. --}}
+<button type="button" class="mapa-chip" data-mapa="chip" hidden>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+    </svg>
+    <span data-mapa="chip-rotulo">Grande Vitória</span>
+</button>
+
 {{-- Malha do mapa (fatia 2): as comarcas com polígono vêm do banco e vão no
      render — o módulo cruza os `codarea` da malha com elas, conta os que não
      casam, desenha os discos de densidade e enquadra o `foco` quando há
@@ -86,6 +110,8 @@
         'pinos' => $pinos,
         'foco' => $foco,
         'destaque' => $destaque,
+        'destaques' => $destaques,
+        'destaqueSede' => $destaqueSede,
         'origem' => $origem,
         'municipios' => $municipios,
         'rotaComarca' => url('/comarca'),

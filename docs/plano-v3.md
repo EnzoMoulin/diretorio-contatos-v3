@@ -847,6 +847,16 @@ existe — e o telefone útil disca quando o valor não está mascarado. Sem med
 geometria é a mesma das fatias anteriores; a página entra no harness de acessibilidade
 (`/busca` e `/busca?q=atendimento`).
 
+**Implementado em 13/12/2026 (#97, itens 2 e 3):** o mapa da busca passou a **responder ao resultado** — as
+comarcas que têm resultado acendem (polígono e disco com anel), o resto do estado recua, o recorte da
+Grande Vitória repete a leitura e a legenda ganha a amostra "com resultado". O mapa só acende município,
+então `App\Actions\ComarcasDoResultado` resolve comarca, local, nó e contato até a comarca que os contém,
+**no recorte exibido** (não no total): acender comarca fora da página seria o mapa mentindo. Resultado só
+na Sede — que é local, `MUN0000`, sem polígono — mostra a faixa "resultado na Sede", com link. O **chip
+"Grande Vitória"** devolve o enquadramento da região onde o recorte não está (celular e zoom ≥ 9,5), com o
+mesmo botão desfazendo ("Todo o estado"). Medidas e o que custou: `docs/medicao-do-mapa.md`, seção
+"Destaque da busca e o chip Grande Vitória"; a régua é `tests/medicoes/destaque.mjs`.
+
 Capturas: `IDEIAS PARA O V3/wireframe-hermes-inicio.png` (versão anterior) e as atuais em `/tmp/v3n-*.png`.
 
 **Implementado em 11/12/2026 (fatia 3, passo 4):** `/favoritos` e a ficha A4 estão na `main`. O

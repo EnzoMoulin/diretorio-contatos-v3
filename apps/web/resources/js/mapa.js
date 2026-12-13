@@ -15,14 +15,15 @@ import urlMalha from '../malha/uf32-municipios.geojson?url';
  * ({ poligonos, semComarca, caixa }) e window.__mapa (getZoom, getBounds,
  * _animandoNoPrimeiroQuadro). Não renomeie sem atualizar a régua.
  *
- * `#malha-dados` traz `{ comarcas, pinos, foco, destaque, municipios,
+ * `#malha-dados` traz `{ comarcas, pinos, foco, destaque, destaques, municipios,
  * rotaComarca, rotaLocal, rotaMunicipio }`: uma linha por comarca com polígono
  * (`chave`, `nome`, `ibge`, `contatos`), uma por fórum com coordenada
  * (`chave`, `nome`, `comarca`, `lat`, `lon`, `aprox`), o código do município a
  * enquadrar e destacar (na página da comarca), o código a só destacar
- * (município sem comarca), os nomes dos 78 municípios (para a dica) e as bases
- * das rotas. O JS conta os "sem comarca" cruzando `ibge` com a malha — a
- * verdade é do servidor, não do navegador.
+ * (município sem comarca), os IBGE que a busca acende (sem pino e sem zoom), os
+ * nomes dos 78 municípios (para a dica) e as bases das rotas. O JS conta os
+ * "sem comarca" cruzando `ibge` com a malha — a verdade é do servidor, não do
+ * navegador.
  */
 
 const ZOOM_INSET = 9.5;
@@ -115,6 +116,25 @@ const ESTILO_SEM_COMARCA_FOCO = {
 
 const ESTILO_SEM_COMARCA_FOCO_ATIVO = { ...ESTILO_SEM_COMARCA_FOCO, weight: 2.4 };
 
+/**
+ * O sem comarca durante a busca que acende comarcas (item 2 da #97): ele nunca
+ * é resultado — resultado sem posição é a Sede, que tem faixa própria —, então
+ * recua junto com o resto do estado. A hachura continua lá, mais apagada: a
+ * identidade do "sem comarca" não pode depender de a busca estar aberta.
+ */
+const ESTILO_SEM_COMARCA_RECUADA = { ...ESTILO_SEM_COMARCA, weight: 0.7, fillOpacity: 0.35, opacity: 0.5 };
+
+/**
+ * O recorte do inset acende a comarca com resultado (item 2 da #97): o anel é o
+ * mesmo do disco aceso no mapa grande, na escala da miniatura.
+ */
+const ESTILO_INSET_REALCE = {
+    color: cor('--mapa-ink', '#eafbff'),
+    weight: 2,
+    fillColor: cor('--malha-fill', '#5e7794'),
+    fillOpacity: 0.5,
+};
+
 /** Disco de densidade: as cores e o teto de raio do passo 5. */
 const DISCO = {
     contorno: cor('--mapa-disco-contorno', 'rgba(94, 234, 212, 0.7)'),
@@ -149,6 +169,10 @@ function lerCores() {
     ESTILO_SEM_COMARCA_ATIVO.color = ESTILO_ATIVO.color;
     ESTILO_SEM_COMARCA_FOCO.color = ESTILO_FOCO.color;
     ESTILO_SEM_COMARCA_FOCO_ATIVO.color = ESTILO_FOCO.color;
+    ESTILO_SEM_COMARCA_RECUADA.color = ESTILO_MALHA.color;
+
+    ESTILO_INSET_REALCE.color = cor('--mapa-ink', '#eafbff');
+    ESTILO_INSET_REALCE.fillColor = ESTILO_MALHA.fillColor;
 
     DISCO.contorno = cor('--mapa-disco-contorno', 'rgba(94, 234, 212, 0.7)');
     DISCO.preenchimento = cor('--mapa-disco', '#2dd4bf');
@@ -338,6 +362,19 @@ function enquadrar(camada, mapa) {
 }
 
 /**
+ * Estilo de um município do recorte: a busca acesa (item 2 da #97) dá o anel
+ * ao que tem resultado e recua o resto — a mesma leitura do mapa grande, na
+ * escala da miniatura.
+ */
+function estiloInset(feature, estado) {
+    if (!estado.temDestaque) {
+        return ESTILO_MALHA;
+    }
+
+    return estado.acesa(feature) ? ESTILO_INSET_REALCE : ESTILO_MALHA_RECUADA;
+}
+
+/**
  * Miniatura da Grande Vitória — só nasce quando o inset fica visível.
  *
  * O recorte é atalho de seleção, não lupa: o município responde ao mesmo gesto
@@ -367,7 +404,9 @@ function criarInset(geo, estado) {
         touchZoom: false,
         inertia: false,
     });
-    const camada = L.geoJSON(recorte, { style: ESTILO_MALHA }).addTo(mini);
+    const camada = L.geoJSON(recorte, {
+        style: (feature) => estiloInset(feature, estado),
+    }).addTo(mini);
 
     camada.eachLayer((parte) => {
         const codigo = String(parte.feature.properties.codarea);
@@ -377,7 +416,7 @@ function criarInset(geo, estado) {
             estado.pairar(codigo, true);
         });
         parte.on('mouseout', () => {
-            parte.setStyle(ESTILO_MALHA);
+            parte.setStyle(estiloInset(parte.feature, estado));
             estado.pairar(codigo, false);
         });
         parte.on('click', () => estado.navegar(codigo));
@@ -430,6 +469,12 @@ function ligarZoom(mapa, aoMexer) {
 }
 
 /**
+ * O recorte cabe na tela? A regra é uma só: o desenho do recorte e o chip leem
+ * daqui, para o chip não depender da ordem dos ouvintes de `zoomend`.
+ */
+const recorteCabe = (mapa) => Boolean(elInset) && mapa.getZoom() < ZOOM_INSET && window.innerWidth >= 1280;
+
+/**
  * O inset só vale quando o estado não está legível (zoom < 9,5) e há largura
  * para ele ao lado do rail. A regra é a mesma da régua.
  */
@@ -437,7 +482,7 @@ function atualizarInset(mapa, geo, estado) {
     if (!elInset) {
         return;
     }
-    const deve = mapa.getZoom() < ZOOM_INSET && window.innerWidth >= 1280;
+    const deve = recorteCabe(mapa);
     elInset.hidden = !deve;
     if (!deve) {
         return;
@@ -447,6 +492,79 @@ function atualizarInset(mapa, geo, estado) {
     } else {
         estado.mini.invalidateSize();
     }
+}
+
+/**
+ * Chip da Grande Vitória (item 3 da #97).
+ *
+ * O recorte (`#inset`) só existe com zoom < 9,5 e tela larga; quando ele some,
+ * o único atalho para o enquadramento da região ia junto. O chip é o mesmo
+ * atalho em outra forma: ocupa o lugar do recorte no desktop e, no celular —
+ * onde o recorte nunca cabe —, fica acima da folha. Enquadra os sete
+ * municípios e troca o rótulo para "Todo o estado": o mesmo botão desfaz.
+ *
+ * Acima de `ZOOM_PINOS` o chip não tem função e sai da frente — salvo quando
+ * foi ele que enquadrou a região, porque aí a função é justamente voltar. A
+ * volta ao estado também devolve o rótulo: se a pessoa afasta até o
+ * enquadramento do estado, o chip volta a oferecer a região.
+ */
+function ligarChip(mapa, porCodigo, camadaEstado, estado) {
+    const botao = document.querySelector('[data-mapa="chip"]');
+    const rotulo = botao?.querySelector('[data-mapa="chip-rotulo"]');
+
+    if (!botao) {
+        return null;
+    }
+
+    const regiao = L.latLngBounds([]);
+
+    for (const codigo of RMGV) {
+        const parte = porCodigo.get(codigo);
+
+        if (parte) {
+            regiao.extend(parte.getBounds());
+        }
+    }
+
+    if (!regiao.isValid()) {
+        return null;
+    }
+
+    let emRegiao = false;
+
+    const rotular = () => {
+        if (rotulo) {
+            rotulo.textContent = emRegiao ? 'Todo o estado' : 'Grande Vitória';
+        }
+        botao.setAttribute(
+            'aria-label',
+            emRegiao ? 'Ver todo o estado do Espírito Santo no mapa' : 'Enquadrar a Grande Vitória no mapa',
+        );
+    };
+
+    const atualizar = () => {
+        const zoom = mapa.getZoom();
+
+        if (zoom <= estado.zoomEstado + 0.001) {
+            emRegiao = false;
+        }
+
+        // O chip existe onde o recorte não está: com o recorte na tela, o
+        // atalho já está lá (e os dois dividem o mesmo canto).
+        botao.hidden = recorteCabe(mapa) || (zoom >= ZOOM_PINOS && !emRegiao);
+        rotular();
+    };
+
+    botao.addEventListener('click', () => {
+        emRegiao = !emRegiao;
+        enquadrar(emRegiao ? { getBounds: () => regiao } : camadaEstado, mapa);
+        estado.mexido = true;
+        atualizar();
+    });
+
+    mapa.on('zoomend', atualizar);
+
+    return { atualizar, medirEstado: () => { estado.zoomEstado = mapa.getZoom(); } };
 }
 
 /**
@@ -539,7 +657,7 @@ function centroidesDe(geo) {
  * O disco é o único lugar do mapa em que a comarca se abre: o nome e a
  * contagem da dica são a mesma frase do painel.
  */
-function criarDiscos(mapa, comarcas, centros, porCodigo, foco, rota, maximo, restaurar) {
+function criarDiscos(mapa, comarcas, centros, porCodigo, foco, rota, maximo, restaurar, comResultado = new Set()) {
     const camada = new Map();
     const baseRota = String(rota || '/comarca').replace(/\/$/, '');
 
@@ -551,14 +669,21 @@ function criarDiscos(mapa, comarcas, centros, porCodigo, foco, rota, maximo, res
             const raio = raioDe(comarca.contatos, maximo);
             const ativo = foco !== null && String(foco) === String(comarca.ibge);
 
+            // Busca acesa (item 2 da #97): o disco da comarca com resultado
+            // ganha o anel claro e o resto recua — o polígono sozinho não
+            // segura a leitura no estado inteiro.
+            const apagado = comResultado.size > 0 && !comResultado.has(String(comarca.ibge));
+            const destacado = comResultado.size > 0 && !apagado;
+
             const ponto = L.circleMarker([lat, lon], {
                 pane: 'discos',
                 radius: raio,
                 bubblingMouseEvents: false,
-                color: ativo ? DISCO.tinta : DISCO.contorno,
-                weight: ativo ? 2 : 1,
+                color: ativo || destacado ? DISCO.tinta : DISCO.contorno,
+                weight: ativo || destacado ? 2 : 1,
                 fillColor: DISCO.preenchimento,
-                fillOpacity: 0.72,
+                fillOpacity: apagado ? 0.2 : 0.72,
+                opacity: apagado ? 0.4 : 1,
             }).addTo(mapa);
 
             // O mapa não é o caminho de teclado (a lista do painel é): o disco
@@ -591,14 +716,14 @@ function criarDiscos(mapa, comarcas, centros, porCodigo, foco, rota, maximo, res
             const municipio = porCodigo.get(String(comarca.ibge));
 
             ponto.on('mouseover', () => {
-                municipio?.setStyle(ESTILO_ATIVO);
-                ponto.setStyle({ fillOpacity: 0.95 });
+                municipio?.setStyle(apagado ? ESTILO_MALHA_RECUADA : ESTILO_ATIVO);
+                ponto.setStyle({ fillOpacity: apagado ? 0.32 : 0.95 });
             });
             ponto.on('mouseout', () => {
                 if (municipio) {
                     municipio.setStyle(restaurar(municipio.feature));
                 }
-                ponto.setStyle({ fillOpacity: ativo ? 0.85 : 0.72 });
+                ponto.setStyle({ fillOpacity: apagado ? 0.2 : (ativo ? 0.85 : 0.72) });
             });
 
             camada.set(String(comarca.ibge), ponto);
@@ -804,7 +929,7 @@ async function iniciar() {
         throw new Error('mapa: faltou #mapa ou #malha-dados na página');
     }
 
-    const { comarcas, pinos = [], foco, destaque, origem, municipios, rotaComarca, rotaLocal, rotaMunicipio } = JSON.parse(elDados.textContent);
+    const { comarcas, pinos = [], foco, destaque, destaques = [], destaqueSede = false, origem, municipios, rotaComarca, rotaLocal, rotaMunicipio } = JSON.parse(elDados.textContent);
     if (!Array.isArray(comarcas)) {
         throw new Error('mapa: #malha-dados sem a lista de comarcas do mapa');
     }
@@ -827,6 +952,8 @@ async function iniciar() {
         pinosNaTela: 0,
         hachurados: 0,
         caixa: null,
+        destaques: 0,
+        destaqueSede: false,
     };
 
     // A amostra da legenda muda a largura da caixa, que é obstáculo do
@@ -858,15 +985,31 @@ async function iniciar() {
     const semComarca = (feature) => !conhecidos.has(String(feature?.properties?.codarea));
     const focado = (feature) =>
         destaque !== null && destaque !== undefined && String(feature?.properties?.codarea) === String(destaque);
+
+    // Busca acesa (item 2 da #97): a lista de IBGE das comarcas com resultado.
+    // Vazia — capa, comarca, local e as páginas de município —, o mapa desenha
+    // o de sempre; cheia, o que não está nela recua. Sem pino e sem zoom: o
+    // destaque é resposta, não navegação.
+    const comResultado = new Set((Array.isArray(destaques) ? destaques : []).map(String));
+    const temDestaque = comResultado.size > 0;
+    const acesa = (feature) => !temDestaque || comResultado.has(String(feature?.properties?.codarea));
+    const recuada = (feature) => temDestaque && !acesa(feature);
+
+    window.__malha.destaques = comResultado.size;
+    window.__malha.destaqueSede = destaqueSede === true;
+
     const camada = L.geoJSON(desenho, { style: base }).addTo(mapa);
 
     // A hachura entra depois do primeiro quadro: o SVG do renderer só nasce no
     // primeiro `setView`, e criar o padrão antes disso não acha onde pendurar.
     camada.setStyle((feature) => {
         if (semComarca(feature)) {
-            return focado(feature) ? ESTILO_SEM_COMARCA_FOCO : ESTILO_SEM_COMARCA;
+            if (focado(feature)) {
+                return ESTILO_SEM_COMARCA_FOCO;
+            }
+            return recuada(feature) ? ESTILO_SEM_COMARCA_RECUADA : ESTILO_SEM_COMARCA;
         }
-        return base;
+        return acesa(feature) ? base : ESTILO_MALHA_RECUADA;
     });
 
     // Uma camada por município: o foco (comarca aberta) chega como código IBGE
@@ -884,7 +1027,17 @@ async function iniciar() {
                 parte.setStyle(ativo ? ESTILO_SEM_COMARCA_FOCO_ATIVO : ESTILO_SEM_COMARCA_FOCO);
                 return;
             }
+            if (recuada(parte.feature)) {
+                parte.setStyle(ESTILO_SEM_COMARCA_RECUADA);
+                return;
+            }
             parte.setStyle(ativo ? ESTILO_SEM_COMARCA_ATIVO : ESTILO_SEM_COMARCA);
+            return;
+        }
+        // Comarca sem resultado na busca não acende no hover: o hover do mapa é
+        // "esta é a comarca X", e quem responde o resultado é o disco aceso.
+        if (recuada(parte.feature)) {
+            parte.setStyle(ESTILO_MALHA_RECUADA);
             return;
         }
         parte.setStyle(ativo ? ESTILO_ATIVO : base);
@@ -962,12 +1115,15 @@ async function iniciar() {
             return ESTILO_FOCO;
         }
         if (semComarca(feature)) {
-            return focado(feature) ? ESTILO_SEM_COMARCA_FOCO : ESTILO_SEM_COMARCA;
+            if (focado(feature)) {
+                return ESTILO_SEM_COMARCA_FOCO;
+            }
+            return recuada(feature) ? ESTILO_SEM_COMARCA_RECUADA : ESTILO_SEM_COMARCA;
         }
-        return base;
+        return acesa(feature) ? base : ESTILO_MALHA_RECUADA;
     };
 
-    const discos = criarDiscos(mapa, comarcas, centroidesDe(desenho), porCodigo, foco, rotaComarca, maximo, restaurar);
+    const discos = criarDiscos(mapa, comarcas, centroidesDe(desenho), porCodigo, foco, rotaComarca, maximo, restaurar, comResultado);
 
     window.__malha.discos = discos.size;
 
@@ -981,12 +1137,23 @@ async function iniciar() {
     enquadrar(alvo, mapa);
     criarHachura(mapa);
 
-    const estado = { mini: null, mexido: false, navegar: irParaMunicipio, pairar: pintarCodigo };
+    const estado = {
+        mini: null,
+        mexido: false,
+        navegar: irParaMunicipio,
+        pairar: pintarCodigo,
+        temDestaque,
+        acesa,
+        zoomEstado: mapa.getZoom(),
+    };
     const visivelAntes = elInset ? !elInset.hidden : false;
     atualizarInset(mapa, desenho, estado);
     if ((elInset ? !elInset.hidden : false) !== visivelAntes) {
         enquadrar(alvo, mapa);
     }
+    const chip = ligarChip(mapa, porCodigo, camada, estado);
+    chip?.medirEstado();
+    chip?.atualizar();
     publicarCaixa(mapa, alvo);
     preencherLegenda(window.__malha.poligonos, window.__malha.semComarca);
 
@@ -1002,6 +1169,8 @@ async function iniciar() {
     document.fonts?.ready.then(() => {
         if (!estado.mexido) {
             enquadrar(alvo, mapa);
+            chip?.medirEstado();
+            chip?.atualizar();
             publicarCaixa(mapa, alvo);
         }
     });
@@ -1033,8 +1202,10 @@ async function iniciar() {
         espera = setTimeout(() => {
             if (!estado.mexido) {
                 enquadrar(alvo, mapa);
+                chip?.medirEstado();
             }
             atualizarInset(mapa, desenho, estado);
+            chip?.atualizar();
             publicarCaixa(mapa, alvo);
         }, 160);
     });
