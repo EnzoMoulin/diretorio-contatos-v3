@@ -223,25 +223,99 @@ const rect = (pagina, seletor) =>
     await ctx.close();
 }
 
-/** A faixa da Sede: no banco cheio, "cnj" só existe na estrutura central. */
+/** Estado da Sede na busca: ponto enquadrado (#104) ou faixa de fallback. */
+function medirSede(pagina) {
+    return pagina.evaluate(() => {
+        const malha = window.__malha;
+        const pino = document.querySelector('#mapa .pino-sede');
+        const marca = pino?.querySelector('.pino-alvo > span');
+        const retangulo = (el) => {
+            if (!el) {
+                return null;
+            }
+            const r = el.getBoundingClientRect();
+            return {
+                x: Math.round(r.x),
+                y: Math.round(r.y),
+                largura: Math.round(r.width),
+                altura: Math.round(r.height),
+                direita: Math.round(r.right),
+                base: Math.round(r.bottom),
+            };
+        };
+        const faixa = document.querySelector('.aviso-sede');
+        const mapa = document.getElementById('mapa')?.getBoundingClientRect();
+        const estilo = marca ? getComputedStyle(marca) : null;
+
+        return {
+            destaques: malha.destaques,
+            sede: malha.destaqueSede,
+            ponto: malha.focoPonto,
+            zoom: window.__mapa.getZoom(),
+            caixa: malha.caixa,
+            livre: malha.livre,
+            pino: pino
+                ? {
+                    aceso: pino.classList.contains('pino-ativo'),
+                    // O tamanho vem do estilo, não do rect: o estado aceso aplica
+                    // `scale(1.12)` e o rect mente (18 × 1,12 = 20).
+                    marca: estilo ? { w: parseFloat(estilo.width), h: parseFloat(estilo.height) } : null,
+                    transform: estilo?.transform ?? null,
+                    centro: marca && mapa
+                        ? {
+                            x: Math.round(marca.getBoundingClientRect().x + marca.getBoundingClientRect().width / 2 - mapa.x),
+                            y: Math.round(marca.getBoundingClientRect().y + marca.getBoundingClientRect().height / 2 - mapa.y),
+                        }
+                        : null,
+                    glifo: !!pino.querySelector('svg path'),
+                }
+                : null,
+            faixa: faixa
+                ? {
+                    ...retangulo(faixa),
+                    texto: faixa.textContent.replace(/\s+/g, ' ').trim(),
+                    href: faixa.getAttribute('href'),
+                }
+                : null,
+            zoomBox: retangulo(document.querySelector('[data-mapa="zoom"]')),
+        };
+    });
+}
+
+/** A Sede no mapa: com coordenada (#104), o mapa voa para o ponto e o pino
+ *  próprio acende; sem coordenada, sobra a faixa "sem posição no mapa". O banco
+ *  de medição tem o ponto (fonte `medicao-local`). */
 {
     console.log('\ndesktop 1440×900 · /busca?q=cnj');
     const { ctx, pagina, erros } = await abrir('/busca?q=cnj', 1440, 900);
 
-    const malha = await pagina.evaluate(() => window.__malha);
-    const faixa = await rect(pagina, '.aviso-sede');
-    const zoom = await rect(pagina, '[data-mapa="zoom"]');
-    const alvo = await pagina.evaluate(() => {
-        const el = document.querySelector('.aviso-sede');
-        return el ? { href: el.getAttribute('href'), texto: el.textContent.replace(/\s+/g, ' ').trim() } : null;
-    });
+    const e = await medirSede(pagina);
 
-    conferir(malha.destaques === 0 && malha.destaqueSede === true, 'resultado todo na Sede: nenhuma comarca acesa');
-    conferir(faixa !== null, 'faixa da Sede presente');
-    conferir(faixa !== null && faixa.altura === 44, `faixa com 44 px de altura (${faixa?.altura})`);
-    conferir(alvo !== null && /Sede Administrativa/.test(alvo.texto), `texto da faixa: "${alvo?.texto}"`);
-    conferir(alvo !== null && /\/local\/MUN0000$/.test(alvo.href), `faixa leva a ${alvo?.href}`);
-    conferir(faixa !== null && zoom !== null && faixa.direita <= zoom.x - 8, 'faixa não encosta no zoom');
+    conferir(e.destaques === 0 && e.sede === true, 'resultado todo na Sede: nenhuma comarca acesa');
+
+    if (e.ponto) {
+        conferir(e.faixa === null, 'com coordenada, a faixa sai de cena');
+        conferir(e.zoom === 11.25, `mapa no zoom de bairro da Sede (${e.zoom})`);
+        conferir(e.pino !== null, 'pino próprio da Sede no mapa');
+        conferir(e.pino?.aceso === true, 'pino da Sede aceso pelo destaque da busca');
+        conferir(
+            e.pino?.marca?.w === 18 && e.pino?.marca?.h === 18,
+            `brasão de ${e.pino?.marca?.w}×${e.pino?.marca?.h} (o losango é 13)`,
+        );
+        conferir(e.pino?.glifo === true, 'brasão com o glifo de colunas');
+        conferir(
+            !!e.pino?.centro && !!e.livre
+                && e.pino.centro.x > e.livre.esquerda && e.pino.centro.x < e.livre.direita
+                && e.pino.centro.y > e.livre.topo && e.pino.centro.y < e.livre.base,
+            `pino dentro do retângulo livre (${e.pino?.centro?.x}, ${e.pino?.centro?.y}; livre ${JSON.stringify(e.livre)})`,
+        );
+    } else {
+        conferir(e.faixa !== null, 'sem coordenada, faixa da Sede presente');
+        conferir(e.faixa?.altura === 44, `faixa com 44 px de altura (${e.faixa?.altura})`);
+        conferir(!!e.faixa && /Sede Administrativa/.test(e.faixa.texto), `texto da faixa: "${e.faixa?.texto}"`);
+        conferir(!!e.faixa && /\/local\/MUN0000$/.test(e.faixa.href), `faixa leva a ${e.faixa?.href}`);
+        conferir(!!e.faixa && !!e.zoomBox && e.faixa.direita <= e.zoomBox.x - 8, 'faixa não encosta no zoom');
+    }
 
     conferir(erros.length === 0, `sem erro de console (${erros.join(' | ')})`);
     await ctx.close();
@@ -309,18 +383,28 @@ const rect = (pagina, seletor) =>
     await ctx.close();
 }
 
-/** Celular, faixa da Sede: para antes do zoom e cabe na linha. */
+/** Celular, Sede: o pino próprio no zoom de bairro, ou a faixa de fallback. */
 {
     console.log('\ncelular 390×844 · /busca?q=cnj');
     const { ctx, pagina } = await abrir('/busca?q=cnj', 390, 844);
 
-    const faixa = await rect(pagina, '.aviso-sede');
-    const zoom = await rect(pagina, '[data-mapa="zoom"]');
+    const e = await medirSede(pagina);
 
-    conferir(faixa !== null, 'faixa da Sede presente no celular');
-    conferir(faixa !== null && faixa.altura === 44, `faixa com 44 px de altura (${faixa?.altura})`);
-    conferir(faixa !== null && faixa.x === 12, `faixa a 12 px da esquerda (${faixa?.x})`);
-    conferir(faixa !== null && zoom !== null && faixa.direita <= zoom.x - 8, 'faixa não encosta no zoom');
+    if (e.ponto) {
+        conferir(e.pino !== null, 'pino da Sede presente no celular');
+        conferir(
+            !!e.pino?.centro && e.pino.centro.x >= 0 && e.pino.centro.x <= 390,
+            `pino dentro da tela (x ${e.pino?.centro?.x})`,
+        );
+        conferir(e.zoom === 11.25, `zoom de bairro também no celular (${e.zoom})`);
+        conferir(e.faixa === null, 'sem faixa quando o ponto já respondeu');
+    } else {
+        conferir(e.faixa !== null, 'faixa da Sede presente no celular');
+        conferir(e.faixa?.altura === 44, `faixa com 44 px de altura (${e.faixa?.altura})`);
+        conferir(e.faixa?.x === 12, `faixa a 12 px da esquerda (${e.faixa?.x})`);
+        conferir(!!e.faixa && !!e.zoomBox && e.faixa.direita <= e.zoomBox.x - 8, 'faixa não encosta no zoom');
+    }
+
     await ctx.close();
 }
 

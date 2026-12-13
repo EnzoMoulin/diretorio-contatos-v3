@@ -9,9 +9,12 @@
             :pinos="$pinos"
             :legenda="$legenda"
             :foco="$focoIbge"
+            :foco-ponto="$focoPonto"
             rotulo="Mapa do Espírito Santo com a comarca de {{ $comarca['nome'] }}"
             descricao="{{ $comarca['sede']
-                ? 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. A estrutura central não tem polígono: o mapa fica no estado inteiro. As unidades e os contatos dela estão no painel.'
+                ? ($focoPonto
+                    ? 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE, com a Sede Administrativa em foco no ponto dela. O ponto é a sede do tribunal; as unidades e os contatos estão no painel.'
+                    : 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. A estrutura central não tem polígono nem coordenada: o mapa fica no estado inteiro. As unidades e os contatos dela estão no painel.')
                 : 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE, com o município de '.$comarca['nome'].' destacado. Os fóruns e os números da comarca estão no painel.' }}" />
 
     {{-- Painel da comarca (fatia 2, passo 4 da #75): cabeçalho, os três números
@@ -26,6 +29,8 @@
             <p class="comarca-chave">
                 @if ($comarca['codigo_ibge'])
                     IBGE {{ $comarca['codigo_ibge'] }}
+                @elseif ($focoPonto)
+                    sem polígono no mapa · com ponto no mapa
                 @else
                     sem polígono no mapa · contatos da administração central
                 @endif

@@ -369,7 +369,7 @@ comarca em diante; vazado quando a posição é aproximada; **fórum e losango a
 
 | O que | Onde / medida |
 | --- | --- |
-| Dado | `ListarComarcas` passou a devolver `pinos`: `chave`, `nome`, `comarca` (chave), `comarca_nome`, `lat`, `lon`, `aprox`. É `locais_geo` × `locais` (`tipo = 'FORUM'`, ativo); no seed real, **70 pinos**, sendo **49 vazados** (`precisao` `municipio`/`cep`) e **21 cheios** (`endereco`). O fórum sem coordenada e a Sede não viram pino |
+| Dado | `ListarComarcas` passou a devolver `pinos`: `chave`, `nome`, `comarca` (chave), `comarca_nome`, `lat`, `lon`, `aprox`. É `locais_geo` × `locais` (`tipo = 'FORUM'`, ativo); no seed real, **70 pinos**, sendo **49 vazados** (`precisao` `municipio`/`cep`) e **21 cheios** (`endereco`). O fórum sem coordenada e a Sede não viram pino *(a Sede ganhou pino próprio e ponto na #104 — seção abaixo)* |
 | Payload | `<x-mapa>` ganhou `pinos` e `rotaLocal`; as seis telas com mapa e a capa passam o array. `window.__malha` ganhou `pinos` (total) e `pinosNaTela` (camada ligada ou não) |
 | Desenho | `resources/js/mapa.js` (`criarPinos`) + `app.css`: losango de **13 px** num alvo de **44 px** (`divIcon` de 44, `iconAnchor` 22), pane própria em **455** — acima dos discos (450) e abaixo do ponto do CEP (460). Vazado é `border-style: dashed`; aceso é preenchimento teal com anel |
 | Zoom | `ZOOM_PINOS = 10.25`: no estado inteiro (8,25) nenhum pino; quatro cliques no `+` levam a **10,25**, e os 70 entram. Na comarca e no fórum, a página já nasce com pino |
@@ -428,3 +428,41 @@ O que custou:
 - **"com resultado" também é texto da descrição do mapa.** A primeira asserção do Pest procurava a
   frase no HTML inteiro e achava a legenda *e* a descrição; a amostra passou a ser cobrada pela classe
   (`legenda-anel`), que só existe com destaque.
+
+## Sede no mapa e o espelho painel ↔ mapa (#104, 13/12/2026)
+
+As duas frentes da #104: a **Sede deixou de ser a exceção invisível do mapa** — ganhou pino próprio e,
+quando `locais_geo` tem a coordenada, o mapa abre no **ponto** dela — e o **painel e o mapa passaram a
+acender um ao outro em toda comarca**, não só no cartão de fórum.
+
+| O que | Onde / medida |
+| --- | --- |
+| Pino da Sede | `criarPinos` lê `tipo` do payload (`FORUM` \| `SEDE`): a Sede é `divIcon` de **18×18**, `border-radius: 5px`, fundo teal cheio e **glifo de colunas** em SVG (12 px) — no mesmo alvo de 44 px. O losango de 13 px fica dizendo "prédio do fórum"; a Sede é outra coisa. Aceso, o brasão inverte (fundo `--mapa-ink`, colunas `--bg`) e cresce 1,12 |
+| Ordem | a consulta põe `FORUM` primeiro e a Sede por último (`ORDER BY (l.tipo = 'SEDE')`): dentro da pane, a ordem de criação é a de empilhamento — o brasão desenha por cima |
+| Ponto | `ComarcaController`, `LocalController` e `BuscaController` calculam `focoPonto` (lat, lon, precisão) e o `<x-mapa>` repassa; `enquadrar()` ganhou `zoomFixo`, e `ZOOM_SEDE = 11.25` é decisão, não conta de `getBoundsZoom`. Sem coordenada, `focoPonto` é nulo e a página volta ao estado inteiro |
+| Busca | com o resultado inteiro na Sede, o mapa enquadra o ponto e **a faixa `.aviso-sede` sai**; a faixa fica como fallback para quando não há coordenada. Com qualquer comarca acesa, nada de ponto — o mapa já respondeu |
+| Espelho | as linhas de comarca do painel carregam `data-ibge` (a chave não serve para achar a malha); `realcar(codigo, ativo)` acende **três** desenhos de uma vez — o polígono grande, o município do recorte e a linha (`.espelho`, barra teal) — e é chamado pelos três no hover **e no foco**. A Sede é a única linha sem `data-ibge` (não tem polígono) |
+| Dicas | todo polígono do mapa grande agora tem dica com o nome do município (antes só o hachurado tinha); o recorte ganhou a mesma dica em `.dica-inset` (11 px, padding menor), porque a miniatura tem 144 px |
+| Régua | `tests/medicoes/sede.mjs`: ponto no payload, zoom **11,25**, brasão **18×18** com raio 5 px e glifo, alvo 44×44, dica "Sede Administrativa · estrutura central", clique em `/local/MUN0000`, o mesmo nas páginas da Sede e da busca (`q=help desk`), e zero brasão no estado inteiro. `tests/medicoes/espelho.mjs`: **69 linhas** com `data-ibge` (1 sem — a Sede), todas com polígono, hover na linha → traço **1,6** e `.espelho`, foco idem, realce saindo no blur, polígono → linha, dica do município ("Vitória") e do recorte em **11 px** |
+| Prova | Pest **162 testes / 1.088 asserções** (9 novos: 7 em `MapaSedeTest`, 2 em `MapaEspelhoTest`; `MapaPinosTest` reescrito para 3 pinos com `tipo`), PHPStan **0**, Pint OK, build do Vite OK, acessibilidade **16 páginas, 0 violações A/AA** nos dois temas, réguas `pinos` (71 no payload, 70 no DOM em 10,25), `destaque`, `malha` e `enquadramento` verdes |
+
+O que custou:
+
+- **`getBounds` de um ponto é degenerado.** Um `LatLngBounds` de lado zero faz `getBoundsZoom` devolver o
+  zoom máximo; o enquadramento da Sede precisava de um zoom *decidido*. `enquadrar(camada, mapa, zoomFixo)`
+  existe por isso, e `alvoPonto` cumpre o mesmo contrato (`getBounds`) para o resto do código não ter dois
+  caminhos.
+- **A régua do espelho não tinha como achar o polígono.** `mapa.js` publica `window.__malha.poligono(codigo)`
+  e `recorte(codigo)` — o mesmo tipo de gancho de `caixa` e `pinos`, não API do site.
+- **`caixa` de um ponto mede 0×0.** Para dizer se o brasão caiu no visível, `window.__malha.livre` passou a
+  publicar o retângulo livre (o que sobra do lado do painel) em pixels do container.
+- **`scale(1.12)` infla o rect.** O brasão aceso media 20 px na régua; tamanho de desenho se mede pelo
+  `getComputedStyle` (18 px), não pelo `getBoundingClientRect`.
+- **Um `<path>` com quatro subcaminhos é um só.** O glifo de colunas é um único `<path>` (`M6 9v8M12 9v8…`);
+  contar elementos `path` não mede traços — a régua confere que existe o glifo, não quantos "riscos" ele tem.
+- **O hover sintético fica preso.** O evento `mouseover` despachado à mão não gera `mouseout`; a régua solta
+  o realce antes da conferência de "nada aceso sem hover".
+- **A coordenada da Sede não existe no seed mascarado.** O endereço real é o dado que falta; o banco de
+  medição recebe um ponto `precisao='manual'`, `fonte='medicao-local'` em Vitória (o mesmo insert está no
+  cabeçalho de `tests/medicoes/sede.mjs`). Por ser `manual`, o brasão sai tracejado — é a leitura correta
+  de "posição não verificada".

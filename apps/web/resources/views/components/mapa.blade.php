@@ -1,7 +1,9 @@
-@props(['comarcas', 'pinos' => [], 'legenda' => [], 'foco' => null, 'destaque' => null, 'destaques' => [], 'destaqueSede' => false, 'origem' => null, 'rotulo', 'descricao'])
+@props(['comarcas', 'pinos' => [], 'legenda' => [], 'foco' => null, 'focoPonto' => null, 'destaque' => null, 'destaques' => [], 'destaqueSede' => false, 'origem' => null, 'rotulo', 'descricao'])
 
 @php
-    // `foco` enquadra e destaca um polígono (comarca aberta). `destaque`
+    // `foco` enquadra e destaca um polígono (comarca aberta). `focoPonto`
+    // enquadra sem polígono algum: é a Sede, que é local e só tem coordenada
+    // (desde a #104) — o mapa abre no ponto, no zoom de bairro. `destaque`
     // destaca sem enquadrar — é o município sem comarca, que fica no estado
     // inteiro para o visitante ver a vizinhança. `destaques` é a lista de IBGE
     // que a busca acende: as comarcas do resultado, sem pino e sem zoom. Os
@@ -109,6 +111,7 @@
         'comarcas' => $comarcas,
         'pinos' => $pinos,
         'foco' => $foco,
+        'focoPonto' => $focoPonto,
         'destaque' => $destaque,
         'destaques' => $destaques,
         'destaqueSede' => $destaqueSede,
