@@ -786,6 +786,13 @@ body.app {
     border-top-color: var(--rule);
 }
 
+/* A dica do recorte troca de lado perto da borda (13/12) e a seta do Leaflet
+   fica presa embaixo, apontando para o lado errado nas outras três direções —
+   na miniatura de 144 px a caixa é o próprio ponteiro. */
+.leaflet-tooltip.dica-inset::before {
+    display: none;
+}
+
 /* A dica do recorte (#104): a miniatura tem 144 px de largura, então a mesma
    dica do disco entra em escala menor — fonte e padding menores, sem mudar a
    frase. */
