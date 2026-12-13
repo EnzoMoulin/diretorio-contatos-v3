@@ -49,6 +49,21 @@ Antes do `composer create-project`, esta máquina não tinha o ambiente — o sc
 Sem PHP 8.4 local, a saída é instalar o 8.4 ou rodar a suíte no container — nunca baixar a versão do
 Pest, que reverteria a régua do plano (§3.2).
 
+**Atualização de 13/12/2026 — o PHP 8.6 virou o runtime.** Esta máquina ganhou **PHP 8.6.0** por usuário
+(wrapper `~/.local/bin/php` sobre o binário de `~/.local/opt/php86`, vindo do PPA `ondrej/php`, sem
+`sudo`, pasta persistente; receita na skill `diretorio-contatos-v3`), e o **CI e a imagem acompanharam**:
+`PHP_VERSION: '8.6'` em `laravel.yml` e no job `contrato`, e `php:8.6-fpm-alpine` no Dockerfile (tag
+conferida no Docker Hub). A imagem 8.6 do upstream também mudou duas coisas que o build cobrou: ela é
+**ZTS** (`--enable-zts`, `extension_dir` em `no-debug-zts-20261112`) e **não traz mais `mbstring` nem
+`opcache` compilados do jeito antigo** — o opcache virou estático obrigatório (não dá para pedir
+`.so`) e a mbstring saiu do build padrão, então o Dockerfile instala a mbstring e confere as duas com
+`php -m`. O que a tabela acima descreve é o estado do scaffold em 25/11, não o de hoje:
+`php -l`, `pint --test`, `phpstan analyse` e `artisan test` (145 testes / 996 asserções, 20 s) rodam
+localmente e `artisan` sobe. **O piso declarado continua `^8.4`** no `composer.json`: quem exige `^8.4`
+é o Pest, não o Laravel, e subir o piso só para acompanhar o runtime obrigaria a regerar o
+`composer.lock` sem ganho — runtime 8.6, piso 8.4. O §3.2 do `plano-v3.md`, que manda "fixar 8.4 na
+imagem", está vencido nesse ponto: a imagem é 8.6 desde 13/12/2026.
+
 ## Larastan — análise estática
 
 - `larastan/larastan` no nível **5** no primeiro PR, subindo um nível por marco fechado.

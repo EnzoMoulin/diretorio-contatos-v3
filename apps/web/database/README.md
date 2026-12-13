@@ -66,5 +66,7 @@ Ele é andaime de teste, não o ingestão oficial.
   aqui. Sem apagá-las, o primeiro `migrate` falha por tabela duplicada — e `jobs` não serve, porque a
   fila é `sync`; a tabela de usuários é `usuarios`, não `users`.
 - **`pdo_pgsql` não vem no PHP desta máquina.** O scaffold rodou com o static-php 8.4.23, que já traz
-  `pdo_pgsql`, `pgsql`, `intl`, `zip` e `mbstring`; o PHP 8.3 do sistema segue sem o driver. No CI,
+  `pdo_pgsql`, `pgsql`, `intl`, `zip` e `mbstring`; o PHP 8.3 do sistema segue sem o driver. Desde
+  13/12/2026 a máquina tem PHP 8.6 por usuário (`~/.local/opt/php86`, com `pdo_pgsql`), então
+  `artisan migrate` roda local — ver `docs/convencoes-laravel.md`. No CI,
   `laravel.yml` instala `pdo_pgsql`/`pgsql` e roda contra Postgres 16.

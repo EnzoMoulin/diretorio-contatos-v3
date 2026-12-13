@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# Diretório de Contatos v3 — Laravel 13 (PHP 8.4) + nginx + php-fpm
+# Diretório de Contatos v3 — Laravel 13 (PHP 8.6) + nginx + php-fpm
 #
 # Por que Docker: o Render não oferece runtime PHP nativo (só JS/TS, Python,
 # Ruby, Go, Rust e Elixir). No free tier não existe pre-deploy command, então
@@ -39,14 +39,33 @@ COPY apps/web/resources ./resources
 RUN mkdir -p public && npm run build
 
 # --------------------------------------------------------------------- runtime
-FROM php:8.4-fpm-alpine AS runtime
+FROM php:8.6-fpm-alpine AS runtime
 
 # gettext  -> envsubst (porta do Render no nginx)
 # icu-dev  -> intl
 # libzip-dev -> zip
 # postgresql-dev -> pdo_pgsql (Neon)
+# oniguruma-dev -> mbstring
+#
+# Duas diferenças do 8.4 para o 8.6 que o build cobra:
+#
+# 1. opcache **não** entra na lista: no PHP 8.6 ele é sempre construído
+#    estático (`PHP_NEW_EXTENSION([opcache], ..., [no], ...)` no php-src), então
+#    o `make install` não gera `modules/opcache.so` e o build morre em
+#    `cp: can't stat 'modules/*'`. Ele já vem no binário.
+# 2. mbstring **saiu** dos padrões da imagem: no 8.4 o Dockerfile do upstream
+#    trazia `--enable-mbstring` (e o `oniguruma-dev`, que servia a ele — a 8.6
+#    não traz nenhum dos dois). Sem a extensão, `artisan db:seed` morre em
+#    `mb_strimwidth()` no Termwind, e a busca da app — que usa `mb_strpos` —
+#    quebraria em produção.
+#
+# O `php -m` no fim falha apontando qual extensão sumiu, em vez de deixar isso
+# para a primeira execução dentro do container.
 RUN apk add --no-cache nginx gettext icu-dev libzip-dev postgresql-dev oniguruma-dev \
-    && docker-php-ext-install -j"$(nproc)" intl pdo_pgsql zip opcache pcntl \
+    && docker-php-ext-install -j"$(nproc)" intl pdo_pgsql zip pcntl mbstring \
+    && for e in 'Zend OPcache' mbstring intl pdo_pgsql zip pcntl; do \
+         php -m | grep -qixF "$e" || { echo "extensão ausente na imagem: $e" >&2; exit 1; }; \
+       done \
     && rm -rf /var/cache/apk/*
 
 COPY apps/web/docker/producao/php.ini /usr/local/etc/php/conf.d/zz-app.ini
