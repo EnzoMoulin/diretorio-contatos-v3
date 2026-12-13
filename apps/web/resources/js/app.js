@@ -3,6 +3,9 @@ import { ligarAtalhoBusca } from './atalho';
 import { ligarCopiar } from './copiar';
 import { ligarCompartilhar } from './compartilhar';
 import { ligarFavoritos, listaFavoritos } from './favoritos';
+import { ligarTema } from './tema';
+import { ligarFolha } from './folha';
+import { ligarPerto } from './perto';
 
 // Tipografia do produto: Space Grotesk (texto e títulos) e JetBrains Mono
 // (números, ramais e rótulos). Auto-hospedadas via Fontsource — sem CDN, OFL 1.1.
@@ -27,5 +30,12 @@ ligarAtalhoBusca();
 // que resolve os códigos guardados no navegador.
 Alpine.data('listaFavoritos', listaFavoritos);
 ligarFavoritos();
+
+// Fatia 4: alternador de tema, folha de três alturas no celular e o atalho
+// "Perto de mim" pelo GPS. Os três são progressivos: sem JS, o tema é o
+// escuro, a folha é a de 56 dvh e o CEP continua no painel.
+ligarTema();
+ligarFolha();
+ligarPerto();
 
 Alpine.start();

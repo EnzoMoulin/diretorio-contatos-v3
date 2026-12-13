@@ -22,6 +22,7 @@ class InicioController extends Controller
         $origem = null;
         $perto = null;
         $aviso = null;
+        $fonte = null;
 
         if ($entrada !== '') {
             if ($cep === null) {
@@ -32,9 +33,17 @@ class InicioController extends Controller
                 if ($origem === null) {
                     $aviso = 'Não achei esse CEP. A lista segue a ordem do catálogo.';
                 } else {
+                    $fonte = 'cep';
                     $perto = $porDistancia->executar($lista, $origem);
                 }
             }
+        } elseif (($ponto = $this->pontoDoNavegador($request)) !== null) {
+            // GPS do navegador (fatia 4): mesma ação, mesma conta, mesma tela.
+            // O navegador manda três casas (~110 m), o bastante para ordenar
+            // comarcas; o ponto não é gravado em lugar nenhum.
+            $origem = $ponto;
+            $fonte = 'gps';
+            $perto = $porDistancia->executar($lista, $origem);
         }
 
         return view('inicio', [
@@ -49,6 +58,36 @@ class InicioController extends Controller
             'origem' => $origem,
             'perto' => $perto,
             'aviso' => $aviso,
+            'fonte' => $fonte,
         ]);
+    }
+
+    /**
+     * Ponto vindo do GPS do navegador (`?lat=&lon=`), limitado ao Espírito Santo.
+     *
+     * Fora dos limites do estado o par é ignorado em silêncio: a capa volta ao
+     * catálogo, sem aviso — ninguém digitou nada, e um aviso de erro para quem
+     * negou a permissão seria pior que a lista na ordem de sempre.
+     *
+     * @return array{lat: float, lon: float, cidade: string, uf: string}|null
+     */
+    private function pontoDoNavegador(Request $request): ?array
+    {
+        $lat = $request->query('lat');
+        $lon = $request->query('lon');
+
+        if (! is_string($lat) || ! is_string($lon) || ! is_numeric($lat) || ! is_numeric($lon)) {
+            return null;
+        }
+
+        $lat = (float) $lat;
+        $lon = (float) $lon;
+
+        // Caixa do Espírito Santo (extremos do IBGE, com folga).
+        if ($lat < -21.5 || $lat > -17.5 || $lon < -42.0 || $lon > -39.5) {
+            return null;
+        }
+
+        return ['lat' => $lat, 'lon' => $lon, 'cidade' => '', 'uf' => ''];
     }
 }

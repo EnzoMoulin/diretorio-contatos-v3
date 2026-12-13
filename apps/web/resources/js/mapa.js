@@ -117,6 +117,41 @@ const DISCO = {
     tinta: cor('--mapa-ink', '#eafbff'),
 };
 
+/**
+ * Relê as cores do tema — fatia 4.
+ *
+ * Os estilos nascem do `getComputedStyle` no primeiro quadro; quando o tema
+ * troca, os tokens mudam e as camadas já desenhadas ficam com a cor do boot.
+ * Aqui os objetos são atualizados no lugar — inclusive as cópias feitas com
+ * spread —, e quem desenhou reaplica. Sem isto o mapa continuaria escuro no
+ * tema claro.
+ */
+function lerCores() {
+    ESTILO_MALHA.color = cor('--malha-contorno', '#8aa7c2');
+    ESTILO_MALHA.fillColor = cor('--malha-fill', '#5e7794');
+    ESTILO_MALHA_RECUADA.color = ESTILO_MALHA.color;
+    ESTILO_MALHA_RECUADA.fillColor = ESTILO_MALHA.fillColor;
+
+    ESTILO_ATIVO.color = cor('--accent-hover', '#5eead4');
+    ESTILO_ATIVO.fillColor = ESTILO_MALHA.fillColor;
+
+    ESTILO_FOCO.color = cor('--accent', '#2dd4bf');
+    ESTILO_FOCO.fillColor = ESTILO_MALHA.fillColor;
+    ESTILO_FOCO_ATIVO.color = ESTILO_FOCO.color;
+    ESTILO_FOCO_ATIVO.fillColor = ESTILO_FOCO.fillColor;
+
+    ESTILO_SEM_COMARCA.color = ESTILO_MALHA.color;
+    ESTILO_SEM_COMARCA_ATIVO.color = ESTILO_ATIVO.color;
+    ESTILO_SEM_COMARCA_FOCO.color = ESTILO_FOCO.color;
+    ESTILO_SEM_COMARCA_FOCO_ATIVO.color = ESTILO_FOCO.color;
+
+    DISCO.contorno = cor('--mapa-disco-contorno', 'rgba(94, 234, 212, 0.7)');
+    DISCO.preenchimento = cor('--mapa-disco', '#2dd4bf');
+    DISCO.tinta = cor('--mapa-ink', '#eafbff');
+
+    document.querySelector('#hachura line')?.setAttribute('stroke', ESTILO_MALHA.fillColor);
+}
+
 /** Raio pela raiz da contagem: 4 px no piso, 17 px na comarca que mais tem. */
 const raioDe = (contatos, maximo) => (4 + 13 * Math.sqrt(contatos / Math.max(maximo, 1))) * (movel() ? 0.74 : 1);
 
@@ -741,19 +776,35 @@ async function iniciar() {
     // Ideia 01 (#5): o ponto de partida do CEP. Fica numa pane própria, acima
     // dos discos, porque não é comarca nem contagem — é de onde a distância foi
     // medida. Sem tooltip e sem clique: quem explica é a nota do painel.
+    // (Os dois marcadores são guardados para a troca de tema repintá-los.)
+    let anelOrigem = null;
+    let mioloOrigem = null;
+
     if (origem && Number.isFinite(origem.lat) && Number.isFinite(origem.lon)) {
         mapa.createPane('origem');
         mapa.getPane('origem').style.zIndex = 460;
         const centro = [origem.lat, origem.lon];
-        L.circleMarker(centro, {
+        anelOrigem = L.circleMarker(centro, {
             pane: 'origem', radius: 11, color: cor('--accent', '#e8b64c'),
             weight: 1, opacity: 0.4, fill: false, interactive: false,
         }).addTo(mapa);
-        L.circleMarker(centro, {
+        mioloOrigem = L.circleMarker(centro, {
             pane: 'origem', radius: 4.5, color: cor('--bg', '#0b0e11'), weight: 2,
             fillColor: cor('--accent', '#e8b64c'), fillOpacity: 1, interactive: false,
         }).addTo(mapa);
     }
+
+    // Troca de tema: o mapa redesenha com os tokens novos, sem recriar nada.
+    document.addEventListener('tema:mudou', () => {
+        lerCores();
+        camada.eachLayer((parte) => pintar(parte, false));
+        discos.forEach((ponto) => {
+            const ativo = ponto.options.weight === 2;
+            ponto.setStyle({ color: ativo ? DISCO.tinta : DISCO.contorno, fillColor: DISCO.preenchimento });
+        });
+        anelOrigem?.setStyle({ color: cor('--accent', '#e8b64c') });
+        mioloOrigem?.setStyle({ color: cor('--bg', '#0b0e11'), fillColor: cor('--accent', '#e8b64c') });
+    });
 
     // Contado no fim: o enquadramento redesenha os polígonos, e o `fill` da
     // hachura só aparece no desenho final.
