@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# Diretório de Contatos v3 — Laravel 13 (PHP 8.4) + nginx + php-fpm
+# Diretório de Contatos v3 — Laravel 13 (PHP 8.6) + nginx + php-fpm
 #
 # Por que Docker: o Render não oferece runtime PHP nativo (só JS/TS, Python,
 # Ruby, Go, Rust e Elixir). No free tier não existe pre-deploy command, então
@@ -39,7 +39,7 @@ COPY apps/web/resources ./resources
 RUN mkdir -p public && npm run build
 
 # --------------------------------------------------------------------- runtime
-FROM php:8.4-fpm-alpine AS runtime
+FROM php:8.6-fpm-alpine AS runtime
 
 # gettext  -> envsubst (porta do Render no nginx)
 # icu-dev  -> intl
