@@ -392,3 +392,39 @@ O que custou:
 - **Mapa é `role="img"`, então o município do inset não é botão.** O protótipo torna cada `<path>` um
   `role="button"` com Tab; aqui o caminho de teclado é o painel (os polígonos grandes já são atalhos de
   mouse e a lista de comarcas carrega a navegação). O cursor `pointer` e o hover ficam iguais aos do mapa.
+
+## Destaque da busca e o chip Grande Vitória (13/12/2026)
+
+As duas peças da #97 que faltavam do §5.5: o mapa **respondendo à busca** e o **atalho da Grande
+Vitória** onde o recorte não está. O protótipo era a régua (`IDEIAS PARA O V3/wireframe`), mas a busca
+daqui é outra: devolve comarca, local, nó e contato, e o mapa só sabe acender município — daí a
+`App\Actions\ComarcasDoResultado`, que resolve cada linha até a comarca que a contém.
+
+| O que | Onde / medida |
+| --- | --- |
+| Contrato | `<x-mapa>` ganhou `destaques` (IBGE das comarcas com resultado, sem pino e sem zoom) e `destaqueSede`; `BuscaController` calcula os dois a partir do **recorte exibido** (`$resultado['resultados']`), não do total: acender comarca fora da página seria o mapa mentindo |
+| Resolução | `ComarcasDoResultado`: chave de comarca direto; `comarca_id` do local; local do nó; local do contato. Telefone útil **não acende** — é lista do estado, não de comarca |
+| Aceso × recuado | comarca com resultado mantém o polígono e ganha o disco com anel claro (`fill-opacity` 0,3; disco `weight` 2); as outras 54 vão a `0.12` e o disco a `0.2`/`0.4`; os 9 sem comarca mantêm a hachura, apagada (`0.35`/`0.5`) |
+| Recorte | o inset repete a leitura: anel de 2 px (`ESTILO_INSET_REALCE`) no que tem resultado, `0.7` no resto. Em `q=cartorio`, **5 dos 7** da RMGV |
+| Legenda | amostra `.legenda-anel` 14×14 ("com resultado") só quando há destaque |
+| Sede | a Sede é local (`MUN0000`), sem polígono: quando o resultado inteiro cai nela, a faixa `.aviso-sede` ("Resultado na Sede Administrativa · sem posição no mapa") leva para `/local/MUN0000`. Com qualquer comarca acesa, a faixa não aparece — o mapa já respondeu |
+| Chip | `.mapa-chip` 146×44 no desktop em `x 80`/`pé 92` (o lugar do recorte) e, no celular, acima da folha (`pé = altura da folha + 34`); nasce `hidden`; enquadra os 7 e troca o rótulo para "Todo o estado" (o mesmo botão desfaz) |
+| Quando aparece | a regra é uma só, `recorteCabe()`: **o chip existe onde o recorte não está** — celular, janela estreita ou zoom ≥ 9,5 — e sai acima de `ZOOM_PINOS` (10,25), salvo na volta da região. Em 1440×900, o `+` leva 8,25 → 9,75 e o chip entra; o clique enquadra a região em **zoom 10** |
+| Régua | `node tests/medicoes/destaque.mjs`: 5 cenários (desktop com resultado, desktop Sede, desktop sem termo, celular com resultado, celular Sede), 30 conferências — contagem de polígonos por `fill-opacity`, anéis do recorte, amostra da legenda, altura e canto do chip, a ida e a volta do enquadramento, a faixa a 44 px e fora do zoom |
+| Prova | Pest **153 testes / 1.047 asserções** (5 novos em `BuscaDestaqueTest`), acessibilidade **16 páginas, 0 violações, 0 alvos < 44 px**, `malha`/`enquadramento`/`pinos` verdes, build do Vite OK |
+
+O que custou:
+
+- **A ordem dos ouvintes de `zoomend` mentiu no chip.** O `atualizarInset` é ligado ao mapa **depois** do
+  `ligarChip`, então o chip lia `#inset.hidden` antes de o recorte ser recalculado e ficava escondido em
+  9,75. A regra virou função (`recorteCabe`), lida pelos dois — o chip não depende mais de ordem.
+- **`opacity` no polígono não apaga o preenchimento.** O `style` do Leaflet só leva `opacity` para o
+  traço; a hachura recuada continuava com `fill-opacity: 1`. Quem recua o padrão é `fillOpacity` (0,35).
+- **O `style` do `L.geoJSON` recebe a *feature*, não a camada.** O inset chamava `parte.feature` no
+  seletor de estilo e recebia `undefined`; os sete municípios saíam recuados mesmo com resultado.
+- **Ícone sem `width`/`height` mede o contêiner.** O `<svg>` do `x-icone` é dimensionado por CSS em todo
+  o app; a faixa da Sede, sem regra, esticou o ícone para 357 px e a pílula para 359. A faixa declara
+  16×16.
+- **"com resultado" também é texto da descrição do mapa.** A primeira asserção do Pest procurava a
+  frase no HTML inteiro e achava a legenda *e* a descrição; a amostra passou a ser cobrada pela classe
+  (`legenda-anel`), que só existe com destaque.
