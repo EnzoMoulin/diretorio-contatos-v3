@@ -27,14 +27,27 @@ class LocalController extends Controller
 
         // Mesmo mapa da capa e da comarca, com os discos todos: a página do
         // local não tem polígono próprio, então o foco é o da comarca dele (ou
-        // o estado inteiro, na estrutura central).
+        // o estado inteiro, na estrutura central). A Sede é o caso da #104:
+        // sem comarca, mas com coordenada, ela abre o mapa no próprio ponto.
         $lista = $listar->executar();
+
+        $ponto = null;
+
+        if (($local['comarca'] ?? null) === null) {
+            foreach ($lista['sede'] as $linha) {
+                if ($linha['chave'] === $local['chave']) {
+                    $ponto = $linha['geo'];
+                }
+            }
+        }
 
         return view('local', [
             'local' => $local,
             'mapa' => $lista['mapa'],
+            'pinos' => $lista['pinos'],
             'legenda' => $lista['legenda'],
             'focoIbge' => $local['comarca']['ibge'] ?? null,
+            'focoPonto' => $ponto,
         ]);
     }
 }

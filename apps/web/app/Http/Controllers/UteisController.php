@@ -21,6 +21,7 @@ class UteisController extends Controller
             // A lista não pertence a comarca: o mapa fica no estado inteiro,
             // como na capa, e o painel é quem responde.
             'mapa' => $lista['mapa'],
+            'pinos' => $lista['pinos'],
             'legenda' => $lista['legenda'],
         ]);
     }

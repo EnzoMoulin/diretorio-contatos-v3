@@ -59,9 +59,10 @@ final class ListarComarcas
 
     /**
      * @return array{
-     *     sede: list<array{chave: string, nome: string, unidades: int, contatos: int}>,
+     *     sede: list<array{chave: string, nome: string, unidades: int, contatos: int, geo: array{lat: float, lon: float, precisao: string}|null}>,
      *     grupos: list<array{rotulo: string, comarcas: list<array{chave: string, nome: string, codigo_ibge: string, foruns: int, unidades: int, contatos: int}>}>,
      *     mapa: list<array{chave: string, nome: string, ibge: string, contatos: int}>,
+     *     pinos: list<array{chave: string, nome: string, tipo: string, comarca: string|null, comarca_nome: string, lat: float, lon: float, aprox: bool}>,
      *     legenda: list<int>,
      *     totais: array{comarcas: int, contatos: int}
      * }
@@ -92,6 +93,10 @@ final class ListarComarcas
             'sede' => $this->estruturaCentral(),
             'grupos' => $grupos,
             'mapa' => $mapa,
+            // Marcadores de fórum do mapa (item 1 da #97). Vêm da mesma
+            // consulta da página: a coordenada é a de `locais_geo`, e o que
+            // não tem coordenada simplesmente não vira pino.
+            'pinos' => $this->pinos(),
             // As três amostras da legenda saem dos dados, não de constante: a
             // legenda promete que o disco pequeno é o mínimo desta base. Base
             // sem contato nenhum não desenha disco — e não ganha amostra.
@@ -202,6 +207,64 @@ final class ListarComarcas
     }
 
     /**
+     * Marcadores do mapa: os fóruns e a Sede que têm coordenada em
+     * `locais_geo`.
+     *
+     * `locais_geo` cobre 70 dos 73 locais no seed de demonstração, e a Sede só
+     * entra quando o endereço real foi geocodificado — o seed mascarado traz
+     * `Av. Exemplo, 1000` e ela cai nas pendências. O `tipo` viaja no pino
+     * porque o desenho é outro: a Sede ganha marcador próprio, e o mapa a
+     * diferencia dos losangos de fórum. `aprox` marca a posição que não é de
+     * endereço: `precisao` `endereco` é a rua, e `municipio`/`cep` é o centro
+     * do município — o pino vazado e a dica "posição aproximada" existem para
+     * não afirmar exatidão que o dado não tem.
+     *
+     * A comarca vem por chave porque é ela que o mapa acesa no hover; o nome
+     * entra junto para a dica não fazer segunda consulta no navegador. A Sede
+     * não tem comarca e vem por último: o marcador dela é desenhado por cima.
+     *
+     * @return list<array{chave: string, nome: string, tipo: string, comarca: string|null, comarca_nome: string, lat: float, lon: float, aprox: bool}>
+     */
+    private function pinos(): array
+    {
+        // SEDE entra desde a #104: a coordenada é a mesma tabela, e quem decide
+        // o desenho é o `tipo`, não a ausência do pino. `FORUM` primeiro e a
+        // Sede no fim: dentro da pane, a ordem de criação é a de empilhamento.
+        $sql = <<<'SQL'
+            SELECT l.chave, l.nome, l.tipo, c.chave AS comarca_chave, c.nome AS comarca_nome,
+                   g.lat, g.lon, g.precisao
+              FROM locais l
+              JOIN locais_geo g ON g.local_id = l.id
+              LEFT JOIN comarcas c ON c.id = l.comarca_id
+             WHERE l.tipo IN ('FORUM', 'SEDE') AND l.arquivado_em IS NULL
+             ORDER BY (l.tipo = 'SEDE'), l.ordem_num NULLS LAST, l.ordem_idx, l.chave
+            SQL;
+
+        /** @var list<object> $linhas */
+        $linhas = DB::select($sql);
+
+        $pinos = [];
+
+        foreach ($linhas as $linha) {
+            /** @var array<string, mixed> $campos */
+            $campos = (array) $linha;
+
+            $pinos[] = [
+                'chave' => (string) $campos['chave'],
+                'nome' => (string) $campos['nome'],
+                'tipo' => (string) $campos['tipo'],
+                'comarca' => $campos['comarca_chave'] === null ? null : (string) $campos['comarca_chave'],
+                'comarca_nome' => $campos['comarca_nome'] === null ? '' : (string) $campos['comarca_nome'],
+                'lat' => (float) $campos['lat'],
+                'lon' => (float) $campos['lon'],
+                'aprox' => (string) $campos['precisao'] !== 'endereco',
+            ];
+        }
+
+        return $pinos;
+    }
+
+    /**
      * Mínimo, mediana e máximo de contatos — os três tamanhos da legenda.
      * Valores repetidos não viram três amostras iguais: a legenda mostra o que
      * existe.
@@ -238,7 +301,7 @@ final class ListarComarcas
      * mapa e nunca aparece como seção. Hoje é uma linha só; a consulta não
      * supõe isso.
      *
-     * @return list<array{chave: string, nome: string, unidades: int, contatos: int}>
+     * @return list<array{chave: string, nome: string, unidades: int, contatos: int, geo: array{lat: float, lon: float, precisao: string}|null}>
      */
     private function estruturaCentral(): array
     {

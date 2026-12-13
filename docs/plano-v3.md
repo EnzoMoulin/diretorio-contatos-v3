@@ -270,7 +270,7 @@ Foco: contorno de 2 px em `--accent` com 2 px de afastamento. Alvo de toque: ≥
 - **Topbar** sempre visível: marca "Ramal" (wordmark + símbolo de um traço que se bifurca), busca
   centralizada (atalho `Ctrl+K`, nunca o único caminho), alternador de tema, botão "Gestão" só para
   autenticado, selo de demonstração à direita. Regra: **controle sem efeito não entra** — o alternador
-  de tema só aparece quando o tema claro existir e estiver medido (ver 5.8).
+  de tema entrou em 12/12/2026, junto com o tema claro medido (ver 5.8).
 - **Rail único**, 64 px recolhido / 240 px expandido *por cima* do mapa (não empurra): Comarcas, Sede,
   Telefones úteis, Configurações. "Favoritos" só se entrar no `v3.0` — e uma vez.
 - **Painel** com largura fixa de **424 px** (F-5, 20/11/2026; a proposta inicial era
@@ -313,11 +313,13 @@ desktop.
 | Impressão | toda unidade tem **ficha imprimível** (`window.print()` no cabeçalho) e a folha é uma **peça própria**, não o painel: `.ficha-impressao` fica oculta na tela e, no print, `.painel-corpo > *:not(.ficha-impressao)` sai de cena. A4 retrato, duas colunas de setores, número em mono à esquerda e tipo à direita; quando o setor é homogêneo o tipo sobe para o título (`CARTÓRIO · TELEFONE · 7`) e não se repete em cada linha. E-mail e endereço ganham a linha inteira, a unidade pequena imprime em uma coluna com corpo maior, e a nota de dados fictícios fecha a ficha no pé — **em fluxo, não `fixed`**: medido em 11/12/2026, no Chrome o `fixed` só pinta dentro da caixa de conteúdo (`bottom` negativo sai do papel; `bottom: 0` faz a última linha passar por baixo dele), e repetir a nota a cada página exigiria fatiar a ficha à mão. Setor recolhido na tela sai impresso: a ficha lê o dado, não o `x-show`. É o modo balcão: o papel não rola nem clica |
 | Zoom do mapa | à direita, alinhado com a borda esquerda do painel (`right: calc(1.25rem + 26.5rem + 1rem)`), porque a coluna esquerda é do recorte. `left: auto !important` vence o `left: 0` do Leaflet. No celular fica no canto superior direito |
 | Telefones Úteis | cada número é `tel:`; o botão de copiar continua ao lado. A lista não entra no mapa nem no índice de favoritos. No fim do painel é **atalho** para a tela, não acordeão: a miniatura repetia nome e número sem os canais de ação; o contador fica porque informa quanto há do outro lado (24/11) |
-| Lista de comarcas | ordem do catálogo com grupos declarados ("Grande Vitória · 7 comarcas", "Interior · 62 comarcas") e a Sede num bloco próprio acima; **sem cabeçalho de coluna** (24/11): "comarcas" era redundante e "contatos" repetia a linha de totais ("69 comarcas e a estrutura central · 1.807 contatos"), criando uma faixa vazia — a lista começa direto no primeiro item |
+| Lista de comarcas | ordem do catálogo com grupos declarados ("Grande Vitória · 7 comarcas", "Interior · 62 comarcas") e a Sede numa seção própria acima ("Estrutura central · 1 local"); **cabeçalho de coluna "contatos"** desde 13/12/2026 (noite), `aria-hidden` porque cada linha já anuncia a contagem ao leitor de tela. O rótulo tinha saído em 24/11; voltou porque o número sozinho não dizia do que era. A palavra "comarcas" nos grupos deixou de ser redundante quando a seção da Sede entrou na mesma coluna: "· 7" ao lado de "· 1 local" lê como duas unidades diferentes |
 | Cartão de fórum | nome, endereço, **linha de métricas** ("15 unidades · 81 contatos"), e-mail e ações. A contagem não flutua no canto: na linha, ela compara entre cards e não disputa com o nome (24/11) |
 | Favorito de setor | mesmo mecanismo do nó (código, índice do servidor, `localStorage`), com a estrela **ao lado** do cabeçalho recolhível, nunca dentro dele — o toque na estrela não recolhe a seção; o destino é a unidade, na âncora do setor (24/11) |
 | Fórum no mapa | losango de 13 px num **alvo de 44 px**, a partir do zoom de comarca, vazado quando a posição é aproximada. **Fórum e losango são o mesmo objeto visto duas vezes**: hover (ou foco de teclado) no cartão acende o losango e abre a dica dele; hover no losango acende o cartão — estado de interface derivado da mesma `chave`, sem dado nem rota novos (24/11) |
-| Alternador de tema | escuro é o padrão; o controle só aparece quando o tema claro estiver medido |
+| Sede no mapa | a Sede não é comarca nem tem polígono, então não cabe no losango: **brasão de 18 px** (canto de 5 px, fundo cheio, glifo de colunas) no mesmo alvo de 44 px, com `tipo` viajando no pino para o navegador escolher o desenho. Com coordenada em `locais_geo`, o mapa abre no **ponto** dela (`ZOOM_SEDE = 11.25`, zoom de bairro) em vez do estado; sem coordenada, nada de ponto e a busca cai na faixa `.aviso-sede` (13/12/2026, #104) |
+| Espelho do painel | toda linha de comarca carrega `data-ibge`; hover **ou foco** acende de uma vez o polígono no mapa, o município no recorte e a linha (`.espelho`), e o caminho de volta vale igual. A linha da Sede fica fora: sem polígono, não há o que acender (13/12/2026, #104) |
+| Alternador de tema | escuro é o padrão; o controle está na topbar desde a fatia 4 (12/12/2026, ver 5.8) |
 | Favorito | `localStorage` no demo; a tabela `favoritos` entra com a sincronização, depois do `v3.0` |
 | Estado vazio | diz o que falta e por quê, com o código IBGE à vista quando for o caso |
 
@@ -393,6 +395,16 @@ mesmas medições — não é "inverter as cores". Regras:
 3. O controle só existe se o tema claro existir. Botão que não faz nada é pior que botão ausente.
 4. O claro entra no `v3.0` (item 5) porque a topbar já nasce com o controle; medir os pares claros é
    parte do trabalho do componente, não um projeto à parte.
+5. **Estado em 12/12/2026 (fatia 4):** cumprido no `apps/web`. Os tokens claros estão no bloco
+   `[data-theme="light"]` do `app.css` (`--bg #f6f8fa`, `--surface #fff`, `--text #101a24`,
+   `--accent #0b6b62`); o acento escurece no claro porque o turquesa do escuro (`#2dd4bf`) não passa em
+   AA como texto sobre branco, e o disco do mapa escapa disso por usar `--mapa-disco`, que é cor de
+   figura. O script do `<head>` aplica `ramal:tema` antes do primeiro quadro (sem piscar) e o
+   alternador `.botao-tema` fica na topbar, ao lado do selo. Pares medidos: texto 16,5:1, suave 6,0:1,
+   acento 6,0:1, branco sobre acento 6,4:1, borda de controle 3,9:1, contorno da malha 3,1:1.
+   **Dívida declarada:** o axe continua medindo só a tela escura — a coluna `light` do relatório aponta
+   para o mesmo DOM. A prova de AA no claro é a conta dos pares, não o harness; rodar o axe com o tema
+   trocado fica como pendência datada.
 
 **Favoritos.** Híbrido, nesta ordem:
 
@@ -715,7 +727,8 @@ O que **não** é pendência de planejamento, e sim trabalho do `v3.0` item 5:
 
 - legenda no celular (adiada por decisão; quando entrar, as amostras usam `raioDe`);
 - toque com folha `cheia` (hoje seleciona sem dica) e o caso do pino colado na borda com `meia`;
-- medir os pares do tema claro — o controle já nasce na topbar, a medição é do componente.
+- ~~medir os pares do tema claro~~ — feito em 12/12/2026 (fatia 4, §5.8 item 5); falta só o axe com o
+  tema trocado.
 
 Regra de saída: **o planejamento pode ser declarado encerrado quando a rodada 4 de revisão voltar sem
 achado estrutural** (arquitetura, vocabulário, hierarquia de tela). Achado de detalhe — espaçamento,
@@ -835,6 +848,16 @@ corte de 20 anunciado e a expansão ("Também buscando: …") visível. Cada lin
 existe — e o telefone útil disca quando o valor não está mascarado. Sem medida nova de mapa: a
 geometria é a mesma das fatias anteriores; a página entra no harness de acessibilidade
 (`/busca` e `/busca?q=atendimento`).
+
+**Implementado em 13/12/2026 (#97, itens 2 e 3):** o mapa da busca passou a **responder ao resultado** — as
+comarcas que têm resultado acendem (polígono e disco com anel), o resto do estado recua, o recorte da
+Grande Vitória repete a leitura e a legenda ganha a amostra "com resultado". O mapa só acende município,
+então `App\Actions\ComarcasDoResultado` resolve comarca, local, nó e contato até a comarca que os contém,
+**no recorte exibido** (não no total): acender comarca fora da página seria o mapa mentindo. Resultado só
+na Sede — que é local, `MUN0000`, sem polígono — mostra a faixa "resultado na Sede", com link. O **chip
+"Grande Vitória"** devolve o enquadramento da região onde o recorte não está (celular e zoom ≥ 9,5), com o
+mesmo botão desfazendo ("Todo o estado"). Medidas e o que custou: `docs/medicao-do-mapa.md`, seção
+"Destaque da busca e o chip Grande Vitória"; a régua é `tests/medicoes/destaque.mjs`.
 
 Capturas: `IDEIAS PARA O V3/wireframe-hermes-inicio.png` (versão anterior) e as atuais em `/tmp/v3n-*.png`.
 

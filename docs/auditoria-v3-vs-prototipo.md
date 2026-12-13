@@ -1,0 +1,112 @@
+# Auditoria: v3 × protótipo (wireframe)
+
+O protótipo em `IDEIAS PARA O V3/wireframe` é **régua, não código** — congelado em
+24/11/2026 (`~/Emprego/Backups/MANIFESTO-congelamento-wireframe-v3-2026-11-23.md`). O v3
+existe para consertar o que o protótipo não sustentava (dados, API, acessibilidade medida,
+build). Esta auditoria responde a duas perguntas com prova, não com impressão:
+
+1. **Paridade** — o que o protótipo tem e o v3 não tem.
+2. **Qual está melhor** — e em que critério, porque "melhor" só vale com critério.
+
+Data: 13/12/2026. Régua usada: o v3 rodando em `127.0.0.1:8000` e o protótipo em
+`127.0.0.1:8011` (`php -S 127.0.0.1:8011 public/index.php` dentro do wireframe).
+
+## 1. Como medir (os números deste documento saem daqui)
+
+```sh
+# rotas de cada um
+grep -c "Route::" "IDEIAS PARA O V3/wireframe/routes/web.php"   # 13
+grep -c "Route::" apps/web/routes/web.php                        # 16
+
+# telas de cada um
+find "IDEIAS PARA O V3/wireframe/resources/views" -name '*.blade.php' | wc -l   # 18
+find apps/web/resources/views -name '*.blade.php' | wc -l                       # 17
+
+# contagem de dados (o protótipo não tem banco: lê `data/seed.json`)
+psql -c "select (select count(*) from comarcas), (select count(*) from locais), (select count(*) from contatos)"
+# 69 | 73 | 1807
+```
+
+Contagem de views engana: o protótipo tem `painel/inicio.blade.php` e o v3 tem
+`inicio.blade.php`; o protótipo ainda carrega o `welcome.blade.php` do esqueleto do Laravel
+(não é tela). A comparação que vale é **por rota e por marcador**, abaixo.
+
+## 2. O que o protótipo tem e o v3 não tem
+
+Cinco rotas. Quatro são a **Gestão** (`GET /entrar`, `POST /entrar`, `GET /reconfirmar`,
+`POST /sair`) e uma é o **GeoJSON servido por rota** (`GET /geo/es-municipios.geojson`).
+
+| Item | Balde | Situação |
+| --- | --- | --- |
+| Gestão: login, reconfirmar, sair | **Adiado por decisão** | O item 6 do plano é Filament, adiado. O v3 tem o item no rail com "em breve". O protótipo tem um `POST /entrar` **sem validação** — não é referência de qualidade, é referência de fluxo |
+| `GET /geo/es-municipios.geojson` | **Mecanismo trocado** | O demo servia a malha por rota porque não tinha pipeline de assets. O v3 publica pelo Vite (`resources/assets/uf32-municipios.geojson`, no build) — a rota não precisa existir |
+
+Nada mais. As telas do protótipo — capa, busca, comarca, local, contato, favoritos,
+município sem comarca, úteis e a gaveta — estão todas no v3, com o mesmo propósito.
+
+## 3. O que o v3 tem e o protótipo não tem
+
+Oito rotas: `/ramais`, `/telefones`, `/whatsapp`, `/emails`, as três impressões
+(`/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao`) e `/favoritos/dados`
+(JSON dos favoritos para o JS, sem recarregar a página). Além delas, comportamento:
+
+| Área | No v3 | No protótipo |
+| --- | --- | --- |
+| Fonte de dados | PostgreSQL com 69 comarcas, 73 locais, 1.807 contatos; seed mascarado versionado | `data/seed.json` lido em memória |
+| API | `routes/api.php` com contagem por comarca | não existe |
+| Busca | global com sinônimos e `unaccent`, servidor | substring em PHP sobre o array |
+| Listagens por canal | `/telefones`, `/whatsapp`, `/emails` + folha de impressão A4 | não existem |
+| Ramais | `/ramais` com os setores da estrutura central | não existe |
+| Favoritos | JSON + estado por `aria-pressed`, sobrevive a recarregar | estrela com `localStorage` |
+| Acessibilidade | `tests/acessibilidade/acessibilidade.mjs`: 16 páginas, axe A/AA nos dois temas, foco, alvo de 44 px | sem régua |
+| Testes | Pest 162 testes / 1.088 asserções; PHPStan 0 | sem suíte |
+| Ficha e impressão | `ficha-impressao` no local, com setores abertos | CSS de impressão sem ficha |
+
+## 4. Marcadores dos itens que ficaram abertos no protótipo
+
+A auditoria de paridade guarda uma lista de estados do protótipo que o v3 não tinha. Estado
+em **13/12/2026**, por marcador no código (não por memória):
+
+| Marcador | Onde | Estado |
+| --- | --- | --- |
+| `ZOOM_PINOS` (fórum vira pino no zoom alto) | `mapa.js` | ✅ |
+| `mapa-chip` (recorte "Grande Vitória" no mapa) | `mapa.blade.php` | ✅ |
+| destaque da busca | `BuscaController` + `destaque` no payload | ✅ |
+| espelho disco → linha do painel | `espelharDisco` em `mapa.js` | ✅ (13/12) |
+| contagem no polígono do município | dica do polígono com `comarcaPorIbge` | ✅ (13/12) |
+| `[data-theme=light]` | `app.css` | ✅ |
+| folha de três alturas (`data-folha`, `--altura-folha`, puxador) | `app.css` + `gaveta.js` | ✅ |
+| cue de 8 px no painel | `app.css` (`.painel-cue`) | ✅ |
+| aba Sede (rail) | `layouts/consulta.blade.php` | ✅ aponta para `/local/MUN0000` (13/12, noite) — a página do local é a tela da Sede; `/comarca/MUN0000` responde 302 |
+| `Ctrl K` visível no campo | `kbd.atalho-busca` | ✅ (13/12) |
+| `aviso-sede` "sem posição no mapa" | substituído pelo pino aceso | **Mecanismo trocado**: a Sede tem ponto desde a #104 |
+| `POST /entrar` | — | **Adiado** (item 6) |
+
+## 5. Veredito
+
+| Critério | Vence | Por quê |
+| --- | --- | --- |
+| Conteúdo | **v3** | 1.807 contatos com setores e canais vindos de um banco real, com seed reproduzível; o protótipo tem um JSON escrito à mão |
+| Comportamento | **v3** | busca no servidor com sinônimos, espelho nos dois sentidos, favoritos persistentes, listagens por canal e impressão — nada disso existe no protótipo |
+| Design | **v3** (empate no vocabulário) | a linguagem visual é a mesma — o v3 nasceu dela. O v3 ganha onde o protótipo não tinha estados: brasão da Sede legível sobre o disco, realce do painel, dica com contagem no município, `Ctrl K` |
+| Acessibilidade | **v3** | medida: 0 violações A/AA em claro e escuro, foco visível, alvo de 44 px no celular. O protótipo não tem régua nenhuma |
+| Engenharia | **v3** | 162 testes, PHPStan 0, CI, build do Vite. O protótipo é um esqueleto com `POST /entrar` sem validação |
+
+**O v3 está melhor que o protótipo.** Isso **não** é o mesmo que "pronto para deploy": o
+deploy (item 7) tem checklist próprio em `~/Documentos/Hermes/handoffs/CHECKLIST-deploy-v3.md`
+e depende de Render + Neon, não de paridade.
+
+### O que faria o veredito virar
+
+Se o protótipo aparecesse com tela que o v3 não tem, comportamento que o v3 perdeu numa
+refatoração, ou se uma régua do v3 falhasse (Pest vermelho, violação A/AA, mapa sem
+enquadramento) — volta a ser "não pronto". A auditoria não é um atestado: é um retrato de
+13/12/2026, e a régua para refazê-la está na seção 1.
+
+## 6. Registro
+
+- 13/12/2026 — criado, com a segunda passada da Sede (endereço oficial, brasão, disco → painel,
+  contagem no município, resumo, rail, logo, `Ctrl K`), registrada em `docs/medicao-do-mapa.md`.
+- A comparação visual com o protótipo rodando continua **pendente**: o `php -S` do wireframe
+  não serviu o CSS do Vite (captura em branco). A comparação desta auditoria é por rota e
+  marcador; a visual, quando refeita, usa `npm run dev` ou `npm run build` dentro do wireframe.

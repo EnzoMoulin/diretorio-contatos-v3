@@ -6,12 +6,16 @@
 
 @section('conteudo')
     <x-mapa :comarcas="$mapa"
+            :pinos="$pinos"
             :legenda="$legenda"
             :foco="$focoIbge"
+            :foco-ponto="$focoPonto"
             rotulo="Mapa do Espírito Santo com {{ $local['comarca'] ? 'a comarca de '.$local['comarca']['nome'] : 'a estrutura central' }}"
             descricao="{{ $local['comarca']
                 ? 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE, com a comarca de '.$local['comarca']['nome'].' em foco. Os contatos de '.$local['nome'].' estão no painel.'
-                : 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. A estrutura central não tem polígono: o mapa fica no estado inteiro. Os contatos de '.$local['nome'].' estão no painel.' }}" />
+                : ($focoPonto
+                    ? 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE, com a estrutura central em foco no ponto dela. Os contatos de '.$local['nome'].' estão no painel.'
+                    : 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. A estrutura central não tem polígono nem coordenada: o mapa fica no estado inteiro. Os contatos de '.$local['nome'].' estão no painel.') }}" />
 
     {{-- Página do local (fatia 3, passo 1 da #75): fórum, estrutura central e
          unidade na mesma rota. O setor não tem tela — a chave dele chega aqui
@@ -115,7 +119,7 @@
         @endif
 
         @if ($local['contatos'])
-            <section class="bloco-contatos" aria-labelledby="titulo-contatos">
+            <section class="bloco-contatos" id="contatos" aria-labelledby="titulo-contatos">
                 <h2 class="secao-titulo" id="titulo-contatos">
                     {{ $local['tipo'] === 'unidade' ? 'contatos da unidade' : 'contatos do local' }}
                     <span class="secao-conta">{{ count($local['contatos']) }}</span>
@@ -335,7 +339,7 @@
                 </div>
 
                 <footer class="ficha-pe">
-                    <span>Demonstração — dados fictícios · Diretório de contatos do PJES · Ramal</span>
+                    <span>Demonstração — dados fictícios · Diretório de contatos do Espírito Santo · Ramal</span>
                     <span>{{ $local['nome'] }} ({{ $local['chave'] }}) · impresso em {{ now()->timezone('America/Sao_Paulo')->format('d/m/Y H:i') }}</span>
                 </footer>
             </section>
