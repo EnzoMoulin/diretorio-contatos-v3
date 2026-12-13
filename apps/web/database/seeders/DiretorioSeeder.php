@@ -13,6 +13,20 @@ use RuntimeException;
 
 class DiretorioSeeder extends Seeder
 {
+    /**
+     * Endereço da Sede, do catálogo oficial do PJES — não do seed.
+     *
+     * O seed do v2 traz `Av. Exemplo, 1000` como placeholder, e a Sede é o único
+     * local do catálogo cujo endereço é institucional e público (não é contato de
+     * pessoa): o Palácio da Justiça, no mesmo endereço do cabeçalho dos atos do
+     * tribunal (`RUA DESEMBARGADOR HOMERO MAFRA, 60 – ENSEADA DO SUÁ – CEP
+     * 29050-906 – Vitória – ES`). Trocar o placeholder aqui, e não no JSON do v2,
+     * mantém o seed do v2 congelado e a correção reproduzível em `db:seed`.
+     */
+    private const SEDE_ENDERECO = 'Rua Desembargador Homero Mafra, 60 - Enseada do Suá, Vitória/ES';
+
+    private const SEDE_CEP = '29050-906';
+
     public function run(): void
     {
         $caminho = (string) config('diretorio.seed_json');
@@ -54,8 +68,8 @@ class DiretorioSeeder extends Seeder
                             'tipo' => 'SEDE',
                             'comarca_id' => null,
                             'nome' => $linha['nome'],
-                            'endereco' => $linha['end'] ?? '',
-                            'cep' => $linha['cep'] ?? '',
+                            'endereco' => self::SEDE_ENDERECO,
+                            'cep' => self::SEDE_CEP,
                             'email' => $linha['email'] ?? '',
                             'observacao' => $linha['obs'] ?? '',
                             'ordem_num' => $linha['ordem'] ?? null,
