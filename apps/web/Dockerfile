@@ -45,8 +45,15 @@ FROM php:8.6-fpm-alpine AS runtime
 # icu-dev  -> intl
 # libzip-dev -> zip
 # postgresql-dev -> pdo_pgsql (Neon)
+#
+# opcache **não** entra na lista: no PHP 8.6 ele só é construído estático
+# (`PHP_NEW_EXTENSION([opcache], ..., [no], ...)` no php-src), então o
+# `make install` não gera `modules/opcache.so` e o build morre em
+# `cp: can't stat 'modules/*'`. Ele já vem no binário da imagem — o `php -m`
+# abaixo confirma em vez de supor.
 RUN apk add --no-cache nginx gettext icu-dev libzip-dev postgresql-dev oniguruma-dev \
-    && docker-php-ext-install -j"$(nproc)" intl pdo_pgsql zip opcache pcntl \
+    && docker-php-ext-install -j"$(nproc)" intl pdo_pgsql zip pcntl \
+    && php -m | grep -qi 'zend opcache' \
     && rm -rf /var/cache/apk/*
 
 COPY apps/web/docker/producao/php.ini /usr/local/etc/php/conf.d/zz-app.ini
