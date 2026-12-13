@@ -51,8 +51,21 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   capa ordena as comarcas pela distância **em linha reta** até o fórum de cada uma, marca o ponto de
   partida no mapa e diz de onde mediu (o centro do município, não a sua rua) — 70 dos 73 locais têm
   coordenada derivada de endereço, em `locais_geo`, com precisão, fonte e data.
+  A **fatia 4** fechou em 12/12/2026 o que faltava do item: o **tema claro** com
+  os pares medidos em AA (texto 16,5:1, suave 6,0:1, acento 6,0:1, borda de
+  controle 3,9:1, contorno da malha 3,1:1) e alternador na topbar — o escuro
+  continua sendo o padrão mesmo com `prefers-color-scheme: light`, e a escolha
+  mora em `ramal:tema`; a **folha de três alturas** no celular (recolhida 16 dvh,
+  meia 56 dvh, cheia 88 dvh) com puxador que arrasta e encaixa no degrau mais
+  próximo, e o puxador nasce no JS para a folha sem JavaScript continuar a de
+  antes; e o **"Perto de mim" pelo GPS do navegador**, que manda `?lat=&lon=`
+  (três casas, ~110 m) para a mesma ação do CEP — os dois caminhos convivem: o
+  CEP funciona sem permissão e é o que se compartilha, o GPS é o atalho de um
+  toque no celular. O mapa relê os tokens e repinta as camadas na troca de tema.
 - **Em aberto** ([issues](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues)): o deploy no
-  Render com Neon (item 7) — a consulta pública e a ideia 01 fecharam.
+  Render com Neon (item 7) — a consulta pública e a ideia 01 fecharam. As três peças de mapa que o
+  protótipo tem e o plano decidiu no §5.5 — pinos de fóruns, destaque da busca e chip "Grande Vitória" —
+  ficaram na [#97](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues/97), depois da primeira URL.
 - **Adiado:** o painel Filament (item 6). **Fora de escopo:** o marco v4 (FastAPI), aposentado pelo ADR-010; a especificação fica congelada e só reabre com requisito medido.
 - **Deploy:** blueprint do Render pronto (`render.yaml`, Postgres no Neon); vem depois do item 5 e antes do admin, para a primeira URL pública já nascer com a Direção A.
 

@@ -21,6 +21,7 @@
     --rule: #1e2d44;
     --chip-bg: #16314a;
     --danger: #ff8a80;
+    --scrim: rgb(11 18 32 / 0.72);
 
     /* Malha municipal: as mesmas cores que resources/js/mapa.js lê, para a
        amostra da legenda não divergir do desenho. */
@@ -38,6 +39,41 @@
 
     --fonte-texto: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     --fonte-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    color-scheme: dark;
+}
+
+/* Tema claro — fatia 4 da #75 (12/12/2026). O escuro continua sendo o padrão
+   mesmo com `prefers-color-scheme: light`: o claro só entra quando há escolha
+   gravada no navegador (`ramal:tema`), e o alternador da topbar é a única porta.
+   Pares medidos em WCAG 2.1 AA, com os valores abaixo:
+     texto sobre fundo        16,5:1      texto suave sobre fundo   6,0:1
+     acento sobre fundo        6,0:1      branco sobre o acento     6,4:1
+     borda de controle         3,9:1      contorno da malha         3,1:1
+   O acento escurece no claro: o turquesa do tema escuro (#2dd4bf) não passa em
+   AA como texto sobre branco — o disco do mapa usa `--mapa-disco`, que é a cor
+   de figura, e por isso não herda o escurecimento. */
+[data-theme="light"] {
+    color-scheme: light;
+
+    --bg: #f6f8fa;
+    --surface: #ffffff;
+    --text: #101a24;
+    --accent: #0b6b62;
+    --accent-hover: #0a5a52;
+    --on-accent: #ffffff;
+    --text-muted: #4c6175;
+    --control-border: #6d8399;
+    --rule: #d7e0e8;
+    --chip-bg: #e3f1ee;
+    --danger: #b3261e;
+    --scrim: rgb(16 26 36 / 0.55);
+
+    --malha-contorno: #7a90a6;
+    --malha-fill: #c2d1de;
+    --mapa-disco: #0b6b62;
+    --mapa-disco-contorno: rgb(11 107 98 / 0.65);
+    --mapa-ink: #ffffff;
 }
 
 @theme {
@@ -180,6 +216,39 @@ body.app {
     border-radius: 9px;
     background: var(--surface);
     color: var(--text);
+}
+
+/* Alternador de tema (fatia 4). Um dos dois glifos aparece por vez: no escuro
+   o sol (vai para o claro), no claro a lua (volta para o escuro). O alvo é de
+   44 px como todo controle da moldura. */
+.botao-tema {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border: 1px solid var(--control-border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+}
+
+.botao-tema:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.botao-tema .glifo-lua {
+    display: none;
+}
+
+[data-theme="light"] .botao-tema .glifo-sol {
+    display: none;
+}
+
+[data-theme="light"] .botao-tema .glifo-lua {
+    display: block;
 }
 
 /* ------------------------------------------------------------------ rail */
@@ -366,7 +435,7 @@ body.app {
         z-index: 60;
         display: grid;
         grid-template-columns: minmax(0, 280px) 1fr;
-        background: rgb(11 18 32 / 0.72);
+        background: var(--scrim);
     }
 
     .gaveta-painel {
@@ -771,12 +840,85 @@ body.app {
         right: 0;
         bottom: 0;
         width: auto;
-        height: 56dvh;
+        height: var(--altura-folha, 56dvh);
         max-height: 92dvh;
         gap: 14px;
         padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
         border-radius: 18px 18px 0 0;
         border-bottom: 0;
+        transition: height 220ms ease;
+    }
+
+    /* Folha de três alturas (fatia 4 da #75): a variável mora no `<html>` para
+       o crédito do mapa e a pílula do "Perto de mim" acompanharem a folha sem
+       cada um recalcular a própria conta. `meia` é o estado de entrada — o mesmo
+       56 dvh da régua de enquadramento (6,75 em 390×844). */
+    :root {
+        --altura-folha: 56dvh;
+    }
+
+    [data-folha="recolhida"] {
+        --altura-folha: 16dvh;
+    }
+
+    [data-folha="cheia"] {
+        --altura-folha: 88dvh;
+    }
+
+    /* O puxador nasce no JS: sem JavaScript a folha continua fixa como antes. */
+    .puxador {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: calc(100% + 32px);
+        min-height: 44px;
+        margin: -14px -16px 0;
+        padding: 8px 0 4px;
+        border: 0;
+        border-radius: 18px 18px 0 0;
+        background: color-mix(in srgb, var(--surface) 94%, transparent);
+        color: var(--text-muted);
+        touch-action: none;
+        cursor: grab;
+    }
+
+    .puxador:active {
+        cursor: grabbing;
+    }
+
+    .puxador-traco {
+        display: block;
+        width: 40px;
+        height: 4px;
+        border-radius: 999px;
+        background: currentColor;
+        opacity: 0.55;
+    }
+
+    .puxador:focus-visible {
+        outline-offset: -3px;
+    }
+
+    .mapa-credito {
+        left: 12px;
+        bottom: calc(var(--altura-folha, 56dvh) + 10px);
+    }
+
+    /* Perto de mim flutuando no mapa: no celular fica no canto alto esquerdo,
+       longe do crédito e da folha. */
+    .perto-mapa {
+        top: 12px;
+        left: 12px;
+        bottom: auto;
+    }
+
+    /* O mapa é desenhado no boot com as cores dos tokens; ao trocar o tema,
+       ele repinta as camadas com os valores novos. */
+    .painel-mapa[data-arrastando] {
+        transition: none;
     }
 
     .painel-mapa h1 {
@@ -799,12 +941,6 @@ body.app {
     .inset,
     .legenda {
         display: none;
-    }
-
-    /* O crédito segue acima da folha, à esquerda como no desktop. */
-    .mapa-credito {
-        left: 12px;
-        bottom: calc(56dvh + 10px);
     }
 }
 
@@ -932,6 +1068,83 @@ body.app {
 .perto-campo button:hover {
     border-color: var(--accent);
     color: var(--accent);
+}
+
+/* Perto de mim flutuando no mapa (fatia 4). O CEP continua no painel e é o
+   caminho sem permissão; a pílula é o atalho do celular, onde digitar oito
+   dígitos é o passo mais caro. No desktop ela fica no canto baixo esquerdo,
+   oposta à legenda e ao painel; no celular sobe para o canto alto (regra no
+   bloco de 767 px). Alvo de 44 px, como todo controle da moldura. */
+.perto-mapa {
+    position: absolute;
+    z-index: 480;
+    left: 28px;
+    bottom: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100% - 56px);
+}
+
+.perto-mapa[hidden] {
+    display: none;
+}
+
+.perto-mapa-acao {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 0 14px;
+    border: 1px solid var(--control-border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    box-shadow: 0 10px 26px -18px rgb(0 0 0 / 0.8);
+}
+
+.perto-mapa-acao svg {
+    flex: none;
+    color: var(--accent);
+}
+
+.perto-mapa-acao:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.perto-mapa-ativo {
+    border-color: var(--accent);
+    color: var(--accent);
+    cursor: default;
+}
+
+.perto-mapa-ativo:hover {
+    color: var(--accent);
+}
+
+.perto-mapa-limpar {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.perto-mapa-nota {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 12px;
+    color: var(--danger);
+}
+
+.perto-mapa-nota a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .perto-dica,
@@ -2470,6 +2683,30 @@ a.linha-busca:hover {
     .util-acoes .botao-copiar,
     .voltar-municipio {
         min-height: 44px;
+    }
+}
+
+/* Tema claro: as sombras do escuro são fundas demais sobre fundo claro — a
+   folha, o painel e as pílulas ganham uma sombra curta, só para descolar. */
+[data-theme="light"] .painel-mapa {
+    box-shadow: 0 24px 60px -38px rgb(16 26 36 / 0.45);
+}
+
+[data-theme="light"] .folha {
+    box-shadow: 0 18px 44px -32px rgb(16 26 36 / 0.35);
+}
+
+[data-theme="light"] .perto-mapa-acao {
+    box-shadow: 0 8px 20px -14px rgb(16 26 36 / 0.45);
+}
+
+[data-theme="light"] .leaflet-tooltip.dica-disco {
+    box-shadow: 0 8px 20px -14px rgb(16 26 36 / 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .painel-mapa {
+        transition: none;
     }
 }
 
