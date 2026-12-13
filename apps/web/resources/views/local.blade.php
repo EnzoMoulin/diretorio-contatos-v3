@@ -116,7 +116,7 @@
         @endif
 
         @if ($local['contatos'])
-            <section class="bloco-contatos" aria-labelledby="titulo-contatos">
+            <section class="bloco-contatos" id="contatos" aria-labelledby="titulo-contatos">
                 <h2 class="secao-titulo" id="titulo-contatos">
                     {{ $local['tipo'] === 'unidade' ? 'contatos da unidade' : 'contatos do local' }}
                     <span class="secao-conta">{{ count($local['contatos']) }}</span>

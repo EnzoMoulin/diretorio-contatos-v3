@@ -2072,6 +2072,12 @@ a.linha-comarca:hover {
     scroll-margin-top: 12px;
 }
 
+/* Chegada por âncora (#contatos, vinda da linha "Sem unidade" da estrutura
+   central): a seção chega inteira, sem o título colado no topo. */
+#contatos {
+    scroll-margin-top: 12px;
+}
+
 /* Chegada por âncora (#UNI0027): a seção chega destacada, sem piscar. */
 .setor:target {
     border-radius: 10px;

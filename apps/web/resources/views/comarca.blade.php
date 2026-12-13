@@ -82,14 +82,20 @@
 
                 <ul class="lista-unidades">
                     @if ($comarca['contatos_sem_no'] > 0)
-                        <li class="linha-comarca">
-                            <span class="linha-texto">
-                                <span class="linha-nome">Sem unidade</span>
-                                <span class="linha-meta">contatos do próprio local</span>
-                            </span>
-                            <span class="linha-contagem">
-                                <span class="sr-only">contatos: </span>{{ $comarca['contatos_sem_no'] }}
-                            </span>
+                        {{-- Contatos sem unidade não têm página própria: a linha leva
+                             à seção deles na página do local — sem isso o painel
+                             anuncia um número que não se abre em lugar nenhum. --}}
+                        <li>
+                            <a class="linha-comarca" href="{{ route('local', $comarca['chave']) }}#contatos">
+                                <span class="linha-texto">
+                                    <span class="linha-nome">Sem unidade</span>
+                                    <span class="linha-meta">contatos do próprio local</span>
+                                </span>
+                                <span class="linha-contagem">
+                                    <span class="sr-only">contatos: </span>{{ $comarca['contatos_sem_no'] }}
+                                </span>
+                                <span class="linha-seta" aria-hidden="true"><x-icone nome="chevron" /></span>
+                            </a>
                         </li>
                     @endif
 
