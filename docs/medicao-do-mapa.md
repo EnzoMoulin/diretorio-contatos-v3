@@ -15,7 +15,7 @@ Este documento é o recorte de medição, não a especificação visual — a es
 | Enquadramento da comarca | **zoom 12,5** em 1440×900 | `plano-v3.md` §5 (passo 4) |
 | Enquadramento no celular | **zoom 6,75** em 390×844 | protótipo e v3, `enquadramento.mjs` |
 | Área livre (retângulo do enquadramento) | rail 64 + 28 à esquerda · painel 424 + 28 à direita · 28 acima e abaixo (topbar 56 entra no topo) | protótipo e v3 |
-| Inset "Grande Vitória" | **144 × 208 px**, 16 px à direita do rail e **92** do pé (caixa em `x 80`, `y 600` em 1440×900, 16 px acima da pílula "Perto de mim"), só com **zoom < 9,5** e viewport **≥ 1280** | protótipo e v3, `enquadramento.mjs` |
+| Inset "Grande Vitória" | **160 × 264 px** (era 144×208; 112×208 entre 13 e 14/12), 16 px à direita do rail e **36** do pé (caixa em `x 80`, `y 600` em 1440×900, acima do crédito do IBGE), só com **zoom < 9,5** e viewport **≥ 1280** — 160 é o mínimo em que a dica de 91 px cabe em qualquer direção sem cortar | v3, `enquadramento.mjs` (14/12/2026) |
 | Controle de zoom | dois botões de **44 × 44 px** (grupo 46 × 90), no alto à direita: **28 px** do topo e borda direita na da legenda (painel + 40); no celular, 12 px do topo e 12 da direita | v3, `enquadramento.mjs` (13/12/2026) |
 | Malha municipal | **78 polígonos**, **9 sem comarca** (hachura) | IBGE, UF 32 |
 | Município pequeno | extensão < 0,6° ganha `pad(0.14)` | protótipo |
@@ -23,11 +23,12 @@ Este documento é o recorte de medição, não a especificação visual — a es
 Duas regras que a régua cobra e que não são de gosto: o zoom é o maior múltiplo de **0,25** que cabe,
 aplicado **sem animação** no primeiro quadro (animar deixava o mapa em 7 e saltava depois); e legenda
 e inset entram como **obstáculo** — o recorte desliza para o lado oposto, com 12 px de folga, e nunca
-fica sob eles. Os outros dois controles flutuantes não são obstáculo, são composição: o **zoom** no
-alto à direita e a **pílula "Perto de mim"** no pé da coluna da esquerda, com o inset acima dela.
+fica sob eles. O controle de **zoom** não é obstáculo, é composição, no alto à direita.
 
-A pílula e o inset dividem a coluna da esquerda desde 13/12/2026: o inset senta em `bottom: 92`
-(44 px da pílula + 16 de intervalo) para o botão não cobrir o card — a régua reprova a sobreposição.
+A pílula "Perto de mim" saiu do mapa em 14/12/2026 (foi para a linha do CEP, no painel), e com ela o
+`bottom: 92`: o inset senta em `bottom: 36`, acima do crédito do IBGE (21 px de altura a 6 px do pé) —
+com pé 16 a linha da fonte cobria a borda de baixo do cartão. A régua reprova crédito sobre o inset e
+cobra a linha do CEP (campo, "Ver distâncias" e a mira do GPS) alinhada e com alvo de 34/44 px.
 
 ## A régua é executável
 
@@ -38,8 +39,9 @@ COMARCA=MUN0001 node tests/medicoes/enquadramento.mjs http://127.0.0.1:8000
 
 Mede, por cenário (`home` 1440×900, `home-1408` 1408×768, `celular` 390×844, `comarca` com
 `COMARCA=`): zoom, retângulo desenhado do estado e as quatro margens dentro do retângulo livre, inset,
-legenda, cobertura por legenda/inset, controle de zoom (dois alvos de 44 px no canto alto) e a pílula
-fora do inset, contagem de polígonos, rolagem horizontal e `pageerror`. Sai `1` quando algo não bate.
+legenda, cobertura por legenda/inset, controle de zoom (dois alvos de 44 px no canto alto), a linha do
+CEP (mesma linha e alvo do GPS) e o crédito fora do inset, contagem de polígonos, rolagem horizontal e
+`pageerror`. Sai `1` quando algo não bate.
 
 As margens e a cobertura saem da **caixa desenhada** (`window.__malha.caixa`, publicada pelo mapa em
 pixels do container) — não de `mapa.getBounds()`, que é o viewport e devolvia sempre `0/0/0/0`. Até o
@@ -60,7 +62,7 @@ Nada além disto, e nada disto é detalhe interno — é o que permite medir de 
 | `[data-mapa="inset"]` | o inset da Grande Vitória |
 | `[data-mapa="legenda"]` | a legenda |
 | `[data-mapa="zoom"]` | o controle de zoom (dois botões de 44 px, no canto alto direito) |
-| `.perto-mapa` | a pílula "Perto de mim" (medida só quando está visível) |
+| `.perto-campo` | a linha do CEP: campo, "Ver distâncias" e o botão de mira do GPS (medida só quando visível) |
 
 Exposição em produção — **a decidir**, não decidido: o mais simples é `window.__mapa` existir sempre
 (custa nada e não revela dado), mas se o dono preferir não deixar o mapa acessível pelo console na URL
@@ -104,9 +106,9 @@ de forma por causa da coleta.
 | Desenho | `resources/js/mapa.js` (Leaflet 1.9, sem tiles: o oceano é o fundo do app) desenha os 78 polígonos da malha e publica `window.__mapa` |
 | Enquadramento | `enquadrar()` acha o maior múltiplo de 0,25 que cabe na área livre e centraliza no **meio do retângulo livre**, não no meio do container; `setView(..., { animate: false })` |
 | Área livre | medida no DOM: painel 424 + 28 à direita e 28 em cima/embaixo no desktop; no celular, folha de 56 dvh no pé + 10 de folga |
-| Inset | mini-mapa da Grande Vitória (7 municípios, 144 × 208) criado só quando fica visível; `role="img"` com nome e o SVG interno `aria-hidden` |
+| Inset | mini-mapa da Grande Vitória (7 municípios, **160 × 264** desde 14/12/2026; 144×208 antes) criado só quando fica visível; `role="img"` com nome e o SVG interno `aria-hidden` |
 | Trindade | o IBGE põe Trindade e Martim Vaz (lng ≈ -29,3) no MultiPolygon de Vitória; o desenho corta a geometria fora da janela do litoral (21,7 S / 17,4 N · 42,4 O / 39,2 L, a mesma do protótipo) e o **arquivo versionado continua íntegro** — sem esse corte o “estado” mede 12° de largura e o enquadramento cai para 6,5 |
-| Prova | `node tests/medicoes/enquadramento.mjs` → **8,25** (1440×900), **7,75** (1408×768), **6,75** (390×844), inset 144×208, sem `pageerror`; `node tests/medicoes/malha.mjs` continua verde; Pest verde (70 testes na ocasião); acessibilidade OK |
+| Prova | `node tests/medicoes/enquadramento.mjs` → **8,25** (1440×900), **7,75** (1408×768), **6,75** (390×844), inset 160×264 (144×208 na medição original), sem `pageerror`; `node tests/medicoes/malha.mjs` continua verde; Pest verde (70 testes na ocasião); acessibilidade OK |
 
 Duas correções de moldura que o passo 2 obrigou, porque os números antigos não fechavam:
 
@@ -497,3 +499,16 @@ O que custou:
 | Destino da Sede | rail, linha do painel e pino do mapa abrem **`/local/MUN0000`**. `/comarca/MUN0000` responde **302** para a página do local, em vez de montar a tela de comarca para um local sem polígono; a tela da comarca perdeu o ramo da Sede (`foco-ponto`, seção "unidades", olho "estrutura central") |
 | Lista de comarcas | a Sede saiu da primeira posição: seção **"Estrutura central · 1 local"**, depois **"Grande Vitória · 7 comarcas"** e **"Interior · 62 comarcas"**. Cabeçalho de coluna **"contatos"** com `aria-hidden="true"` — cada linha já anuncia "contatos: N" ao leitor de tela |
 | Prova | Pest **164 testes / 1.089 asserções** em 21,5 s; Pint `passed`; PHPStan **0 erros**; build do Vite OK. Testes novos: rótulo da coluna com a contagem da seção e a Sede em seção própria com o link do local; a Sede na rota de comarca virou teste de **redirect** |
+
+## Revisão do recorte, dica medida e GPS na linha do CEP (14/12/2026)
+
+| Ponto | Medida |
+| --- | --- |
+| Recorte | `.inset` passou de 112×208 para **160×264**, `left: 16`, `bottom: 36` (o crédito do IBGE ocupa 6..27 e com pé 16 cobria a borda de baixo do cartão). No 1440×900 a caixa fica em `x 80`, `y 600`; o mapa interno mede 142×223,8 e o desenho dos sete municípios, 122×218. Com 112 o desenho media 83×148 e a dica de 91 px não cabia em direção nenhuma dentro dos 94 px do quadro |
+| Título | "GRANDE VITÓRIA" numa linha: `white-space: nowrap`, texto de 100 px em caixa de 142 (21 px de folga de cada lado) |
+| Dica | `#inset-mapa` passou a `overflow: visible` (era `overflow: hidden` o que cortava a dica). `direcaoDaDica(ponto, tamanho, dica)` recebe a **caixa real medida no DOM** (91×35 px em "Cariacica · 137 contatos", não a estimativa de 76 px de antes) e ancora em `parte.getCenter()` — o centroide do polígono, que é o mesmo ponto que o Leaflet usa em `_prepareOpen` — e não no centro da bounding box. Ordem das direções: `top` → `bottom` → `right` → `left`. Medidas as 7 dicas por hover real: **0 cortadas**, folga mínima 1 px (Guarapari); Fundão desce, Vitória abre à esquerda, as outras cinco em cima. Antes: Guarapari −25 px e Fundão −6 px |
+| Linha do CEP | O GPS saiu da terceira linha do cabeçalho e virou o **quadrado de mira ao lado do campo** (`[data-perto-gps]`, `hidden` sem JS, 34 px no desktop e 44 no toque): campo, "Ver distâncias" e mira na mesma linha. Com GPS aplicado, o formulário mostra "distâncias a partir de você · limpar"; "Localizando…" em tom neutro (`[data-tipo="buscando"]`) e a falha em vermelho |
+| Chip | `.mapa-chip` desceu de `bottom: 92` para `36` (o lugar do inset quando o inset não aparece; o 92 era acima da pílula que saiu do mapa) |
+| Régua | `enquadramento.mjs` cobra 160×264, pé 36, crédito fora do cartão, a linha do CEP alinhada (mesmo topo) e o alvo do GPS 34/44 px; a checagem da pílula (`.perto-mapa`) saiu, o seletor agora é `.perto-campo` |
+| Pinos no celular | Revisados em 390×844, dsf 3, `?lat=-20.320&lon=-40.340`: 5 selos de 15 px legíveis, sem sobreposição entre si nem com o losango vizinho, nenhum cortado pela folha, pelo crédito ou pela borda |
+| Prova | Pest **164 testes** verdes; PHPStan **0 erros**; `enquadramento.mjs` verde nos três cenários; Playwright no celular com GPS negado (aviso + botão reabilitado) e concedido (navega para `?lat=-20.320&lon=-40.340` e mostra a linha de estado); varredura de privacidade com 0 telefone/e-mail nos caminhos do diff |
