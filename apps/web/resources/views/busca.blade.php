@@ -1,6 +1,6 @@
 @extends('layouts.consulta')
 
-@section('titulo', $termo === '' ? 'Busca · Ramal' : 'Busca por “'.$termo.'” · Ramal')
+@section('titulo', $termo === '' ? 'Ramal · busca' : 'Ramal · busca por “'.$termo.'”')
 @section('corpo-classe', 'rota-mapa')
 @section('area-classe', 'area-mapa')
 
@@ -33,9 +33,9 @@
          como as outras: o mapa orienta (cada comarca abre o painel dela) e o
          resultado nunca é página nova — cada linha leva à tela que já existe.
          O número de destaque é `total`, não o recorte de 20. --}}
-    <aside class="painel-mapa painel-busca" aria-labelledby="painel-titulo">
+    <aside class="painel-mapa painel-busca" id="painel-mapa" aria-labelledby="painel-titulo">
         <header class="cabeca-busca">
-            <p class="painel-olho">Busca</p>
+            <p class="painel-olho">Espírito Santo</p>
             <h1 id="painel-titulo">
                 @if ($termo === '')
                     O que você procura?
@@ -125,6 +125,8 @@
                     </p>
                 @endif
 
+                <p class="busca-atalhos">↑ ↓ percorrem os resultados · Esc limpa a busca</p>
+
                 @if ($resultado['expansao'] !== [])
                     <p class="busca-nota">
                         Também buscando: <b>{{ implode(' · ', $resultado['expansao']) }}</b>
@@ -157,5 +159,7 @@
                 @endif
             @endif
         @endif
+
+        <x-voltar-topo />
     </aside>
 @endsection

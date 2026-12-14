@@ -130,6 +130,21 @@ it('deixa a Sede fora da lista de comarcas (14/12)', function () {
         ->assertDontSee('sem polígono no mapa');
 });
 
+it('resume só os contatos das comarcas, sem somar os da Sede (14/12)', function () {
+    // O resumo do painel dizia "69 comarcas · 1.807 contatos", mas 1.807 é a
+    // base inteira: a Sede tem entrada própria e seus contatos não são de
+    // comarca. Aqui a comarca tem 4 contatos e a Sede, 3 — o painel mostra 4.
+    comarcas_fixture();
+    $sede = Local::factory()->sede()->create(['nome' => 'Sede Administrativa']);
+    Contato::factory()->count(3)->create(['local_id' => $sede->id, 'no_id' => null]);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('1 comarca')
+        ->assertSee('4 contatos')
+        ->assertDontSee('7 contatos');
+});
+
 it('entrega disco de densidade e amostra de legenda com a contagem do painel', function () {
     ['comarca' => $comarca] = comarcas_fixture();
 
@@ -159,6 +174,7 @@ it('abre a comarca com os números, os fóruns e o foco do mapa', function () {
     $this->get('/comarca/'.$comarca->chave)
         ->assertOk()
         ->assertSee('IBGE 3203205')
+        ->assertSee('Copiar link da comarca de Linhares')
         ->assertSee('Fórum de Linhares')
         ->assertSee('Juizado Especial de Linhares')
         // Os três números do painel, na ordem em que a tela os mostra.

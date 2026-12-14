@@ -1,6 +1,6 @@
 @extends('layouts.consulta')
 
-@section('titulo', $contato['tipo'].' · '.$contato['valor'].' · Ramal')
+@section('titulo', 'Ramal · '.$contato['tipo'].' · '.$contato['valor'])
 @section('corpo-classe', 'rota-mapa')
 @section('area-classe', 'area-mapa')
 
@@ -32,27 +32,26 @@
          O título é o dono — unidade, fórum ou estrutura central — porque o valor
          é o que se copia, não quem é. O "voltar" é link, nunca `history.back()`:
          link direto e favorito chegam sem histórico. --}}
-    <aside class="painel-mapa painel-local painel-contato" aria-labelledby="painel-titulo">
-        <nav class="trilha" aria-label="Você está em">
-            <ol>
-                <li><a href="{{ route('inicio') }}">Comarcas</a></li>
+    <aside class="painel-mapa painel-local painel-contato" id="painel-mapa" aria-labelledby="painel-titulo">
+        <x-voltar :href="$contato['dono']['url']" :para="$contato['dono']['rotuloVoltar'].' · '.$contato['dono']['nome']" />
 
-                @if ($contato['trilha']['comarca'])
-                    <li><a href="{{ route('comarca', $contato['trilha']['comarca']['chave']) }}">{{ $contato['trilha']['comarca']['nome'] }}</a></li>
-                @endif
+        {{-- A Sede não pertence a Comarcas: o elo "Comarcas" só entra quando o
+             dono tem comarca. Contato da Sede (ou de unidade da Sede) não
+             ganha o elo; contato da Sede em si não tem trilha. --}}
+        @if ($contato['trilha']['comarca'] || $contato['trilha']['forum'])
+            <nav class="trilha" aria-label="Você está em">
+                <ol>
+                    @if ($contato['trilha']['comarca'])
+                        <li><a href="{{ route('inicio') }}">Comarcas</a></li>
+                        <li><a href="{{ route('comarca', $contato['trilha']['comarca']['chave']) }}">{{ $contato['trilha']['comarca']['nome'] }}</a></li>
+                    @endif
 
-                @if ($contato['trilha']['forum'])
-                    <li><a href="{{ route('local', $contato['trilha']['forum']['chave']) }}">{{ $contato['trilha']['forum']['nome'] }}</a></li>
-                @endif
-            </ol>
-        </nav>
-
-        <a class="voltar-contato" href="{{ $contato['dono']['url'] }}"
-           title="Voltar para {{ $contato['dono']['rotuloVoltar'] }}"
-           aria-label="Voltar para {{ $contato['dono']['rotuloVoltar'] }} · {{ $contato['dono']['nome'] }}">
-            <x-icone nome="voltar" />
-            voltar
-        </a>
+                    @if ($contato['trilha']['forum'])
+                        <li><a href="{{ route('local', $contato['trilha']['forum']['chave']) }}">{{ $contato['trilha']['forum']['nome'] }}</a></li>
+                    @endif
+                </ol>
+            </nav>
+        @endif
 
         <header class="cabeca-contato">
             <div class="cabeca-dono">
@@ -168,5 +167,7 @@
                 </ul>
             </section>
         @endif
+
+        <x-voltar-topo />
     </aside>
 @endsection

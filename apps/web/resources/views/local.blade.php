@@ -5,6 +5,29 @@
 @section('area-classe', 'area-mapa')
 
 @section('conteudo')
+    @php
+        // Voltar segue o dono do nível, não o histórico: unidade volta para o
+        // local dela (fórum ou Sede), fórum volta para a comarca. A Sede não
+        // tem painel anterior — é órgão próprio, fora de Comarcas.
+        $voltar = null;
+
+        if ($local['forum']) {
+            $voltar = [
+                'url' => route('local', $local['forum']['chave']),
+                'para' => ($local['comarca'] ? 'fórum' : 'estrutura central').' · '.$local['forum']['nome'],
+            ];
+        } elseif ($local['comarca']) {
+            $voltar = [
+                'url' => route('comarca', $local['comarca']['chave']),
+                'para' => 'comarca · '.$local['comarca']['nome'],
+            ];
+        }
+
+        $meta = $local['forum']
+            ? $local['rotulo'].' · '.$local['forum']['nome']
+            : ($local['comarca'] ? $local['rotulo'].' · '.$local['comarca']['nome'] : $local['rotulo']);
+    @endphp
+
     <x-mapa :comarcas="$mapa"
             :pinos="$pinos"
             :legenda="$legenda"
@@ -22,47 +45,60 @@
          como 302 com âncora, e a seção abre destacada. O painel tem link dentro
          (trilha, unidades, cópia), então não precisa do `tabindex="0"` que o
          painel da comarca carrega para o teclado alcançar a rolagem. --}}
-    <aside class="painel-mapa painel-local" aria-labelledby="painel-titulo">
-        <nav class="trilha" aria-label="Você está em">
-            <ol>
-                <li><a href="{{ route('inicio') }}">Comarcas</a></li>
+    <aside class="painel-mapa painel-local" id="painel-mapa" aria-labelledby="painel-titulo">
+        @if ($voltar)
+            <x-voltar :href="$voltar['url']" :para="$voltar['para']" />
+        @endif
 
-                @if ($local['comarca'])
-                    <li><a href="{{ route('comarca', $local['comarca']['chave']) }}">{{ $local['comarca']['nome'] }}</a></li>
-                @endif
+        {{-- A Sede não pertence a Comarcas: o primeiro elo só existe quando o
+             local tem comarca. A Sede em si não tem trilha (só ela própria);
+             a unidade da Sede mostra só o elo da Sede. --}}
+        @if ($local['comarca'] || $local['forum'])
+            <nav class="trilha" aria-label="Você está em">
+                <ol>
+                    @if ($local['comarca'])
+                        <li><a href="{{ route('inicio') }}">Comarcas</a></li>
+                        <li><a href="{{ route('comarca', $local['comarca']['chave']) }}">{{ $local['comarca']['nome'] }}</a></li>
+                    @endif
 
-                @if ($local['forum'])
-                    <li><a href="{{ route('local', $local['forum']['chave']) }}">{{ $local['forum']['nome'] }}</a></li>
-                @endif
-            </ol>
-        </nav>
+                    @if ($local['forum'])
+                        <li><a href="{{ route('local', $local['forum']['chave']) }}">{{ $local['forum']['nome'] }}</a></li>
+                    @endif
+                </ol>
+            </nav>
+        @endif
 
         <header class="cabeca-local">
-            <p class="painel-olho">
-                {{ $local['rotulo'] }}@if ($local['comarca']) · {{ $local['comarca']['nome'] }}@endif
-            </p>
-
-            <div class="cabeca-titulo">
-                <h1 id="painel-titulo">{{ $local['nome'] }}</h1>
+            <div class="cabeca-linha">
+                <p class="painel-olho">Espírito Santo</p>
 
                 <div class="cabeca-acoes">
                     <x-favorito :chave="$local['chave']" :nome="$local['nome']" />
 
-                    @if ($local['tipo'] === 'unidade')
-                        {{-- A unidade é a unidade de impressão (plano §5.5/§5.9):
-                             a ficha sai inteira, com todos os setores abertos. --}}
-                        <button type="button" class="botao-ficha" onclick="window.print()"
-                                aria-label="Imprimir a ficha A4 de {{ $local['nome'] }}"
-                                title="Imprimir ficha A4">
-                            <x-icone nome="impressora" />
-                        </button>
-                    @endif
+                    <button type="button" class="botao-copiar botao-copia-link"
+                            data-copiar="{{ route('local', $local['chave']) }}"
+                            aria-label="Copiar link de {{ $local['nome'] }}"
+                            title="Copiar link">
+                        <x-icone nome="link" />
+                        <span class="rotulo-copiar">copiar link</span>
+                    </button>
+
+                    {{-- A ficha A4 sai inteira para qualquer nível do local:
+                         unidade com todos os setores abertos; fórum e Sede com
+                         os contatos e todas as unidades e setores da árvore. --}}
+                    <button type="button" class="botao-ficha" onclick="window.print()"
+                            aria-label="Imprimir a ficha A4 de {{ $local['nome'] }}"
+                            title="Imprimir ficha A4">
+                        <x-icone nome="impressora" />
+                    </button>
                 </div>
             </div>
 
-            <p class="local-meta">
-                {{ $local['chave'] }}@if ($local['forum'])<span aria-hidden="true"> · </span>{{ $local['forum']['nome'] }}@endif
-            </p>
+            <div class="cabeca-titulo">
+                <h1 id="painel-titulo">{{ $local['nome'] }}</h1>
+            </div>
+
+            <p class="local-meta">{{ $meta }}</p>
         </header>
 
         <dl class="numeros-mapa">
@@ -232,56 +268,67 @@
             </p>
         @endif
 
-        @if ($local['tipo'] === 'unidade')
-            {{-- Ficha A4 (fatia 3, passo 4 da #75): peça própria, oculta na
-                 tela e impressa inteira — todos os setores abertos, inclusive
-                 os recolhidos e os sem canal. No papel o tipo vai à direita do
-                 valor, como no catálogo; na tela é o contrário. --}}
-            <section class="ficha-impressao" aria-hidden="true">
-                <header class="ficha-cabeca">
-                    <div class="ficha-identidade">
-                        <p class="ficha-olho">Ramal · ficha da unidade</p>
-                        <h2 class="ficha-titulo">{{ $local['nome'] }}</h2>
-                        <p class="ficha-meta">
-                            {{ $local['chave'] }}
-                            @if ($local['forum'])<span aria-hidden="true"> · </span>{{ $local['forum']['nome'] }}@endif
-                            @if ($local['comarca'])<span aria-hidden="true"> · </span>{{ $local['comarca']['nome'] }}@endif
-                        </p>
-                        @if ($local['endereco'] !== '')
-                            <p class="ficha-endereco">
-                                {{ $local['endereco'] }}@if ($local['cep'] !== '') · CEP {{ $local['cep'] }}@endif
-                            </p>
+        {{-- Ficha A4 (fatia 3, passo 4 da #75; fórum e Sede em 14/12): peça
+             própria, oculta na tela e impressa inteira — todos os setores
+             abertos, inclusive os recolhidos e os sem canal. No papel o tipo
+             vai à direita do valor, como no catálogo; na tela é o contrário. --}}
+        <section class="ficha-impressao" aria-hidden="true">
+            <header class="ficha-cabeca">
+                <div class="ficha-identidade">
+                    <p class="ficha-olho">
+                        @if ($local['tipo'] === 'unidade')
+                            Ramal · ficha da unidade
+                        @elseif ($local['rotulo'] === 'fórum')
+                            Ramal · ficha do fórum
+                        @else
+                            Ramal · ficha da estrutura central
                         @endif
-                    </div>
+                    </p>
+                    <h2 class="ficha-titulo">{{ $local['nome'] }}</h2>
+                    <p class="ficha-meta">{{ $meta }}</p>
+                    @if ($local['endereco'] !== '')
+                        <p class="ficha-endereco">
+                            {{ $local['endereco'] }}@if ($local['cep'] !== '') · CEP {{ $local['cep'] }}@endif
+                        </p>
+                    @endif
+                </div>
 
-                    <dl class="ficha-numeros">
+                <dl class="ficha-numeros">
+                    @if ($local['tipo'] === 'unidade')
                         <div>
                             <dt>setores</dt>
                             <dd>{{ $local['numeros']['setores'] }}</dd>
                         </div>
+                    @else
                         <div>
-                            <dt>contatos</dt>
-                            <dd>{{ $local['numeros']['contatos'] }}</dd>
+                            <dt>unidades</dt>
+                            <dd>{{ $local['numeros']['unidades'] }}</dd>
                         </div>
-                    </dl>
-                </header>
+                    @endif
+                    <div>
+                        <dt>contatos</dt>
+                        <dd>{{ $local['numeros']['contatos'] }}</dd>
+                    </div>
+                </dl>
+            </header>
 
-                @php
-                    // Setor homogêneo sobe o tipo para o título e não repete em
-                    // cada linha (plano §5.5); setor misto mantém o tipo ao lado
-                    // do valor. Bloco sem contato não tem tipo.
-                    $tipoUnico = static function (array $contatos): ?string {
-                        $tipos = [];
+            @php
+                // Setor homogêneo sobe o tipo para o título e não repete em
+                // cada linha (plano §5.5); setor misto mantém o tipo ao lado
+                // do valor. Bloco sem contato não tem tipo.
+                $tipoUnico = static function (array $contatos): ?string {
+                    $tipos = [];
 
-                        foreach ($contatos as $contato) {
-                            $tipos[$contato['tipo']] = true;
-                        }
+                    foreach ($contatos as $contato) {
+                        $tipos[$contato['tipo']] = true;
+                    }
 
-                        return count($tipos) === 1 ? (string) array_key_first($tipos) : null;
-                    };
+                    return count($tipos) === 1 ? (string) array_key_first($tipos) : null;
+                };
 
-                    $blocos = [];
+                $blocos = [];
 
+                if ($local['tipo'] === 'unidade') {
                     if ($local['contatos']) {
                         $blocos[] = [
                             'titulo' => 'Contatos da unidade',
@@ -297,52 +344,62 @@
                             'tipo' => $tipoUnico($setor['contatos']),
                         ];
                     }
-                @endphp
+                } else {
+                    foreach ($local['ficha'] as $bloco) {
+                        $blocos[] = [
+                            'titulo' => $bloco['titulo'],
+                            'contatos' => $bloco['contatos'],
+                            'tipo' => $tipoUnico($bloco['contatos']),
+                        ];
+                    }
+                }
+            @endphp
 
-                <div class="ficha-corpo @if (count($blocos) <= 4) ficha-corpo--curta @endif">
-                    @foreach ($blocos as $bloco)
-                        <section class="ficha-bloco">
-                            <h3 class="ficha-bloco-titulo">
-                                <span class="ficha-bloco-nome">
-                                    {{ $bloco['titulo'] }}
-                                    @if ($bloco['tipo'] !== null)<em>{{ $bloco['tipo'] }}</em>@endif
-                                </span>
-                                <span class="ficha-bloco-conta">{{ count($bloco['contatos']) }}</span>
-                            </h3>
+            <div class="ficha-corpo @if (count($blocos) <= 4) ficha-corpo--curta @endif">
+                @foreach ($blocos as $bloco)
+                    <section class="ficha-bloco">
+                        <h3 class="ficha-bloco-titulo">
+                            <span class="ficha-bloco-nome">
+                                {{ $bloco['titulo'] }}
+                                @if ($bloco['tipo'] !== null)<em>{{ $bloco['tipo'] }}</em>@endif
+                            </span>
+                            <span class="ficha-bloco-conta">{{ count($bloco['contatos']) }}</span>
+                        </h3>
 
-                            @if ($bloco['contatos'])
-                                <ul class="ficha-lista">
-                                    @foreach ($bloco['contatos'] as $contato)
-                                        @php
-                                            // E-mail e valor comprido ganham a linha
-                                            // inteira: em duas colunas de 78 mm o
-                                            // endereço não cabe ao lado do rótulo.
-                                            $larga = $contato['tipo'] === 'E-mail' || mb_strlen($contato['valor']) > 32;
-                                        @endphp
-                                        <li class="ficha-linha @if ($larga) ficha-linha--larga @endif">
-                                            <span class="ficha-valor">{{ $contato['valor'] }}</span>
-                                            <span class="ficha-canal">
-                                                @if ($bloco['tipo'] === null)
-                                                    {{ $contato['tipo'] }}@if ($contato['descricao'] !== '') · {{ $contato['descricao'] }}@endif
-                                                @else
-                                                    {{ $contato['descricao'] }}
-                                                @endif
-                                            </span>
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            @else
-                                <p class="ficha-vazio">sem canal cadastrado</p>
-                            @endif
-                        </section>
-                    @endforeach
-                </div>
+                        @if ($bloco['contatos'])
+                            <ul class="ficha-lista">
+                                @foreach ($bloco['contatos'] as $contato)
+                                    @php
+                                        // E-mail e valor comprido ganham a linha
+                                        // inteira: em duas colunas de 78 mm o
+                                        // endereço não cabe ao lado do rótulo.
+                                        $larga = $contato['tipo'] === 'E-mail' || mb_strlen($contato['valor']) > 32;
+                                    @endphp
+                                    <li class="ficha-linha @if ($larga) ficha-linha--larga @endif">
+                                        <span class="ficha-valor">{{ $contato['valor'] }}</span>
+                                        <span class="ficha-canal">
+                                            @if ($bloco['tipo'] === null)
+                                                {{ $contato['tipo'] }}@if ($contato['descricao'] !== '') · {{ $contato['descricao'] }}@endif
+                                            @else
+                                                {{ $contato['descricao'] }}
+                                            @endif
+                                        </span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @else
+                            <p class="ficha-vazio">sem canal cadastrado</p>
+                        @endif
+                    </section>
+                @endforeach
+            </div>
 
-                <footer class="ficha-pe">
-                    <span>Demonstração — dados fictícios · Diretório de contatos do Espírito Santo · Ramal</span>
-                    <span>{{ $local['nome'] }} ({{ $local['chave'] }}) · impresso em {{ now()->timezone('America/Sao_Paulo')->format('d/m/Y H:i') }}</span>
-                </footer>
-            </section>
-        @endif
+            <footer class="ficha-pe">
+                <span>Demonstração — dados fictícios · Contatos do Judiciário do Espírito Santo · Ramal</span>
+                <span>{{ $local['nome'] }} · impresso em {{ now()->timezone('America/Sao_Paulo')->format('d/m/Y H:i') }}</span>
+            </footer>
+        </section>
+
+        <x-voltar-topo />
     </aside>
 @endsection
