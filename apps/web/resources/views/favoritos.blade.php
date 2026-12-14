@@ -1,6 +1,6 @@
 @extends('layouts.consulta')
 
-@section('titulo', 'Favoritos · Ramal')
+@section('titulo', 'Ramal · favoritos')
 @section('area-classe', 'area-favoritos')
 
 @section('conteudo')
@@ -40,7 +40,10 @@
                 <p class="favoritos-texto">
                     Abra um fórum, uma unidade ou um setor e toque na estrela do cabeçalho.
                 </p>
-                <a class="favoritos-acao" href="{{ route('inicio') }}">Ver comarcas</a>
+                <div class="favoritos-acoes">
+                    <a class="favoritos-acao" href="{{ route('inicio') }}">Ver comarcas</a>
+                    <a class="favoritos-acao" href="{{ route('local', 'MUN0000') }}">Ver sede</a>
+                </div>
             </div>
         </div>
 
@@ -75,6 +78,15 @@
                x-text="naoExistem === 1
                     ? 'Um favorito não existe mais neste diretório e saiu da lista.'
                     : naoExistem + ' favoritos não existem mais neste diretório e saíram da lista.'"></p>
+
+            {{-- Os mesmos dois destinos do estado vazio, sempre à mão no fim
+                 da lista: trocar de lista não exige voltar ao topo da página. --}}
+            <div class="favoritos-atalhos">
+                <a class="favoritos-acao" href="{{ route('inicio') }}">Ver comarcas</a>
+                <a class="favoritos-acao" href="{{ route('local', 'MUN0000') }}">Ver sede</a>
+            </div>
         </div>
+
+        <x-voltar-topo />
     </div>
 @endsection

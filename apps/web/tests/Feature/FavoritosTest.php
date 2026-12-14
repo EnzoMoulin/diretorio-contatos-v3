@@ -131,6 +131,9 @@ it('abre a tela de favoritos com o estado vazio e o rail ativo', function () {
         ->assertSee('Favoritos')
         ->assertSee('guardados neste navegador')
         ->assertSee('Nenhum favorito ainda.')
+        ->assertSee('Ver comarcas')
+        ->assertSee('Ver sede')
+        ->assertSee('href="'.route('local', 'MUN0000').'"', false)
         ->assertSee('href="'.route('favoritos').'"', false)
         ->assertSee('aria-current="page"', false);
 });

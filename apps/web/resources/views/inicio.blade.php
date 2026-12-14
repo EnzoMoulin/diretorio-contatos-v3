@@ -13,7 +13,7 @@
         : (($fonte ?? null) === 'gps' ? 'sua localização' : 'seu CEP');
 @endphp
 
-@section('titulo', 'Ramal · comarcas do Espírito Santo')
+@section('titulo', 'Ramal · contatos do Judiciário do Espírito Santo')
 @section('corpo-classe', 'rota-mapa')
 @section('area-classe', 'area-mapa')
 
@@ -35,13 +35,15 @@
          Interior. A Sede saiu da lista em 14/12: não é comarca, o resumo diz
          "69 comarcas" e ela tem entrada própria na sidebar. Com `?cep=` (ou
          GPS), a lista vira os cinco fóruns mais próximos (ideia 20). --}}
-    <aside class="painel-mapa painel-comarcas" aria-labelledby="painel-titulo">
+    <aside class="painel-mapa painel-comarcas" id="painel-mapa" aria-labelledby="painel-titulo">
         <header class="cabeca-lista">
             <p class="painel-olho">Espírito Santo</p>
             <h1 id="painel-titulo">Comarcas</h1>
             <p class="painel-resumo">
                 <span>{{ $lista['totais']['comarcas'] }} {{ $lista['totais']['comarcas'] === 1 ? 'comarca' : 'comarcas' }}</span>
                 <span aria-hidden="true">·</span>
+                {{-- Só comarcas: a Sede é órgão próprio e tem a própria entrada
+                     no rail — o número não soma os contatos dela. --}}
                 <span>{{ number_format($lista['totais']['contatos'], 0, ',', '.') }} contatos</span>
             </p>
 
@@ -213,5 +215,7 @@
                 <small>Consultar →</small>
             </a>
         </div>
+
+        <x-voltar-topo />
     </aside>
 @endsection

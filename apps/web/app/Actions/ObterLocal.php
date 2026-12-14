@@ -57,7 +57,8 @@ final class ObterLocal
      *     contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>,
      *     unidades: list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>,
      *     setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>,
-     *     numeros: array{unidades: int, setores: int, contatos: int}
+     *     numeros: array{unidades: int, setores: int, contatos: int},
+     *     ficha: list<array{titulo: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>
      * }|null
      */
     public function executar(string $chave): ?array
@@ -102,7 +103,7 @@ final class ObterLocal
     }
 
     /**
-     * @return array{tipo: 'local', chave: string, nome: string, rotulo: string, comarca: array{chave: string, nome: string, ibge: string|null}|null, forum: null, endereco: string, cep: string, email: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>, unidades: list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>, setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>, numeros: array{unidades: int, setores: int, contatos: int}}
+     * @return array{tipo: 'local', chave: string, nome: string, rotulo: string, comarca: array{chave: string, nome: string, ibge: string|null}|null, forum: null, endereco: string, cep: string, email: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>, unidades: list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>, setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>, numeros: array{unidades: int, setores: int, contatos: int}, ficha: list<array{titulo: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>}
      */
     private function daLocal(Local $local): array
     {
@@ -135,11 +136,133 @@ final class ObterLocal
                 'setores' => 0,
                 'contatos' => $contatos_total,
             ],
+            'ficha' => $this->fichaDoLocal($local, $contatos),
         ];
     }
 
     /**
-     * @return array{tipo: 'unidade', chave: string, nome: string, rotulo: string, comarca: array{chave: string, nome: string, ibge: string|null}|null, forum: array{chave: string, nome: string}|null, endereco: string, cep: string, email: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>, unidades: list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>, setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>, numeros: array{unidades: int, setores: int, contatos: int}}
+     * Blocos da ficha A4 do fórum ou da Sede: contatos diretos do local e, na
+     * ordem do catálogo, cada unidade e cada setor com a sua subárvore. As
+     * folhas sem contato continuam na ficha ("sem canal cadastrado"), como no
+     * modelo da unidade; unidades intermediárias sem contato direto não viram
+     * cabeçalho vazio.
+     *
+     * @param  list<array{chave: string, tipo: string, valor: string, descricao: string}>  $contatosLocais
+     * @return list<array{titulo: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>
+     */
+    private function fichaDoLocal(Local $local, array $contatosLocais): array
+    {
+        $sql = <<<'SQL'
+            WITH RECURSIVE arvore AS (
+                SELECT n.id, n.pai_id, n.chave, n.nome, n.ordem_num, n.ordem_idx
+                FROM nos n
+                WHERE n.local_id = ? AND n.pai_id IS NULL AND n.arquivado_em IS NULL
+                UNION ALL
+                SELECT f.id, f.pai_id, f.chave, f.nome, f.ordem_num, f.ordem_idx
+                FROM nos f
+                JOIN arvore a ON f.pai_id = a.id
+                WHERE f.arquivado_em IS NULL
+            )
+            SELECT n.id, n.pai_id, n.chave, n.nome, n.ordem_num, n.ordem_idx,
+                   ct.chave AS contato_chave, ct.tipo AS contato_tipo,
+                   ct.valor, ct.descricao
+            FROM arvore n
+            LEFT JOIN contatos ct ON ct.no_id = n.id
+            ORDER BY n.id,
+                     CASE WHEN ct.descricao = 'Geral' THEN 0 ELSE 1 END,
+                     ct.ordem_num NULLS LAST, ct.ordem_idx, ct.chave
+            SQL;
+
+        /** @var list<object> $linhas */
+        $linhas = DB::select($sql, [$local->id]);
+
+        /** @var array<int, array{id: int, pai_id: int|null, chave: string, nome: string, ordem_num: float|null, ordem_idx: int, filhos: list<int>, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}> $nos */
+        $nos = [];
+
+        foreach ($linhas as $linha) {
+            /** @var array<string, mixed> $campos */
+            $campos = (array) $linha;
+            $id = (int) $campos['id'];
+
+            if (! isset($nos[$id])) {
+                $nos[$id] = [
+                    'id' => $id,
+                    'pai_id' => $campos['pai_id'] === null ? null : (int) $campos['pai_id'],
+                    'chave' => (string) $campos['chave'],
+                    'nome' => (string) $campos['nome'],
+                    'ordem_num' => $campos['ordem_num'] === null ? null : (float) $campos['ordem_num'],
+                    'ordem_idx' => (int) $campos['ordem_idx'],
+                    'filhos' => [],
+                    'contatos' => [],
+                ];
+            }
+
+            if ($campos['contato_chave'] === null) {
+                continue;
+            }
+
+            $nos[$id]['contatos'][] = [
+                'chave' => (string) $campos['contato_chave'],
+                'tipo' => (string) $campos['contato_tipo'],
+                'valor' => (string) $campos['valor'],
+                'descricao' => (string) $campos['descricao'],
+            ];
+        }
+
+        $raizes = [];
+
+        foreach ($nos as &$no) {
+            if ($no['pai_id'] === null) {
+                $raizes[] = $no['id'];
+            } elseif (isset($nos[$no['pai_id']])) {
+                $nos[$no['pai_id']]['filhos'][] = $no['id'];
+            }
+        }
+        unset($no);
+
+        $ordenar = static function (int $a, int $b) use ($nos): int {
+            $na = $nos[$a];
+            $nb = $nos[$b];
+
+            return [$na['ordem_num'] === null, $na['ordem_num'] ?? 0.0, $na['ordem_idx'], $na['chave']]
+                <=> [$nb['ordem_num'] === null, $nb['ordem_num'] ?? 0.0, $nb['ordem_idx'], $nb['chave']];
+        };
+
+        usort($raizes, $ordenar);
+
+        $blocos = [];
+
+        if ($contatosLocais !== []) {
+            $blocos[] = [
+                'titulo' => $local->tipo === 'SEDE' ? 'Contatos da estrutura central' : 'Contatos do fórum',
+                'contatos' => $contatosLocais,
+            ];
+        }
+
+        $percorrer = function (int $id, string $caminho) use (&$percorrer, &$blocos, &$nos, $ordenar): void {
+            $no = &$nos[$id];
+
+            usort($no['filhos'], $ordenar);
+            $temFilhos = $no['filhos'] !== [];
+
+            if ($no['contatos'] !== [] || ! $temFilhos) {
+                $blocos[] = ['titulo' => $caminho, 'contatos' => $no['contatos']];
+            }
+
+            foreach ($no['filhos'] as $filho) {
+                $percorrer($filho, $caminho.' › '.$nos[$filho]['nome']);
+            }
+        };
+
+        foreach ($raizes as $raiz) {
+            $percorrer($raiz, $nos[$raiz]['nome']);
+        }
+
+        return $blocos;
+    }
+
+    /**
+     * @return array{tipo: 'unidade', chave: string, nome: string, rotulo: string, comarca: array{chave: string, nome: string, ibge: string|null}|null, forum: array{chave: string, nome: string}|null, endereco: string, cep: string, email: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>, unidades: list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>, setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>, numeros: array{unidades: int, setores: int, contatos: int}, ficha: array{}}
      */
     private function daUnidade(No $no): array
     {
@@ -177,6 +300,7 @@ final class ObterLocal
                 'setores' => count($setores),
                 'contatos' => $contatos_total,
             ],
+            'ficha' => [],
         ];
     }
 
