@@ -15,9 +15,11 @@
          hierarquia de comarcas. Não é uma tela de detalhe: cada linha tem o
          valor, a cópia e, no celular, o discador — o resto é o mesmo painel das
          outras telas de consulta. --}}
-    <aside class="painel-mapa painel-uteis" aria-labelledby="painel-titulo">
+    <aside class="painel-mapa painel-uteis" id="painel-mapa" aria-labelledby="painel-titulo">
+        <x-voltar :href="route('inicio')" para="as comarcas" />
+
         <header class="cabeca-uteis">
-            <p class="painel-olho">lista curta · fora da hierarquia</p>
+            <p class="painel-olho">Espírito Santo</p>
             <h1 id="painel-titulo">Telefones úteis</h1>
             <p class="painel-linha">Números de apoio ao atendimento. Não pertencem a uma comarca, por isso não têm disco no mapa.</p>
         </header>
@@ -82,5 +84,7 @@
                 </p>
             @endif
         @endif
+
+        <x-voltar-topo />
     </aside>
 @endsection

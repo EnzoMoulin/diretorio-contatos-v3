@@ -32,10 +32,16 @@
     --mapa-disco-contorno: rgba(94, 234, 212, 0.7);
     --mapa-ink: #eafbff;
 
-    /* Geometria: topbar 56, rail 64, painel 424 (F-5, 20/11). */
+    /* Geometria: topbar 56, rail 64, painel 424 (F-5, 20/11). O resto das
+       medidas da moldura sai daqui — topbar, painel, cartões e favoritos
+       respiram no mesmo ritmo em todo o sistema (14/12). */
     --topbar: 56px;
     --rail: 64px;
     --painel: 424px;
+    --raio-painel: 16px;
+    --espaco-painel: 16px;
+    --padding-painel: 22px;
+    --gutter: 28px;
 
     --fonte-texto: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     --fonte-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -136,6 +142,17 @@ body.app {
     border-bottom: 1px solid var(--rule);
 }
 
+/* Em telas largas a busca é o eixo da barra: duas colunas iguais de cada lado
+   (marca à esquerda, selo + tema à direita) mantêm o campo no centro exato da
+   janela. No mobile os dois blocos voltam a ser itens do flex que quebra. */
+.topo-marca,
+.topo-acoes {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
 .marca-topo {
     display: inline-flex;
     align-items: center;
@@ -160,7 +177,7 @@ body.app {
 
 .marca-topo small {
     color: var(--text-muted);
-    font-size: 11.5px;
+    font-size: 12.5px;
     letter-spacing: 0.01em;
 }
 
@@ -188,6 +205,24 @@ body.app {
     flex: 1;
     max-width: 520px;
     margin: 0 auto;
+}
+
+@media (min-width: 1024px) {
+    .topbar {
+        display: grid;
+        grid-template-columns: 1fr minmax(0, 520px) 1fr;
+        padding: 0 var(--gutter);
+    }
+
+    .topo-acoes {
+        justify-self: end;
+    }
+
+    .busca-topo {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+    }
 }
 
 .busca-topo input {
@@ -369,22 +404,48 @@ body.app {
 /* ------------------------------------------------------------------ área */
 .area {
     min-width: 0;
-    padding: 20px 20px 44px;
+    padding: var(--gutter) var(--gutter) 44px;
 }
 
 /* O conteúdo das telas provisórias mantém a própria paleta (papel/verde):
-   a fatia 1 entrega a moldura, não a repintura — §9 do plano, item 5. */
+   a fatia 1 entrega a moldura, não a repintura — §9 do plano, item 5. O raio
+   e a sombra são os mesmos do painel; o topo da folha alinha com o topo do
+   painel na mesma calha de 28 px. */
 .folha {
     max-width: 960px;
     margin: 0 auto;
     border: 1px solid var(--rule);
-    border-radius: 14px;
+    border-radius: var(--raio-painel);
     background: #f6f3ec;
     color: #17211d;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     line-height: 1.55;
-    box-shadow: 0 22px 48px -28px rgb(0 0 0 / 0.65);
+    box-shadow: 0 30px 70px -40px rgb(0 0 0 / 0.9);
     overflow: hidden;
+}
+
+/* "Voltar ao topo" na folha de papel: o token do tema escuro tem pouco
+   contraste sobre o creme, então o link usa a tinta verde do documento. */
+.folha[id] {
+    scroll-margin-top: calc(var(--topbar) + 12px);
+}
+
+.folha .voltar-topo {
+    display: flex;
+    width: max-content;
+    margin: 24px auto 0;
+    border-color: #b8c9c0;
+    color: #0f3d33;
+}
+
+.folha .voltar-topo:hover {
+    border-color: #0f3d33;
+    background: #e7efe9;
+    color: #0f3d33;
+}
+
+.folha .voltar-topo:focus-visible {
+    outline-color: #0f3d33;
 }
 
 .folha .pagina {
@@ -429,16 +490,17 @@ body.app {
         order: 0;
     }
 
-    .marca-topo {
-        order: 1;
+    .topo-marca {
+        flex: 1 1 auto;
+    }
+
+    .topo-acoes {
+        flex: none;
+        margin-left: auto;
     }
 
     .marca-topo small {
         display: none;
-    }
-
-    .selo-demo {
-        order: 2;
     }
 
     /* A busca cai para a segunda linha: em 390 px ela não cabe ao lado da marca. */
@@ -471,7 +533,13 @@ body.app {
     }
 
     .area {
-        padding: 14px 12px 32px;
+        padding: 16px 12px 32px;
+    }
+
+    /* No celular a topbar das telas legadas ganha a segunda linha da busca
+       (109 px); a âncora de "Voltar ao topo" desconta a folga toda. */
+    .folha[id] {
+        scroll-margin-top: 122px;
     }
 
     .selo-demo {
@@ -560,16 +628,16 @@ body.app {
 .painel-mapa {
     position: absolute;
     z-index: 500;
-    top: 28px;
-    right: 28px;
-    bottom: 28px;
+    top: var(--gutter);
+    right: var(--gutter);
+    bottom: var(--gutter);
     width: var(--painel);
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    padding: 24px 22px 18px;
+    gap: var(--espaco-painel);
+    padding: var(--padding-painel);
     border: 1px solid var(--rule);
-    border-radius: 16px;
+    border-radius: var(--raio-painel);
     background: color-mix(in srgb, var(--surface) 92%, transparent);
     box-shadow: 0 30px 70px -40px rgb(0 0 0 / 0.9);
     backdrop-filter: blur(14px) saturate(130%);
@@ -588,8 +656,8 @@ body.app {
 }
 
 .painel-mapa h1 {
-    margin: 10px 0 10px;
-    font-size: 27px;
+    margin: 8px 0;
+    font-size: 24px;
     font-weight: 500;
     line-height: 1.14;
     letter-spacing: -0.02em;
@@ -1211,7 +1279,7 @@ body.app {
     .rota-mapa .topbar {
         flex-wrap: nowrap;
         height: var(--topbar);
-        padding: 0 12px;
+        padding: 0 16px;
     }
 
     .rota-mapa .busca-topo {
@@ -1346,15 +1414,12 @@ body.app {
    A linha da lista é o alvo de toque da tela: 44 px de altura mínima, o nome
    numa linha só (reticências) e os números em coluna tabular à direita. A
    seção ("Grande Vitória", "Interior") é rótulo, não agrupamento interativo. */
-.painel-comarcas,
-.painel-comarca {
-    gap: 14px;
-}
-
-.cabeca-lista h1,
-.cabeca-comarca h1 {
-    margin: 6px 0 8px;
-    font-size: 21px;
+/* A lista e o painel usam o mesmo ritmo vertical do resto (16 px). */
+.cabeca-lista,
+.cabeca-comarca {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
 }
 
 .painel-resumo {
@@ -2047,6 +2112,22 @@ a.linha-comarca.espelho .linha-contagem {
     outline-offset: 2px;
 }
 
+/* "Copiar link" no cabeçalho de comarca e local: mesma pílula do copiar dos
+   contatos, com largura reservada para o rótulo não encolher ao virar
+   "copiado" e o cabeçalho não pular. */
+.botao-copia-link {
+    gap: 6px;
+    min-width: 104px;
+    padding: 0 11px;
+    font-family: var(--fonte-mono);
+}
+
+.botao-copia-link svg {
+    width: 12px;
+    height: 12px;
+    flex: none;
+}
+
 .lista-contatos {
     display: flex;
     flex-direction: column;
@@ -2111,7 +2192,10 @@ a.linha-comarca.espelho .linha-contagem {
    o dono — unidade, fórum ou estrutura central — e o valor, que é o que se
    copia, vem em mono e maior que o corpo: telefone em 1,25 rem, e-mail em
    1,0625 rem para o endereço longo quebrar antes de vazar. */
-.voltar-contato {
+/* Botão de voltar dos painéis (contato, fórum, unidade, comarca, úteis,
+   município): mesma pílula, mesmo lugar e mesmo alvo de toque em todas as
+   telas que têm um painel anterior. */
+.botao-voltar {
     display: inline-flex;
     align-self: flex-start;
     align-items: center;
@@ -2128,19 +2212,69 @@ a.linha-comarca.espelho .linha-contagem {
     text-transform: uppercase;
 }
 
-.voltar-contato svg {
+.botao-voltar svg {
     width: 13px;
     height: 13px;
 }
 
-.voltar-contato:hover {
+.botao-voltar:hover {
     border-color: var(--accent);
     color: var(--accent);
 }
 
-.voltar-contato:focus-visible {
+.botao-voltar:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+}
+
+/* Fecha a rolagem do painel (ou da página). O JS esconde quando o conteúdo
+   cabe inteiro; o `hidden` com especificidade ganha do display flex. */
+.voltar-topo {
+    display: inline-flex;
+    align-self: center;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    margin-top: 4px;
+    padding: 0 14px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--text-muted);
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.voltar-topo-seta {
+    display: inline-flex;
+    transform: rotate(-90deg);
+}
+
+.voltar-topo-seta svg {
+    width: 12px;
+    height: 12px;
+}
+
+.voltar-topo:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.voltar-topo:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.favoritos .voltar-topo {
+    display: flex;
+    width: max-content;
+    margin: 28px auto 0;
+}
+
+.voltar-topo[hidden] {
+    display: none;
 }
 
 .cabeca-contato {
@@ -2603,6 +2737,15 @@ a.cartao-forum.espelho {
     color: var(--text);
 }
 
+/* Lembrete de teclado: curto, em mono, some no toque (onde não há setas). */
+.busca-atalhos {
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+}
+
 .busca-aviso {
     margin: 0;
     padding: 10px 12px;
@@ -2668,6 +2811,11 @@ a.linha-busca:hover {
     background: color-mix(in srgb, var(--surface) 85%, transparent);
 }
 
+a.linha-busca:focus-visible {
+    background: color-mix(in srgb, var(--surface) 85%, transparent);
+    outline-offset: -2px;
+}
+
 .busca-icone {
     display: inline-flex;
     flex: none;
@@ -2704,6 +2852,10 @@ a.linha-busca:hover {
         gap: 14px;
     }
 
+    .busca-atalhos {
+        display: none;
+    }
+
     .trilha ol {
         gap: 0 10px;
     }
@@ -2716,7 +2868,8 @@ a.linha-busca:hover {
     .acao-local,
     .ver-todos,
     .botao-copiar,
-    .voltar-contato,
+    .botao-voltar,
+    .voltar-topo,
     .linha-contato-alvo {
         min-height: 44px;
     }
@@ -2733,7 +2886,7 @@ a.linha-busca:hover {
         min-height: 44px;
     }
 
-    .voltar-contato,
+    .botao-voltar,
     .linha-contato-alvo {
         align-items: center;
     }
@@ -2792,23 +2945,34 @@ a.linha-busca:hover {
     outline-offset: 2px;
 }
 
-.cabeca-titulo {
+.cabeca-linha {
     display: flex;
-    align-items: flex-start;
-    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.cabeca-linha .painel-olho {
+    margin: 0;
+}
+
+.cabeca-titulo {
+    display: block;
 }
 
 .cabeca-titulo h1 {
-    flex: 1;
     min-width: 0;
 }
 
 .cabeca-acoes {
     display: flex;
     flex: none;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 2px;
-    margin-top: 8px;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-left: auto;
 }
 
 .cabeca-dono {
@@ -2843,7 +3007,7 @@ a.linha-busca:hover {
     display: flex;
     justify-content: center;
     min-height: calc(100vh - var(--topbar));
-    padding: 44px 20px 64px;
+    padding: var(--gutter) 20px 64px;
 }
 
 .favoritos {
@@ -3016,6 +3180,31 @@ a.linha-busca:hover {
     color: var(--accent);
 }
 
+/* "Ver comarcas" e "Ver sede" lado a lado, com o mesmo peso e altura
+   (estado vazio e rodapé da lista). */
+.favoritos-acoes,
+.favoritos-atalhos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.favoritos-acoes {
+    margin-top: 16px;
+}
+
+.favoritos-acoes .favoritos-acao,
+.favoritos-atalhos .favoritos-acao {
+    margin-top: 0;
+}
+
+.favoritos-atalhos {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+}
+
 .favoritos-vazio {
     margin: 26px 0 0;
     font-size: 13px;
@@ -3053,11 +3242,11 @@ a.linha-busca:hover {
     }
 
     .area-favoritos {
-        padding: 28px 14px 56px;
+        padding: 20px 16px 56px;
     }
 
     .cabeca-acoes {
-        margin-top: 4px;
+        margin-left: auto;
     }
 
     /* No celular o metadado quebra em duas linhas em vez de truncar: o
@@ -3083,11 +3272,16 @@ a.linha-busca:hover {
     gap: 16px;
 }
 
+.painel-comarcas,
+.painel-comarca {
+    gap: 16px;
+}
+
 .cabeca-uteis,
 .cabeca-municipio {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 0;
 }
 
 .lista-uteis {
@@ -3099,7 +3293,7 @@ a.linha-busca:hover {
 }
 
 .painel-uteis {
-    gap: 12px;
+    gap: 16px;
 }
 
 .linha-util {
@@ -3259,6 +3453,8 @@ a.linha-busca:hover {
     .botao-menu,
     .gaveta,
     .trilha,
+    .botao-voltar,
+    .voltar-topo,
     .cabeca-local,
     .numeros-mapa,
     .bloco-local,
@@ -3432,9 +3628,11 @@ a.linha-busca:hover {
 
     .ficha-bloco-nome {
         display: flex;
+        flex-wrap: wrap;
         align-items: baseline;
-        gap: 2mm;
+        gap: 0 2mm;
         min-width: 0;
+        overflow-wrap: anywhere;
     }
 
     /* Setor homogêneo: o tipo sobe para o título em vez de repetir em cada

@@ -1,6 +1,6 @@
 @extends('layouts.consulta')
 
-@section('titulo', ucfirst($rotulo['plural']) . ' · Ramal')
+@section('titulo', 'Ramal · '.$rotulo['plural'])
 
 @push('estilos')
 <style>
@@ -445,7 +445,7 @@
     ]);
 @endphp
 
-<div class="folha">
+<div class="folha" id="topo-folha">
     <div class="pagina">
         <div class="barra-pagina">
             <a class="botao-imprimir" href="{{ route($rotulo['folha'], $queryFolha) }}"
@@ -661,9 +661,11 @@
         </main>
 
         <footer class="rodape">
-            <span>Ramal · diretório de contatos · Laravel 13 · Postgres 16</span>
+            <span>Ramal · Contatos do Judiciário do Espírito Santo · Laravel 13 · Postgres 16</span>
             <span>{{ $temMascara ? 'Dados de demonstração mascarados' : 'Dados do catálogo' }}</span>
         </footer>
+
+        <x-voltar-topo alvo="topo-folha" />
     </div>
 
     <div class="impressao-rodape">

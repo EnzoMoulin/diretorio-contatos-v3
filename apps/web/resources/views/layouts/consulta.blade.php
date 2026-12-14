@@ -23,7 +23,7 @@
     {{-- O visitante pode chegar com coordenadas na URL (`/?lat=&lon=`, do botão
          "Perto de mim"); o Referer não leva caminho para fora. --}}
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>@yield('titulo', 'Ramal · diretório de contatos do Espírito Santo')</title>
+    <title>@yield('titulo', 'Ramal · contatos do Judiciário do Espírito Santo')</title>
     {{-- Tema: o escuro é o padrão mesmo com `prefers-color-scheme: light`; só
          uma escolha gravada troca. Roda antes da folha de estilo para o
          primeiro quadro já nascer no tema certo. --}}
@@ -42,34 +42,36 @@
     <a class="pular" href="#conteudo">Ir para o conteúdo</a>
 
     <header class="topbar">
-        <button class="botao-menu" type="button" aria-label="Abrir navegação" aria-controls="gaveta"
-                :aria-expanded="menu ? 'true' : 'false'" @click="menu = true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                 stroke-linecap="round" aria-hidden="true">
-                <path d="M4 7h16M4 12h16M4 17h16" />
-            </svg>
-        </button>
+        <div class="topo-marca">
+            <button class="botao-menu" type="button" aria-label="Abrir navegação" aria-controls="gaveta"
+                    :aria-expanded="menu ? 'true' : 'false'" @click="menu = true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+            </button>
 
-        <a class="marca-topo" href="{{ route('inicio') }}">
-            {{-- Marca do protótipo (o "R" com o ponto do ramal): o glifo anterior,
-                 um coto de curva com dois pontos, lia como um desenho solto ao lado
-                 do nome. Este diz a inicial e o ponto fecha o sentido de extensão. --}}
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M6.4 19V4.2h4.4a4.35 4.35 0 0 1 0 8.7H6.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M10.7 12.9 17 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                <circle cx="17.5" cy="19.5" r="2.1" fill="currentColor" />
-            </svg>
-            {{-- A linha da marca diz o conteúdo, não a categoria (13/12): "ramais
-                 e contatos" é o que o produto entrega — o ramal é o nome, e a
-                 busca cobre os dois. "Diretório de contatos" repetia o título da
-                 página e não dizia do que o diretório era feito. Desde 14/12 a
-                 linha e o nome ficam no mesmo bloco com baseline comum: caixas de
-                 linha centradas deixavam o texto pequeno 3 px alto. --}}
-            <span class="marca-texto">
-                <b>Ramal</b>
-                <small>Ramais e contatos do Espírito Santo</small>
-            </span>
-        </a>
+            <a class="marca-topo" href="{{ route('inicio') }}">
+                {{-- Marca do protótipo (o "R" com o ponto do ramal): o glifo anterior,
+                     um coto de curva com dois pontos, lia como um desenho solto ao lado
+                     do nome. Este diz a inicial e o ponto fecha o sentido de extensão. --}}
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M6.4 19V4.2h4.4a4.35 4.35 0 0 1 0 8.7H6.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M10.7 12.9 17 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    <circle cx="17.5" cy="19.5" r="2.1" fill="currentColor" />
+                </svg>
+                {{-- A linha da marca diz o conteúdo, não a categoria (13/12): "ramais
+                     e contatos" é o que o produto entrega — o ramal é o nome, e a
+                     busca cobre os dois. "Diretório de contatos" repetia o título da
+                     página e não dizia do que o diretório era feito. Desde 14/12 a
+                     linha e o nome ficam no mesmo bloco com baseline comum: caixas de
+                     linha centradas deixavam o texto pequeno 3 px alto. --}}
+                <span class="marca-texto">
+                    <b>Ramal</b>
+                    <small>Contatos do Judiciário do Espírito Santo</small>
+                </span>
+            </a>
+        </div>
 
         {{-- A busca global (`/busca`, #64) é a mesma em todas as telas: nome,
              número e o léxico de sinônimos. O campo do topo leva para ela e
@@ -88,21 +90,23 @@
             <kbd class="atalho-busca" aria-hidden="true">Ctrl K</kbd>
         </form>
 
-        <span class="selo-demo">Demonstração</span>
+        <div class="topo-acoes">
+            <span class="selo-demo">Demonstração</span>
 
-        {{-- Alternador de tema (fatia 4). `aria-pressed` diz qual tema está
-             ligado: falso = escuro (o padrão), verdadeiro = claro. --}}
-        <button class="botao-tema" type="button" data-tema-botao aria-pressed="false" aria-label="Tema claro">
-            <svg class="glifo-sol" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="4.2" />
-                <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7" />
-            </svg>
-            <svg class="glifo-lua" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2Z" />
-            </svg>
-        </button>
+            {{-- Alternador de tema (fatia 4). `aria-pressed` diz qual tema está
+                 ligado: falso = escuro (o padrão), verdadeiro = claro. --}}
+            <button class="botao-tema" type="button" data-tema-botao aria-pressed="false" aria-label="Tema claro">
+                <svg class="glifo-sol" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4.2" />
+                    <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7" />
+                </svg>
+                <svg class="glifo-lua" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2Z" />
+                </svg>
+            </button>
+        </div>
     </header>
 
     <div class="moldura">

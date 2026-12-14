@@ -2,7 +2,6 @@
 
 namespace App\Actions;
 
-use App\Models\Contato;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -103,9 +102,11 @@ final class ListarComarcas
             'legenda' => $this->amostrasDaLegenda($mapa),
             'totais' => [
                 'comarcas' => count($comarcas),
-                // A base inteira, não a soma das linhas: é o número que o
-                // rodapé afirma. Com todo local tendo comarca, os dois batem.
-                'contatos' => (int) Contato::query()->count(),
+                // Só os contatos das comarcas: a Sede é órgão próprio, fica
+                // fora do resumo e tem a própria entrada. Antes o número era
+                // `Contato::count()` (a base inteira) e lia como se fosse da
+                // lista de comarcas — 1.807 em vez dos contatos das comarcas.
+                'contatos' => array_sum(array_column($comarcas, 'contatos')),
             ],
         ];
     }

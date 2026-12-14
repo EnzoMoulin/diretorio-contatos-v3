@@ -16,11 +16,31 @@
          e a lista de fóruns. O cartão do fórum abre a página do local
          (/local/{chave}, passo 1 da fatia 3). A Sede não passa por aqui — ela é
          local e esta rota a manda para a página dela (13/12). --}}
-    <aside class="painel-mapa painel-comarca" aria-labelledby="painel-titulo">
+    <aside class="painel-mapa painel-comarca" id="painel-mapa" aria-labelledby="painel-titulo">
+        <x-voltar :href="route('inicio')" para="as comarcas" />
+
         <header class="cabeca-comarca">
-            <p class="painel-olho">comarca</p>
-            <h1 id="painel-titulo">{{ $comarca['nome'] }}</h1>
+            <div class="cabeca-linha">
+                <p class="painel-olho">Espírito Santo</p>
+
+                <div class="cabeca-acoes">
+                    <button type="button" class="botao-copiar botao-copia-link"
+                            data-copiar="{{ route('comarca', $comarca['chave']) }}"
+                            aria-label="Copiar link da comarca de {{ $comarca['nome'] }}"
+                            title="Copiar link">
+                        <x-icone nome="link" />
+                        <span class="rotulo-copiar">copiar link</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="cabeca-titulo">
+                <h1 id="painel-titulo">{{ $comarca['nome'] }}</h1>
+            </div>
+
             <p class="comarca-chave">
+                comarca
+                <span aria-hidden="true">·</span>
                 @if ($comarca['codigo_ibge'])
                     IBGE {{ $comarca['codigo_ibge'] }}
                 @else
@@ -72,5 +92,7 @@
                 </ul>
             </section>
         @endif
+
+        <x-voltar-topo />
     </aside>
 @endsection
