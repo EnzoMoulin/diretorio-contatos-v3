@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\ComarcasPorDistancia;
+use App\Actions\ForunsPorDistancia;
 use App\Actions\ListarComarcas;
 use App\Support\Cep;
 use Illuminate\Http\Request;
@@ -10,7 +10,7 @@ use Illuminate\View\View;
 
 class InicioController extends Controller
 {
-    public function __invoke(Request $request, ListarComarcas $acao, ComarcasPorDistancia $porDistancia): View
+    public function __invoke(Request $request, ListarComarcas $acao, ForunsPorDistancia $porForuns): View
     {
         $lista = $acao->executar();
 
@@ -20,7 +20,7 @@ class InicioController extends Controller
         $entrada = is_string($entrada) ? trim($entrada) : '';
         $cep = Cep::normalizar($entrada);
         $origem = null;
-        $perto = null;
+        $foruns = null;
         $aviso = null;
         $fonte = null;
 
@@ -34,7 +34,7 @@ class InicioController extends Controller
                     $aviso = 'Não achei esse CEP. A lista segue a ordem do catálogo.';
                 } else {
                     $fonte = 'cep';
-                    $perto = $porDistancia->executar($lista, $origem);
+                    $foruns = $porForuns->executar($lista, $origem);
                 }
             }
         } elseif (($ponto = $this->pontoDoNavegador($request)) !== null) {
@@ -43,7 +43,7 @@ class InicioController extends Controller
             // comarcas; o ponto não é gravado em lugar nenhum.
             $origem = $ponto;
             $fonte = 'gps';
-            $perto = $porDistancia->executar($lista, $origem);
+            $foruns = $porForuns->executar($lista, $origem);
         }
 
         return view('inicio', [
@@ -51,12 +51,12 @@ class InicioController extends Controller
             // `mapa` sai da mesma consulta da lista: o disco do mapa e a linha
             // do painel afirmam a mesma contagem.
             'lista' => $lista,
-            // Ideia 01 (#5): CEP → distância. Quando resolve, o painel troca a
-            // ordem do catálogo pela ordem de distância e o mapa ganha o ponto
-            // de partida; quando não, a capa é exatamente a de antes.
+            // Ideia 20 (14/12): CEP/GPS → fóruns. Quando resolve, o painel troca
+            // a ordem do catálogo pelos cinco fóruns mais próximos (os da
+            // comarca do usuário primeiro) e o mapa numera os mesmos cinco.
             'cep' => $entrada,
             'origem' => $origem,
-            'perto' => $perto,
+            'foruns' => $foruns,
             'aviso' => $aviso,
             'fonte' => $fonte,
         ]);

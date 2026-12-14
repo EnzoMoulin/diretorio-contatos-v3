@@ -38,7 +38,9 @@ function cep_fixture(): array
         'linhares' => [$linhares, -19.393611, -40.065000],
     ];
 
-    foreach ($coordenadas as $quarto) {
+    $foruns = [];
+
+    foreach ($coordenadas as $nome => $quarto) {
         [$comarca, $lat, $lon] = $quarto;
 
         $forum = Local::factory()->create([
@@ -56,6 +58,8 @@ function cep_fixture(): array
             'fonte' => 'nominatim/search',
             'obtido_em' => '2026-12-11',
         ]);
+
+        $foruns[$nome] = (string) $forum->chave;
     }
 
     // São Mateus fica sem coordenada de propósito: ela tem de aparecer no fim,
@@ -67,7 +71,10 @@ function cep_fixture(): array
         'ordem_num' => 1,
     ]);
 
-    return ['vitoria' => $vitoria, 'cachoeiro' => $cachoeiro, 'linhares' => $linhares, 'semGeo' => $semGeo];
+    return [
+        'vitoria' => $vitoria, 'cachoeiro' => $cachoeiro, 'linhares' => $linhares, 'semGeo' => $semGeo,
+        'foruns' => $foruns,
+    ];
 }
 
 /** A BrasilAPI devolve o centro de Vitória para qualquer CEP — é o caso real. */
@@ -94,6 +101,17 @@ function ordem_da_lista(string $html): array
     return $achados[1];
 }
 
+/** As chaves dos fóruns na ordem em que o painel as lista (ideia 20). */
+function ordem_dos_foruns(string $html): array
+{
+    $inicio = strpos($html, 'lista-perto');
+    expect($inicio)->not->toBeFalse();
+
+    preg_match_all('/data-local="([^"]+)" data-numero="(\d+)"/', substr($html, (int) $inicio), $achados);
+
+    return $achados[1];
+}
+
 beforeEach(function () {
     // O store array vive no processo: sem limpar, o CEP de um teste responde no
     // outro e a contagem de chamadas HTTP mente.
@@ -111,24 +129,27 @@ it('abre sem CEP com o campo e a ordem do catálogo', function () {
         ->assertDontSee('Mais perto de');
 });
 
-it('ordena as comarcas pela distância ao CEP e marca a mais próxima', function () {
+it('lista os fóruns pela distância ao CEP, com os da comarca primeiro', function () {
     $c = cep_fixture();
     fake_brasilapi();
 
     $resposta = $this->get('/?cep=29060-110')->assertOk();
     $html = $resposta->getContent();
 
-    expect(ordem_da_lista($html))->toBe([
-        $c['vitoria']->chave,
-        $c['cachoeiro']->chave,
-        $c['linhares']->chave,
-        $c['semGeo']->chave,   // sem coordenada: fim da lista, não fora dela
+    // Ideia 20 (14/12): a lista é de FÓRUM, não de comarca. O de Vitória está
+    // no ponto do CEP (0 km) e é o da comarca do usuário — número 1. O de São
+    // Mateus não tem coordenada: não vira pino nem linha.
+    expect(ordem_dos_foruns($html))->toBe([
+        $c['foruns']['vitoria'],
+        $c['foruns']['cachoeiro'],
+        $c['foruns']['linhares'],
     ]);
 
-    // A primeira linha é 0 km: o fórum está no ponto do CEP.
-    expect($html)->toContain('Mais perto de Vitória/ES')
+    expect($html)->toContain('Fóruns da comarca de Vitória')
         ->and($html)->toContain('distância em linha reta')
-        ->and($html)->toContain('1 local ficou')
+        ->and($html)->toContain('Outros fóruns próximos · em linha reta')
+        ->and($html)->toContain('data-numero="1"')
+        ->and($html)->toContain('data-numero="3"')
         ->and($html)->toContain('"origem":{"lat":-20.315564,"lon":-40.290724');
 
     // As distâncias saem do mesmo cálculo do domínio, arredondadas para km.

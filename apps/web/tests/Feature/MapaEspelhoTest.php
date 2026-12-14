@@ -67,11 +67,13 @@ it('põe o IBGE da comarca na linha do painel', function () {
         ->and($linhas[$f['serra']->chave] ?? null)->toBe('3205002');
 });
 
-it('mantém a linha da Sede no painel sem IBGE', function () {
+it('deixa a Sede fora da lista de comarcas do painel (14/12)', function () {
     $f = espelho_fixture();
 
     $linhas = linhas_do_painel($this->get('/')->assertOk()->getContent());
 
-    expect($linhas)->toHaveKey($f['sede']->chave)
-        ->and($linhas[$f['sede']->chave])->toBe('');
+    // Sem IBGE e sem comarca, a linha da Sede não pertence a uma lista que se
+    // apresenta como comarcas. Quem a alcança é a sidebar e o brasão do mapa.
+    expect($linhas)->not->toHaveKey($f['sede']->chave)
+        ->and($linhas[$f['vitoria']->chave] ?? null)->toBe('3205309');
 });

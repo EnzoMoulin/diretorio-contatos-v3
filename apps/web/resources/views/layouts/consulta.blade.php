@@ -59,12 +59,16 @@
                 <path d="M10.7 12.9 17 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
                 <circle cx="17.5" cy="19.5" r="2.1" fill="currentColor" />
             </svg>
-            <b>Ramal</b>
             {{-- A linha da marca diz o conteúdo, não a categoria (13/12): "ramais
                  e contatos" é o que o produto entrega — o ramal é o nome, e a
                  busca cobre os dois. "Diretório de contatos" repetia o título da
-                 página e não dizia do que o diretório era feito. --}}
-            <small>Ramais e contatos do Espírito Santo</small>
+                 página e não dizia do que o diretório era feito. Desde 14/12 a
+                 linha e o nome ficam no mesmo bloco com baseline comum: caixas de
+                 linha centradas deixavam o texto pequeno 3 px alto. --}}
+            <span class="marca-texto">
+                <b>Ramal</b>
+                <small>Ramais e contatos do Espírito Santo</small>
+            </span>
         </a>
 
         {{-- A busca global (`/busca`, #64) é a mesma em todas as telas: nome,
