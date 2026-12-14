@@ -118,16 +118,16 @@ it('nomeia a coluna de contatos e conta as comarcas no rótulo da seção', func
         ->assertSee('· 2 comarcas');
 });
 
-it('põe a Sede em seção própria, com o link da página do local', function () {
-    // A Sede não é comarca: na mesma lista ela lia como uma. A seção
-    // "Estrutura central" separa — e a linha abre a página do local, a mesma
-    // do pino no mapa (13/12).
-    $sede = Local::factory()->sede()->create(['nome' => 'Sede Administrativa']);
+it('deixa a Sede fora da lista de comarcas (14/12)', function () {
+    // A Sede não é comarca: na mesma lista ela lia como uma, e o resumo do
+    // painel passou a dizer só "N comarcas". O caminho até ela é a entrada
+    // própria na sidebar e o brasão no mapa — não esta lista.
+    Local::factory()->sede()->create(['nome' => 'Sede Administrativa']);
 
     $this->get('/')
         ->assertOk()
-        ->assertSeeInOrder(['Estrutura central', 'Sede Administrativa', 'sem polígono no mapa'], false)
-        ->assertSee('href="'.route('local', $sede->chave).'"', false);
+        ->assertDontSee('Estrutura central')
+        ->assertDontSee('sem polígono no mapa');
 });
 
 it('entrega disco de densidade e amostra de legenda com a contagem do painel', function () {

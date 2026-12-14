@@ -17,7 +17,7 @@
  *   [data-mapa="inset"]    → o inset da Grande Vitória
  *   [data-mapa="legenda"]  → a legenda
  *   [data-mapa="zoom"]     → o controle de zoom (dois botões de 44 px)
- *   .perto-mapa            → a pílula "Perto de mim" (quando visível)
+ *   .perto-campo           → a linha do CEP (campo, botão e mira do GPS)
  *
  * Uso:
  *   node tests/medicoes/enquadramento.mjs http://127.0.0.1:8000
@@ -90,7 +90,20 @@ for (const c of CENARIOS) {
             desenho: window.__malha?.caixa ?? null,
             inset: caixa('[data-mapa="inset"]'),
             legenda: caixa('[data-mapa="legenda"]'),
-            pilula: caixa('.perto-mapa'),
+            credito: caixa('.mapa-credito'),
+            // A linha do CEP: campo, "Ver distâncias" e o botão de mira do GPS
+            // (que só existe com JavaScript). Medida por filho para cobrar a
+            // linha única e o alvo do GPS.
+            campo: (() => {
+                const no = document.querySelector('.perto-campo');
+                if (!no || no.getClientRects().length === 0) return null;
+                return [...no.children]
+                    .filter((el) => el.getClientRects().length > 0 && !el.hidden)
+                    .map((el) => {
+                        const b = el.getBoundingClientRect();
+                        return { tag: el.tagName, y: Math.round(b.top - r.top), w: Math.round(b.width), h: Math.round(b.height) };
+                    });
+            })(),
             // Controle de zoom: a caixa do grupo e cada botão, para a régua
             // cobrar alvo de 44 px e o canto (alto à direita).
             zoomCtl: (() => {
@@ -150,18 +163,22 @@ for (const c of CENARIOS) {
     }
 
     // O inset só existe com zoom baixo e viewport larga (16 px à direita do
-    // rail, 144×208 — medido no protótipo). O pé é 92, e não 24: a pílula
-    // "Perto de mim" ocupa o pé da mesma coluna (44 px + 16 de intervalo).
+    // rail, 160×264 desde 14/12/2026). O pé é 36: o crédito do IBGE ocupa
+    // 6..27 e o cartão precisa de folga acima dele (com pé 16 a linha da fonte
+    // cobria a borda de baixo). A largura de 160 (mapa de 146) é o mínimo que
+    // deixa a dica de 91 px caber em qualquer direção sem cortar.
     const deveTerInset = m.zoom < 9.5 && c.largura >= 1280;
     if (deveTerInset) {
         if (!m.inset) {
             falha('inset ausente (zoom < 9,5 e viewport ≥ 1280)');
-        } else if (Math.round(m.inset.w) !== 144 || Math.round(m.inset.h) !== 208) {
-            falha(`inset ${Math.round(m.inset.w)}×${Math.round(m.inset.h)}, esperado 144×208`);
-        } else if (Math.round(m.inset.x) !== 16 || Math.round(m.inset.y + m.inset.h) !== m.container.h - 92) {
-            falha(`inset fora do canto (x ${Math.round(m.inset.x)}, pé ${Math.round(m.inset.y + m.inset.h)}), esperado x 16 e pé ${m.container.h - 92}`);
+        } else if (Math.round(m.inset.w) !== 160 || Math.round(m.inset.h) !== 264) {
+            falha(`inset ${Math.round(m.inset.w)}×${Math.round(m.inset.h)}, esperado 160×264`);
+        } else if (Math.round(m.inset.x) !== 16 || Math.round(m.inset.y + m.inset.h) !== m.container.h - 36) {
+            falha(`inset fora do canto (x ${Math.round(m.inset.x)}, pé ${Math.round(m.inset.y + m.inset.h)}), esperado x 16 e pé ${m.container.h - 36}`);
+        } else if (m.credito && m.credito.y < m.inset.y + m.inset.h && m.credito.x < m.inset.x + m.inset.w) {
+            falha(`o crédito do IBGE encosta no inset (crédito em y ${Math.round(m.credito.y)}, inset até ${Math.round(m.inset.y + m.inset.h)})`);
         } else {
-            ok('inset 144×208, x 16 e pé 92 (acima da pílula)');
+            ok('inset 160×264, x 16 e pé 36 (acima do crédito)');
         }
     } else if (m.inset) {
         falha(`inset visível fora da regra (zoom ${m.zoom}, viewport ${c.largura})`);
@@ -190,19 +207,23 @@ for (const c of CENARIOS) {
         }
     }
 
-    // A pílula "Perto de mim" é o pé da coluna da esquerda. Com o inset na
-    // tela, os dois não podem se sobrepor — era o defeito de 13/12/2026, com o
-    // botão cobrindo o card. Sem a pílula (navegador sem geolocalização), não
-    // há o que medir.
-    if (m.inset && m.pilula) {
-        const sobrepoe = m.pilula.x < m.inset.x + m.inset.w
-            && m.pilula.x + m.pilula.w > m.inset.x
-            && m.pilula.y < m.inset.y + m.inset.h
-            && m.pilula.y + m.pilula.h > m.inset.y;
+    // "Perto de mim": CEP, "Ver distâncias" e o botão de mira do GPS numa
+    // linha só (14/12/2026 — antes o GPS era um link numa terceira linha do
+    // cabeçalho, e antes ainda uma pílula que disputava o canto com o inset).
+    // Sem JavaScript o botão do GPS não aparece; a linha então tem dois.
+    if (m.campo) {
+        const tops = m.campo.map((b) => b.y);
+        const mesmaLinha = tops.every((t) => Math.abs(t - tops[0]) <= 1);
+        const gps = m.campo.find((b) => b.tag === 'BUTTON' && b.w === b.h);
+        const alvoGps = movel ? 44 : 34;
 
-        sobrepoe
-            ? falha('a pílula "Perto de mim" cobre o inset da Grande Vitória')
-            : ok(`pílula abaixo do inset, ${Math.round(m.pilula.y - (m.inset.y + m.inset.h))} px de intervalo`);
+        if (!mesmaLinha) {
+            falha(`linha do CEP quebrada: topos ${JSON.stringify(tops)}`);
+        } else if (gps && gps.w !== alvoGps) {
+            falha(`botão do GPS com ${gps.w} px, esperado ${alvoGps}`);
+        } else {
+            ok(`${m.campo.length} controles na linha do CEP (y ${tops[0]})${gps ? `, GPS ${gps.w} px` : ', sem GPS'}`);
+        }
     }
 
     // A legenda é do desktop e mora no lado oposto ao recorte, no mesmo pé.

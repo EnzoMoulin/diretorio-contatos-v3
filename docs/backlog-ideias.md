@@ -35,6 +35,7 @@ autoriza código agora.
 | 17 | “Consultados hoje” em Favoritos | v3, polimento | favoritos híbridos com conta | condicional |
 | 18 | Imprimir fórum e comarca, além da unidade | v3, impressão | ficha da unidade fechada | **fazer** |
 | 19 | Produto open-source: uma instância por organização | pós-v3 | v3 no ar e fila de candidaturas em dia | **fazer**, pós-v3 |
+| 20 | "Perto de mim" por fórum: cinco fóruns, pinos numerados, espelho lista ↔ mapa | v3, mapa | mapa por CEP entregue (ideia 01, 11/12/2026) | **feito** em 14/12/2026 (fatia registrada no README) |
 
 ## Detalhe das ideias novas (12/11/2026)
 
@@ -283,6 +284,48 @@ maior retorno por hora; não substitui o produto.
 
 **Decisão (28/11/2026):** anotada a pedido do Enzo para depois da v3 no ar. **Gatilho:** v3 no ar e
 fila de candidaturas em dia — ou decisão explícita dele. Não antes do item 0 nem do v3.
+
+### 20. "Perto de mim" por fórum (14/12/2026)
+
+**O problema:** o `/?cep=` responde "qual **comarca** está mais perto" e devolve 69 linhas. Comarca é
+agrupamento administrativo; quem abre o app quer o **balcão** — e ainda tem de abrir a comarca para achar
+o fórum. O protótipo responde "qual fórum", devolve cinco e casa a lista com o mapa. O Enzo viu e
+preferiu o do protótipo ("acho que o Perto de mim do wireframe está melhor").
+
+**Escopo (o que entra):**
+
+1. A ação por distância passa a devolver **fóruns**, não comarcas: os da comarca do usuário primeiro,
+   depois os mais próximos em linha reta, até **5**, cada um com comarca, km e a URL do local.
+2. O painel em modo `?cep=` mostra cinco linhas em duas seções — "Fóruns da comarca de X" e "Fóruns de
+   outras comarcas" —, mais a nota "ordem do catálogo" como hoje.
+3. O mapa **numera** os cinco no lugar do losango (1..5); pino fora da lista continua sem número.
+4. **Espelho** lista ↔ mapa: hover/foco na linha abre a dica do pino e acende o losango; hover no pino
+   acende a linha e rola o painel até ela (o mecanismo já existe por comarca e passa a aceitar fórum).
+5. Enquadramento com o **ponto de partida + os cinco**, e o ponto desenhado como no protótipo (círculo
+   de precisão tracejado).
+6. Estados: município sem comarca → "sem comarca própria" com os mais próximos; fora do ES → aviso, sem
+   lista; CEP inválido → a mensagem de hoje.
+
+**Entregue (14/12/2026).** A ação virou `ForunsPorDistancia` (a `ComarcasPorDistancia` saiu do projeto: só o
+controlador a usava) e devolve até cinco fóruns com `numero`, `comarca`, `km` e `aprox`; a comarca do usuário
+sai do **nome** da cidade do CEP contra o nome da comarca (sem polígono, sem acento, sem caixa). O painel mostra
+duas seções — "Fóruns da comarca de X" e "Outros fóruns próximos · em linha reta" — e cada linha abre o **local**,
+não a comarca. No mapa, `data-numero` pinta um selo de 15 px **fora** do losango (dentro não: 45° de rotação
+deixaria o algarismo ilegível a 9 px), e o enquadramento passou a ser **ponto + os cinco**: sem ele o zoom de
+abertura era 7,75 e os pinos só existem a partir de `ZOOM_PINOS` (10,25), então o número nunca aparecia — medido
+12,75. O espelho lista ↔ mapa funciona nos dois sentidos; `bringToFront()` não existe em `L.Marker` e a exceção
+matava o `openTooltip` (a linha acendia, a dica não abria). O estado "sem comarca própria" continua sendo o
+título "Mais perto de X" com a lista por distância; fora do ES e CEP inválido seguem como antes.
+
+**Fora de escopo:** recorte da Grande Vitória, raio, rota, guardar o CEP, e mexer na busca.
+
+**Critérios de aceite:** teste de feature — CEP de Vitória devolve 5 fóruns e o primeiro é da comarca;
+comarca sem fórum cai em "outras comarcas"; CEP inválido mantém o aviso. Régua no navegador — cinco
+números no mapa, cinco linhas, o número 1 é o fórum da comarca do CEP, o enquadramento contém os seis
+pontos e o hover da linha abre a dica com o mesmo nome. Sem `?cep=`, nada muda.
+
+**Custo estimado:** ~1 dia (ação, painel, JS do mapa, régua). O caro é o espelho, que existe por comarca
+e precisa aprender fórum.
 
 ## Não fazer (registrado com motivo)
 

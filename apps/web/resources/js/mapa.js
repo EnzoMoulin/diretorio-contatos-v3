@@ -386,21 +386,25 @@ function estiloInset(feature, estado) {
 }
 
 /**
- * Onde a dica cabe dentro do recorte de 144 px. A caixa medida é ~76×34 px
- * (a mais larga é "Cariacica · 137 contatos"): sem espaço em cima, a dica
- * desce; encostada à esquerda, abre à direita; à direita, abre à esquerda.
+ * Direção da dica dentro do quadro: a primeira que cabe inteira.
+ *
+ * A caixa medida em "Cariacica · 137 contatos" tem 91×34 px, não os 76 que a
+ * conta anterior supunha — com a estimativa curta a dica saía do recorte em
+ * Guarapari (25 px) e Fundão (6 px). `folga` é o `tooltipOffset` do Leaflet
+ * entre a caixa e o ponto. `dica` é a caixa real, medida no DOM.
  */
-const direcaoDaDica = (ponto, tamanho) => {
-    if (ponto.y - 34 < 0) {
-        return 'bottom';
-    }
-    if (ponto.x - 40 < 0) {
-        return 'right';
-    }
-    if (ponto.x + 40 > tamanho.x) {
-        return 'left';
-    }
-    return 'top';
+const direcaoDaDica = (ponto, tamanho, dica) => {
+    const folga = 6;
+    const cabe = (dir) => {
+        if (dir === 'top' || dir === 'bottom') {
+            return ponto.x - dica.width / 2 >= 0 && ponto.x + dica.width / 2 <= tamanho.x
+                && (dir === 'top' ? ponto.y - folga - dica.height >= 0 : ponto.y + folga + dica.height <= tamanho.y);
+        }
+        return ponto.y - dica.height / 2 >= 0 && ponto.y + dica.height / 2 <= tamanho.y
+            && (dir === 'right' ? ponto.x + folga + dica.width <= tamanho.x : ponto.x - folga - dica.width >= 0);
+    };
+
+    return ['top', 'bottom', 'right', 'left'].find(cabe) ?? 'top';
 };
 
 /**
@@ -491,10 +495,13 @@ function criarInset(geo, estado) {
 
     mini.fitBounds(camada.getBounds(), { animate: false, padding: [3, 3] });
 
-    // A caixa da dica tem ~76 px de largura e o recorte 144: centrada, ela sai
-    // pela borda em Guarapari e Fundão. O `auto` do Leaflet só olha o quadrante
-    // do ponto, não o tamanho da caixa — então a direção é escolhida aqui, com
-    // o centro de cada município já projetado no quadro.
+    // A caixa da dica tem 91 px de largura ("Cariacica · 137 contatos") e o
+    // quadro, 146: centrada, ela sai pela borda em Guarapari e Fundão. O
+    // `auto` do Leaflet só olha o quadrante do ponto, não o tamanho da caixa —
+    // então a direção é escolhida aqui, com o centro de cada município já
+    // projetado no quadro e a caixa real da dica. Abrir e fechar no mesmo
+    // quadro não pinta nada na tela e devolve a largura de verdade: a
+    // estimativa de 76 px que a conta antiga usava errava por 15 px.
     const tamanho = mini.getSize();
 
     camada.eachLayer((parte) => {
@@ -504,9 +511,18 @@ function criarInset(geo, estado) {
             return;
         }
 
-        const ponto = mini.latLngToContainerPoint(parte.getBounds().getCenter());
+        // O Leaflet ancora a dica no centroide do polígono (`getCenter()` de
+        // um Polygon), não no centro da caixa — o mesmo ponto tem de ser o daqui.
+        const ponto = mini.latLngToContainerPoint(parte.getCenter());
 
-        dica.options.direction = direcaoDaDica(ponto, tamanho);
+        // Abrir e fechar no mesmo quadro não pinta nada na tela e devolve a
+        // caixa real da dica (DOMRect: largura e altura, não `.x`/`.y`, que são
+        // a posição lida).
+        parte.openTooltip();
+        const caixa = dica.getElement().getBoundingClientRect();
+        parte.closeTooltip();
+
+        dica.options.direction = direcaoDaDica(ponto, tamanho, caixa);
     });
 
     return mini;
@@ -951,23 +967,98 @@ function criarPinos(mapa, pinos, ibgePorChave, porCodigo, restaurar, rota, sedeA
         grupo.addLayer(alvo);
     }
 
+    // Ideia 20 (14/12): com `?cep=` (ou GPS), o painel lista até cinco FÓRUNS
+    // numerados e o mapa numera os mesmos cinco. A lista manda o número
+    // (`data-local` + `data-numero`); aqui o pino de mesma chave ganha o mesmo
+    // número, e os dois acendem juntos no hover. Roda dentro de `atualizar()`
+    // porque antes de o grupo entrar no mapa `getElement()` é nulo — os pinos
+    // só existem a partir de `ZOOM_PINOS`.
+    const linhasPerto = [...document.querySelectorAll('[data-perto-foruns] [data-local]')];
+    let popupsLigados = false;
+
+    const numerar = () => {
+        linhasPerto.forEach((linha) => {
+            const pino = porChave.get(String(linha.dataset.local));
+            const elemento = pino?.getElement();
+
+            if (!elemento) {
+                return;
+            }
+
+            elemento.dataset.numero = linha.dataset.numero;
+
+            if (elemento.dataset.pertoLigado === '1') {
+                return;
+            }
+
+            elemento.dataset.pertoLigado = '1';
+
+            const acenderLinha = (estado) => linha.classList.toggle('espelho', estado);
+            const acenderPino = (estado) => {
+                elemento.classList.toggle('pino-espelho', estado);
+
+                // Nada de `bringToFront()`: não existe em `L.Marker` (é método
+                // de vetor) e a exceção matava o `openTooltip` abaixo — a linha
+                // acendia e a dica não abria (defeito medido em 14/12). A dica
+                // vive no pane de tooltip (650), acima dos pinos (455).
+                if (estado) {
+                    pino.openTooltip();
+                } else {
+                    pino.closeTooltip();
+                }
+            };
+
+            linha.addEventListener('mouseenter', () => acenderPino(true));
+            linha.addEventListener('mouseleave', () => acenderPino(false));
+            linha.addEventListener('focus', () => acenderPino(true));
+            linha.addEventListener('blur', () => acenderPino(false));
+
+            elemento.addEventListener('mouseenter', () => acenderLinha(true));
+            elemento.addEventListener('mouseleave', () => acenderLinha(false));
+        });
+
+        // O pino aberto por clique também acende a linha, mesmo sem hover.
+        if (!popupsLigados && linhasPerto.length > 0) {
+            popupsLigados = true;
+            porChave.forEach((pino, chave) => {
+                pino.on('popupopen', () => document.querySelector(`[data-local="${chave}"]`)?.classList.add('espelho'));
+            });
+        }
+    };
+
     // Declutter da Sede (13/12): o Palácio e o Fórum Cível de Vitória estão a
     // 240 m um do outro — uns 4 px no zoom de abertura, e menos de 26 px até o
     // zoom de bairro. O `zIndexOffset` só decidia quem ficava por cima; o
     // brasão continuava tapando metade do losango. Aqui o brasão sai do ponto
-    // para o primeiro canto livre e uma haste volta ao ponto exato: os dois
-    // pinos aparecem, e o lugar da Sede não mente. Acima do zoom 14 a distância
-    // já passa de 34 px e o desvio some sozinho.
+    // para o primeiro canto livre: os dois pinos aparecem e o lugar da Sede
+    // continua legível (o desvio é menor que o próprio ícone). Acima do zoom 14
+    // a distância já passa de 34 px e o desvio some sozinho.
     const sedePino = pinos.find((p) => String(p.tipo ?? 'FORUM') === 'SEDE') ?? null;
     const outrosPinos = sedePino ? pinos.filter((p) => p !== sedePino) : [];
     const CANTOS = [[-17, -17], [17, -17], [-17, 17], [17, 17]];
 
     const desviarSede = () => {
-        const el = sedePino ? porChave.get(String(sedePino.chave))?.getElement() : null;
+        const marcador = sedePino ? porChave.get(String(sedePino.chave)) : null;
+        const el = marcador?.getElement() ?? null;
 
         if (!el) {
             return;
         }
+
+        // A dica segue o brasão, não o ponto: deslocado 24 px, o balão ancorado
+        // na coordenada ficava em cima do próprio ícone. O `offset` é lido no
+        // `tooltipopen`, então basta trocá-lo aqui — e reposicionar se estiver
+        // aberta (o zoom pode mudar com a dica na tela).
+        const dica = marcador.getTooltip?.() ?? null;
+        const apontarDica = (desvio) => {
+            if (!dica) {
+                return;
+            }
+            dica.options.offset = desvio;
+            if (marcador.isTooltipOpen()) {
+                dica.updatePosition();
+            }
+        };
 
         const ponto = mapa.latLngToContainerPoint([sedePino.lat, sedePino.lon]);
         const outros = outrosPinos.map((o) => mapa.latLngToContainerPoint([o.lat, o.lon]));
@@ -975,6 +1066,7 @@ function criarPinos(mapa, pinos, ibgePorChave, porCodigo, restaurar, rota, sedeA
 
         if (!perto) {
             el.classList.remove('pino-desviado');
+            apontarDica([0, -16]);
             return;
         }
 
@@ -985,8 +1077,7 @@ function criarPinos(mapa, pinos, ibgePorChave, porCodigo, restaurar, rota, sedeA
         el.classList.add('pino-desviado');
         el.style.setProperty('--desvio-x', `${livre[0]}px`);
         el.style.setProperty('--desvio-y', `${livre[1]}px`);
-        el.style.setProperty('--haste', `${Math.hypot(livre[0], livre[1]).toFixed(1)}px`);
-        el.style.setProperty('--haste-angulo', `${Math.round((Math.atan2(livre[1], livre[0]) * 180) / Math.PI)}deg`);
+        apontarDica([livre[0], -16 + livre[1]]);
     };
 
     if (aberto) {
@@ -1000,6 +1091,34 @@ function criarPinos(mapa, pinos, ibgePorChave, porCodigo, restaurar, rota, sedeA
         escolhido = null;
     });
 
+    // Alvo de cada pino (14/12): sozinho, 44 px; encostado em outro, encolhe até
+    // caber entre os dois — o quadrado grande de um cobria o losango do vizinho,
+    // e o ponteiro abria a dica de quem estava por cima. O raio mínimo (11 px)
+    // ainda cobre o losango de 13 px com folga.
+    const ajustarAlvos = () => {
+        const pontos = pinos.map((p) => [String(p.chave), mapa.latLngToContainerPoint([p.lat, p.lon])]);
+
+        for (const [chave, ponto] of pontos) {
+            const el = porChave.get(chave)?.getElement();
+
+            if (!el) {
+                continue;
+            }
+
+            let menor = Infinity;
+
+            for (const [outra, outro] of pontos) {
+                if (outra !== chave) {
+                    menor = Math.min(menor, Math.hypot(outro.x - ponto.x, outro.y - ponto.y));
+                }
+            }
+
+            const raio = Math.min(22, Math.max(11, Math.round(menor / 2)));
+            el.classList.toggle('pino-encostado', raio < 22);
+            el.style.setProperty('--alvo-raio', `${raio}px`);
+        }
+    };
+
     const atualizar = () => {
         const visivel = mapa.getZoom() >= ZOOM_PINOS;
 
@@ -1010,6 +1129,8 @@ function criarPinos(mapa, pinos, ibgePorChave, porCodigo, restaurar, rota, sedeA
         }
 
         desviarSede();
+        ajustarAlvos();
+        numerar();
 
         // A régua lê a pane, mas o número é a resposta para "os pinos estão na
         // tela?" sem depender de contar DOM no meio de animação.
@@ -1388,7 +1509,50 @@ async function iniciar() {
         ? L.latLng(Number(focoPonto.lat), Number(focoPonto.lon))
         : null;
     const alvoPonto = pontoFoco ? { getBounds: () => L.latLngBounds(pontoFoco, pontoFoco) } : null;
-    const alvo = camadaFoco ?? alvoPonto ?? camada;
+
+    // "Perto de mim" por fórum (ideia 20, 14/12): com `?cep=`/GPS o mapa abre no
+    // ponto e nos cinco fóruns listados, não no estado inteiro. Sem isso o
+    // número nunca aparecia: os pinos só existem a partir de `ZOOM_PINOS` e o
+    // enquadramento do estado fica em 7,75.
+    const origemPerto = origem && Number.isFinite(Number(origem.lat)) && Number.isFinite(Number(origem.lon)) ? origem : null;
+    const chavesPerto = [...document.querySelectorAll('[data-perto-foruns] [data-local]')].map((el) => el.dataset.local);
+    const pontosPerto = [];
+
+    if (origemPerto && chavesPerto.length > 0) {
+        if (Number.isFinite(Number(origemPerto.lat)) && Number.isFinite(Number(origemPerto.lon))) {
+            pontosPerto.push(L.latLng(Number(origemPerto.lat), Number(origemPerto.lon)));
+        }
+
+        chavesPerto.forEach((chave) => {
+            const pino = pinos.find((p) => String(p.chave) === String(chave));
+
+            if (pino) {
+                pontosPerto.push(L.latLng(pino.lat, pino.lon));
+            }
+        });
+    }
+
+    // Cinco fóruns da Grande Vitória dão ~0,1°; um CEP no ponto de um fórum dá
+    // caixa de lado zero, e `getBoundsZoom` de zero é o zoom máximo — daí o piso
+    // de 0,04° (~4 km), que já fica acima de `ZOOM_PINOS`.
+    const caixaPerto = () => {
+        const caixa = L.latLngBounds(pontosPerto);
+
+        if (!caixa.isValid()) {
+            return null;
+        }
+
+        if (caixa.getEast() - caixa.getWest() > 0.005 || caixa.getNorth() - caixa.getSouth() > 0.005) {
+            return caixa;
+        }
+
+        const centro = pontosPerto[0];
+
+        return L.latLngBounds([centro.lat - 0.02, centro.lng - 0.02], [centro.lat + 0.02, centro.lng + 0.02]);
+    };
+
+    const alvoPerto = pontosPerto.length > 0 ? { getBounds: caixaPerto } : null;
+    const alvo = camadaFoco ?? alvoPonto ?? alvoPerto ?? camada;
     const zoomAlvo = !camadaFoco && pontoFoco ? ZOOM_SEDE : null;
     const enquadrarAlvo = () => enquadrar(alvo, mapa, zoomAlvo);
 

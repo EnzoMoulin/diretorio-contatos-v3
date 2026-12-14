@@ -164,6 +164,25 @@ body.app {
     letter-spacing: 0.01em;
 }
 
+/* Marca em três peças na mesma linha média (14/12): logo, "Ramal" e a linha de
+   conteúdo. O link centra o bloco inteiro na barra; dentro do bloco os três
+   centram entre si — a 9,5 px, "na base do nome" lia como solto 3 px abaixo, e
+   o `line-height: 1` do subtítulo (abaixo) tira a folga que empurrava a tinta. */
+.marca-texto {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+}
+
+/* Caixa de linha enxuta (14/12): centrado com `line-height: 1.5` (o herdado), o
+   subtítulo subia ~1 px, porque a folga do descendente empurrava a tinta para
+   cima do meio da caixa; na base de "Ramal" ele descia 3 px. Com a caixa justa,
+   o centro da tinta cai no centro do nome — os três (logo, "Ramal", subtítulo)
+   leem na mesma linha média, medido em 14/12. */
+.marca-texto small {
+    line-height: 1;
+}
+
 .busca-topo {
     position: relative;
     flex: 1;
@@ -830,13 +849,14 @@ body.app {
 
 /* Chip da Grande Vitória (item 3 da #97): o atalho do recorte quando o recorte
    não está na tela — zoom acima de 9,5 ou celular. No desktop ele ocupa o
-   lugar do inset (`bottom: 92`, acima da pílula); no celular, sobe para o canto
-   oposto ao crédito. `[hidden]` precisa da regra: `display` vence o atributo. */
+   lugar do inset (`bottom: 36`, acima do crédito); no celular, sobe para o
+   canto oposto ao crédito. `[hidden]` precisa da regra: `display` vence o
+   atributo. */
 .mapa-chip {
     position: absolute;
     z-index: 480;
     left: 16px;
-    bottom: 92px;
+    bottom: 36px;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -921,18 +941,24 @@ body.app {
     outline-offset: 2px;
 }
 
-/* Inset da Grande Vitória: 144×208, 16 px à direita do rail. O pé da coluna
-   é da pílula "Perto de mim" (44 px de alvo): o inset senta 16 px acima dela,
-   em `bottom: 92`, em vez de disputar o canto — que era o defeito visto em
-   13/12/2026, com o botão cobrindo o card. No celular os dois saem do mapa
-   (o inset por media query, a pílula para o canto alto). */
+/* Recorte da Grande Vitória: 160×264, 16 px à direita do rail e acima do
+   crédito. Largura de 160 (14/12, revisão do recorte): com 112 o desenho dos
+   sete municípios media 83×148 e a dica (91 px em "Cariacica · 137 contatos",
+   não os 76 que o JS estimava) não cabia em direção nenhuma dentro dos 94 px
+   do quadro — saía cortada pela direita em Guarapari (25 px) e Fundão (6 px).
+   Com 160 o quadro do mapa fica com 146, e 146 ≥ 1,5 × 91 + 6: a dica cabe
+   em `top`/`bottom` no meio e em `right`/`left` nas pontas, sem cortar. O
+   título "Grande Vitória" também quebrava em duas linhas nos 94 px; agora é
+   uma só. O pé sobe para 36 px porque o crédito do IBGE (21 px de altura a
+   6 px do pé) cobria a borda de baixo do cartão quando ele desceu para 16.
+   No celular ele sai do mapa por media query. */
 .inset {
     position: absolute;
     z-index: 400;
     left: 16px;
-    bottom: 92px;
-    width: 144px;
-    height: 208px;
+    bottom: 36px;
+    width: 160px;
+    height: 264px;
     display: flex;
     flex-direction: column;
     padding: 8px;
@@ -948,19 +974,26 @@ body.app {
 }
 
 .inset-titulo {
-    padding: 2px 2px 6px;
+    padding: 2px 0 6px;
     font-family: var(--fonte-mono);
     font-size: 9.5px;
     letter-spacing: 0.12em;
+    text-align: center;
     text-transform: uppercase;
+    white-space: nowrap;
     color: var(--text-muted);
 }
 
+/* Sem `overflow: hidden`: a dica mora dentro do quadro do Leaflet e era ele
+   que a cortava. O recorte escolhe a direção para a dica caber nos 146 px do
+   mapa, mas se um nome maior no futuro escapar, ela transborda em vez de
+   sumir. O raio da borda não precisa de recorte: o fundo do mapa é o do
+   cartão. */
 #inset-mapa {
     flex: 1;
     min-height: 0;
     border-radius: 8px;
-    overflow: hidden;
+    overflow: visible;
     background: var(--bg);
 }
 
@@ -1065,26 +1098,42 @@ body.app {
 }
 
 /* Declutter da Sede (13/12): quando o Fórum Cível cai no mesmo pixel, o brasão
-   desloca-se para o primeiro canto livre (o JS escolhe) e a haste volta ao
-   ponto exato — o pin continua dizendo onde a Sede está, sem tapar o losango.
-   O desvio é em `.pino-alvo` e a haste em `.pino` para o `scale` do hover não
-   brigar com o `translate`. */
+   desloca-se para o primeiro canto livre (o JS escolhe) — o pin continua dizendo
+   onde a Sede está, sem tapar o losango. Aqui o desvio é em `.pino-alvo` para o
+   `scale` do hover não brigar com o `translate`.
+
+   Sem haste (14/12): o traço de 1,5 px que ligava o brasão ao ponto exato
+   atravessava o losango do Fórum Cível vizinho e lia como se ligasse um ao
+   outro. A 24 px de desvio com um brasão de 22 px, o ícone já está encostado no
+   ponto — a linha não explicava nada. */
 .pino-sede.pino-desviado .pino-alvo {
     transform: translate(var(--desvio-x, 0), var(--desvio-y, 0));
 }
 
-.pino-sede.pino-desviado::after {
+/* Alvo que encolhe quando dois pinos se encostam (14/12): o quadrado de 44 px
+   de um cobria o losango do vizinho — apontar o Fórum Cível abria a dica da
+   Sede (o quadrado dela ficava no ponto original, mesmo com o brasão desviado),
+   e a Prainha tomava o lugar do Cível no zoom de bairro. O JS mede o vizinho
+   mais próximo e encolhe o alvo até caber entre os dois (`--alvo-raio`, 22 px
+   de raio no máximo); quem responde passa a ser o desenho. Sozinho, o pino
+   mantém os 44 px. O evento sobe igual até o `.pino`, então hover, dica e
+   clique continuam, e o terceiro `.pino` vence o
+   `.leaflet-marker-icon.leaflet-interactive` (0,2,0), que devolve
+   `pointer-events: auto`. */
+.pino.pino-encostado.leaflet-interactive {
+    pointer-events: none;
+}
+
+.pino-encostado .pino-alvo {
+    position: relative;
+}
+
+.pino-encostado .pino-alvo::after {
     content: '';
     position: absolute;
-    left: 22px;
-    top: 22px;
-    width: var(--haste, 24px);
-    height: 1.5px;
-    border-radius: 1px;
-    background: color-mix(in srgb, var(--mapa-disco) 65%, transparent);
-    transform-origin: left center;
-    rotate: var(--haste-angulo, 225deg);
-    pointer-events: none;
+    inset: calc(22px - var(--alvo-raio, 22px));
+    border-radius: 10px;
+    pointer-events: auto;
 }
 
 /* O cartão do fórum acende junto com o losango — e a dica diz que há segundo
@@ -1111,7 +1160,7 @@ body.app {
 /* Zoom do mapa: dois botões de 44 px no canto alto direito, alinhados à
    legenda (mesmo `right`) e ao topo do painel. O Leaflet já respondia a roda,
    pinça e duplo toque, mas sem alvo na tela o recurso não se descobre — e o
-   canto oposto é da pílula "Perto de mim". A caixa é a mesma dos outros
+   canto de baixo é do recorte (e do crédito do IBGE). A caixa é a mesma dos outros
    controles flutuantes: vidro, borda de 1 px e 44 px de alvo por botão. */
 .mapa-zoom {
     position: absolute;
@@ -1190,7 +1239,7 @@ body.app {
     }
 
     /* Folha de três alturas (fatia 4 da #75): a variável mora no `<html>` para
-       o crédito do mapa e a pílula do "Perto de mim" acompanharem a folha sem
+       o crédito do mapa e o chip da Grande Vitória acompanharem a folha sem
        cada um recalcular a própria conta. `meia` é o estado de entrada — o mesmo
        56 dvh da régua de enquadramento (6,75 em 390×844). */
     :root {
@@ -1329,10 +1378,17 @@ body.app {
     list-style: none;
 }
 
+/* Largura da coluna de contatos (3 dígitos a 11 px), usada pelo número e pelo
+   centro do rótulo "contatos" — os dois lados dependem do mesmo valor. */
+.lista-comarcas {
+    --col-contatos: 20px;
+}
+
 /* Rótulo da coluna de contatos (13/12): o número solto à direita não dizia do
-   que era. Alinha com `.linha-contagem`, que termina 31 px antes da borda da
-   linha — 8 de padding + 13 da seta + 10 do gap. `aria-hidden` porque cada
-   linha já diz "contatos: N" para o leitor de tela. */
+   que era. Desde 14/12 ele centra no centro da coluna dos números, e não na
+   borda direita da linha: alinhado à direita, o centro do rótulo caía 18 px à
+   esquerda do centro do número. `aria-hidden` porque cada linha já diz
+   "contatos: N" para o leitor de tela. */
 .lista-cabecalho {
     display: flex;
     justify-content: flex-end;
@@ -1343,6 +1399,16 @@ body.app {
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: color-mix(in srgb, var(--text-muted) 80%, transparent);
+}
+
+.lista-cabecalho span {
+    white-space: nowrap;
+    /* Centro da coluna de 20 px, não a borda direita: o rótulo é mais largo que
+       a coluna e, alinhado à direita, o texto estourava só para a direita (tinta
+       de 1257 a 1309 contra o número de 1258 a 1276). `50%` é metade da própria
+       largura; menos metade da coluna põe o centro exatamente no centro do
+       número — 1267 nos dois, medido em 14/12. */
+    transform: translateX(calc(50% - var(--col-contatos) / 2));
 }
 
 .secao-lista {
@@ -1435,98 +1501,135 @@ body.app {
     color: var(--accent);
 }
 
-/* Perto de mim flutuando no mapa (fatia 4). O CEP continua no painel e é o
-   caminho sem permissão; a pílula é o atalho do celular, onde digitar oito
-   dígitos é o passo mais caro. No desktop ela é o pé da coluna da esquerda:
-   o inset senta acima dela (16 px de intervalo, mesma borda de 16 px) e a
-   legenda fica no canto oposto. No celular sobe para o canto alto (regra no
-   bloco de 767 px), longe do crédito e da folha. Alvo de 44 px, como todo
-   controle da moldura. */
-.perto-mapa {
-    position: absolute;
-    z-index: 480;
-    left: 16px;
-    bottom: 32px;
+/* GPS ao lado do CEP (14/12): era uma pílula de 44 px no pé do mapa, que
+   parecia controle do recorte e disputava aquele canto com ele (o recorte é do
+   canto de baixo, e a pílula cobria o crédito do IBGE). Depois virou um link
+   sublinhado ("usar minha localização") numa terceira linha do cabeçalho;
+   agora é o quadrado de mira na mesma linha do campo — ao lado de
+   "Ver distâncias", 34 px no desktop e 44 px no toque. Nasce `hidden`: sem
+   JavaScript (ou sem geolocalização) só o CEP aparece. */
+.perto-campo .perto-gps-acao {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    padding: 0;
+    color: var(--accent);
+}
+
+.perto-campo .perto-gps-acao[hidden] {
+    display: none;
+}
+
+.perto-gps-acao svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+}
+
+.perto-campo .perto-gps-acao:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--chip-bg);
+}
+
+.perto-gps-acao:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.perto-gps-acao:disabled {
+    cursor: progress;
+    opacity: 0.55;
+}
+
+/* Estado do GPS aplicado: uma linha dentro do formulário, no lugar do botão. */
+.perto-gps {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    max-width: calc(100% - 56px);
+    margin-top: 6px;
 }
 
-.perto-mapa[hidden] {
-    display: none;
-}
-
-.perto-mapa-acao {
+.perto-gps-estado {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    max-width: 100%;
-    padding: 0 14px;
-    border: 1px solid var(--control-border);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-size: 13px;
-    font-weight: 500;
-    text-decoration: none;
-    box-shadow: 0 10px 26px -18px rgb(0 0 0 / 0.8);
-}
-
-.perto-mapa-acao svg {
-    flex: none;
+    gap: 7px;
+    font-size: 12.5px;
     color: var(--accent);
 }
 
-.perto-mapa-acao:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-}
-
-.perto-mapa-ativo {
-    border-color: var(--accent);
-    color: var(--accent);
-    cursor: default;
-}
-
-.perto-mapa-ativo:hover {
-    color: var(--accent);
-}
-
-.perto-mapa-limpar {
-    font-size: 12px;
+.perto-gps-limpar {
+    font-size: 12.5px;
     color: var(--text-muted);
+    text-underline-offset: 4px;
 }
 
-.perto-mapa-nota {
-    flex-basis: 100%;
-    margin: 0;
+/* Nota do GPS: espera em tom neutro, erro no vermelho da moldura. "Localizando…"
+   não pode sair vermelho como se já fosse falha. */
+.perto-gps-nota {
+    margin: 6px 0 0;
     font-size: 12px;
     color: var(--danger);
 }
 
-.perto-mapa-nota a {
+.perto-gps-nota[data-tipo="buscando"] {
+    color: var(--text-muted);
+}
+
+.perto-gps-nota a {
     color: inherit;
     text-decoration: underline;
     text-underline-offset: 3px;
 }
 
-/* No celular a coluna da esquerda não existe: a folha cobre o pé do mapa e o
-   inset sai por media query. A pílula sobe para o canto alto esquerdo e o zoom
-   vai para o oposto. Este bloco vem **depois** de `.perto-mapa` e `.mapa-zoom`
-   de propósito — mesma especificidade, então a última declaração vence; com o
-   bloco antes da base, `bottom: auto` era sobrescrito por `bottom: 32` e a
-   pílula esticava a altura toda (defeito medido em 13/12/2026). */
-@media (max-width: 767px) {
-    .perto-mapa {
-        top: 12px;
-        left: 12px;
-        bottom: auto;
-    }
+/* Número do fórum no "perto de mim" (ideia 20): o mesmo número vai no pino do
+   mapa, então a linha e o pino se acham de relance. Coluna fixa de 16 px para
+   os nomes começarem alinhados (1 a 5 ocupam a mesma largura). */
+.linha-forum {
+    gap: 8px;
+}
 
+.linha-numero {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+/* O número no pino: fora do losango, não dentro — o losango é um quadrado
+   rotacionado em 45°, e número rotacionado a 9 px não se lê. */
+.pino[data-numero]::after {
+    content: attr(data-numero);
+    position: absolute;
+    left: 28px;
+    top: 5px;
+    display: grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    background: var(--accent);
+    color: var(--mapa-ink);
+    font-family: var(--fonte-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    line-height: 1;
+    pointer-events: none;
+}
+
+/* No celular a coluna da esquerda não existe: a folha cobre o pé do mapa e o
+   inset sai por media query; o zoom vai para o canto alto. A pílula do GPS saiu
+   do mapa em 14/12 — vive na linha do CEP, dentro do painel. */
+@media (max-width: 767px) {
     .mapa-zoom {
         top: 12px;
         right: 12px;
@@ -1559,6 +1662,10 @@ body.app {
     .perto-campo input,
     .perto-campo button {
         min-height: 44px;
+    }
+
+    .perto-campo .perto-gps-acao {
+        width: 44px;
     }
 }
 
@@ -1651,6 +1758,14 @@ a.linha-comarca.espelho .linha-contagem {
     font-size: 11px;
     font-variant-numeric: tabular-nums;
     color: var(--text-muted);
+}
+
+/* A coluna dos números tem 20 px (3 dígitos a 11 px) em vez da largura do
+   conteúdo: é o centro dela que o rótulo "contatos" usa, e sem largura fixa o
+   centro andava a cada linha (19,8 px com 3 dígitos, 13,2 com 2). */
+.lista-comarcas .linha-contagem {
+    min-width: var(--col-contatos);
+    text-align: right;
 }
 
 .linha-seta {
@@ -3123,10 +3238,6 @@ a.linha-busca:hover {
     box-shadow: 0 18px 44px -32px rgb(16 26 36 / 0.35);
 }
 
-[data-theme="light"] .perto-mapa-acao {
-    box-shadow: 0 8px 20px -14px rgb(16 26 36 / 0.45);
-}
-
 [data-theme="light"] .leaflet-tooltip.dica-disco {
     box-shadow: 0 8px 20px -14px rgb(16 26 36 / 0.4);
 }
@@ -3159,7 +3270,8 @@ a.linha-busca:hover {
     #inset,
     .legenda,
     .mapa-zoom,
-    .perto-mapa,
+    .perto-gps,
+    .perto-gps-acao,
     .mapa-credito {
         display: none !important;
     }
