@@ -1,6 +1,10 @@
 // Botão "copiar" — um listener delegado para a página inteira. Nasceu na
-// listagem por canal e vale também para a página do local: qualquer elemento
-// com `data-copiar` copia o valor e troca o rótulo por "copiado" por 1,6 s.
+// listagem por canal e vale também para a página do local e para o número
+// mascarado de Telefones úteis: qualquer elemento com `data-copiar` copia o
+// valor. Com `.rotulo-copiar` dentro, troca o rótulo por "copiado" por 1,6 s;
+// sem rótulo (o próprio número), avisa pelo toast de `data-aviso`.
+import { avisar } from './aviso';
+
 export function ligarCopiar() {
     document.addEventListener('click', (evento) => {
         const botao = evento.target.closest('[data-copiar]');
@@ -11,9 +15,11 @@ export function ligarCopiar() {
 
         const rotulo = botao.querySelector('.rotulo-copiar');
         const original = rotulo ? rotulo.textContent : '';
+        const valor = botao.getAttribute('data-copiar') ?? '';
 
         const pronto = () => {
             if (!rotulo) {
+                avisar(botao.getAttribute('data-aviso') || 'Copiado');
                 return;
             }
 
@@ -24,12 +30,12 @@ export function ligarCopiar() {
         };
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(botao.getAttribute('data-copiar')).then(pronto);
+            navigator.clipboard.writeText(valor).then(pronto);
             return;
         }
 
         const campo = document.createElement('textarea');
-        campo.value = botao.getAttribute('data-copiar');
+        campo.value = valor;
         document.body.appendChild(campo);
         campo.select();
         document.execCommand('copy');

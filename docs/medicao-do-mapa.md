@@ -597,3 +597,20 @@ restaurado).
 | Ícone do rail | `@case('uteis')` virou bocal pequeno + interrogação: bocal `translate(.6 7.6) scale(.55)` com `vector-effect="non-scaling-stroke"` (sem ele o traço caía de 1,7 para 0,94), "?" com `stroke-width` 1,9 e ponto 2,4; lido em 22 px no rail e no zoom 3× |
 | Impressão | Em `emulateMedia('print')`: `.cabeca-acoes` e `.util-acoes` somem, cabeçalho permanece, link sem cor nem sublinhado |
 | Prova | Pest **176 testes / 1.190 asserções** verdes (`UteisTest` 7, `FavoritosTest` 7); Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0 dado real; `npm run build` OK; capturas em 1440×950, 1280×900 e 390×844 |
+
+## Terceira rodada do painel de Úteis: agrupamento, cópia no mascarado, ícone e respiro (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado: os 11
+números com X; o link `tel:` é coberto pelo `UteisTest` com `(27) 3232-0000`, que está em
+`.privacidade-sinteticos`).
+
+| Ponto | Medida |
+| --- | --- |
+| Respiro do cabeçalho (`/uteis`) | `.cabeca-uteis` 378×117 em x 1011, y 107 (antes 378×109); h1 y 107; `.painel-linha` 378×42 em y 138; `.cabeca-acoes` 187×32 em x 1202, y 192 — **12 px** entre o fim do rótulo (180) e o topo das ações (192), antes 4 px |
+| Agrupamento | **8** `.linha-util` para **11** `.util-numero`: Central de ajuda 1, Banco (SAC) 1, Banco (Ouvidoria) 1, Corregedoria 1, Escola de formação 2, Previdência (perícia) 3, Sindicato 1, Ordem dos Advogados 1. Cada número mantém o `id` da chave (`/uteis#UTL0005`…), então a âncora da busca continua valendo |
+| Número mascarado | É `<button class="util-valor util-valor-link util-valor-copia" type="button">`, não mais `<span>`: 11 botões, 0 `<a>` no seed mascarado; cor `rgb(45, 212, 191)` (`--accent`), fio inferior de 40% de opacidade, JetBrains Mono 13 px, `cursor: pointer`. Clique copia `(27) 3232-XXXX` (lido de `navigator.clipboard.readText()`), mostra `.toast` "Número copiado" com `toast-visivel` e some em 2,4 s — o mesmo toast de `compartilhar.js`, agora em `resources/js/aviso.js` |
+| Número real | `UteisTest` prova `<a class="util-valor util-valor-link" href="tel:2732320000">` **e** a pílula de copiar fora do link (`aria-label="Copiar Detran: (27) 3232-0000"`) — o comportamento de 15/12/2026 de manhã segue igual |
+| Ícone do rail | `@case('uteis')` virou `<circle cx="12" cy="12" r="8.7">` + haste `M12 11.2v5.1` (traço 1,9) + ponto `M12 7.8h.01` (traço 2,6); `r="8.7"` aparece **2** vezes no HTML (`/uteis`): rail e gaveta do celular |
+| Celular (390×844) | `.cabeca-uteis` 356×124 em x 17, y 386; `.cabeca-acoes` 211×44 em x 162, y 466; `.util-numero` 112×44; `docSW` 390 **sem overflow** e `scrollWidth` do painel igual ao `clientWidth`; alvo de toque do número 44 px |
+| Impressão | Em `emulateMedia('print')`: `.cabeca-acoes` `display: none`; o número-botão sai com `color: rgb(17, 17, 17)` e `border-bottom: 0` |
+| Prova | Pest **177 testes / 1.201 asserções** verdes (`UteisTest` 8); Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0 dado real; `npm run build` OK |

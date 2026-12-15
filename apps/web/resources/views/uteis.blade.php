@@ -15,9 +15,12 @@
          hierarquia de comarcas. O painel segue o cabeçalho das outras telas de
          consulta — título, rótulo e ações (copiar link, imprimir, favoritar) —
          sem o "voltar": com "Úteis" no rail, a página é destino, não filha de
-         Comarcas (15/12/2026). Cada número real é link `tel:` como nas listas
-         por canal; a cópia fica fora do link para o toque não copiar quando
-         quer ligar. --}}
+         Comarcas (15/12/2026). O mesmo nome pode ter vários números (Escola de
+         formação, Previdência (perícia)): as linhas são agrupadas por nome para
+         o rótulo não se repetir, e cada número mantém a sua chave como âncora
+         (a busca aponta para `/uteis#UTL...`). Número real é link `tel:` com a
+         cópia fora do link; mascarado não disca, então o próprio valor é o
+         botão de copiar, com aviso no toast (15/12/2026). --}}
     <aside class="painel-mapa painel-uteis" id="painel-mapa" aria-labelledby="painel-titulo">
         <header class="cabeca-uteis">
             <div class="cabeca-titulo">
@@ -54,34 +57,42 @@
                 </h2>
 
                 <ul class="lista-uteis">
-                    @foreach ($uteis as $util)
-                        <li class="linha-util" id="{{ $util['chave'] }}">
+                    @foreach ($grupos as $grupo)
+                        <li class="linha-util">
                             <span class="contato-icone" aria-hidden="true"><x-icone nome="telefone" /></span>
 
                             <span class="linha-texto">
-                                <span class="linha-nome" title="{{ $util['nome'] }}">{{ $util['nome'] }}</span>
-                                <span class="util-tipo">{{ $util['tipo'] }}</span>
-
-                                @if ($util['vigencia'])
-                                    <span class="util-fonte">{{ $util['vigencia']['fonte'] }} · desde {{ $util['vigencia']['desde'] }}</span>
-                                @endif
+                                <span class="linha-nome" title="{{ $grupo['nome'] }}">{{ $grupo['nome'] }}</span>
+                                <span class="util-tipo">{{ $grupo['tipo'] }}</span>
                             </span>
 
                             <span class="util-fim">
-                                @if ($util['discavel'])
-                                    <a class="util-valor util-valor-link"
-                                       href="tel:{{ preg_replace('/[^0-9+]/', '', $util['valor']) }}">{{ $util['valor'] }}</a>
-                                @else
-                                    <span class="util-valor">{{ $util['valor'] }}</span>
-                                @endif
+                                @foreach ($grupo['numeros'] as $numero)
+                                    <span class="util-numero" id="{{ $numero['chave'] }}">
+                                        @if ($numero['discavel'])
+                                            <a class="util-valor util-valor-link"
+                                               href="tel:{{ preg_replace('/[^0-9+]/', '', $numero['valor']) }}">{{ $numero['valor'] }}</a>
 
-                                <span class="util-acoes">
-                                    <button class="botao-copiar" type="button"
-                                            data-copiar="{{ $util['valor'] }}"
-                                            aria-label="Copiar {{ $util['nome'] }}">
-                                        <span class="rotulo-copiar">copiar</span>
-                                    </button>
-                                </span>
+                                            <span class="util-acoes">
+                                                <button class="botao-copiar" type="button"
+                                                        data-copiar="{{ $numero['valor'] }}"
+                                                        aria-label="Copiar {{ $grupo['nome'] }}: {{ $numero['valor'] }}">
+                                                    <span class="rotulo-copiar">copiar</span>
+                                                </button>
+                                            </span>
+                                        @else
+                                            <button class="util-valor util-valor-link util-valor-copia" type="button"
+                                                    data-copiar="{{ $numero['valor'] }}"
+                                                    data-aviso="Número copiado"
+                                                    aria-label="Copiar {{ $numero['valor'] }}"
+                                                    title="Copiar número">{{ $numero['valor'] }}</button>
+                                        @endif
+                                    </span>
+
+                                    @if ($numero['vigencia'])
+                                        <span class="util-fonte">{{ $numero['vigencia']['fonte'] }} · desde {{ $numero['vigencia']['desde'] }}</span>
+                                    @endif
+                                @endforeach
                             </span>
                         </li>
                     @endforeach
