@@ -89,7 +89,7 @@ it('resolve local, unidade e setor na ordem do navegador', function () {
         ->assertJsonCount(3, 'favoritos')
         ->assertJsonPath('favoritos.0.chave', $forum->chave)
         ->assertJsonPath('favoritos.0.nome', 'Fórum de Linhares')
-        ->assertJsonPath('favoritos.0.tipo', 'fórum')
+        ->assertJsonPath('favoritos.0.tipo', 'fórum/órgão')
         ->assertJsonPath('favoritos.0.contexto', 'Linhares')
         // Dois contatos no recorte do fórum: o do local e o do Balcão.
         ->assertJsonPath('favoritos.0.contatos', 2)
@@ -131,6 +131,8 @@ it('abre a tela de favoritos com o estado vazio e o rail ativo', function () {
         ->assertSee('Favoritos')
         ->assertSee('guardados neste navegador')
         ->assertSee('Nenhum favorito ainda.')
+        ->assertSee('O favorito é sempre de fórum/órgão, unidade ou setor')
+        ->assertSee('Abra um fórum/órgão, uma unidade ou um setor')
         ->assertSee('Ver comarcas')
         ->assertSee('Ver sede')
         ->assertSee('href="'.route('local', 'MUN0000').'"', false)
@@ -145,7 +147,8 @@ it('marca com a estrela o cabeçalho e cada setor da página do local', function
     $this->get('/local/'.$forum->chave)
         ->assertOk()
         ->assertSee('data-favorito="'.$forum->chave.'"', false)
-        ->assertSee('Guardar Fórum de Linhares nos favoritos');
+        ->assertSee('Salvar Fórum de Linhares nos favoritos')
+        ->assertSee('title="Salvar nos favoritos"', false);
 
     $this->get('/local/'.$unidade->chave)
         ->assertOk()

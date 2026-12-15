@@ -26,6 +26,14 @@ class ComarcaController extends Controller
             return redirect()->route('local', $comarca['chave']);
         }
 
+        // Comarca com um só fórum não tem escolha a fazer: o painel de seleção
+        // some e a rota vai direto para a tela do fórum (14/12). O 302 mantém
+        // valendo link salvo, histórico e citação; o "voltar" dessa tela leva
+        // às comarcas, porque a comarca deixa de ter tela própria.
+        if (count($comarca['foruns']) === 1) {
+            return redirect()->route('local', $comarca['foruns'][0]['chave']);
+        }
+
         // O mapa da comarca é o mesmo da capa: todos os discos, para a magnitude
         // de Vitória não sumir justo quando ela está aberta. A consulta da lista
         // é a fonte única dessas contagens (foruns/unidades vêm junto e não são

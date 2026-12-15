@@ -7,8 +7,10 @@
 @section('conteudo')
     @php
         // Voltar segue o dono do nível, não o histórico: unidade volta para o
-        // local dela (fórum ou Sede), fórum volta para a comarca. A Sede não
-        // tem painel anterior — é órgão próprio, fora de Comarcas.
+        // local dela (fórum ou Sede), fórum volta para a comarca — ou para as
+        // comarcas quando a comarca tem um só fórum e não tem tela própria
+        // (14/12). A Sede não tem painel anterior — é órgão próprio, fora de
+        // Comarcas.
         $voltar = null;
 
         if ($local['forum']) {
@@ -17,9 +19,11 @@
                 'para' => ($local['comarca'] ? 'fórum' : 'estrutura central').' · '.$local['forum']['nome'],
             ];
         } elseif ($local['comarca']) {
+            $temPainel = $local['comarca']['foruns'] > 1;
+
             $voltar = [
-                'url' => route('comarca', $local['comarca']['chave']),
-                'para' => 'comarca · '.$local['comarca']['nome'],
+                'url' => $temPainel ? route('comarca', $local['comarca']['chave']) : route('inicio'),
+                'para' => $temPainel ? 'comarca · '.$local['comarca']['nome'] : 'as comarcas',
             ];
         }
 
@@ -58,7 +62,13 @@
                 <ol>
                     @if ($local['comarca'])
                         <li><a href="{{ route('inicio') }}">Comarcas</a></li>
-                        <li><a href="{{ route('comarca', $local['comarca']['chave']) }}">{{ $local['comarca']['nome'] }}</a></li>
+                        <li>
+                            @if ($local['comarca']['foruns'] > 1)
+                                <a href="{{ route('comarca', $local['comarca']['chave']) }}">{{ $local['comarca']['nome'] }}</a>
+                            @else
+                                <span class="trilha-texto">{{ $local['comarca']['nome'] }}</span>
+                            @endif
+                        </li>
                     @endif
 
                     @if ($local['forum'])
@@ -70,11 +80,7 @@
 
         <header class="cabeca-local">
             <div class="cabeca-linha">
-                <p class="painel-olho">Espírito Santo</p>
-
                 <div class="cabeca-acoes">
-                    <x-favorito :chave="$local['chave']" :nome="$local['nome']" />
-
                     <button type="button" class="botao-copiar botao-copia-link"
                             data-copiar="{{ route('local', $local['chave']) }}"
                             aria-label="Copiar link de {{ $local['nome'] }}"
@@ -87,16 +93,16 @@
                          unidade com todos os setores abertos; fórum e Sede com
                          os contatos e todas as unidades e setores da árvore. --}}
                     <button type="button" class="botao-ficha" onclick="window.print()"
-                            aria-label="Imprimir a ficha A4 de {{ $local['nome'] }}"
-                            title="Imprimir ficha A4">
+                            aria-label="Imprimir/Salvar PDF de {{ $local['nome'] }}"
+                            title="Imprimir/Salvar PDF">
                         <x-icone nome="impressora" />
                     </button>
+
+                    <x-favorito :chave="$local['chave']" :nome="$local['nome']" />
                 </div>
             </div>
 
-            <div class="cabeca-titulo">
-                <h1 id="painel-titulo">{{ $local['nome'] }}</h1>
-            </div>
+            <h1 id="painel-titulo">{{ $local['nome'] }}</h1>
 
             <p class="local-meta">{{ $meta }}</p>
         </header>

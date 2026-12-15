@@ -66,9 +66,9 @@ Nenhuma rota de escrita existe: `/api/v1` é de leitura por decisão (ADR-010 + 
 | :--- | :--- | :--- |
 | `/` | capa = mapa + lista de comarcas na ordem do catálogo | `HierarquiaTest` (totais), `ComarcasTest` (ordem, painel, disco, legenda) |
 | `/busca` | resultados agrupados, corte em 20, expansão dita na tela | `BuscaTelaTest` — 9 casos |
-| `/comarca/{chave}` | comarca com números, fóruns e foco do mapa; 404 para inexistente/arquivada | `ComarcasTest` — 7 casos |
-| `/local/{chave}` | fórum, estrutura central e unidade; setor → 302 com âncora | `LocalTest` — 6 casos |
-| `/contato/{chave}` | unidade no título, `tipo · setor`, valor, dono no Maps, 404 para arquivado | `ContatoTest` — 9 casos |
+| `/comarca/{chave}` | comarca com números, fóruns e foco do mapa; 302 para o único fórum da comarca (14/12/2026); 404 para inexistente/arquivada | `ComarcasTest` — 11 casos |
+| `/local/{chave}` | fórum, estrutura central e unidade; setor → 302 com âncora; voltar às comarcas com um só fórum e à comarca com 2+ | `LocalTest` — 8 casos |
+| `/contato/{chave}` | unidade no título, linha do setor (`setor · Nome`), `tipo · descrição`, valor, dono no Maps, 404 para arquivado | `ContatoTest` — 10 casos |
 | `/favoritos` e `/favoritos/dados` | chaves de nó em `localStorage`, ordem do navegador, chave morta sai calada | `FavoritosTest` — 6 casos |
 | `/municipio/{ibge}` | comarca ativa → 302, arquivada não conta, 9 sem comarca → estado vazio, fora dos 78 → 404 | `MunicipioTest` — 6 casos + dataset de códigos |
 | `/uteis` | 11 números na ordem do seed, `tel:` só para número real | `UteisTest` — 3 casos |

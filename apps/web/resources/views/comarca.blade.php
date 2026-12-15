@@ -21,8 +21,6 @@
 
         <header class="cabeca-comarca">
             <div class="cabeca-linha">
-                <p class="painel-olho">Espírito Santo</p>
-
                 <div class="cabeca-acoes">
                     <button type="button" class="botao-copiar botao-copia-link"
                             data-copiar="{{ route('comarca', $comarca['chave']) }}"
@@ -34,9 +32,7 @@
                 </div>
             </div>
 
-            <div class="cabeca-titulo">
-                <h1 id="painel-titulo">{{ $comarca['nome'] }}</h1>
-            </div>
+            <h1 id="painel-titulo">{{ $comarca['nome'] }}</h1>
 
             <p class="comarca-chave">
                 comarca
