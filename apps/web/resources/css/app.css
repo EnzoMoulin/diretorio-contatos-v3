@@ -679,12 +679,11 @@ body.app {
     color: var(--text);
 }
 
-/* Título e ações dividem a primeira linha (15/12): o h1 entra no flex sem as
-   margens do bloco; se o nome não cabe ao lado das ações, o flex quebra e as
-   ações descem alinhadas à direita — o título nunca fica abaixo dos botões. */
-.cabeca-linha h1 {
-    flex: 0 1 auto;
-    min-width: 0;
+/* Título, rótulo e ações empilham no cabeçalho (15/12, noite): o h1 perde as
+   margens do bloco (o `gap: 4px` do cabeçalho dá o respiro) e as ações ficam
+   abaixo do rótulo, alinhadas à direita. */
+.cabeca-local h1,
+.cabeca-comarca h1 {
     margin: 0;
 }
 
@@ -3018,14 +3017,6 @@ a.linha-busca:focus-visible {
 .favoritos-acao:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
-}
-
-.cabeca-linha {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
 }
 
 .cabeca-acoes {

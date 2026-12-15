@@ -544,6 +544,8 @@ O que custou:
 
 ## Cabeçalhos, trilha, setor, Comarcas e topbar (15/12/2026)
 
+*(O cabeçalho do local/comarca desta seção foi superado na seção final: as ações descem para abaixo do rótulo.)*
+
 | Ponto | Medida |
 | --- | --- |
 | Cabeçalho do local | O `h1` entrou para dentro de `.cabeca-linha`, antes de `.cabeca-acoes`, com `flex: 0 1 auto`, `min-width: 0` e margem 0 (a regra `.cabeca-linha + h1` morreu). Em 1440×950 o "Fórum Cível" divide a linha com os botões (centros em 205 px; h1 127,3 px + ações 186,6 px em 378 px úteis). No `FOR0005` o nome de duas linhas "Fórum Desembargador Antônio José Miguel Feu Rosa" ocupa a largura toda e as ações descem para a linha de baixo, alinhadas à direita (8 px de vão) — o título nunca fica abaixo dos botões. Em 390×844 o "Fórum Cível" ainda cabe ao lado das ações (vão de 28,7 px) e o nome longo fica em duas linhas acima delas |
@@ -554,3 +556,14 @@ O que custou:
 | Inset da Grande Vitória | `.inset-titulo` de 9,5 para **11 px** com `line-height: 1.3`: a caixa do título continua com 22,3 px, o cartão segue 160×264 e o mapa interno 142×223,7; `enquadramento.mjs` verde em 8,25 / 7,75 / 6,75. "GRANDE VITÓRIA" mede 110,9 px em 142 (15,5 px de folga de cada lado) e o texto fica centrado (104,5..215,4 no cartão 89..231) |
 | Topbar | `.marca-topo` sem padding lateral (era `0 6px`): a logo começa em x 28, a calha esquerda, e as ações terminam em 1412 = 1440 − 28 (simetria de 28 px nas duas pontas); marca com 341,1 px em 1440 e centro vertical nos 44 px. Entre 1024 e 1319 px o `small` sai (em 1319 a coluna `1fr` tem 308,5 px para 341 px de marca com texto; sem o texto a marca fica em 83,5 px); a partir de 1320 px volta (vão de 30,9 px até a busca em 1320; a busca segue centralizada, x 460..980 em 1440). Em 390×844 menu em x 16, marca em 72, ações terminando em 374 (16 px da borda) |
 | Prova | Pest **171 testes / 1.155 asserções** verdes; `enquadramento.mjs` **OK** nos três cenários; build do Vite OK; capturas em 1440×950 e 390×844 de início, comarca, local e contato sem overflow horizontal |
+
+## Ações abaixo do rótulo no cabeçalho (15/12/2026, noite)
+
+| Ponto | Medida |
+| --- | --- |
+| Ordem | Título → rótulo → botões de ação → números em `local.blade.php` (Sede, fórum, unidade) e `comarca.blade.php`. `.cabeca-linha` saiu do markup e do CSS (morreu junto `.cabeca-linha h1`); o `h1` de `.cabeca-local`/`.cabeca-comarca` fica com `margin: 0` e o `gap: 4px` do cabeçalho dá o respiro entre título, rótulo e ações |
+| Local | Em 1440×950 a Sede mede h1 363×27 em y 107, `.local-meta` em y 138 (15 px de caixa) e `.cabeca-acoes` 187×32 em x 1187, y 157 (vãos de 4 px). No `FOR0005` o nome em duas linhas (363×55 em y 189) leva o rótulo a y 248 e as ações a y 267 — não volta a dividir a linha com o título |
+| Comarca | Em 1440×950 "Vitória": h1 378×27 em y 153, `.comarca-chave` em y 184 e `.cabeca-acoes` 115×30 em x 1274, y 203. Em 390×844 a coluna mede 356 px e o cabeçalho não tem `scrollWidth > clientWidth` |
+| Celular | Em 390×844 a Sede põe `.cabeca-acoes` 211×44 em x 162, abaixo do rótulo; a página não tem overflow horizontal (docSW 390) |
+| Contato | Não mudou: a estrela segue ao lado do título do dono (`.cabeca-dono`) e a fileira copiar/ligar/whatsapp/e-mail/compartilhar já fica abaixo do valor — o cabeçalho do contato não usa `.cabeca-acoes` |
+| Prova | `assertSeeInOrder` novo em `LocalTest` (`painel-titulo` → `local-meta` → `cabeca-acoes`) e `ComarcasTest` (`painel-titulo` → `comarca-chave` → `cabeca-acoes`); Pest **171 testes / 1.157 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `npm run build` OK; capturas em 1440×950 e 390×844 |

@@ -86,6 +86,8 @@ it('abre o fórum com o Geral primeiro, as unidades em ordem e os números da r�
         ->assertOk()
         ->assertSee('Fórum de Linhares')
         ->assertSee('Copiar link de Fórum de Linhares')
+        // Ordem do cabeçalho (15/12, noite): título → rótulo → ações.
+        ->assertSeeInOrder(['id="painel-titulo"', 'class="local-meta"', 'class="cabeca-acoes"'], false)
         // Comarca de um só fórum não tem painel de escolha (14/12): o voltar
         // leva às comarcas e o elo da comarca vira texto.
         ->assertSee('aria-label="Voltar para as comarcas"', false)
