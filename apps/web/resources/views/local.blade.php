@@ -80,10 +80,15 @@
 
         <header class="cabeca-local">
             {{-- Ordem do dono (15/12, noite): título → rótulo do local → ações →
-                 números. Os botões ficam abaixo do rótulo em todas as telas. --}}
-            <h1 id="painel-titulo">{{ $local['nome'] }}</h1>
+                 números. Título e rótulo ficam na coluna da esquerda; as ações
+                 dividem a linha do título quando cabem ao lado (flex-wrap) e,
+                 quando o nome é longo, descem para abaixo do rótulo,
+                 alinhadas à direita. --}}
+            <div class="cabeca-titulo">
+                <h1 id="painel-titulo">{{ $local['nome'] }}</h1>
 
-            <p class="local-meta">{{ $meta }}</p>
+                <p class="local-meta">{{ $meta }}</p>
+            </div>
 
             <div class="cabeca-acoes">
                 <button type="button" class="botao-copiar botao-copia-link"

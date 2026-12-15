@@ -679,11 +679,13 @@ body.app {
     color: var(--text);
 }
 
-/* Título, rótulo e ações empilham no cabeçalho (15/12, noite): o h1 perde as
-   margens do bloco (o `gap: 4px` do cabeçalho dá o respiro) e as ações ficam
-   abaixo do rótulo, alinhadas à direita. */
-.cabeca-local h1,
-.cabeca-comarca h1 {
+/* Título, rótulo e ações no cabeçalho (15/12, noite): o h1 perde as margens
+   do bloco (o `gap` do cabeçalho dá o respiro) e as ações ficam na linha do
+   título quando cabem, ou abaixo do rótulo quando o nome é longo. O seletor
+   é mais específico que `.painel-mapa h1` para vencer também a margem de
+   6 px do celular. */
+.painel-mapa .cabeca-local h1,
+.painel-mapa .cabeca-comarca h1 {
     margin: 0;
 }
 
@@ -1442,15 +1444,10 @@ body.app {
    numa linha só (reticências) e os números em coluna tabular à direita. A
    seção ("Grande Vitória", "Interior") é rótulo, não agrupamento interativo. */
 /* A lista e o painel usam o mesmo ritmo vertical do resto (16 px). */
-.cabeca-lista,
-.cabeca-comarca {
+.cabeca-lista {
     display: flex;
     flex-direction: column;
     gap: 0;
-}
-
-.cabeca-comarca {
-    gap: 4px;
 }
 
 .painel-resumo {
@@ -2039,10 +2036,27 @@ a.linha-comarca.espelho .linha-contagem {
     text-underline-offset: 2px;
 }
 
-.cabeca-local {
+/* Cabeçalho do local/comarca (15/12, noite): título e rótulo empilham à
+   esquerda (`.cabeca-titulo`), e `.cabeca-acoes` divide a linha do título
+   quando cabe ao lado — largura intrínseca do bloco + ações. Quando o nome
+   é longo, o `flex-wrap` derruba as ações para a linha de baixo, abaixo do
+   rótulo e alinhadas à direita. O `h1` perde as margens do bloco (o `gap`
+   do cabeçalho dá o respiro). */
+.cabeca-local,
+.cabeca-comarca {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    column-gap: 8px;
+    row-gap: 4px;
+}
+
+.cabeca-titulo {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    flex: 0 1 auto;
+    min-width: 0;
 }
 
 .local-meta {
@@ -3021,11 +3035,12 @@ a.linha-busca:focus-visible {
 
 .cabeca-acoes {
     display: flex;
-    flex: none;
+    flex: 0 1 auto;
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
     gap: 4px;
+    max-width: 100%;
     margin-left: auto;
 }
 
@@ -3301,6 +3316,15 @@ a.linha-busca:focus-visible {
 
     .cabeca-acoes {
         margin-left: auto;
+    }
+
+    /* No celular as ações voltam para abaixo do rótulo: os alvos de toque
+       têm 44 px e o título de 22 px fica apertado ao lado deles; o cabeçalho
+       empilha como na largura estreita. */
+    .cabeca-local,
+    .cabeca-comarca {
+        flex-direction: column;
+        align-items: stretch;
     }
 
     /* No celular o metadado quebra em duas linhas em vez de truncar: o
