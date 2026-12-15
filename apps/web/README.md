@@ -29,9 +29,10 @@ PR #34; este é o esqueleto da aplicação, com Pint, Larastan e Pest ligados.
   área livre e publica `window.__mapa`; o inset da Grande Vitória, a legenda (base direita, também
   obstáculo do recorte) e o crédito vivem na mesma tela.
 - **Moldura da consulta (Direção A):** todas as telas estendem `layouts/consulta.blade.php` —
-  topbar de 56 px com marca, busca e selo de demonstração, rail de 64 px com os cinco destinos e
-  Gestão no pé, gaveta no celular. O conteúdo de cada tela ainda está na paleta provisória: a
-  repintura é das próximas fatias do item 5.
+  topbar de 56 px com marca, busca e selo de demonstração, rail de 64 px com os seis destinos
+  (Comarcas · Sede · Telefones · Úteis · Ramais · Favoritos) e Gestão no pé, gaveta no celular.
+  O conteúdo de cada tela ainda está na paleta provisória: a repintura é das próximas fatias do
+  item 5.
 - `php artisan migrate --seed` — cria o administrador e carrega o seed mascarado
   do v2 quando ele existe; sem o arquivo, gera um conjunto sintético.
 

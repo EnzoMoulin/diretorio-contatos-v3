@@ -60,3 +60,45 @@ it('diz quando a base não tem telefone útil', function () {
         ->assertOk()
         ->assertSee('Nenhum telefone útil cadastrado nesta base.');
 });
+
+/**
+ * Itens do `<nav class="rail">` na ordem em que o Blade os desenha: href e se
+ * o item está aceso. Recorte por regex de propósito — o que importa é o rail,
+ * não o HTML inteiro da página.
+ */
+function itensDoRail(string $html): array
+{
+    preg_match('/<nav class="rail"[^>]*>(.*?)<\/nav>/s', $html, $bloco);
+    preg_match_all('/<a class="rail-item" href="([^"]+)"([^>]*)>/', $bloco[1] ?? '', $achados, PREG_SET_ORDER);
+
+    return array_map(
+        fn (array $a) => ['href' => $a[1], 'atual' => str_contains($a[2], 'aria-current="page"')],
+        $achados,
+    );
+}
+
+it('dá a Úteis um item próprio no rail, logo abaixo de Telefones, sem acender Telefones', function () {
+    $itens = itensDoRail($this->get('/uteis')->assertOk()->getContent());
+
+    expect(array_column($itens, 'href'))->toBe([
+        route('inicio'),
+        route('local', 'MUN0000'),
+        route('canal.telefones'),
+        route('uteis'),
+        route('ramais'),
+        route('favoritos'),
+    ]);
+
+    $acesos = array_values(array_filter($itens, fn (array $item) => $item['atual']));
+
+    expect($acesos)->toHaveCount(1)
+        ->and($acesos[0]['href'])->toBe(route('uteis'));
+});
+
+it('mantém Telefones aceso nas listagens por canal e apaga Úteis', function () {
+    $itens = itensDoRail($this->get('/telefones')->assertOk()->getContent());
+    $acesos = array_values(array_filter($itens, fn (array $item) => $item['atual']));
+
+    expect($acesos)->toHaveCount(1)
+        ->and($acesos[0]['href'])->toBe(route('canal.telefones'));
+});
