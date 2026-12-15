@@ -928,3 +928,14 @@ o mesa (barra + trapézio) lia como impressora. A impressão esconde as pílulas
 em tinta de papel. Medido em `docs/medicao-do-mapa.md`, seção "Quarta rodada do painel de Úteis".
 **177 testes / 1.203 asserções** verdes, Pint `passed`, PHPStan 0 erros, `varrer_privacidade.py`
 0, `npm run build` OK.
+
+**Quinta rodada do painel de Úteis (15/12/2026):** só o ícone do rail mudou. O `@case('uteis')`
+do `x-icone` deixou o círculo com fone e virou **telefone de disco** — monofone com as duas
+conchas (`y 4,1–9,5`), base arredondada (`x 3,3–20,7`, `y 12,4–19,9`, `rx="2"`) e disco central
+vazado (`r="2,55"`). Testado no rail com Playwright (3×, escuro e claro): o casco em arco lia como
+maleta e o disco com ponto central como câmera; a base retangular com disco vazado leu como
+aparelho de mesa clássico e se separa do bocal solto de "Telefones". O glifo aparece 2× no HTML
+servido de `/uteis` (rail e gaveta) e 0× o anel antigo `r="9.1"`; mede 22×22 px, traço 1,7, e a
+gaveta do celular (390×844) segue sem overflow. Medido em `docs/medicao-do-mapa.md`, seção
+"Quinta rodada do painel de Úteis". **177 testes / 1.203 asserções** verdes, Pint `passed`,
+PHPStan 0 erros, `varrer_privacidade.py` 0; só Blade, sem `npm run build`.
