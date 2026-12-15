@@ -79,32 +79,37 @@
         @endif
 
         <header class="cabeca-local">
-            <div class="cabeca-linha">
-                <div class="cabeca-acoes">
-                    <button type="button" class="botao-copiar botao-copia-link"
-                            data-copiar="{{ route('local', $local['chave']) }}"
-                            aria-label="Copiar link de {{ $local['nome'] }}"
-                            title="Copiar link">
-                        <x-icone nome="link" />
-                        <span class="rotulo-copiar">copiar link</span>
-                    </button>
+            {{-- Ordem do dono (15/12, noite): título → rótulo do local → ações →
+                 números. Título e rótulo ficam na coluna da esquerda; as ações
+                 dividem a linha do título quando cabem ao lado (flex-wrap) e,
+                 quando o nome é longo, descem para abaixo do rótulo,
+                 alinhadas à direita. --}}
+            <div class="cabeca-titulo">
+                <h1 id="painel-titulo">{{ $local['nome'] }}</h1>
 
-                    {{-- A ficha A4 sai inteira para qualquer nível do local:
-                         unidade com todos os setores abertos; fórum e Sede com
-                         os contatos e todas as unidades e setores da árvore. --}}
-                    <button type="button" class="botao-ficha" onclick="window.print()"
-                            aria-label="Imprimir/Salvar PDF de {{ $local['nome'] }}"
-                            title="Imprimir/Salvar PDF">
-                        <x-icone nome="impressora" />
-                    </button>
-
-                    <x-favorito :chave="$local['chave']" :nome="$local['nome']" />
-                </div>
+                <p class="local-meta">{{ $meta }}</p>
             </div>
 
-            <h1 id="painel-titulo">{{ $local['nome'] }}</h1>
+            <div class="cabeca-acoes">
+                <button type="button" class="botao-copiar botao-copia-link"
+                        data-copiar="{{ route('local', $local['chave']) }}"
+                        aria-label="Copiar link de {{ $local['nome'] }}"
+                        title="Copiar link">
+                    <x-icone nome="link" />
+                    <span class="rotulo-copiar">copiar link</span>
+                </button>
 
-            <p class="local-meta">{{ $meta }}</p>
+                {{-- A ficha A4 sai inteira para qualquer nível do local:
+                     unidade com todos os setores abertos; fórum e Sede com
+                     os contatos e todas as unidades e setores da árvore. --}}
+                <button type="button" class="botao-ficha" onclick="window.print()"
+                        aria-label="Imprimir/Salvar PDF de {{ $local['nome'] }}"
+                        title="Imprimir/Salvar PDF">
+                    <x-icone nome="impressora" />
+                </button>
+
+                <x-favorito :chave="$local['chave']" :nome="$local['nome']" />
+            </div>
         </header>
 
         <dl class="numeros-mapa">

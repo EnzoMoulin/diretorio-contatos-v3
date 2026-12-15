@@ -62,6 +62,9 @@ it('abre a ficha do contato de setor com a unidade no título e o voltar ancorad
         // O setor do contato vem entre o título e o tipo, com a âncora dele.
         ->assertSee('class="contato-setor"', false)
         ->assertSeeInOrder(['Secretaria', 'setor', 'Protocolo', 'Telefone · Balcão'], false)
+        // A estrela da ficha guarda a unidade (o dono), não o setor.
+        ->assertSee('data-favorito="'.$unidade->chave.'"', false)
+        ->assertDontSee('data-favorito="'.$setor->chave.'"', false)
         ->assertSee('(27) 3333-0001')
         // O voltar vai para a unidade com a âncora do setor e diz o destino.
         ->assertSee('href="'.route('local', $unidade->chave).'#'.$setor->chave.'"', false)

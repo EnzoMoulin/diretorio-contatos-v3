@@ -20,29 +20,32 @@
         <x-voltar :href="route('inicio')" para="as comarcas" />
 
         <header class="cabeca-comarca">
-            <div class="cabeca-linha">
-                <div class="cabeca-acoes">
-                    <button type="button" class="botao-copiar botao-copia-link"
-                            data-copiar="{{ route('comarca', $comarca['chave']) }}"
-                            aria-label="Copiar link da comarca de {{ $comarca['nome'] }}"
-                            title="Copiar link">
-                        <x-icone nome="link" />
-                        <span class="rotulo-copiar">copiar link</span>
-                    </button>
-                </div>
+            {{-- Mesmo cabeçalho do local (15/12, noite): título → rótulo →
+                 ação. O botão divide a linha do título quando cabe e desce
+                 para abaixo do rótulo quando o nome é longo. --}}
+            <div class="cabeca-titulo">
+                <h1 id="painel-titulo">{{ $comarca['nome'] }}</h1>
+
+                <p class="comarca-chave">
+                    comarca
+                    <span aria-hidden="true">·</span>
+                    @if ($comarca['codigo_ibge'])
+                        IBGE {{ $comarca['codigo_ibge'] }}
+                    @else
+                        sem polígono no mapa
+                    @endif
+                </p>
             </div>
 
-            <h1 id="painel-titulo">{{ $comarca['nome'] }}</h1>
-
-            <p class="comarca-chave">
-                comarca
-                <span aria-hidden="true">·</span>
-                @if ($comarca['codigo_ibge'])
-                    IBGE {{ $comarca['codigo_ibge'] }}
-                @else
-                    sem polígono no mapa
-                @endif
-            </p>
+            <div class="cabeca-acoes">
+                <button type="button" class="botao-copiar botao-copia-link"
+                        data-copiar="{{ route('comarca', $comarca['chave']) }}"
+                        aria-label="Copiar link da comarca de {{ $comarca['nome'] }}"
+                        title="Copiar link">
+                    <x-icone nome="link" />
+                    <span class="rotulo-copiar">copiar link</span>
+                </button>
+            </div>
         </header>
 
         <dl class="numeros-mapa numeros-tres">
