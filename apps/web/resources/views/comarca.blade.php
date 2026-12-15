@@ -21,18 +21,21 @@
 
         <header class="cabeca-comarca">
             {{-- Mesmo cabeçalho do local (15/12, noite): título → rótulo →
-                 ação, com o botão abaixo do rótulo da comarca. --}}
-            <h1 id="painel-titulo">{{ $comarca['nome'] }}</h1>
+                 ação. O botão divide a linha do título quando cabe e desce
+                 para abaixo do rótulo quando o nome é longo. --}}
+            <div class="cabeca-titulo">
+                <h1 id="painel-titulo">{{ $comarca['nome'] }}</h1>
 
-            <p class="comarca-chave">
-                comarca
-                <span aria-hidden="true">·</span>
-                @if ($comarca['codigo_ibge'])
-                    IBGE {{ $comarca['codigo_ibge'] }}
-                @else
-                    sem polígono no mapa
-                @endif
-            </p>
+                <p class="comarca-chave">
+                    comarca
+                    <span aria-hidden="true">·</span>
+                    @if ($comarca['codigo_ibge'])
+                        IBGE {{ $comarca['codigo_ibge'] }}
+                    @else
+                        sem polígono no mapa
+                    @endif
+                </p>
+            </div>
 
             <div class="cabeca-acoes">
                 <button type="button" class="botao-copiar botao-copia-link"
