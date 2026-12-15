@@ -3443,9 +3443,23 @@ a.linha-busca:focus-visible {
     color: var(--text-muted);
 }
 
+/* O nome do serviço é o que distingue uma linha da outra — sobretudo quando
+   o número se repete ("Escola de formação" 2×, "Previdência (perícia)" 3×).
+   Por isso não herda o cinza do `contato-tipo`: sobe para 12 px, peso 500 e
+   a cor do texto, abaixo do número (mono 13 px) e acima da fonte. O prefixo
+   "Telefone ·" saiu porque os 11 são telefone e o painel já é de telefones
+   (15/12/2026). */
+.util-nome {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--text);
+}
+
 /* A linha de Úteis é a linha de contato do local (`.contato-icone`,
    `.contato-texto`, `.contato-valor`, `.contato-tipo`): valor em mono como
-   título, `tipo · nome` embaixo, pílula "copiar" à direita. O número real é
+   título, o nome do serviço embaixo (`.util-nome`, sem o prefixo "Telefone ·")
+   e pílula "copiar" à direita. O número real é
    link `tel:` na régua do `link-canal` — cor de acento e fio discreto —, com a
    cópia na pílula fora do link; o mascarado não disca, então o próprio valor
    é botão de copiar (15/12/2026), com o aviso no toast compartilhado. */
@@ -3648,6 +3662,10 @@ a.linha-busca:focus-visible {
     .linha-util .contato-tipo,
     .linha-util .util-fonte {
         color: #475569;
+    }
+
+    .linha-util .util-nome {
+        color: #111;
     }
 
     .ficha-impressao {

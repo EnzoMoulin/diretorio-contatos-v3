@@ -180,8 +180,9 @@ it('mostra um número por linha, no formato da lista de contatos do local', func
 
     expect(substr_count($html, 'class="linha-util"'))->toBe(3)
         ->and(substr_count($html, 'class="contato-icone" aria-hidden="true">'))->toBe(3)
-        ->and(substr_count($html, 'Telefone · Escola de formação'))->toBe(2)
-        ->and(substr_count($html, 'Telefone · Previdência (perícia)'))->toBe(1)
+        ->and(substr_count($html, 'class="contato-tipo util-nome">Escola de formação'))->toBe(2)
+        ->and(substr_count($html, 'class="contato-tipo util-nome">Previdência (perícia)'))->toBe(1)
+        ->and(substr_count($html, 'Telefone ·'))->toBe(0)
         ->and(substr_count($html, 'id="UTL0005"'))->toBe(1)
         ->and(substr_count($html, 'id="UTL0006"'))->toBe(1)
         ->and(substr_count($html, 'id="UTL0007"'))->toBe(1);
