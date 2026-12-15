@@ -158,7 +158,7 @@ body.app {
     align-items: center;
     gap: 9px;
     min-height: 44px;
-    padding: 0 6px;
+    padding: 0;
     color: var(--text);
     text-decoration: none;
     white-space: nowrap;
@@ -222,6 +222,21 @@ body.app {
         width: 100%;
         max-width: none;
         margin: 0;
+    }
+}
+
+/* O alvo da marca não tem padding lateral (15/12): a logo alinha na calha de
+   28 px como as ações à direita, e no tablet/mobile o bloco começa na mesma
+   margem dos outros controles; a área de toque continua com 44 px de altura e
+   a largura do bloco.
+
+   Entre 1024 e 1319 px a coluna 1fr é menor que a marca com o descritor (341
+   px) + respiro: o texto pequeno sai e ficam logo + "Ramal", sem encostar na
+   busca centralizada. A partir de 1320 px a coluna volta a comportar os 341 px
+   com folga (372 px em 1320). */
+@media (min-width: 1024px) and (max-width: 1319px) {
+    .marca-topo small {
+        display: none;
     }
 }
 
@@ -664,9 +679,13 @@ body.app {
     color: var(--text);
 }
 
-/* A linha de ações (copiar link, imprimir, estrela) respira antes do título. */
-.cabeca-linha + h1 {
-    margin-top: 12px;
+/* Título e ações dividem a primeira linha (15/12): o h1 entra no flex sem as
+   margens do bloco; se o nome não cabe ao lado das ações, o flex quebra e as
+   ações descem alinhadas à direita — o título nunca fica abaixo dos botões. */
+.cabeca-linha h1 {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin: 0;
 }
 
 .painel-linha {
@@ -1049,7 +1068,11 @@ body.app {
 .inset-titulo {
     padding: 2px 0 6px;
     font-family: var(--fonte-mono);
-    font-size: 9.5px;
+    /* 11 px (era 9,5 px): o título ganha presença sem encostar nas laterais dos
+       142 px; `line-height: 1.3` mantém a mesma caixa de 22,3 px, então o mapa
+       interno não perde altura e o enquadramento de 160×264 segue igual. */
+    font-size: 11px;
+    line-height: 1.3;
     letter-spacing: 0.12em;
     text-align: center;
     text-transform: uppercase;
@@ -1425,6 +1448,10 @@ body.app {
     display: flex;
     flex-direction: column;
     gap: 0;
+}
+
+.cabeca-comarca {
+    gap: 4px;
 }
 
 .painel-resumo {
@@ -1991,6 +2018,12 @@ a.linha-comarca.espelho .linha-contagem {
    Araújo" sem reticências; agora o texto usa a largura toda do painel. */
 .trilha a,
 .trilha-texto {
+    /* O elo sem link (comarca de um fórum) e o link centralizam o próprio
+       texto na caixa: antes o `<a>` de 20 px (44 no celular) deixava o texto
+       no topo e o `<span>` de 13,5 px ficava 3,25 px abaixo (15/12). Com o
+       mesmo centro, os dois elos leem na mesma linha em qualquer largura. */
+    display: inline-flex;
+    align-items: center;
     min-width: 0;
     color: var(--text-muted);
     text-decoration: none;
@@ -2005,6 +2038,12 @@ a.linha-comarca.espelho .linha-contagem {
     color: var(--accent);
     text-decoration: underline;
     text-underline-offset: 2px;
+}
+
+.cabeca-local {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
 .local-meta {
@@ -2325,10 +2364,11 @@ a.linha-comarca.espelho .linha-contagem {
 
 /* O setor do contato (quando o dono é a unidade) fica entre o título e o
    rótulo do tipo, como o endereço da comarca no bloco "onde fica". */
+/* Em fluxo normal (15/12): como item flex, o link virava bloco e descia
+   inteiro para a linha de baixo mesmo sobrando espaço ao lado de "setor ·".
+   Agora os nós correm na mesma linha e a quebra só acontece onde a linha
+   acaba, como em qualquer texto. */
 .contato-setor {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 4px;
     margin: 0;
     font-size: 11px;
     line-height: 1.4;
@@ -3298,6 +3338,19 @@ a.linha-busca:focus-visible {
 .painel-comarcas,
 .painel-comarca {
     gap: 16px;
+}
+
+/* "Comarcas" a 24 px da borda superior (a tinta do h1 de 24 px começa 5 px
+   abaixo da caixa de linha; com a caixa em y 103 a tinta fica em 108, o mesmo
+   respiro de 24 px da borda esquerda). O `-4px` substitui a margem de 8 px. */
+.painel-comarcas .cabeca-lista h1 {
+    margin-top: -4px;
+}
+
+/* A lista sobe 6 px no vão do cabeçalho: o intervalo até a dica do CEP cai de
+   16 para 10 px de caixa e CONTATOS ainda respira antes do texto (15/12). */
+.painel-comarcas > .lista-comarcas {
+    margin-top: -6px;
 }
 
 .cabeca-uteis,
