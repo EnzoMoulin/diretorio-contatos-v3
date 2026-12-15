@@ -14,8 +14,9 @@ use App\Support\Procedencia;
  * se o valor está mascarado (não disca) e se há selo de procedência.
  *
  * Um número por linha, como a lista de contatos do local: o valor é o título
- * e `tipo · nome` vai embaixo, então o mesmo nome em dois números aparece
- * duas vezes na linha de baixo, nunca como título repetido (15/12/2026).
+ * e o nome do serviço vai embaixo. O nome é o local do número — o serviço tem
+ * um ou mais números —, então a linha também leva `grupo`, a chave estável
+ * usada para favoritar o serviço (15/12/2026).
  */
 final class ListarUteis
 {
@@ -23,6 +24,7 @@ final class ListarUteis
      * @return array{
      *     itens: list<array{
      *         chave: string,
+     *         grupo: string,
      *         nome: string,
      *         tipo: string,
      *         valor: string,
@@ -57,6 +59,7 @@ final class ListarUteis
 
             $itens[] = [
                 'chave' => (string) $util->chave,
+                'grupo' => TelefoneUtil::chaveDoGrupo((string) $util->nome),
                 'nome' => (string) $util->nome,
                 'tipo' => (string) $util->tipo,
                 'valor' => $valor,

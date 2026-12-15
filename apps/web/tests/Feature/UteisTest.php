@@ -187,3 +187,35 @@ it('mostra um número por linha, no formato da lista de contatos do local', func
         ->and(substr_count($html, 'id="UTL0006"'))->toBe(1)
         ->and(substr_count($html, 'id="UTL0007"'))->toBe(1);
 });
+
+it('dá a cada subtítulo a estrela do serviço, compartilhada pelas linhas do mesmo nome', function () {
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0005',
+        'nome' => 'Escola de formação',
+        'valor' => '(27) 3232-XXXX',
+        'ordem_idx' => 5,
+    ]);
+
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0006',
+        'nome' => 'Escola de formação',
+        'valor' => '(27) 3232-XXXX',
+        'ordem_idx' => 6,
+    ]);
+
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0007',
+        'nome' => 'Previdência (perícia)',
+        'valor' => '(27) 3231-XXXX',
+        'ordem_idx' => 7,
+    ]);
+
+    $html = $this->get('/uteis')->assertOk()->getContent();
+
+    expect(substr_count($html, 'class="util-sub"'))->toBe(3)
+        ->and(substr_count($html, 'data-favorito="UTEIS-ESCOLA-DE-FORMACAO"'))->toBe(2)
+        ->and(substr_count($html, 'data-favorito="UTEIS-PREVIDENCIA-PERICIA"'))->toBe(1)
+        ->and(substr_count($html, 'data-favorito="UTEIS"'))->toBe(1)
+        ->and(substr_count($html, 'data-favorito-nome="Escola de formação"'))->toBe(2)
+        ->and(substr_count($html, 'data-favorito="UTL000'))->toBe(0);
+});

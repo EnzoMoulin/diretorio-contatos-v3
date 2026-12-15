@@ -26,16 +26,16 @@
             @break
 
         @case('uteis')
-            {{-- Telefone de disco (15/12/2026, quinta rodada): o círculo com
-                 fone ainda lia como "fone dentro de um selo" e pesava pouco no
-                 tema claro. O aparelho de mesa — monofone com as duas conchas
-                 sobre a base e o disco central — é a silhueta clássica de
-                 "telefone útil" e não se confunde com o bocal solto de
-                 "Telefones". Três formas fechadas: monofone (y 4,1–9,5),
-                 base arredondada (3,3–20,7 × 12,4–19,9) e disco r 2,55. --}}
-            <path d="M6.8 4.1h10.4a2.1 2.1 0 0 1 2.1 2.1v1.9a1.4 1.4 0 0 1-1.4 1.4h-1.6a1.1 1.1 0 0 1-1-.7l-.4-1H9.1l-.4 1a1.1 1.1 0 0 1-1 .7H6.1a1.4 1.4 0 0 1-1.4-1.4V6.2a2.1 2.1 0 0 1 2.1-2.1Z" />
-            <rect x="3.3" y="12.4" width="17.4" height="7.5" rx="2" />
-            <circle cx="12" cy="16.15" r="2.55" />
+            {{-- Telefone de disco com o monofone pousado na base (15/12/2026,
+                 sétima rodada): das duas referências recebidas, esta é a mais
+                 limpa a 22 px — monofone em arco, corpo em sino e um único
+                 anel de disco. As duas conchas do fone e o berço da outra
+                 referência sumiriam no tamanho do rail; aqui sobra o gesto
+                 clássico do aparelho de mesa, diferente do bocal de
+                 "Telefones". --}}
+            <path d="M4.2 8.4c0-3 3.3-5.2 7.8-5.2s7.8 2.2 7.8 5.2c0 .7-.5 1.2-1.2 1.2h-.9c-.7 0-1.3-.4-1.5-1l-.3-.8c-.2-.5-.7-.9-1.2-.9h-3.4c-.5 0-1 .4-1.2.9l-.3.8c-.2.6-.8 1-1.5 1h-.9c-.7 0-1.2-.5-1.2-1.2Z" />
+            <path d="M9.4 13.1h5.2c.5 0 .9.3 1.1.7l1.3 2.7c.2.4.3.8.3 1.2v.8c0 1.1-.9 2-2 2H8.7c-1.1 0-2-.9-2-2v-.8c0-.4.1-.8.3-1.2l1.3-2.7c.2-.4.6-.7 1.1-.7Z" />
+            <circle cx="12" cy="17.1" r="2" />
             @break
 
         @case('ramais')
