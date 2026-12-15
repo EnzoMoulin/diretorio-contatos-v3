@@ -2990,9 +2990,11 @@ a.linha-busca:focus-visible {
         display: inline-flex;
     }
 
-    /* O número-link é alvo de toque: 44 px de altura, como o botão de copiar
-       ao lado (a linha já tem essa altura mínima no celular). */
-    .util-valor-link {
+    /* O número-link e o número-botão são alvos de toque: 44 px de altura, como
+       o botão de copiar ao lado (a linha já tem essa altura mínima no
+       celular). */
+    .util-valor-link,
+    .util-valor-copia {
         display: inline-flex;
         align-items: center;
         min-height: 44px;
@@ -3425,18 +3427,12 @@ a.linha-busca:focus-visible {
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    padding: 5px 6px;
+    padding: 7px 6px;
     scroll-margin-top: 12px;
 }
 
 .linha-util + .linha-util {
     border-top: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
-}
-
-.util-tipo {
-    font-size: 11px;
-    line-height: 1.35;
-    color: var(--text-muted);
 }
 
 .util-fonte {
@@ -3447,49 +3443,29 @@ a.linha-busca:focus-visible {
     color: var(--text-muted);
 }
 
-/* O valor fica no fim da linha, em mono. Número real é link `tel:` — mesma
-   régua das listas por canal (`link-canal`): cor de acento e sublinhado
-   discreto; a cópia é alvo separado para o toque não copiar quando quer
-   ligar. Número mascarado não disca, então o próprio valor é o botão de
-   copiar (15/12/2026). O fim da linha empilha os números do grupo — Escola
-   de formação tem 2, Previdência (perícia) tem 3 — e a âncora da busca
-   (`/uteis#UTL...`) fica no número, não no grupo. */
-.util-fim {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 4px;
-    max-width: 52%;
-}
-
-.util-numero {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-    scroll-margin-top: 12px;
-}
-
-/* Reset do botão antes de `.util-valor-link` para não apagar o sublinhado
-   que ele desenha como `border-bottom`. */
+/* A linha de Úteis é a linha de contato do local (`.contato-icone`,
+   `.contato-texto`, `.contato-valor`, `.contato-tipo`): valor em mono como
+   título, `tipo · nome` embaixo, pílula "copiar" à direita. O número real é
+   link `tel:` na régua do `link-canal` — cor de acento e fio discreto —, com a
+   cópia na pílula fora do link; o mascarado não disca, então o próprio valor
+   é botão de copiar (15/12/2026), com o aviso no toast compartilhado. */
 .util-valor-copia {
+    align-self: flex-start;
     appearance: none;
     padding: 0;
     border: 0;
     background: none;
+    text-align: left;
     cursor: pointer;
 }
 
-.util-valor {
-    min-width: 0;
-    font-family: var(--fonte-mono);
-    font-size: 13px;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.4;
-    text-align: right;
-    overflow-wrap: anywhere;
+.util-valor-copia:hover {
+    color: var(--accent);
+}
+
+.util-valor-copia:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
 
 .util-valor-link {
@@ -3505,13 +3481,6 @@ a.linha-busca:focus-visible {
 .util-valor-link:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
-}
-
-.util-acoes {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 4px;
 }
 
 .uteis-nota,
@@ -3568,21 +3537,6 @@ a.linha-busca:focus-visible {
 }
 
 @media (max-width: 767px) {
-    .linha-util {
-        padding: 10px 6px;
-    }
-
-    .linha-util .linha-nome {
-        white-space: normal;
-    }
-
-    .util-fim {
-        /* Com o "discar" fora (15/12/2026) a linha tem um botão a menos; 46%
-           deixava o valor 12 px curto e o número quebrava em duas linhas. */
-        max-width: 52%;
-    }
-
-    .util-acoes .botao-copiar,
     .voltar-municipio {
         min-height: 44px;
     }
@@ -3623,7 +3577,7 @@ a.linha-busca:focus-visible {
     .voltar-topo,
     .cabeca-local,
     .cabeca-acoes,
-    .util-acoes,
+    .linha-util .botao-copiar,
     .numeros-mapa,
     .bloco-local,
     .bloco-contatos,
@@ -3682,11 +3636,18 @@ a.linha-busca:focus-visible {
         color: #111;
     }
 
-    /* Na folha o número-link perde a cor e o sublinhado, como no catálogo
-       impresso. */
+    /* Na folha a lista de úteis imprime como texto: o valor perde cor e
+       sublinhado, como no catálogo impresso, e `tipo · nome` e a fonte ficam
+       em tinta de papel (o `--text-muted` do tema escuro é claro demais). */
+    .linha-util .contato-valor,
     .util-valor-link {
         color: inherit;
         border-bottom: 0;
+    }
+
+    .linha-util .contato-tipo,
+    .linha-util .util-fonte {
+        color: #475569;
     }
 
     .ficha-impressao {

@@ -140,21 +140,22 @@ it('faz do número real um link tel: e do mascarado um botão de copiar', functi
 
     $this->get('/uteis')
         ->assertOk()
-        ->assertSee('class="util-valor util-valor-link"', false)
+        ->assertSee('class="contato-valor util-valor-link"', false)
         ->assertSee('href="tel:2732320000">(27) 3232-0000</a>', false)
         ->assertSee('data-copiar="(27) 3232-0000"', false)
         ->assertSee('aria-label="Copiar Detran: (27) 3232-0000"', false)
-        ->assertSee('class="util-valor util-valor-link util-valor-copia"', false)
+        ->assertSee('class="contato-valor util-valor-copia"', false)
         ->assertSee('data-copiar="(27) 3232-XXXX"', false)
         ->assertSee('data-aviso="Número copiado"', false)
-        ->assertDontSee('<span class="util-valor">(27) 3232-XXXX</span>', false)
+        ->assertDontSee('<span class="contato-valor">(27) 3232-XXXX</span>', false)
         ->assertDontSee('Discar para', false);
 });
 
-it('junta números do mesmo nome numa linha só, mantendo a âncora de cada número', function () {
+it('mostra um número por linha, no formato da lista de contatos do local', function () {
     TelefoneUtil::factory()->create([
         'chave' => 'UTL0005',
         'nome' => 'Escola de formação',
+        'tipo' => 'Telefone',
         'valor' => '(27) 3232-XXXX',
         'ordem_idx' => 5,
     ]);
@@ -162,6 +163,7 @@ it('junta números do mesmo nome numa linha só, mantendo a âncora de cada núm
     TelefoneUtil::factory()->create([
         'chave' => 'UTL0006',
         'nome' => 'Escola de formação',
+        'tipo' => 'Telefone',
         'valor' => '(27) 3232-XXXX',
         'ordem_idx' => 6,
     ]);
@@ -169,14 +171,17 @@ it('junta números do mesmo nome numa linha só, mantendo a âncora de cada núm
     TelefoneUtil::factory()->create([
         'chave' => 'UTL0007',
         'nome' => 'Previdência (perícia)',
-        'valor' => '(27) 3232-XXXX',
+        'tipo' => 'Telefone',
+        'valor' => '(27) 3231-XXXX',
         'ordem_idx' => 7,
     ]);
 
     $html = $this->get('/uteis')->assertOk()->getContent();
 
-    expect(substr_count($html, '<span class="linha-nome" title="Escola de formação">'))->toBe(1)
-        ->and(substr_count($html, 'class="linha-util"'))->toBe(2)
+    expect(substr_count($html, 'class="linha-util"'))->toBe(3)
+        ->and(substr_count($html, 'class="contato-icone" aria-hidden="true">'))->toBe(3)
+        ->and(substr_count($html, 'Telefone · Escola de formação'))->toBe(2)
+        ->and(substr_count($html, 'Telefone · Previdência (perícia)'))->toBe(1)
         ->and(substr_count($html, 'id="UTL0005"'))->toBe(1)
         ->and(substr_count($html, 'id="UTL0006"'))->toBe(1)
         ->and(substr_count($html, 'id="UTL0007"'))->toBe(1);

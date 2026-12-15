@@ -16,10 +16,11 @@ PR #34; este é o esqueleto da aplicação, com Pint, Larastan e Pest ligados.
 - `GET /api/v1/locais?comarca=&tipo=` — os 73 locais (72 fóruns e a Sede `MUN0000`) na
   ordem do catálogo, com `nos` de primeiro nível e o total de `contatos`; é o mapa
   nome→chave que o comparador de contrato esperava.
-- `GET /uteis` — os 11 telefones úteis na ordem do seed, em linhas agrupadas por nome (Escola de
-  formação, 2; Previdência (perícia), 3) com âncora por número; o valor real é `tel:` no próprio
-  valor e o mascarado é botão de copiar (mascarado não abre `tel:`); o painel tem copiar link,
-  Imprimir/Salvar PDF e favoritar a página (chave `UTEIS`).
+- `GET /uteis` — os 11 telefones úteis na ordem do seed, **uma linha por número no formato da
+  lista de contatos do local**: ícone de telefone, número em mono como título, `tipo · nome`
+  embaixo e a pílula "copiar" à direita; o valor real é `tel:` no próprio valor e o mascarado é
+  botão de copiar (mascarado não abre `tel:`); o painel tem copiar link, Imprimir/Salvar PDF e
+  favoritar a página (chave `UTEIS`).
 - `GET /municipio/{ibge}` — código IBGE de 7 dígitos: comarca ativa responde **302** para
   `/comarca/{chave}`; os 9 municípios sem comarca ganham o estado vazio com o mapa
   destacado; código fora dos 78 responde **404**.
