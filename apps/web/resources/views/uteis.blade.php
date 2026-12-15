@@ -24,7 +24,7 @@
          Cada linha mantém a sua chave como âncora (`/uteis#UTL...`), que é
          para onde a busca aponta. --}}
     <aside class="painel-mapa painel-uteis" id="painel-mapa" aria-labelledby="painel-titulo">
-        <header class="cabeca-uteis">
+        <header class="cabeca-uteis cabeca-topo">
             <div class="cabeca-titulo">
                 <h1 id="painel-titulo">Telefones úteis</h1>
                 <p class="painel-linha">Números de apoio ao atendimento. Não pertencem a uma comarca, por isso não têm disco no mapa.</p>
