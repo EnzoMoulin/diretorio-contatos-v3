@@ -79,7 +79,12 @@
         @endif
 
         <header class="cabeca-local">
+            {{-- O título e as ações dividem a primeira linha quando cabem; se o
+                 nome é longo, o título fica acima e as ações descem alinhadas à
+                 direita — o título nunca fica abaixo dos botões (15/12). --}}
             <div class="cabeca-linha">
+                <h1 id="painel-titulo">{{ $local['nome'] }}</h1>
+
                 <div class="cabeca-acoes">
                     <button type="button" class="botao-copiar botao-copia-link"
                             data-copiar="{{ route('local', $local['chave']) }}"
@@ -101,8 +106,6 @@
                     <x-favorito :chave="$local['chave']" :nome="$local['nome']" />
                 </div>
             </div>
-
-            <h1 id="painel-titulo">{{ $local['nome'] }}</h1>
 
             <p class="local-meta">{{ $meta }}</p>
         </header>
