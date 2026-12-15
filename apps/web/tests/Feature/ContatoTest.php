@@ -40,7 +40,7 @@ function contato_fixture(): array
     ]);
 
     $setor = No::factory()->create([
-        'local_id' => $forum->id, 'nome' => 'Balcão', 'pai_id' => $unidade->id, 'ordem_num' => 1,
+        'local_id' => $forum->id, 'nome' => 'Protocolo', 'pai_id' => $unidade->id, 'ordem_num' => 1,
     ]);
 
     return compact('comarca', 'forum', 'unidade', 'setor');
@@ -59,14 +59,34 @@ it('abre a ficha do contato de setor com a unidade no título e o voltar ancorad
         // O título é o dono, não o valor: a unidade é o último nível com tela.
         ->assertSee('id="painel-titulo"', false)
         ->assertSee('Secretaria')
-        ->assertSee('Telefone · Balcão')
+        // O setor do contato vem entre o título e o tipo, com a âncora dele.
+        ->assertSee('class="contato-setor"', false)
+        ->assertSeeInOrder(['Secretaria', 'setor', 'Protocolo', 'Telefone · Balcão'], false)
         ->assertSee('(27) 3333-0001')
         // O voltar vai para a unidade com a âncora do setor e diz o destino.
         ->assertSee('href="'.route('local', $unidade->chave).'#'.$setor->chave.'"', false)
         ->assertSee('aria-label="Voltar para unidade · Secretaria"', false)
-        // A trilha mostra comarca e fórum; o setor não tem nível próprio.
-        ->assertSee('href="'.route('comarca', $forum->comarca->chave).'"', false)
+        // A comarca tem um só fórum: o elo é texto, não link (14/12).
+        ->assertSee('<span class="trilha-texto">Linhares</span>', false)
+        ->assertDontSee('href="'.route('comarca', $forum->comarca->chave).'"', false)
         ->assertSee('href="'.route('local', $forum->chave).'"', false);
+});
+
+it('faz da comarca um link quando ela tem mais de um fórum', function () {
+    ['comarca' => $comarca, 'forum' => $forum, 'setor' => $setor] = contato_fixture();
+
+    // Segundo fórum ativo na mesma comarca: agora há escolha a fazer.
+    Local::factory()->create(['comarca_id' => $comarca->id]);
+
+    $contato = Contato::factory()->create([
+        'local_id' => $forum->id, 'no_id' => $setor->id,
+        'tipo' => 'Telefone', 'valor' => '(27) 3333-0002', 'descricao' => 'Protocolo',
+    ]);
+
+    $this->get('/contato/'.$contato->chave)
+        ->assertOk()
+        ->assertSee('href="'.route('comarca', $comarca->chave).'"', false)
+        ->assertDontSee('<span class="trilha-texto">Linhares</span>', false);
 });
 
 it('abre o contato do próprio fórum com o voltar para o fórum, sem nível de unidade', function () {
@@ -176,7 +196,10 @@ it('põe o endereço do dono no Google Maps e a comarca no rodapé da ficha', fu
         ->assertOk()
         ->assertSee('Rua Exemplo, 101')
         ->assertSee('https://www.google.com/maps/search/?api=1&amp;query=Rua+Exemplo%2C+101+29900-000', false)
-        ->assertSee('href="'.route('comarca', $comarca->chave).'"', false)
+        // Comarca de um só fórum não tem tela: o nome fica no rodapé, sem link.
+        ->assertSee('class="local-comarca"', false)
+        ->assertSee('comarca de')
+        ->assertDontSee('href="'.route('comarca', $comarca->chave).'"', false)
         // O compartilhar leva a URL canônica da ficha, não a atual.
         ->assertSee('data-compartilhar', false)
         ->assertSee('data-url="'.route('contato', $contato->chave).'"', false);

@@ -13,7 +13,7 @@
             <p class="painel-olho">guardados neste navegador</p>
             <h1>Favoritos</h1>
             <p class="favoritos-texto">
-                O favorito é sempre de fórum, unidade ou setor — o contato muda de número, o lugar
+                O favorito é sempre de fórum/órgão, unidade ou setor — o contato muda de número, o lugar
                 permanece. A lista fica neste navegador, sem conta e sem gravar no banco.
             </p>
         </header>
@@ -38,7 +38,7 @@
             <div class="favoritos-cartao">
                 <p class="favoritos-cartao-titulo">Nenhum favorito ainda.</p>
                 <p class="favoritos-texto">
-                    Abra um fórum, uma unidade ou um setor e toque na estrela do cabeçalho.
+                    Abra um fórum/órgão, uma unidade ou um setor e toque na estrela do cabeçalho.
                 </p>
                 <div class="favoritos-acoes">
                     <a class="favoritos-acao" href="{{ route('inicio') }}">Ver comarcas</a>

@@ -183,6 +183,37 @@ it('abre a comarca com os números, os fóruns e o foco do mapa', function () {
         ->assertSee('"foco":"3203205"', false);
 });
 
+it('pula para a tela do fórum quando a comarca tem um só fórum (14/12)', function () {
+    // Sem escolha a fazer, o painel de seleção é um clique a mais: a comarca
+    // com um único fórum ativo responde 302 para a tela dele, e o link antigo
+    // continua valendo. O voltar dessa tela vai para as comarcas, porque a
+    // comarca deixa de ter página própria.
+    $comarca = Comarca::factory()->create([
+        'nome' => 'Cachoeiro de Itapemirim',
+        'codigo_ibge' => '3201209',
+        'ordem_num' => 1,
+    ]);
+
+    $forum = Local::factory()->create([
+        'nome' => 'Fórum Desembargador Horta Araújo',
+        'tipo' => 'FORUM',
+        'comarca_id' => $comarca->id,
+    ]);
+
+    // Fórum arquivado não conta como opção: a comarca continua tendo um só.
+    Local::factory()->create(['comarca_id' => $comarca->id, 'arquivado_em' => now()]);
+
+    $this->get('/comarca/'.$comarca->chave)
+        ->assertRedirect(route('local', $forum->chave));
+
+    $this->get('/local/'.$forum->chave)
+        ->assertOk()
+        ->assertSee('aria-label="Voltar para as comarcas"', false)
+        ->assertDontSee('Para comarca', false)
+        ->assertSee('<span class="trilha-texto">Cachoeiro de Itapemirim</span>', false)
+        ->assertDontSee('href="'.route('comarca', $comarca->chave).'"', false);
+});
+
 it('manda a comarca da Sede para a página do local, que é a tela dela', function () {
     // A Sede não é comarca (13/12): a tela dela é a do local — setores,
     // contatos e ficha. A rota da comarca responde 302 para não montar uma

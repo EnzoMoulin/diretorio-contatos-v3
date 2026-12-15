@@ -52,8 +52,8 @@ function pintar(botao, ativo) {
     const nome = botao.dataset.favoritoNome || 'este lugar';
 
     botao.setAttribute('aria-pressed', ativo ? 'true' : 'false');
-    botao.setAttribute('aria-label', ativo ? `Remover ${nome} dos favoritos` : `Guardar ${nome} nos favoritos`);
-    botao.title = ativo ? 'Remover dos favoritos' : 'Guardar nos favoritos';
+    botao.setAttribute('aria-label', ativo ? `Remover ${nome} dos favoritos` : `Salvar ${nome} nos favoritos`);
+    botao.title = ativo ? 'Remover dos favoritos' : 'Salvar nos favoritos';
 }
 
 /**

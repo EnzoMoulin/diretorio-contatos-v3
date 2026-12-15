@@ -35,7 +35,6 @@
          O número de destaque é `total`, não o recorte de 20. --}}
     <aside class="painel-mapa painel-busca" id="painel-mapa" aria-labelledby="painel-titulo">
         <header class="cabeca-busca">
-            <p class="painel-olho">Espírito Santo</p>
             <h1 id="painel-titulo">
                 @if ($termo === '')
                     O que você procura?

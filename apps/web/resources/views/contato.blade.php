@@ -43,7 +43,13 @@
                 <ol>
                     @if ($contato['trilha']['comarca'])
                         <li><a href="{{ route('inicio') }}">Comarcas</a></li>
-                        <li><a href="{{ route('comarca', $contato['trilha']['comarca']['chave']) }}">{{ $contato['trilha']['comarca']['nome'] }}</a></li>
+                        <li>
+                            @if ($contato['trilha']['comarca']['foruns'] > 1)
+                                <a href="{{ route('comarca', $contato['trilha']['comarca']['chave']) }}">{{ $contato['trilha']['comarca']['nome'] }}</a>
+                            @else
+                                <span class="trilha-texto">{{ $contato['trilha']['comarca']['nome'] }}</span>
+                            @endif
+                        </li>
                     @endif
 
                     @if ($contato['trilha']['forum'])
@@ -63,6 +69,16 @@
                      unidade, como no caminho de volta. --}}
                 <x-favorito :chave="$contato['dono']['chave']" :nome="$contato['dono']['nome']" />
             </div>
+
+            {{-- O contato de setor tem a unidade no título; esta linha diz o
+                 setor e leva à âncora dele na página da unidade. --}}
+            @if ($contato['setor'])
+                <p class="contato-setor">
+                    setor
+                    <span aria-hidden="true">·</span>
+                    <a href="{{ $contato['setor']['url'] }}">{{ $contato['setor']['nome'] }}</a>
+                </p>
+            @endif
 
             <p class="contato-rotulo">
                 {{ $contato['tipo'] }}@if ($contato['descricao'] !== '') · {{ $contato['descricao'] }}@endif
@@ -147,7 +163,11 @@
                 @if ($contato['comarca'])
                     <p class="local-comarca">
                         comarca de
-                        <a href="{{ route('comarca', $contato['comarca']['chave']) }}">{{ $contato['comarca']['nome'] }}</a>
+                        @if ($contato['comarca']['foruns'] > 1)
+                            <a href="{{ route('comarca', $contato['comarca']['chave']) }}">{{ $contato['comarca']['nome'] }}</a>
+                        @else
+                            {{ $contato['comarca']['nome'] }}
+                        @endif
                     </p>
                 @endif
             </section>

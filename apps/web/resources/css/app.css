@@ -664,6 +664,11 @@ body.app {
     color: var(--text);
 }
 
+/* A linha de ações (copiar link, imprimir, estrela) respira antes do título. */
+.cabeca-linha + h1 {
+    margin-top: 12px;
+}
+
 .painel-linha {
     margin: 0;
     font-size: 14px;
@@ -1960,12 +1965,14 @@ a.linha-comarca.espelho .linha-contagem {
 
 .trilha li {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     min-width: 0;
-    gap: 14px;
+    max-width: 100%;
+    gap: 10px;
     font-family: var(--fonte-mono);
     font-size: 10px;
     letter-spacing: 0.06em;
+    line-height: 1.35;
     text-transform: uppercase;
     color: var(--text-muted);
 }
@@ -1979,22 +1986,25 @@ a.linha-comarca.espelho .linha-contagem {
     color: color-mix(in srgb, var(--text-muted) 55%, transparent);
 }
 
-.trilha a {
-    display: inline-flex;
-    align-items: center;
-    max-width: 24ch;
-    min-height: 20px;
-    overflow: hidden;
+/* O nome inteiro do fórum cabe: o elo quebra em duas linhas em vez de cortar
+   (14/12). O `max-width` de 24ch com `nowrap` cortava "Desembargador Horta
+   Araújo" sem reticências; agora o texto usa a largura toda do painel. */
+.trilha a,
+.trilha-texto {
+    min-width: 0;
     color: var(--text-muted);
     text-decoration: none;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    border-bottom: 1px solid transparent;
+    overflow-wrap: anywhere;
+}
+
+.trilha a {
+    min-height: 20px;
 }
 
 .trilha a:hover {
     color: var(--accent);
-    border-bottom-color: currentColor;
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
 .local-meta {
@@ -2293,13 +2303,15 @@ a.linha-comarca.espelho .linha-contagem {
 
 .contato-dono a {
     color: var(--text);
-    text-decoration: none;
-    border-bottom: 1px solid color-mix(in srgb, var(--text-muted) 45%, transparent);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--text-muted) 45%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
 }
 
 .contato-dono a:hover {
-    border-bottom-color: var(--accent);
     color: var(--accent);
+    text-decoration-color: currentColor;
 }
 
 .contato-rotulo {
@@ -2309,6 +2321,29 @@ a.linha-comarca.espelho .linha-contagem {
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-muted);
+}
+
+/* O setor do contato (quando o dono é a unidade) fica entre o título e o
+   rótulo do tipo, como o endereço da comarca no bloco "onde fica". */
+.contato-setor {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 4px;
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--text-muted);
+}
+
+.contato-setor a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+}
+
+.contato-setor a:hover {
+    text-decoration-thickness: 2px;
 }
 
 .contato-grande {
@@ -2951,18 +2986,6 @@ a.linha-busca:focus-visible {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-}
-
-.cabeca-linha .painel-olho {
-    margin: 0;
-}
-
-.cabeca-titulo {
-    display: block;
-}
-
-.cabeca-titulo h1 {
-    min-width: 0;
 }
 
 .cabeca-acoes {
