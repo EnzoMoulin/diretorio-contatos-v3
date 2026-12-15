@@ -20,21 +20,9 @@
         <x-voltar :href="route('inicio')" para="as comarcas" />
 
         <header class="cabeca-comarca">
-            {{-- Mesmo cabeçalho do local: título e ação na mesma linha quando
-                 cabem; nome longo põe o título acima do botão (15/12). --}}
-            <div class="cabeca-linha">
-                <h1 id="painel-titulo">{{ $comarca['nome'] }}</h1>
-
-                <div class="cabeca-acoes">
-                    <button type="button" class="botao-copiar botao-copia-link"
-                            data-copiar="{{ route('comarca', $comarca['chave']) }}"
-                            aria-label="Copiar link da comarca de {{ $comarca['nome'] }}"
-                            title="Copiar link">
-                        <x-icone nome="link" />
-                        <span class="rotulo-copiar">copiar link</span>
-                    </button>
-                </div>
-            </div>
+            {{-- Mesmo cabeçalho do local (15/12, noite): título → rótulo →
+                 ação, com o botão abaixo do rótulo da comarca. --}}
+            <h1 id="painel-titulo">{{ $comarca['nome'] }}</h1>
 
             <p class="comarca-chave">
                 comarca
@@ -45,6 +33,16 @@
                     sem polígono no mapa
                 @endif
             </p>
+
+            <div class="cabeca-acoes">
+                <button type="button" class="botao-copiar botao-copia-link"
+                        data-copiar="{{ route('comarca', $comarca['chave']) }}"
+                        aria-label="Copiar link da comarca de {{ $comarca['nome'] }}"
+                        title="Copiar link">
+                    <x-icone nome="link" />
+                    <span class="rotulo-copiar">copiar link</span>
+                </button>
+            </div>
         </header>
 
         <dl class="numeros-mapa numeros-tres">

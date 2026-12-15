@@ -175,6 +175,8 @@ it('abre a comarca com os números, os fóruns e o foco do mapa', function () {
         ->assertOk()
         ->assertSee('IBGE 3203205')
         ->assertSee('Copiar link da comarca de Linhares')
+        // Ordem do cabeçalho (15/12, noite): título → rótulo → ação.
+        ->assertSeeInOrder(['id="painel-titulo"', 'class="comarca-chave"', 'class="cabeca-acoes"'], false)
         ->assertSee('Fórum de Linhares')
         ->assertSee('Juizado Especial de Linhares')
         // Os três números do painel, na ordem em que a tela os mostra.
