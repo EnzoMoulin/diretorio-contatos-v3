@@ -26,18 +26,15 @@
             @break
 
         @case('uteis')
-            {{-- Fone + interrogação (15/12/2026, segunda rodada): o fone de
-                 atendimento da véspera lia como fone de ouvido, não como a
-                 lista de números úteis. O bocal pequeno com "?" ao lado diz
-                 "não sabe a quem ligar?": o "?" usa traço 1,9 para sobreviver
-                 aos 22 px do rail, e o bocal leva `non-scaling-stroke` porque
-                 o `scale` afinaria o traço junto com a forma (1,7 × 0,55 =
-                 0,9 px, metade do peso dos outros ícones). --}}
-            <g transform="translate(.6 7.6) scale(.55)">
-                <path d="M6.2 3.6h3l1.5 4-2 1.4a12.6 12.6 0 0 0 6.3 6.3l1.4-2 4 1.5v3a2 2 0 0 1-2.2 2A17.4 17.4 0 0 1 4.2 5.8a2 2 0 0 1 2-2.2Z" vector-effect="non-scaling-stroke" />
-            </g>
-            <path d="M14.5 7.2a3.15 3.15 0 1 1 4.4 2.85c-1 .6-1.9 1.25-1.9 2.6v.3" stroke-width="1.9" />
-            <path d="M17 15.7h.01" stroke-width="2.4" />
+            {{-- Círculo com "i" (15/12/2026, terceira rodada): "informação
+                 útil". O bocal + "?" da véspera lia como um fone com uma
+                 interrogação solta, não como a lista de números de apoio; o
+                 "i" é a única forma que sobrevive aos 22 px do rail sem
+                 detalhe interno. Traço 1,9 na haste e ponto 2,6 para o miolo
+                 não acinzentar contra o círculo. --}}
+            <circle cx="12" cy="12" r="8.7" />
+            <path d="M12 11.2v5.1" stroke-width="1.9" />
+            <path d="M12 7.8h.01" stroke-width="2.6" />
             @break
 
         @case('ramais')

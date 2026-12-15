@@ -123,7 +123,7 @@ it('dá ao painel de úteis as ações de consulta e nenhum botão de voltar', f
         ->assertDontSee('Voltar para as comarcas');
 });
 
-it('faz do número real um link tel: e deixa o mascarado como texto', function () {
+it('faz do número real um link tel: e do mascarado um botão de copiar', function () {
     TelefoneUtil::factory()->create([
         'chave' => 'UTL0001',
         'nome' => 'Detran',
@@ -142,6 +142,42 @@ it('faz do número real um link tel: e deixa o mascarado como texto', function (
         ->assertOk()
         ->assertSee('class="util-valor util-valor-link"', false)
         ->assertSee('href="tel:2732320000">(27) 3232-0000</a>', false)
-        ->assertSee('<span class="util-valor">(27) 3232-XXXX</span>', false)
+        ->assertSee('data-copiar="(27) 3232-0000"', false)
+        ->assertSee('aria-label="Copiar Detran: (27) 3232-0000"', false)
+        ->assertSee('class="util-valor util-valor-link util-valor-copia"', false)
+        ->assertSee('data-copiar="(27) 3232-XXXX"', false)
+        ->assertSee('data-aviso="Número copiado"', false)
+        ->assertDontSee('<span class="util-valor">(27) 3232-XXXX</span>', false)
         ->assertDontSee('Discar para', false);
+});
+
+it('junta números do mesmo nome numa linha só, mantendo a âncora de cada número', function () {
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0005',
+        'nome' => 'Escola de formação',
+        'valor' => '(27) 3232-XXXX',
+        'ordem_idx' => 5,
+    ]);
+
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0006',
+        'nome' => 'Escola de formação',
+        'valor' => '(27) 3232-XXXX',
+        'ordem_idx' => 6,
+    ]);
+
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0007',
+        'nome' => 'Previdência (perícia)',
+        'valor' => '(27) 3232-XXXX',
+        'ordem_idx' => 7,
+    ]);
+
+    $html = $this->get('/uteis')->assertOk()->getContent();
+
+    expect(substr_count($html, '<span class="linha-nome" title="Escola de formação">'))->toBe(1)
+        ->and(substr_count($html, 'class="linha-util"'))->toBe(2)
+        ->and(substr_count($html, 'id="UTL0005"'))->toBe(1)
+        ->and(substr_count($html, 'id="UTL0006"'))->toBe(1)
+        ->and(substr_count($html, 'id="UTL0007"'))->toBe(1);
 });

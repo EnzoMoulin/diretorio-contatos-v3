@@ -2065,6 +2065,13 @@ a.linha-comarca.espelho .linha-contagem {
     row-gap: 4px;
 }
 
+/* Em Úteis as ações sempre caem abaixo do rótulo de duas linhas (título +
+   rótulo + ações não cabem em 378 px); o respiro de 4 px do cabeçalho comum
+   deixava os botões colados no texto (15/12/2026). */
+.cabeca-uteis {
+    row-gap: 12px;
+}
+
 .cabeca-titulo {
     display: flex;
     flex-direction: column;
@@ -3442,14 +3449,36 @@ a.linha-busca:focus-visible {
 
 /* O valor fica no fim da linha, em mono. Número real é link `tel:` — mesma
    régua das listas por canal (`link-canal`): cor de acento e sublinhado
-   discreto. A cópia é alvo separado para o toque não copiar quando quer
-   ligar (15/12/2026: saiu o botão "discar" só do celular). */
+   discreto; a cópia é alvo separado para o toque não copiar quando quer
+   ligar. Número mascarado não disca, então o próprio valor é o botão de
+   copiar (15/12/2026). O fim da linha empilha os números do grupo — Escola
+   de formação tem 2, Previdência (perícia) tem 3 — e a âncora da busca
+   (`/uteis#UTL...`) fica no número, não no grupo. */
 .util-fim {
     display: flex;
     flex: none;
-    align-items: center;
-    gap: 8px;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
     max-width: 52%;
+}
+
+.util-numero {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    scroll-margin-top: 12px;
+}
+
+/* Reset do botão antes de `.util-valor-link` para não apagar o sublinhado
+   que ele desenha como `border-bottom`. */
+.util-valor-copia {
+    appearance: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
 }
 
 .util-valor {
