@@ -361,6 +361,15 @@ body.app {
     padding: 8px 0 10px;
     border-right: 1px solid var(--rule);
     background: var(--bg);
+    /* Seis destinos + Gestão no pé passam de 420 px: em janela baixa o pé
+       seria cortado. Rola em silêncio (sem barra, que roubaria largura dos
+       56 px do item dentro dos 64 px do rail). */
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+    display: none;
 }
 
 .rail-item {

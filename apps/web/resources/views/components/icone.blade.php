@@ -25,6 +25,15 @@
             <path d="M6.2 3.6h3l1.5 4-2 1.4a12.6 12.6 0 0 0 6.3 6.3l1.4-2 4 1.5v3a2 2 0 0 1-2.2 2A17.4 17.4 0 0 1 4.2 5.8a2 2 0 0 1 2-2.2Z" />
             @break
 
+        @case('uteis')
+            {{-- Fone de atendimento (arco + duas conchas): silhueta distinta do
+                 bocal de "Telefones", e o par lado a lado no rail lê como
+                 "Telefones / Úteis". --}}
+            <path d="M5 14.3v-2.2a7 7 0 0 1 14 0v2.2" />
+            <rect x="3.4" y="12.7" width="3.6" height="6.5" rx="1.6" />
+            <rect x="17" y="12.7" width="3.6" height="6.5" rx="1.6" />
+            @break
+
         @case('ramais')
             <path d="M9.5 3.5 7.5 20.5M16.5 3.5l-2 17M3.8 8.8h16.4M3 15.2h16.4" />
             @break

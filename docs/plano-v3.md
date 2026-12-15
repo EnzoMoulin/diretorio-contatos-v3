@@ -308,7 +308,7 @@ desktop.
 | Ação de canal | **copiar sempre**. Telefone/ramal: `tel:` no **celular apenas** — no desktop não há aparelho que disque, e um botão que não faz nada é ruído. WhatsApp: `wa.me`, que abre o app no celular e o WhatsApp Web no desktop, **só com número completo** (no demo o número vem mascarado e o botão aparece desabilitado). E-mail: `mailto:` |
 | Compartilhar | botão em toda ficha de contato: usa `navigator.share` onde existe e, sem ele, copia o link canônico do contato com aviso "Link do contato copiado". O que se compartilha é a **URL do contato**, não o texto da tela: quem recebe cai na ficha certa |
 | Endereço | o endereço do local (18 dos 856 nós) é link para o Google Maps: `https://www.google.com/maps/search/?api=1&query=` + endereço e CEP urlencoded, em nova aba, com sublinhado sólido discreto e ícone de saída. Vale na ficha do contato e no cartão da unidade |
-| Sidebar | ordem fixa: **Comarcas · Sede · Telefones · Favoritos** (F-11, 19/11). Sede é `MUN0000`, não é comarca e por isso tem item próprio. **Reconferir não entra na consulta pública**: é gestão interna, atrás do item `Gestão` (no v3, o painel Filament) |
+| Sidebar | ordem fixa: **Comarcas · Sede · Telefones · Úteis · Ramais · Favoritos** (F-11, 19/11; Ramais entrou em 10/12/2026 e Úteis em 15/12/2026, logo abaixo de Telefones — revisão em `docs/v3-interface.md`, "Decisões de navegação"). Sede é `MUN0000`, não é comarca e por isso tem item próprio. **Reconferir não entra na consulta pública**: é gestão interna, atrás do item `Gestão` (no v3, o painel Filament) |
 | Gestão | no **pé do rail**, separada por um fio e empurrada para baixo por `margin-top: auto`: é modo, não destino, e não disputa a ordem da navegação. **Sem sessão é porta, não menu** (24/11): o item é link direto para `/entrar`, porque um popover de um item só custa um clique e não oferece escolha; com sessão abre Conferência e Sair, com a identidade no cabeçalho e Sair como ação de conta. **Sem item "Ajustes"**: em v3.0 os ajustes reais vivem no Filament, em `/admin`. No celular, o mesmo lugar no pé da gaveta. Saiu do topo: a mesma ação em dois cantos da tela divide a atenção e a topbar fica para busca e tema |
 | Impressão | toda unidade tem **ficha imprimível** (`window.print()` no cabeçalho) e a folha é uma **peça própria**, não o painel: `.ficha-impressao` fica oculta na tela e, no print, `.painel-corpo > *:not(.ficha-impressao)` sai de cena. A4 retrato, duas colunas de setores, número em mono à esquerda e tipo à direita; quando o setor é homogêneo o tipo sobe para o título (`CARTÓRIO · TELEFONE · 7`) e não se repete em cada linha. E-mail e endereço ganham a linha inteira, a unidade pequena imprime em uma coluna com corpo maior, e a nota de dados fictícios fecha a ficha no pé — **em fluxo, não `fixed`**: medido em 11/12/2026, no Chrome o `fixed` só pinta dentro da caixa de conteúdo (`bottom` negativo sai do papel; `bottom: 0` faz a última linha passar por baixo dele), e repetir a nota a cada página exigiria fatiar a ficha à mão. Setor recolhido na tela sai impresso: a ficha lê o dado, não o `x-show`. É o modo balcão: o papel não rola nem clica |
 | Zoom do mapa | à direita, alinhado com a borda esquerda do painel (`right: calc(1.25rem + 26.5rem + 1rem)`), porque a coluna esquerda é do recorte. `left: auto !important` vence o `left: 0` do Leaflet. No celular fica no canto superior direito |
@@ -575,8 +575,12 @@ notificações.
 - **Consulta pública em Blade + Alpine**, com o Livewire restrito ao admin do item 6: o
   comportamento dos sete estados já foi provado no protótipo, e o painel de 424 px precisa de
   interação local (abas, filtros, folha) sem ida ao servidor.
-- **Rail definitivo com cinco destinos** — Comarcas · Sede · Telefones · Ramais · Favoritos —, com
+- **Rail definitivo com seis destinos** — Comarcas · Sede · Telefones · Úteis · Ramais · Favoritos —, com
   Gestão no pé e as três listagens por canal em abas dentro de Telefones, mantendo o rótulo do F-11.
+  A decisão de 10/12/2026 tinha cinco destinos; **Úteis ganhou item próprio em 15/12/2026**, logo
+  abaixo de Telefones: o rótulo "Telefones" não anunciava a aba Úteis, e a lista de números de apoio
+  só aparecia no atalho do fim do painel de Comarcas, depois das 69 comarcas. `/uteis` passa a acender
+  "Úteis" (Telefones acende só em `canal.*`).
 
 ### Decisão de 11/12/2026 (admin na demo, depois do deploy)
 
