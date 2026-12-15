@@ -574,7 +574,10 @@ body.app {
     .gaveta {
         position: fixed;
         inset: 0;
-        z-index: 60;
+        /* Acima do painel do mapa (500): no celular o painel é folha fixa no
+           rodapé e cobria o pé da gaveta ("Gestão em breve" ficava atrás,
+           15/12/2026). A gaveta é modal — fica na frente de tudo. */
+        z-index: 600;
         display: grid;
         grid-template-columns: minmax(0, 280px) 1fr;
         background: var(--scrim);
@@ -694,7 +697,8 @@ body.app {
    é mais específico que `.painel-mapa h1` para vencer também a margem de
    6 px do celular. */
 .painel-mapa .cabeca-local h1,
-.painel-mapa .cabeca-comarca h1 {
+.painel-mapa .cabeca-comarca h1,
+.painel-mapa .cabeca-uteis h1 {
     margin: 0;
 }
 
@@ -2052,7 +2056,8 @@ a.linha-comarca.espelho .linha-contagem {
    rótulo e alinhadas à direita. O `h1` perde as margens do bloco (o `gap`
    do cabeçalho dá o respiro). */
 .cabeca-local,
-.cabeca-comarca {
+.cabeca-comarca,
+.cabeca-uteis {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
@@ -2517,7 +2522,9 @@ a.linha-comarca.espelho .linha-contagem {
     position: fixed;
     bottom: calc(var(--topbar) + 16px);
     left: 50%;
-    z-index: 60;
+    /* Acima do painel (500): no celular a folha do painel cobre o rodapé e o
+       aviso de "copiado" nasceria atrás dela; na gaveta (600) o modal vence. */
+    z-index: 560;
     margin: 0;
     padding: 8px 14px;
     border: 1px solid var(--accent);
@@ -2976,6 +2983,14 @@ a.linha-busca:focus-visible {
         display: inline-flex;
     }
 
+    /* O número-link é alvo de toque: 44 px de altura, como o botão de copiar
+       ao lado (a linha já tem essa altura mínima no celular). */
+    .util-valor-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
     /* O título é link de volta: no celular, alvo de 44 px como os demais. */
     .contato-dono a {
         display: inline-flex;
@@ -3331,7 +3346,8 @@ a.linha-busca:focus-visible {
        têm 44 px e o título de 22 px fica apertado ao lado deles; o cabeçalho
        empilha como na largura estreita. */
     .cabeca-local,
-    .cabeca-comarca {
+    .cabeca-comarca,
+    .cabeca-uteis {
         flex-direction: column;
         align-items: stretch;
     }
@@ -3377,13 +3393,15 @@ a.linha-busca:focus-visible {
     margin-top: -6px;
 }
 
-.cabeca-uteis,
 .cabeca-municipio {
     display: flex;
     flex-direction: column;
     gap: 0;
 }
 
+/* O cabeçalho de úteis (15/12/2026) segue o flex-wrap de `.cabeca-local`: o
+   título e o rótulo ficam na coluna da esquerda (`.cabeca-titulo`) e as ações
+   dividem a linha quando cabem, ou descem alinhadas à direita. */
 .lista-uteis {
     display: flex;
     flex-direction: column;
@@ -3422,8 +3440,10 @@ a.linha-busca:focus-visible {
     color: var(--text-muted);
 }
 
-/* O valor fica no fim da linha, em mono; a cópia e o discador são alvos
-   separados para o toque não copiar quando quer ligar. */
+/* O valor fica no fim da linha, em mono. Número real é link `tel:` — mesma
+   régua das listas por canal (`link-canal`): cor de acento e sublinhado
+   discreto. A cópia é alvo separado para o toque não copiar quando quer
+   ligar (15/12/2026: saiu o botão "discar" só do celular). */
 .util-fim {
     display: flex;
     flex: none;
@@ -3441,6 +3461,21 @@ a.linha-busca:focus-visible {
     line-height: 1.4;
     text-align: right;
     overflow-wrap: anywhere;
+}
+
+.util-valor-link {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.util-valor-link:hover {
+    border-bottom-color: currentColor;
+}
+
+.util-valor-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
 
 .util-acoes {
@@ -3513,7 +3548,9 @@ a.linha-busca:focus-visible {
     }
 
     .util-fim {
-        max-width: 46%;
+        /* Com o "discar" fora (15/12/2026) a linha tem um botão a menos; 46%
+           deixava o valor 12 px curto e o número quebrava em duas linhas. */
+        max-width: 52%;
     }
 
     .util-acoes .botao-copiar,
@@ -3556,6 +3593,8 @@ a.linha-busca:focus-visible {
     .botao-voltar,
     .voltar-topo,
     .cabeca-local,
+    .cabeca-acoes,
+    .util-acoes,
     .numeros-mapa,
     .bloco-local,
     .bloco-contatos,
@@ -3612,6 +3651,13 @@ a.linha-busca:focus-visible {
         -webkit-backdrop-filter: none;
         overflow: visible;
         color: #111;
+    }
+
+    /* Na folha o número-link perde a cor e o sublinhado, como no catálogo
+       impresso. */
+    .util-valor-link {
+        color: inherit;
+        border-bottom: 0;
     }
 
     .ficha-impressao {

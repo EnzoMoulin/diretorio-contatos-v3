@@ -102,3 +102,46 @@ it('mantém Telefones aceso nas listagens por canal e apaga Úteis', function ()
     expect($acesos)->toHaveCount(1)
         ->and($acesos[0]['href'])->toBe(route('canal.telefones'));
 });
+
+it('dá ao painel de úteis as ações de consulta e nenhum botão de voltar', function () {
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0001',
+        'nome' => 'Detran',
+        'valor' => '(27) 3232-0000',
+        'ordem_idx' => 1,
+    ]);
+
+    $this->get('/uteis')
+        ->assertOk()
+        ->assertSeeInOrder(['id="painel-titulo"', 'class="cabeca-acoes"', 'data-copiar="'.route('uteis').'"'], false)
+        ->assertSee('aria-label="Copiar link de Telefones úteis"', false)
+        ->assertSee('aria-label="Imprimir/Salvar PDF de Telefones úteis"', false)
+        ->assertSee('onclick="window.print()"', false)
+        ->assertSee('data-favorito="UTEIS"', false)
+        ->assertSee('Salvar Telefones úteis nos favoritos')
+        ->assertDontSee('class="botao-voltar"', false)
+        ->assertDontSee('Voltar para as comarcas');
+});
+
+it('faz do número real um link tel: e deixa o mascarado como texto', function () {
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0001',
+        'nome' => 'Detran',
+        'valor' => '(27) 3232-0000',
+        'ordem_idx' => 1,
+    ]);
+
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0002',
+        'nome' => 'Central de ajuda',
+        'valor' => '(27) 3232-XXXX',
+        'ordem_idx' => 2,
+    ]);
+
+    $this->get('/uteis')
+        ->assertOk()
+        ->assertSee('class="util-valor util-valor-link"', false)
+        ->assertSee('href="tel:2732320000">(27) 3232-0000</a>', false)
+        ->assertSee('<span class="util-valor">(27) 3232-XXXX</span>', false)
+        ->assertDontSee('Discar para', false);
+});

@@ -12,15 +12,36 @@
             descricao="Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. Os telefones úteis não pertencem a comarca e não aparecem no mapa: estão na lista do painel." />
 
     {{-- Telefones úteis (fatia 3, passo 5 da #75): lista curta e plana, fora da
-         hierarquia de comarcas. Não é uma tela de detalhe: cada linha tem o
-         valor, a cópia e, no celular, o discador — o resto é o mesmo painel das
-         outras telas de consulta. --}}
+         hierarquia de comarcas. O painel segue o cabeçalho das outras telas de
+         consulta — título, rótulo e ações (copiar link, imprimir, favoritar) —
+         sem o "voltar": com "Úteis" no rail, a página é destino, não filha de
+         Comarcas (15/12/2026). Cada número real é link `tel:` como nas listas
+         por canal; a cópia fica fora do link para o toque não copiar quando
+         quer ligar. --}}
     <aside class="painel-mapa painel-uteis" id="painel-mapa" aria-labelledby="painel-titulo">
-        <x-voltar :href="route('inicio')" para="as comarcas" />
-
         <header class="cabeca-uteis">
-            <h1 id="painel-titulo">Telefones úteis</h1>
-            <p class="painel-linha">Números de apoio ao atendimento. Não pertencem a uma comarca, por isso não têm disco no mapa.</p>
+            <div class="cabeca-titulo">
+                <h1 id="painel-titulo">Telefones úteis</h1>
+                <p class="painel-linha">Números de apoio ao atendimento. Não pertencem a uma comarca, por isso não têm disco no mapa.</p>
+            </div>
+
+            <div class="cabeca-acoes">
+                <button type="button" class="botao-copiar botao-copia-link"
+                        data-copiar="{{ route('uteis') }}"
+                        aria-label="Copiar link de Telefones úteis"
+                        title="Copiar link">
+                    <x-icone nome="link" />
+                    <span class="rotulo-copiar">copiar link</span>
+                </button>
+
+                <button type="button" class="botao-ficha" onclick="window.print()"
+                        aria-label="Imprimir/Salvar PDF de Telefones úteis"
+                        title="Imprimir/Salvar PDF">
+                    <x-icone nome="impressora" />
+                </button>
+
+                <x-favorito chave="UTEIS" nome="Telefones úteis" />
+            </div>
         </header>
 
         @if ($total === 0)
@@ -47,17 +68,14 @@
                             </span>
 
                             <span class="util-fim">
-                                <span class="util-valor">{{ $util['valor'] }}</span>
+                                @if ($util['discavel'])
+                                    <a class="util-valor util-valor-link"
+                                       href="tel:{{ preg_replace('/[^0-9+]/', '', $util['valor']) }}">{{ $util['valor'] }}</a>
+                                @else
+                                    <span class="util-valor">{{ $util['valor'] }}</span>
+                                @endif
 
                                 <span class="util-acoes">
-                                    @if ($util['discavel'])
-                                        <a class="botao-copiar so-celular"
-                                           href="tel:{{ preg_replace('/[^0-9+]/', '', $util['valor']) }}"
-                                           aria-label="Discar para {{ $util['nome'] }}">
-                                            discar
-                                        </a>
-                                    @endif
-
                                     <button class="botao-copiar" type="button"
                                             data-copiar="{{ $util['valor'] }}"
                                             aria-label="Copiar {{ $util['nome'] }}">
