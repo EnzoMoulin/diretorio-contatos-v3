@@ -97,7 +97,7 @@ final class ResolverFavoritos
         return [
             'chave' => $local->chave,
             'nome' => $local->nome,
-            'tipo' => $local->tipo === 'FORUM' ? 'fórum' : 'estrutura central',
+            'tipo' => $local->tipo === 'FORUM' ? 'fórum/órgão' : 'estrutura central',
             'contexto' => $local->comarca_id === null ? 'Espírito Santo' : $local->comarca->nome,
             'contatos' => $contatos,
             'url' => route('local', $local->chave),

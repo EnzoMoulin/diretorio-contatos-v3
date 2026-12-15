@@ -49,7 +49,7 @@ final class ObterLocal
      *     chave: string,
      *     nome: string,
      *     rotulo: string,
-     *     comarca: array{chave: string, nome: string, ibge: string|null}|null,
+     *     comarca: array{chave: string, nome: string, ibge: string|null, foruns: int}|null,
      *     forum: array{chave: string, nome: string}|null,
      *     endereco: string,
      *     cep: string,
@@ -103,7 +103,7 @@ final class ObterLocal
     }
 
     /**
-     * @return array{tipo: 'local', chave: string, nome: string, rotulo: string, comarca: array{chave: string, nome: string, ibge: string|null}|null, forum: null, endereco: string, cep: string, email: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>, unidades: list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>, setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>, numeros: array{unidades: int, setores: int, contatos: int}, ficha: list<array{titulo: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>}
+     * @return array{tipo: 'local', chave: string, nome: string, rotulo: string, comarca: array{chave: string, nome: string, ibge: string|null, foruns: int}|null, forum: null, endereco: string, cep: string, email: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>, unidades: list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>, setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>, numeros: array{unidades: int, setores: int, contatos: int}, ficha: list<array{titulo: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>}
      */
     private function daLocal(Local $local): array
     {
@@ -262,7 +262,7 @@ final class ObterLocal
     }
 
     /**
-     * @return array{tipo: 'unidade', chave: string, nome: string, rotulo: string, comarca: array{chave: string, nome: string, ibge: string|null}|null, forum: array{chave: string, nome: string}|null, endereco: string, cep: string, email: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>, unidades: list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>, setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>, numeros: array{unidades: int, setores: int, contatos: int}, ficha: array{}}
+     * @return array{tipo: 'unidade', chave: string, nome: string, rotulo: string, comarca: array{chave: string, nome: string, ibge: string|null, foruns: int}|null, forum: array{chave: string, nome: string}|null, endereco: string, cep: string, email: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>, unidades: list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>, setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>, numeros: array{unidades: int, setores: int, contatos: int}, ficha: array{}}
      */
     private function daUnidade(No $no): array
     {
@@ -305,7 +305,12 @@ final class ObterLocal
     }
 
     /**
-     * @return array{chave: string, nome: string, ibge: string|null}|null
+     * A contagem de fóruns ativos da comarca acompanha o elo porque a comarca
+     * com um só fórum não tem painel de escolha (14/12): a tela do fórum ocupa
+     * o lugar dela e o elo deixa de ser link. É o mesmo recorte de
+     * `ObterComarca` — fórum ativo do local ativo.
+     *
+     * @return array{chave: string, nome: string, ibge: string|null, foruns: int}|null
      */
     private function comarca(Local $local): ?array
     {
@@ -317,6 +322,11 @@ final class ObterLocal
             'chave' => $local->comarca->chave,
             'nome' => $local->comarca->nome,
             'ibge' => $local->comarca->codigo_ibge,
+            'foruns' => Local::query()
+                ->where('comarca_id', $local->comarca_id)
+                ->where('tipo', 'FORUM')
+                ->whereNull('arquivado_em')
+                ->count(),
         ];
     }
 

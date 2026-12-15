@@ -20,7 +20,6 @@
         <x-voltar :href="route('inicio')" para="as comarcas" />
 
         <header class="cabeca-municipio">
-            <p class="painel-olho">Espírito Santo</p>
             <h1 id="painel-titulo">
                 {{ $municipio['nome'] }} <span class="municipio-uf">· ES</span>
             </h1>

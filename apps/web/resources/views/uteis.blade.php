@@ -19,7 +19,6 @@
         <x-voltar :href="route('inicio')" para="as comarcas" />
 
         <header class="cabeca-uteis">
-            <p class="painel-olho">Espírito Santo</p>
             <h1 id="painel-titulo">Telefones úteis</h1>
             <p class="painel-linha">Números de apoio ao atendimento. Não pertencem a uma comarca, por isso não têm disco no mapa.</p>
         </header>

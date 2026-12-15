@@ -830,7 +830,8 @@ Vila Pavão, Vila Valério); e o município focado mantém a **hachura** mesmo q
 contorno tracejado em accent — cor sólida de seleção apagava justamente o estado que a tela explica.
 
 Hierarquia de conteúdo: na tela de **contato** o título é a **unidade** (com link), o rótulo é
-`tipo · setor` e só então o valor em destaque — o valor é o que se copia, não quem é; e-mail usa
+`tipo · descrição` e o setor, quando há, vem numa linha própria com a âncora dele (14/12/2026) —
+e só então o valor em destaque — o valor é o que se copia, não quem é; e-mail usa
 1,0625 rem (cabe em uma linha nos 390 px) enquanto telefone fica em 1,25 rem. Na **busca**, o
 subtítulo do resultado é `unidade de origem · comarca` — repetir "Cartório" em 84 linhas não
 distingue nada, e o contexto é o que a pessoa usa para escolher.

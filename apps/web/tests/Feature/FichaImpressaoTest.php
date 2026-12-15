@@ -116,7 +116,7 @@ it('imprime a ficha do fórum com os contatos e a árvore de unidades e setores'
 
     $html = $this->get('/local/'.$forum->chave)
         ->assertOk()
-        ->assertSee('Imprimir a ficha A4 de Fórum de Linhares')
+        ->assertSee('Imprimir/Salvar PDF de Fórum de Linhares')
         ->getContent();
 
     $ficha = substr($html, (int) strpos($html, 'class="ficha-impressao"'));
@@ -156,7 +156,7 @@ it('imprime a ficha da estrutura central com as unidades e os contatos', functio
 
     $html = $this->get('/local/MUN0000')
         ->assertOk()
-        ->assertSee('Imprimir a ficha A4 de Sede Administrativa')
+        ->assertSee('Imprimir/Salvar PDF de Sede Administrativa')
         ->getContent();
 
     $ficha = substr($html, (int) strpos($html, 'class="ficha-impressao"'));
