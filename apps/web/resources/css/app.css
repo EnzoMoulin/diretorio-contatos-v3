@@ -3355,6 +3355,19 @@ a.linha-busca:focus-visible {
         height: 44px;
     }
 
+    /* A estrela inline do subtítulo de Úteis mantém o alvo de 44 px sem
+       crescer a linha: a caixa visível é 24 px e o pseudo-elemento abre o
+       toque em 44 px. */
+    .painel-uteis .util-sub .favorito-botao {
+        width: 24px;
+        height: 24px;
+        margin: -5px 0;
+    }
+
+    .painel-uteis .util-sub .favorito-botao::after {
+        inset: -10px;
+    }
+
     .area-favoritos {
         padding: 20px 16px 56px;
     }
@@ -3459,6 +3472,36 @@ a.linha-busca:focus-visible {
     font-weight: 500;
     line-height: 1.4;
     color: var(--text-muted);
+}
+
+/* O subtítulo é a linha do serviço (o local) e a estrela fica ao lado do nome.
+   O botão é compacto (22 px) para não esticar as linhas de 49 px; o alvo de
+   toque cresce pelo pseudo-elemento, sem empurrar o número nem a pílula de
+   copiar. O estado e a chave são os mesmos do favorito do setor. */
+.util-sub {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+}
+
+.util-sub .favorito-botao {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    margin: -4px 0;
+    border-radius: 6px;
+}
+
+.util-sub .favorito-botao::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+}
+
+.util-sub .favorito-botao svg {
+    width: 13px;
+    height: 13px;
 }
 
 /* A linha de Úteis é a linha de contato do local (`.contato-icone`,
@@ -3597,6 +3640,7 @@ a.linha-busca:focus-visible {
     .cabeca-local,
     .cabeca-acoes,
     .linha-util .botao-copiar,
+    .linha-util .favorito-botao,
     .numeros-mapa,
     .bloco-local,
     .bloco-contatos,

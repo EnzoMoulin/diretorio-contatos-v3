@@ -75,7 +75,15 @@
                                             title="Copiar número">{{ $item['valor'] }}</button>
                                 @endif
 
-                                <span class="contato-tipo util-nome">{{ $item['nome'] }}</span>
+                                <span class="util-sub">
+                                    <span class="contato-tipo util-nome">{{ $item['nome'] }}</span>
+
+                                    {{-- A estrela é do serviço (o local), não do
+                                         número: o mesmo nome em duas ou três linhas
+                                         aponta para a mesma chave de grupo, e o
+                                         `favoritos.js` sincroniza todas (15/12/2026). --}}
+                                    <x-favorito :chave="$item['grupo']" :nome="$item['nome']" />
+                                </span>
 
                                 @if ($item['vigencia'])
                                     <span class="util-fonte">{{ $item['vigencia']['fonte'] }} · desde {{ $item['vigencia']['desde'] }}</span>

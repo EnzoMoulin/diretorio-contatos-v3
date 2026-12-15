@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Models\Local;
 use App\Models\No;
+use App\Models\TelefoneUtil;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -17,8 +18,11 @@ use Illuminate\Support\Facades\DB;
  *     contagem e destino vêm desta ação.
  *   - **A página Telefones úteis também é favorita de lugar** (15/12/2026):
  *     chave fixa `UTEIS`, tipo `lista`, sem contagem — a lista não pertence a
- *     comarca nem a um nó, e o número útil em si não é favoritável (muda de
- *     número como qualquer contato).
+ *     comarca nem a um nó.
+ *   - **Cada serviço da lista é um local/setor favoritável** (15/12/2026): o
+ *     subtítulo (`nome`) reúne um ou mais números, e o favorito é do serviço,
+ *     não do número. A chave `UTEIS-<slug do nome>` resolve para uma linha do
+ *     tipo `setor`, com a contagem de números e a âncora do primeiro deles.
  *   - **Código que não existe mais não vira linha nem erro.** Setor arquivado,
  *     local removido ou chave inventada saem calados: a lista é histórica, e
  *     um favorito velho não pode derrubar a tela.
@@ -80,6 +84,16 @@ final class ResolverFavoritos
                 continue;
             }
 
+            if (str_starts_with($chave, TelefoneUtil::PREFIXO_GRUPO)) {
+                $linha = $this->linhaDoGrupoDeUteis($chave);
+
+                if ($linha !== null) {
+                    $linhas[] = $linha;
+                }
+
+                continue;
+            }
+
             $local = $locais->get($chave);
 
             if ($local !== null) {
@@ -97,6 +111,37 @@ final class ResolverFavoritos
         }
 
         return $linhas;
+    }
+
+    /**
+     * Serviço de Telefones úteis: o subtítulo é o local, com um ou mais
+     * números. A chave vem do nome; chave que não corresponde a nenhum
+     * serviço atual some, como um setor arquivado.
+     *
+     * @return array{chave: string, nome: string, tipo: string, contexto: string, contatos: int, url: string}|null
+     */
+    private function linhaDoGrupoDeUteis(string $chave): ?array
+    {
+        $doGrupo = TelefoneUtil::query()
+            ->orderBy('ordem_idx')
+            ->orderBy('chave')
+            ->get(['chave', 'nome'])
+            ->filter(static fn (TelefoneUtil $util): bool => TelefoneUtil::chaveDoGrupo((string) $util->nome) === $chave);
+
+        $primeiro = $doGrupo->first();
+
+        if ($primeiro === null) {
+            return null;
+        }
+
+        return [
+            'chave' => $chave,
+            'nome' => (string) $primeiro->nome,
+            'tipo' => 'setor',
+            'contexto' => 'Telefones úteis',
+            'contatos' => $doGrupo->count(),
+            'url' => route('uteis').'#'.$primeiro->chave,
+        ];
     }
 
     /**

@@ -675,3 +675,19 @@ de 24 px que abre o painel ganhou a mesma margem superior e esquerda.
 | Títulos (1440) | Comarcas, Sede, Telefones úteis e Busca: caixa do `h1` em **x 23, y 19** (tinta em **x 24, y 24**; Úteis mede x 23 pela tinta do "T"); antes Sede e Úteis ficavam em tinta y 28 e Busca em y 35–36. `.cabeca-topo` aplica `margin-top: -4px`; `.cabeca-municipio h1` passou a `margin: 0` e fica alinhado a comarca/local depois do voltar (y 69) |
 | Títulos (390) | Topo do painel: Comarcas e Úteis em y 57, Sede e Busca em y 55 (o vão entre `.puxador` e `<header>` é 16 px nos painéis de Comarcas/Úteis e 14 px nos de local/Busca — o que difere em 2 px é o vão do painel, não a margem do título); x 17 nos quatro; painéis filhos seguem com voltar/trilha acima (comarca/município y 121, local y 175) |
 | Prova | Pest **177 testes / 1.204 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |
+
+## Oitava rodada: serviço de Úteis favoritável e ícone redesenhado (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado),
+em 1440×950 e 390×844. Cada subtítulo de `/uteis` passou a ser um local favoritável e o ícone
+do rail foi refeito a partir das duas referências recebidas.
+
+| Ponto | Medida |
+| --- | --- |
+| Estrelas | **11** `.linha-util`, **11** `.util-sub` e **11** botões de serviço; **8** grupos distintos: Escola de formação 2, Previdência (perícia) 3, os outros 6 com 1. A estrela fica dentro do subtítulo, depois do nome (`data-favorito="UTEIS-<slug>"`); `data-favorito="UTEIS"` da página continua **1** |
+| Altura | Desktop **49,3–50,3 px** (mesmas alturas da sexta rodada); celular **75,8–76,8 px**; `scrollWidth` = `clientWidth` no painel (422/422 em 1440; 388/388 em 390) e `docSW` = `innerW` (390) |
+| Botão | Desktop **22×22 px** (ícone 13 px), pseudo-elemento `::after` com `inset: -5px` = alvo de 32 px; celular **24×24 px** (ícone 13 px), `::after` com `inset: -10px` = alvo de 44 px; caixa visível de 22/24 px não altera a altura da linha graças à margem vertical negativa |
+| Interação | Clicar na 1ª estrela de Escola de formação deixa as **duas** com `aria-pressed="true"` e grava `{"v":1,"chaves":["UTEIS-ESCOLA-DE-FORMACAO"]}`; recarregar mantém as duas acesas; clicar na última apaga as duas e deixa `chaves: []`. Em `/favoritos`, o item resolve como **Escola de formação** · `setor · Telefones úteis · 2 contatos` e aponta para `/uteis#UTL0005` |
+| Papel | `emulateMedia('print')`: `.util-sub .favorito-botao` com `display: none`; o nome e o número seguem no papel |
+| Ícone | O `@case('uteis')` agora é monofone em arco, base em sino e anel de disco, 22×22 px no rail (`x-icone`), traço 1,7; o vão entre fone e base ficou visível no recorte em 4× (a versão anterior tinha base retangular e disco `r=2,55`) |
+| Prova | Pest **179 testes / 1.220 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |
