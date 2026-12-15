@@ -643,3 +643,19 @@ página é a mesma, só o glifo do rail mudou).
 | Candidatos no rail | Playwright 3×, escuro e claro, trocando só o `innerHTML` do `svg` alvo: casco em arco leu como maleta; disco com ponto central leu como câmera; base retangular + disco vazado leu como telefone de disco/aparelho de mesa e foi o escolhido |
 | Celular (390×844) | gaveta aberta pelo botão "Abrir navegação" com o telefone de disco; `docSW` 390 = `innerW`, **sem overflow** |
 | Prova | Pest **177 testes / 1.203 asserções** verdes (`UteisTest` 8); Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0 dado real; só Blade (sem `npm run build`) |
+
+## Sexta rodada do painel de Úteis: nome do serviço com presença (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado), em
+1440×950 (escuro e claro) e 390×844. O número continua sendo o título; o que mudou foi o peso do
+nome do serviço na linha, sem seção nem acordeão.
+
+| Ponto | Medida |
+| --- | --- |
+| Texto | **11** `.linha-util` e **11** `.util-nome`; ocorrências de `Telefone ·` no painel: **0** (antes eram 11 prefixos, todos iguais — os 11 itens são `tipo = Telefone`); "Escola de formação" 2×, "Previdência (perícia)" 3×, agora só no nome |
+| Tipografia | `.util-nome` **12 px, peso 500**, `line-height` 16,8 px, cor `rgb(234, 251, 255)` (escuro) / `rgb(16, 26, 36)` (claro), a mesma de `--text`; número segue `.contato-valor` mono **13 px/500**; fonte 9,5 px mono; vão número→nome de 1 px |
+| Altura da linha | **49,3–50,3 px** no desktop (era 47–48 px na quarta rodada); **75,8–76,8 px** no celular (era 74 px) — 2 px a mais por linha, 22 px no total das 11 |
+| Caixas (1440) | conteúdo do painel 422 px de `clientWidth` (424 px de borda, 378 px de conteúdo interno); `.util-nome` 271×17 px na primeira linha, `.contato-valor` 112×18 px; `scrollWidth` 422 = `clientWidth` 422 |
+| Papel | Em `emulateMedia('print')`: `.util-nome` em `rgb(17, 17, 17)`, peso 500, 12 px; `.linha-util .botao-copiar` com `display: none` |
+| Celular (390×844) | `.util-nome` 12 px; `docSW` 390 = `innerW` 390; painel 388 = 388; **sem overflow** |
+| Prova | Pest **177 testes / 1.204 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |

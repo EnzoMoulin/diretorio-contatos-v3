@@ -16,8 +16,9 @@
          consulta — título, rótulo e ações (copiar link, imprimir, favoritar) —
          sem o "voltar": com "Úteis" no rail, a página é destino, não filha de
          Comarcas (15/12/2026). A lista é a mesma do local da Sede: ícone em
-         quadrado, valor em mono como título, `tipo · nome` embaixo e a pílula
-         "copiar" à direita (15/12/2026). O número real é link `tel:`, com a
+         quadrado, valor em mono como título, o **nome do serviço** embaixo —
+         sozinho, sem o prefixo "Telefone ·", que se repetia nas 11 linhas — e
+         a pílula "copiar" à direita (15/12/2026). O número real é link `tel:`, com a
          cópia na pílula fora do link; o mascarado não disca, então o próprio
          valor é botão de copiar (aviso no toast) e a pílula repete a ação.
          Cada linha mantém a sua chave como âncora (`/uteis#UTL...`), que é
@@ -74,7 +75,7 @@
                                             title="Copiar número">{{ $item['valor'] }}</button>
                                 @endif
 
-                                <span class="contato-tipo">{{ $item['tipo'] }} · {{ $item['nome'] }}</span>
+                                <span class="contato-tipo util-nome">{{ $item['nome'] }}</span>
 
                                 @if ($item['vigencia'])
                                     <span class="util-fonte">{{ $item['vigencia']['fonte'] }} · desde {{ $item['vigencia']['desde'] }}</span>
