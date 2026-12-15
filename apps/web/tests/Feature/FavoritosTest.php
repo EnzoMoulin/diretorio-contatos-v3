@@ -131,8 +131,9 @@ it('abre a tela de favoritos com o estado vazio e o rail ativo', function () {
         ->assertSee('Favoritos')
         ->assertSee('guardados neste navegador')
         ->assertSee('Nenhum favorito ainda.')
-        ->assertSee('O favorito é sempre de fórum/órgão, unidade ou setor')
-        ->assertSee('Abra um fórum/órgão, uma unidade ou um setor')
+        ->assertSee('O favorito é sempre de lugar')
+        ->assertSee('fórum/órgão, unidade, setor ou Telefones úteis')
+        ->assertSee('Abra um fórum/órgão, uma unidade, um setor ou Telefones úteis e toque na estrela do cabeçalho.')
         ->assertSee('Ver comarcas')
         ->assertSee('Ver sede')
         ->assertSee('href="'.route('local', 'MUN0000').'"', false)
@@ -170,4 +171,19 @@ it('marca com a estrela o dono do contato, nunca o contato', function () {
         ->assertOk()
         ->assertSee('data-favorito="'.$unidade->chave.'"', false)
         ->assertDontSee('data-favorito="'.$contatoSetor->chave.'"', false);
+});
+
+it('resolve Telefones úteis como favorita de lugar, sem contagem de contatos', function () {
+    ['forum' => $forum] = favoritos_fixture();
+
+    $this->getJson('/favoritos/dados?chaves=UTEIS,'.$forum->chave)
+        ->assertOk()
+        ->assertJsonCount(2, 'favoritos')
+        ->assertJsonPath('favoritos.0.chave', 'UTEIS')
+        ->assertJsonPath('favoritos.0.nome', 'Telefones úteis')
+        ->assertJsonPath('favoritos.0.tipo', 'lista')
+        ->assertJsonPath('favoritos.0.contexto', 'Espírito Santo')
+        ->assertJsonPath('favoritos.0.contatos', null)
+        ->assertJsonPath('favoritos.0.url', route('uteis'))
+        ->assertJsonPath('favoritos.1.chave', $forum->chave);
 });

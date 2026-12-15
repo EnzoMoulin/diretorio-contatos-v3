@@ -69,9 +69,9 @@ Nenhuma rota de escrita existe: `/api/v1` é de leitura por decisão (ADR-010 + 
 | `/comarca/{chave}` | comarca com números, fóruns e foco do mapa; 302 para o único fórum da comarca (14/12/2026); 404 para inexistente/arquivada | `ComarcasTest` — 11 casos |
 | `/local/{chave}` | fórum, estrutura central e unidade; setor → 302 com âncora; voltar às comarcas com um só fórum e à comarca com 2+ | `LocalTest` — 8 casos |
 | `/contato/{chave}` | unidade no título, linha do setor (`setor · Nome`), `tipo · descrição`, valor, dono no Maps, 404 para arquivado | `ContatoTest` — 10 casos |
-| `/favoritos` e `/favoritos/dados` | chaves de nó em `localStorage`, ordem do navegador, chave morta sai calada | `FavoritosTest` — 6 casos |
+| `/favoritos` e `/favoritos/dados` | chaves de nó em `localStorage`, ordem do navegador, chave morta sai calada; `UTEIS` como favorita de lugar, sem contagem | `FavoritosTest` — 7 casos |
 | `/municipio/{ibge}` | comarca ativa → 302, arquivada não conta, 9 sem comarca → estado vazio, fora dos 78 → 404 | `MunicipioTest` — 6 casos + dataset de códigos |
-| `/uteis` | 11 números na ordem do seed, `tel:` só para número real | `UteisTest` — 3 casos |
+| `/uteis` | 11 números na ordem do seed, `tel:` só para número real e no próprio valor, cabeçalho com ações e sem "voltar", `Úteis` aceso no rail | `UteisTest` — 7 casos |
 | `/ramais` | 444 ramais em ordem numérica, busca por prefixo | `RamaisTest` — 6 casos |
 | `/telefones`, `/whatsapp`, `/emails` | mesma listagem com o eixo trocado, filtro encadeado, barra de canais | `ListagemContatosTest` — 9 casos |
 | `*/impressao` | folha A4 do recorte inteiro, sem controles de tela | `ListagemContatosTest` (A4), `FichaImpressaoTest` — 2 casos |

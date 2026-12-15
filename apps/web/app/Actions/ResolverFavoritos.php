@@ -15,6 +15,10 @@ use Illuminate\Support\Facades\DB;
  *   - **Favorito é de nó, nunca de contato** (plano §5.8): contato muda de
  *     número, o lugar permanece. O navegador guarda só a chave; nome, tipo,
  *     contagem e destino vêm desta ação.
+ *   - **A página Telefones úteis também é favorita de lugar** (15/12/2026):
+ *     chave fixa `UTEIS`, tipo `lista`, sem contagem — a lista não pertence a
+ *     comarca nem a um nó, e o número útil em si não é favoritável (muda de
+ *     número como qualquer contato).
  *   - **Código que não existe mais não vira linha nem erro.** Setor arquivado,
  *     local removido ou chave inventada saem calados: a lista é histórica, e
  *     um favorito velho não pode derrubar a tela.
@@ -25,13 +29,15 @@ use Illuminate\Support\Facades\DB;
  */
 final class ResolverFavoritos
 {
+    public const CHAVE_UTEIS = 'UTEIS';
+
     public function __construct(private readonly ListarNosDoLocal $nosDoLocal)
     {
     }
 
     /**
      * @param  list<string>  $chaves
-     * @return list<array{chave: string, nome: string, tipo: string, contexto: string, contatos: int, url: string}>
+     * @return list<array{chave: string, nome: string, tipo: string, contexto: string, contatos: int|null, url: string}>
      */
     public function executar(array $chaves): array
     {
@@ -61,6 +67,19 @@ final class ResolverFavoritos
         $linhas = [];
 
         foreach ($chaves as $chave) {
+            if ($chave === self::CHAVE_UTEIS) {
+                $linhas[] = [
+                    'chave' => self::CHAVE_UTEIS,
+                    'nome' => 'Telefones úteis',
+                    'tipo' => 'lista',
+                    'contexto' => 'Espírito Santo',
+                    'contatos' => null,
+                    'url' => route('uteis'),
+                ];
+
+                continue;
+            }
+
             $local = $locais->get($chave);
 
             if ($local !== null) {

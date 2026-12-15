@@ -579,3 +579,21 @@ O que custou:
 | Celular (390×844) | O cabeçalho força `flex-direction: column` em `max-width: 767px` (alvos de 44 px): Sede 92 px (h1 y 430, rótulo y 459, ações 211×44 em y 478), Fórum Cível 92 px, Vitória 92 px (ação 115×44 em y 540); `docSW` 390 e zero overflow no cabeçalho. O seletor `.painel-mapa .cabeca-local h1`/`.cabeca-comarca h1` com `margin: 0` vence a margem de 6 px que `.painel-mapa h1` aplicava no celular (o cabeçalho encolheu de 104 para 92 px) |
 | Contato | A estrela continua ao lado do título do dono (`.cabeca-dono`) e a fileira de ações abaixo do valor. Na ficha de contato de setor, `data-favorito` é a **unidade** (o dono), não o setor — `ContatoTest` cobre com `assertSee`/`assertDontSee` |
 | Prova | Pest **171 testes / 1.159 asserções** verdes; PHPStan **0 erros**; `npm run build` OK; capturas e medidas em 1440×950 e 390×844 |
+
+## Ajuste do painel de Úteis: ações, número-link, favorito e gaveta acima do painel (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado, com
+`UTL0001` trocado por um número sintético discável (`(27) 3232-0000`) para ver o link e depois
+restaurado).
+
+| Ponto | Medida |
+| --- | --- |
+| Cabeçalho (`/uteis`) | `.cabeca-uteis` 378×109 em 1440×950 (h1 em y 107, rótulo em duas linhas y 138–180, `.cabeca-acoes` 187×32 em x 1202, y 184): empilha como a Sede, porque "Telefones úteis" + 8 + 187 > 378. Três ações: `copiar link` 115×30, imprimir 32×32, estrela 32×32 — mesmas peças de `local`/`comarca`. **Nenhum `.botao-voltar`** na página |
+| Celular (390×844) | `.cabeca-uteis` 356×116 (h1 y 432, rótulo y 461, ações 211×44 em x 162, y 504); `docSW` 390 sem overflow; os três botões com 44 px de altura |
+| Número-link | Número real vira `<a class="util-valor util-valor-link" href="tel:2732320000">` (sintético: `(27) 3232-0000` está em `.privacidade-sinteticos`) com cor `--accent` (`rgb(45, 212, 191)`) e fio inferior de 40% de opacidade; altura do alvo 44 px no celular; no print `color: inherit; border-bottom: 0`. A cópia fica em `.util-acoes`, fora do link |
+| Quebra do número no celular | Com o "discar" fora, `.util-fim` de 46% para **52%**: o valor passa de 97 px (duas linhas, 36 px de altura) para **112×18** em uma linha; o bloco do nome fica com 129 px |
+| Favorito `UTEIS` | `GET /favoritos/dados?chaves=UTEIS` devolve `chave=UTEIS, nome="Telefones úteis", tipo=lista, contexto="Espírito Santo", contatos=null, url=/uteis`; `/favoritos` omite a contagem quando `contatos` é `null` |
+| Gaveta × painel | `.gaveta` `z-index` 60 → **600** (acima de `.painel-mapa`, 500): o pé `rail-em-breve` ("Gestão em breve") fica em y 784–832 e o `elementFromPoint` no centro devolve `rail-em-breve` dentro da gaveta (antes devolvia `linha-nome` do painel). `.toast` 60 → **560** (acima do painel, abaixo da gaveta) |
+| Ícone do rail | `@case('uteis')` virou bocal pequeno + interrogação: bocal `translate(.6 7.6) scale(.55)` com `vector-effect="non-scaling-stroke"` (sem ele o traço caía de 1,7 para 0,94), "?" com `stroke-width` 1,9 e ponto 2,4; lido em 22 px no rail e no zoom 3× |
+| Impressão | Em `emulateMedia('print')`: `.cabeca-acoes` e `.util-acoes` somem, cabeçalho permanece, link sem cor nem sublinhado |
+| Prova | Pest **176 testes / 1.190 asserções** verdes (`UteisTest` 7, `FavoritosTest` 7); Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0 dado real; `npm run build` OK; capturas em 1440×950, 1280×900 e 390×844 |
