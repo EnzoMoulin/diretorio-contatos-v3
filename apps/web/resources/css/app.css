@@ -698,8 +698,20 @@ body.app {
    6 px do celular. */
 .painel-mapa .cabeca-local h1,
 .painel-mapa .cabeca-comarca h1,
-.painel-mapa .cabeca-uteis h1 {
+.painel-mapa .cabeca-uteis h1,
+.painel-mapa .cabeca-municipio h1 {
     margin: 0;
+}
+
+/* Títulos que abrem o painel — Comarcas, Sede, Telefones úteis e Busca: a
+   tinta do h1 de 24 px começa 5 px abaixo da caixa de linha, então o
+   `margin-top: -4px` deixa a margem superior (24 px) igual à esquerda (24 px),
+   como o "Comarcas". A classe vai no header da tela, não no `:first-child`,
+   porque no celular o `.puxador` é o primeiro filho do painel. Os painéis
+   filhos (comarca, local, contato, município) começam no voltar/trilha e não
+   recebem a classe. */
+.painel-mapa .cabeca-topo h1 {
+    margin-top: -4px;
 }
 
 .painel-linha {
@@ -3389,13 +3401,6 @@ a.linha-busca:focus-visible {
     gap: 16px;
 }
 
-/* "Comarcas" a 24 px da borda superior (a tinta do h1 de 24 px começa 5 px
-   abaixo da caixa de linha; com a caixa em y 103 a tinta fica em 108, o mesmo
-   respiro de 24 px da borda esquerda). O `-4px` substitui a margem de 8 px. */
-.painel-comarcas .cabeca-lista h1 {
-    margin-top: -4px;
-}
-
 /* A lista sobe 6 px no vão do cabeçalho: o intervalo até a dica do CEP cai de
    16 para 10 px de caixa e CONTATOS ainda respira antes do texto (15/12). */
 .painel-comarcas > .lista-comarcas {
@@ -3445,15 +3450,15 @@ a.linha-busca:focus-visible {
 
 /* O nome do serviço é o que distingue uma linha da outra — sobretudo quando
    o número se repete ("Escola de formação" 2×, "Previdência (perícia)" 3×).
-   Por isso não herda o cinza do `contato-tipo`: sobe para 12 px, peso 500 e
-   a cor do texto, abaixo do número (mono 13 px) e acima da fonte. O prefixo
-   "Telefone ·" saiu porque os 11 são telefone e o painel já é de telefones
-   (15/12/2026). */
+   Fica acima do `contato-tipo` comum em tamanho e peso (12 px, 500), mas no
+   tom suave (`--text-muted`): o número em mono é o dado e o nome é o rótulo;
+   os dois em `--text` tinham a mesma cor (15/12/2026). O prefixo "Telefone ·"
+   saiu porque os 11 são telefone e o painel já é de telefones. */
 .util-nome {
     font-size: 12px;
     font-weight: 500;
     line-height: 1.4;
-    color: var(--text);
+    color: var(--text-muted);
 }
 
 /* A linha de Úteis é a linha de contato do local (`.contato-icone`,
@@ -3660,12 +3665,9 @@ a.linha-busca:focus-visible {
     }
 
     .linha-util .contato-tipo,
-    .linha-util .util-fonte {
-        color: #475569;
-    }
-
+    .linha-util .util-fonte,
     .linha-util .util-nome {
-        color: #111;
+        color: #475569;
     }
 
     .ficha-impressao {

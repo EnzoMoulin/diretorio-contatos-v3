@@ -659,3 +659,19 @@ nome do serviço na linha, sem seção nem acordeão.
 | Papel | Em `emulateMedia('print')`: `.util-nome` em `rgb(17, 17, 17)`, peso 500, 12 px; `.linha-util .botao-copiar` com `display: none` |
 | Celular (390×844) | `.util-nome` 12 px; `docSW` 390 = `innerW` 390; painel 388 = 388; **sem overflow** |
 | Prova | Pest **177 testes / 1.204 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |
+
+## Sétima rodada do painel de Úteis e títulos do painel (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado), em
+1440×950 (escuro e claro) e 390×844. Duas mudanças: o nome do serviço saiu de `--text` e o título
+de 24 px que abre o painel ganhou a mesma margem superior e esquerda.
+
+| Ponto | Medida |
+| --- | --- |
+| Cor do subtítulo | `.util-nome`: **12 px, peso 500**, `line-height` 16,8 px, `rgb(140, 163, 182)` no escuro (`--text-muted`) e `rgb(76, 97, 117)` no claro; antes era `rgb(234, 251, 255)` / `rgb(16, 26, 36)` (a mesma de `--text`). `.contato-valor` segue em `--text`: `rgb(234, 251, 255)` / `rgb(16, 26, 36)` |
+| Contraste | `--text-muted` sobre `--surface`: **6,53:1** no escuro (`#8CA3B6` em `#111C2E`) e **6,41:1** no claro (`#4C6175` em `#FFFFFF`); o valor em `--text` fica em 16,06:1 / 17,57:1. Ambos acima de 4,5:1 para texto pequeno |
+| Linha | **49,3–50,3 px** no desktop e **75,8–76,8 px** no celular — as alturas da sexta rodada não mudaram; o painel continua sem overflow (`scrollWidth` 422 = `clientWidth` 422 em 1440; 388 = 388 em 390; `docSW` 390 = `innerW` 390) |
+| Papel | Em `emulateMedia('print')`: `.util-nome` em `rgb(71, 85, 105)` (`#475569`), `.contato-valor` em `rgb(17, 17, 17)` (`#111`) e `.linha-util .botao-copiar` com `display: none` |
+| Títulos (1440) | Comarcas, Sede, Telefones úteis e Busca: caixa do `h1` em **x 23, y 19** (tinta em **x 24, y 24**; Úteis mede x 23 pela tinta do "T"); antes Sede e Úteis ficavam em tinta y 28 e Busca em y 35–36. `.cabeca-topo` aplica `margin-top: -4px`; `.cabeca-municipio h1` passou a `margin: 0` e fica alinhado a comarca/local depois do voltar (y 69) |
+| Títulos (390) | Topo do painel: Comarcas e Úteis em y 57, Sede e Busca em y 55 (o vão entre `.puxador` e `<header>` é 16 px nos painéis de Comarcas/Úteis e 14 px nos de local/Busca — o que difere em 2 px é o vão do painel, não a margem do título); x 17 nos quatro; painéis filhos seguem com voltar/trilha acima (comarca/município y 121, local y 175) |
+| Prova | Pest **177 testes / 1.204 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |
