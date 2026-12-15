@@ -26,17 +26,16 @@
             @break
 
         @case('uteis')
-            {{-- Círculo com fone (15/12/2026, quarta rodada): a aba é
-                 "Telefones úteis", então o glifo remete a telefone — o
-                 círculo separa do bocal solto de "Telefones" sem repetir a
-                 mesma silhueta, e é a forma cheia que sobrevive aos 22 px do
-                 rail. O fone é o handset do Lucide (mesma família do bocal),
-                 escalado com `vector-effect="non-scaling-stroke"` para manter
-                 o traço 1,7 do anel; o anel em 9,1 dá respiro ao fone. --}}
-            <circle cx="12" cy="12" r="9.1" />
-            <g transform="translate(6.46 6.5) scale(.46)">
-                <path vector-effect="non-scaling-stroke" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z" />
-            </g>
+            {{-- Telefone de disco (15/12/2026, quinta rodada): o círculo com
+                 fone ainda lia como "fone dentro de um selo" e pesava pouco no
+                 tema claro. O aparelho de mesa — monofone com as duas conchas
+                 sobre a base e o disco central — é a silhueta clássica de
+                 "telefone útil" e não se confunde com o bocal solto de
+                 "Telefones". Três formas fechadas: monofone (y 4,1–9,5),
+                 base arredondada (3,3–20,7 × 12,4–19,9) e disco r 2,55. --}}
+            <path d="M6.8 4.1h10.4a2.1 2.1 0 0 1 2.1 2.1v1.9a1.4 1.4 0 0 1-1.4 1.4h-1.6a1.1 1.1 0 0 1-1-.7l-.4-1H9.1l-.4 1a1.1 1.1 0 0 1-1 .7H6.1a1.4 1.4 0 0 1-1.4-1.4V6.2a2.1 2.1 0 0 1 2.1-2.1Z" />
+            <rect x="3.3" y="12.4" width="17.4" height="7.5" rx="2" />
+            <circle cx="12" cy="16.15" r="2.55" />
             @break
 
         @case('ramais')

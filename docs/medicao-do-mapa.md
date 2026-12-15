@@ -630,3 +630,16 @@ números com X; o `tel:` do número real é coberto pelo `UteisTest` com `(27) 3
 | Celular (390×844) | linha **74** px; `.contato-valor` e `.botao-copiar` com 44 px de alvo; `docSW` 390 **sem overflow**, `scrollWidth` do painel igual ao `clientWidth` |
 | Impressão | Em `emulateMedia('print')`: `.linha-util .botao-copiar` `display: none`; o valor imprime em `rgb(17, 17, 17)` e subtítulo e fonte em `rgb(71, 85, 105)`; o ícone mantém a cor de acento |
 | Prova | Pest **177 testes / 1.203 asserções** verdes (`UteisTest` 8); Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0 dado real; `npm run build` OK |
+
+## Quinta rodada do painel de Úteis: ícone de telefone de disco (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado; a
+página é a mesma, só o glifo do rail mudou).
+
+| Ponto | Medida |
+| --- | --- |
+| Ícone do rail | `@case('uteis')` = monofone `M6.8 4.1h10.4…` + base `<rect x="3.3" y="12.4" width="17.4" height="7.5" rx="2">` + disco `<circle cx="12" cy="16.15" r="2.55">`; `svg` **22×22 px** em x 20,5, y 246,97, `stroke-width` 1,7 (herdado do `svg`) |
+| Ocorrências no HTML | string do novo `path` aparece **2×** em `/uteis` (rail e gaveta do celular); `circle[cx="12"][cy="12"][r="9.1"]` do ícone antigo: **0** |
+| Candidatos no rail | Playwright 3×, escuro e claro, trocando só o `innerHTML` do `svg` alvo: casco em arco leu como maleta; disco com ponto central leu como câmera; base retangular + disco vazado leu como telefone de disco/aparelho de mesa e foi o escolhido |
+| Celular (390×844) | gaveta aberta pelo botão "Abrir navegação" com o telefone de disco; `docSW` 390 = `innerW`, **sem overflow** |
+| Prova | Pest **177 testes / 1.203 asserções** verdes (`UteisTest` 8); Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0 dado real; só Blade (sem `npm run build`) |
