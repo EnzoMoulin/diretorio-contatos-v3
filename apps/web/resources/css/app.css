@@ -3355,17 +3355,18 @@ a.linha-busca:focus-visible {
         height: 44px;
     }
 
-    /* A estrela inline do subtítulo de Úteis mantém o alvo de 44 px sem
-       crescer a linha: a caixa visível é 24 px e o pseudo-elemento abre o
-       toque em 44 px. */
+    /* A estrela inline do subtítulo de Úteis é 44×44 px no toque (a régua
+       mede a caixa real do botão) e a margem vertical negativa mantém a linha
+       em 75,8–76,8 px; o pseudo-elemento do desktop fica em inset 0 para o
+       alvo não invadir as linhas vizinhas. */
     .painel-uteis .util-sub .favorito-botao {
-        width: 24px;
-        height: 24px;
-        margin: -5px 0;
+        width: 44px;
+        height: 44px;
+        margin: -14px 0;
     }
 
     .painel-uteis .util-sub .favorito-botao::after {
-        inset: -10px;
+        inset: 0;
     }
 
     .area-favoritos {
