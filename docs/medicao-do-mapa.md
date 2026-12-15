@@ -614,3 +614,19 @@ números com X; o link `tel:` é coberto pelo `UteisTest` com `(27) 3232-0000`, 
 | Celular (390×844) | `.cabeca-uteis` 356×124 em x 17, y 386; `.cabeca-acoes` 211×44 em x 162, y 466; `.util-numero` 112×44; `docSW` 390 **sem overflow** e `scrollWidth` do painel igual ao `clientWidth`; alvo de toque do número 44 px |
 | Impressão | Em `emulateMedia('print')`: `.cabeca-acoes` `display: none`; o número-botão sai com `color: rgb(17, 17, 17)` e `border-bottom: 0` |
 | Prova | Pest **177 testes / 1.201 asserções** verdes (`UteisTest` 8); Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0 dado real; `npm run build` OK |
+
+## Quarta rodada do painel de Úteis: lista igual à de contatos do local e ícone de telefone (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado — 11
+números com X; o `tel:` do número real é coberto pelo `UteisTest` com `(27) 3232-0000`).
+
+| Ponto | Medida |
+| --- | --- |
+| Linha | **11** `.linha-util`, uma por número, **47–48 px** de altura (a linha de contato da Sede: 47 px); quadrado de ícone 28×28 em x 1011, y 263; valor 112×18 em x 1049, y 262 — mono 13 px peso 500, `rgb(234, 251, 255)`; subtítulo `Telefone · Central de ajuda` 271×15 em y 280; pílula 59×30 em x 1330, y 262 — **as mesmas caixas da linha de contato da Sede** medidas no mesmo navegador: ícone 28×28, valor 18 px de altura, pílula 59×30 em x 1330 |
+| Formato | o **número é o título** e `Telefone · <nome>` desce para a linha de baixo: 11 subtítulos, com "Escola de formação" duas vezes e "Previdência (perícia)" três (o nome repete só ali, nunca como título); pílula "copiar" visível em maiúsculas por `text-transform` (o DOM diz `copiar`); cada `<li>` leva `id="UTL..."` |
+| Número mascarado | `<button class="contato-valor util-valor-copia" data-copiar="(27) 3232-XXXX" data-aviso="Número copiado">`; o clique copia `(27) 3232-XXXX` (`navigator.clipboard.readText()`) e mostra o `.toast` "Número copiado" com `toast-visivel`; a pílula repete a ação |
+| Número real | `UteisTest` prova `<a class="contato-valor util-valor-link" href="tel:2732320000">(27) 3232-0000</a>` e a pílula fora do link (`aria-label="Copiar Detran: (27) 3232-0000"`) |
+| Ícone do rail | `@case('uteis')` = `<circle cx="12" cy="12" r="9.1">` + `<g transform="translate(6.46 6.5) scale(.46)">` com o handset do Lucide e `vector-effect="non-scaling-stroke"`; `r="9.1"` aparece **2** vezes no HTML (`/uteis`), rail e gaveta. Candidatos testados no rail: bocal + ondas (perto do bocal de Telefones), mesa (barra + trapézio, lido como impressora), círculo + fone (escolhido) |
+| Celular (390×844) | linha **74** px; `.contato-valor` e `.botao-copiar` com 44 px de alvo; `docSW` 390 **sem overflow**, `scrollWidth` do painel igual ao `clientWidth` |
+| Impressão | Em `emulateMedia('print')`: `.linha-util .botao-copiar` `display: none`; o valor imprime em `rgb(17, 17, 17)` e subtítulo e fonte em `rgb(71, 85, 105)`; o ícone mantém a cor de acento |
+| Prova | Pest **177 testes / 1.203 asserções** verdes (`UteisTest` 8); Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0 dado real; `npm run build` OK |

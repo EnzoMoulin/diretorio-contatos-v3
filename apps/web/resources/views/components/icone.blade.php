@@ -26,15 +26,17 @@
             @break
 
         @case('uteis')
-            {{-- Círculo com "i" (15/12/2026, terceira rodada): "informação
-                 útil". O bocal + "?" da véspera lia como um fone com uma
-                 interrogação solta, não como a lista de números de apoio; o
-                 "i" é a única forma que sobrevive aos 22 px do rail sem
-                 detalhe interno. Traço 1,9 na haste e ponto 2,6 para o miolo
-                 não acinzentar contra o círculo. --}}
-            <circle cx="12" cy="12" r="8.7" />
-            <path d="M12 11.2v5.1" stroke-width="1.9" />
-            <path d="M12 7.8h.01" stroke-width="2.6" />
+            {{-- Círculo com fone (15/12/2026, quarta rodada): a aba é
+                 "Telefones úteis", então o glifo remete a telefone — o
+                 círculo separa do bocal solto de "Telefones" sem repetir a
+                 mesma silhueta, e é a forma cheia que sobrevive aos 22 px do
+                 rail. O fone é o handset do Lucide (mesma família do bocal),
+                 escalado com `vector-effect="non-scaling-stroke"` para manter
+                 o traço 1,7 do anel; o anel em 9,1 dá respiro ao fone. --}}
+            <circle cx="12" cy="12" r="9.1" />
+            <g transform="translate(6.46 6.5) scale(.46)">
+                <path vector-effect="non-scaling-stroke" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z" />
+            </g>
             @break
 
         @case('ramais')
