@@ -145,6 +145,21 @@
         <div class="gaveta" id="gaveta" role="dialog" aria-modal="true" aria-label="Navegação"
              @keydown.escape.window="menu = false">
             <div class="gaveta-painel">
+                {{-- No celular a topbar do mapa esconde a busca (fica em uma linha
+                     só); este campo é a porta da busca global em todas as telas. --}}
+                <form class="gaveta-busca" method="get" action="{{ route('busca') }}" role="search">
+                    <label class="sr-only" for="busca-gaveta">Buscar no diretório</label>
+                    <input id="busca-gaveta" name="q" type="search" autocomplete="off"
+                           placeholder="Buscar no diretório">
+                    <button type="submit" aria-label="Buscar">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="10.5" cy="10.5" r="6.2" />
+                            <path d="m15.2 15.2 4.6 4.6" />
+                        </svg>
+                    </button>
+                </form>
+
                 @foreach ($destinos as $destino)
                     <a class="rail-item" href="{{ route($destino['rota'], $destino['chave'] ?? []) }}" @click="menu = false"
                        @if ($destino['ativo']) aria-current="page" @endif>

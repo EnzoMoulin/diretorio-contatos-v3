@@ -745,3 +745,13 @@ Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed
 | Nome longo (`FOR0031`, 52 caracteres) | `h1` 356×50 em duas linhas em y 546; ações descem para y 620, alinhadas à direita (x 162–373) — comportamento pedido |
 | Telefones úteis | `h1` 356×25 em y 428; ações 211×44 em y 508, abaixo (150 + 8 + 211 > 356); título e botões sem corte |
 | Desktop (1440×900) | Sem regressão: Vitória `h1` 150×27 e ações 115×30 em y 153; Fórum Cível `h1` 127×27 e ações 187×32 em y 189; Úteis com ações em y 188 |
+
+## 16/12/2026 — descritor da marca em 768–1023 e busca na gaveta do celular
+
+| Ponto | Medida |
+| --- | --- |
+| Defeito medido (antes) | Em `/telefones` a 768×1024 o campo da busca tinha 207,2 px (105,2 px de texto após `padding` 36+66) para um placeholder de 131 px: sobra −26 px, cortado; virava 0 em 794 e +1 em 795. Causa: `.marca-topo small` (341,1 px) visível em 768–1023, onde a topbar ainda é flex (o grid só entra em 1024) |
+| Correção | A regra que escondia o descritor em 1024–1319 virou `@media (min-width: 768px) and (max-width: 1319px)`; a partir de 1320 o descritor volta (marca 341,1 px) |
+| Topbar depois (768, 790, 794, 795, 1024, 1319, 1320, 1440) | `small` `none` até 1319 e `block` em 1320; sobra do placeholder 217 · 239 · 243 · 244 · 287 · 287 · 287 · 287 px; busca 449,8 px em 768 e 520 px de 1024 em diante; topbar 56 px em todas; `scrollWidth` = `clientWidth` (sem overflow) |
+| Busca no celular (390×844, `/`) | A topbar do mapa esconde o campo abaixo de 768; a gaveta ganhou `.gaveta-busca` no topo: campo 203×44 (sobra 52 px de placeholder) e botão 44×44, painel 280×844 sem rolagem; os seis destinos seguem com 48 px (primeiro em y 75); enviar "vitoria" leva a `/busca?q=vitoria` e a topbar mostra o termo; Esc fecha a gaveta |
+| Em 320×568 | Campo 203×44 e botão 44×44 cabem no painel de 280; `scrollWidth` = `clientWidth` = 320 |
