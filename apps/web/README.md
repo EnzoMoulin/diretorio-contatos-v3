@@ -1,43 +1,38 @@
 # Aplicação — Diretório de Contatos v3
 
-Laravel 13 + PHP 8.4 + Postgres 16. A camada de banco (migrations) chegou no
-PR #34; este é o esqueleto da aplicação, com Pint, Larastan e Pest ligados.
+Laravel 13 + PHP 8.6 + Postgres 16 (o `composer.json` mantém o piso `^8.4`). A camada de banco, a
+API de leitura e as telas da consulta pública estão versionadas; Pint, Larastan e Pest rodam no CI.
 
 ## O que já funciona
 
-- `GET /` — capa com os totais do diretório (comarcas, fóruns, nós, telefones úteis).
-- `GET /ramais?q=` — índice reverso dos 444 ramais, com comarca · local · unidade · setor,
-  busca por número (prefixo curto incluído) e folha A4 própria.
-- `GET /api/v1/hierarquia` — mesma leitura em JSON, no formato do contrato do v2
-  (`docs/paridade/esperado.json`, rota `hierarquia`).
-- `GET /api/v1/busca?q=&limite=` — busca por trigrama sobre comarcas, locais, nós,
-  contatos e telefones úteis, com léxico de sinônimos (`SinonimoSeeder`). O
-  contrato está no README da raiz, seção *Busca por sinônimos*.
-- `GET /api/v1/locais?comarca=&tipo=` — os 73 locais (72 fóruns e a Sede `MUN0000`) na
-  ordem do catálogo, com `nos` de primeiro nível e o total de `contatos`; é o mapa
-  nome→chave que o comparador de contrato esperava.
-- `GET /uteis` — os 11 telefones úteis na ordem do seed, **uma linha por número no formato da
-  lista de contatos do local**: ícone de telefone, número em mono como título, `tipo · nome`
-  embaixo e a pílula "copiar" à direita; o valor real é `tel:` no próprio valor e o mascarado é
-  botão de copiar (mascarado não abre `tel:`); o painel tem copiar link, Imprimir/Salvar PDF e
-  favoritar a página (chave `UTEIS`).
-- `GET /municipio/{ibge}` — código IBGE de 7 dígitos: comarca ativa responde **302** para
-  `/comarca/{chave}`; os 9 municípios sem comarca ganham o estado vazio com o mapa
-  destacado; código fora dos 78 responde **404**.
+- `GET /` — o mapa municipal do IBGE (78 municípios; 70 dos 73 locais geocodificados) com os pinos
+  de fórum e o pino da Sede, o brasão sobre o disco de Vitória, o inset e a legenda da Grande
+  Vitória; a lista de comarcas na capa traz as 69 comarcas ativas (a Sede fica na sidebar e no
+  mapa). A moldura da Direção A vale para todas as telas: topbar de 56 px, rail de 64 px com seis
+  destinos (Comarcas · Sede · Telefones · Úteis · Ramais · Favoritos), gaveta no celular, tema
+  escuro padrão e claro em `ramal:tema`.
+- `GET /comarca/{chave}`, `GET /local/{chave}` e `GET /contato/{chave}` — página da comarca, do
+  local (fórum, estrutura central ou unidade, com os setores ancorados) e ficha do contato
+  (`tel:` só no número real, `wa.me` só com o número completo); cada recorte imprime a ficha A4
+  própria.
+- `GET /busca` — busca global agrupada por tipo, com contagem, filtro `?tipo=` e paginação de 20
+  em 20 na tela (`?pagina=`) — a API segue no teto de 20 —, com destaque do recorte no mapa;
+  `GET /favoritos` lê os favoritos guardados no `localStorage`.
+- `GET /telefones`, `GET /emails` e `GET /whatsapp` — listagens por canal (1.019 / 297 / 47) com
+  filtro por comarca, local, unidade ou setor e folha A4 do recorte; `GET /ramais?q=` indexa os
+  444 ramais em ordem reversa, com busca por prefixo e folha A4; `GET /municipio/{ibge}` responde
+  302 para a comarca ativa, mostra o estado vazio com o município destacado nos 9 sem comarca e
+  404 fora dos 78.
+- `GET /uteis` — os 11 telefones úteis em 8 serviços, uma linha por número no formato da lista de
+  contatos do local: ícone de telefone, número real como `tel:`, mascarado como botão de copiar;
+  o painel tem copiar link, Imprimir/Salvar PDF e favorito por serviço (`UTEIS-<slug>`) além da
+  página (`UTEIS`).
 - `GET /up` — health check do Laravel (usado pelo Render).
-- **Mapa da consulta (item 5, fatia 2 — passos 1 a 3):** os 78 municípios do IBGE (UF 32) estão em
-  `resources/malha/`, com crédito e data de coleta no README da pasta; a capa injeta os códigos
-  IBGE das comarcas em `#malha-dados` e publica `window.__malha` (78 polígonos, 9 sem comarca).
-  A home desenha o mapa com Leaflet (sem tiles), enquadra no maior múltiplo de 0,25 que cabe na
-  área livre e publica `window.__mapa`; o inset da Grande Vitória, a legenda (base direita, também
-  obstáculo do recorte) e o crédito vivem na mesma tela.
-- **Moldura da consulta (Direção A):** todas as telas estendem `layouts/consulta.blade.php` —
-  topbar de 56 px com marca, busca e selo de demonstração, rail de 64 px com os seis destinos
-  (Comarcas · Sede · Telefones · Úteis · Ramais · Favoritos) e Gestão no pé, gaveta no celular.
-  O conteúdo de cada tela ainda está na paleta provisória: a repintura é das próximas fatias do
-  item 5.
-- `php artisan migrate --seed` — cria o administrador e carrega o seed mascarado
-  do v2 quando ele existe; sem o arquivo, gera um conjunto sintético.
+- `GET /api/v1/hierarquia`, `GET /api/v1/busca?q=&limite=`, `GET /api/v1/locais?comarca=&tipo=`,
+  `GET /api/v1/locais/{chave}/nos` e `GET /api/v1/contatos` — API de leitura no contrato do v2;
+  `docs/paridade-contrato-v2.md` registra as duas lacunas declaradas.
+- `php artisan migrate --seed` — cria o administrador e carrega o seed mascarado do v2 quando ele
+  existe; sem o arquivo, gera um conjunto sintético.
 
 ## Subir com Sail
 
@@ -122,7 +117,7 @@ Dentro do Sail:
 ./vendor/bin/sail exec laravel.test vendor/bin/phpstan analyse
 ```
 
-Sem Docker, com PHP 8.4 e um Postgres 16 à mão, use um banco de teste separado:
+Sem Docker, com PHP 8.6 e um Postgres 16 à mão, use um banco de teste separado:
 
 ```bash
 DB_DATABASE=diretorio_teste php artisan test --compact
