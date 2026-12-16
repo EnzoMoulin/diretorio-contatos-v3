@@ -3430,10 +3430,14 @@ a.linha-busca:focus-visible {
 
 .linha-util {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 10px;
     padding: 7px 6px;
     scroll-margin-top: 12px;
+}
+
+.linha-util .contato-icone {
+    margin-top: 0;
 }
 
 .linha-util + .linha-util {
@@ -3537,7 +3541,6 @@ a.linha-busca:focus-visible {
     outline-offset: 2px;
 }
 
-.uteis-nota,
 .municipio-nota {
     margin: 0;
     padding: 7px 10px;

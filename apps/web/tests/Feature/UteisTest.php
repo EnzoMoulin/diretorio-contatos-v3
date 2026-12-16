@@ -38,10 +38,10 @@ it('lista os telefones úteis na ordem do seed e não disca valor mascarado', fu
         ->assertSee('(27) 3232-XXXX')
         ->assertSee('Portal do Detran · desde 03/2026')
         ->assertSee('href="tel:2732320000"', false)
-        ->assertSee('1 número mascarado');
+        ->assertDontSee('números mascarados');
 });
 
-it('avisa quando nenhum telefone útil tem procedência e não inventa discador', function () {
+it('não inventa discador para número mascarado e omite as notas de rodapé', function () {
     TelefoneUtil::factory()->create([
         'chave' => 'UTL0009',
         'nome' => 'Ouvidoria',
@@ -50,7 +50,8 @@ it('avisa quando nenhum telefone útil tem procedência e não inventa discador'
 
     $this->get('/uteis')
         ->assertOk()
-        ->assertSee('Nenhum destes números tem documento de origem')
+        ->assertDontSee('Nenhum destes números tem documento de origem')
+        ->assertDontSee('não disca')
         ->assertDontSee('href="tel:', false)
         ->assertDontSee('Portal do Detran');
 });

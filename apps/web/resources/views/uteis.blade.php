@@ -110,19 +110,6 @@
                     @endforeach
                 </ul>
             </section>
-
-            @if ($semFonte)
-                <p class="uteis-nota">
-                    Nenhum destes números tem documento de origem — sem selo de procedência.
-                </p>
-            @endif
-
-            @if ($mascarados > 0)
-                <p class="uteis-nota">
-                    {{ $mascarados }} {{ $mascarados === 1 ? 'número mascarado' : 'números mascarados' }}
-                    na demonstração: o X não disca.
-                </p>
-            @endif
         @endif
 
         <x-voltar-topo />

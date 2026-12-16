@@ -26,17 +26,14 @@
             @break
 
         @case('uteis')
-            {{-- Telefone de disco com o monofone sobre a base (15/12/2026,
-                 nona rodada): o desenho da oitava rodada lia menor que os
-                 vizinhos no rail porque a base em sino tinha só 10,6 unidades
-                 de largura. Aqui o monofone cresce 22% em torno do centro e a
-                 base retangular ocupa 16,4 unidades, como o prédio e o hash;
-                 o `non-scaling-stroke` mantém o traço 1,7 do svg. --}}
-            <g transform="translate(12 6.4) scale(1.22) translate(-12 -6.4)">
-                <path vector-effect="non-scaling-stroke" d="M4.2 8.4c0-3 3.3-5.2 7.8-5.2s7.8 2.2 7.8 5.2c0 .7-.5 1.2-1.2 1.2h-.9c-.7 0-1.3-.4-1.5-1l-.3-.8c-.2-.5-.7-.9-1.2-.9h-3.4c-.5 0-1 .4-1.2.9l-.3.8c-.2.6-.8 1-1.5 1h-.9c-.7 0-1.2-.5-1.2-1.2Z" />
-            </g>
-            <rect x="3.8" y="12.7" width="16.4" height="7.9" rx="2.5" />
-            <circle cx="12" cy="16.65" r="2.4" />
+            {{-- Fone com ondas de chamada (15/12/2026, décima rodada): o
+                 telefone de disco das rodadas anteriores saiu porque o dono
+                 não gostou do desenho; o bocal com as duas ondas diz "ligar /
+                 atendimento" e se separa do bocal solto de Telefones pela
+                 silhueta aberta das ondas no canto superior direito. --}}
+            <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+            <path d="M14.05 2a9 9 0 0 1 8 7.94" />
+            <path d="M14.05 6A5 5 0 0 1 18 10" />
             @break
 
         @case('ramais')

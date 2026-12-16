@@ -11,7 +11,7 @@ use App\Support\Procedencia;
  * São 11 números de apoio que não pertencem a comarca nem a local: ficam numa
  * lista curta e plana, sem mapa de hierarquia. A ordem é a do seed
  * (`ordem_idx`, `chave`); a página só acrescenta o que a linha precisa saber:
- * se o valor está mascarado (não disca) e se há selo de procedência.
+ * se o valor está mascarado (não disca) e a vigência/selo de procedência.
  *
  * Os números vêm agrupados pelo serviço (o local do número): o serviço tem um
  * ou mais números e cada grupo leva `nome` e `chave` estável (`UTEIS-<slug>`)
@@ -47,9 +47,7 @@ final class ListarUteis
      *             vigencia: array{fonte: string, desde: string}|null
      *         }>
      *     }>,
-     *     total: int,
-     *     mascarados: int,
-     *     sem_fonte: bool
+     *     total: int
      * }
      */
     public function executar(): array
@@ -61,17 +59,12 @@ final class ListarUteis
 
         $itens = [];
         $grupos = [];
-        $comFonte = 0;
 
         foreach ($uteis as $util) {
             $valor = (string) $util->valor;
             $mascarado = str_contains($valor, 'X');
             $digitos = preg_replace('/\D+/', '', $valor) ?? '';
             $vigencia = Procedencia::vigencia((string) $util->fonte, $util->vigente_desde);
-
-            if ($vigencia !== null) {
-                $comFonte++;
-            }
 
             $item = [
                 'chave' => (string) $util->chave,
@@ -102,10 +95,6 @@ final class ListarUteis
             'itens' => $itens,
             'grupos' => array_values($grupos),
             'total' => count($itens),
-            'mascarados' => count(array_filter($itens, static fn (array $item): bool => $item['mascarado'])),
-            // Só quando nenhuma linha tem procedência: é uma frase sobre a
-            // lista inteira, não um aviso repetido em cada item.
-            'sem_fonte' => $itens !== [] && $comFonte === 0,
         ];
     }
 }
