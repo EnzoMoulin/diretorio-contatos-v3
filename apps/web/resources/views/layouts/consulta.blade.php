@@ -12,7 +12,12 @@
     // outra tela para o mesmo nome; a rota da comarca ficou só como atalho para
     // links antigos (302).
     $destinos = [
-        ['rotulo' => 'Comarcas', 'icone' => 'comarcas', 'rota' => 'inicio', 'ativo' => request()->routeIs('inicio')],
+        ['rotulo' => 'Comarcas', 'icone' => 'comarcas', 'rota' => 'inicio',
+            // O rail marca a seção, não a tela: toda a descida do painel
+            // (comarca → local → contato) e o município seguem sob Comarcas.
+            // A Sede é destino próprio (local MUN0000) e fica de fora.
+            'ativo' => request()->routeIs('inicio', 'comarca', 'contato', 'municipio')
+                || (request()->routeIs('local') && request()->route('chave') !== 'MUN0000')],
         ['rotulo' => 'Sede', 'icone' => 'sede', 'rota' => 'local', 'chave' => 'MUN0000',
             'ativo' => request()->route('chave') === 'MUN0000' && request()->routeIs('local')],
         ['rotulo' => 'Telefones', 'icone' => 'telefones', 'rota' => 'canal.telefones', 'ativo' => request()->routeIs('canal.*')],
@@ -54,13 +59,13 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('estilos')
 </head>
-<body class="app @yield('corpo-classe')" x-data="{ menu: false }">
+<body class="app @yield('corpo-classe')" x-data="navegacao">
     <a class="pular" href="#conteudo">Ir para o conteúdo</a>
 
     <header class="topbar">
         <div class="topo-marca">
             <button class="botao-menu" type="button" aria-label="Abrir navegação" aria-controls="gaveta"
-                    :aria-expanded="menu ? 'true' : 'false'" @click="menu = true">
+                    :aria-expanded="menu ? 'true' : 'false'" @click="abrir($event)">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                      stroke-linecap="round" aria-hidden="true">
                     <path d="M4 7h16M4 12h16M4 17h16" />
@@ -143,7 +148,7 @@
 
     <template x-if="menu">
         <div class="gaveta" id="gaveta" role="dialog" aria-modal="true" aria-label="Navegação"
-             @keydown.escape.window="menu = false">
+             tabindex="-1" @keydown.escape.window="fechar()" @keydown.tab="prender($event)">
             <div class="gaveta-painel">
                 {{-- No celular a topbar do mapa esconde a busca (fica em uma linha
                      só); este campo é a porta da busca global em todas as telas. --}}
@@ -169,7 +174,7 @@
                 @endforeach
             </div>
 
-            <button class="gaveta-fechar" type="button" aria-label="Fechar navegação" @click="menu = false">
+            <button class="gaveta-fechar" type="button" aria-label="Fechar navegação" @click="fechar()">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                      stroke-linecap="round" aria-hidden="true">
                     <path d="m6 6 12 12M18 6 6 18" />

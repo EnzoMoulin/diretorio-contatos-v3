@@ -1,5 +1,6 @@
 import Alpine from 'alpinejs';
 import { ligarAtalhoBusca } from './atalho';
+import { navegacao } from './navegacao';
 import { ligarBuscaTeclado } from './busca';
 import { ligarCopiar } from './copiar';
 import { ligarCompartilhar } from './compartilhar';
@@ -35,6 +36,10 @@ ligarBuscaTeclado();
 // que resolve os códigos guardados no navegador.
 Alpine.data('listaFavoritos', listaFavoritos);
 ligarFavoritos();
+
+// Gaveta de navegação (celular): o diálogo prende o foco e o devolve ao
+// botão de menu ao fechar.
+Alpine.data('navegacao', navegacao);
 
 // Fatia 4: alternador de tema, folha de três alturas no celular e o atalho
 // "Perto de mim" pelo GPS. Os três são progressivos: sem JS, o tema é o

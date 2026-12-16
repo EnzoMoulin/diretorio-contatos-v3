@@ -755,3 +755,12 @@ Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed
 | Topbar depois (768, 790, 794, 795, 1024, 1319, 1320, 1440) | `small` `none` até 1319 e `block` em 1320; sobra do placeholder 217 · 239 · 243 · 244 · 287 · 287 · 287 · 287 px; busca 449,8 px em 768 e 520 px de 1024 em diante; topbar 56 px em todas; `scrollWidth` = `clientWidth` (sem overflow) |
 | Busca no celular (390×844, `/`) | A topbar do mapa esconde o campo abaixo de 768; a gaveta ganhou `.gaveta-busca` no topo: campo 203×44 (sobra 52 px de placeholder) e botão 44×44, painel 280×844 sem rolagem; os seis destinos seguem com 48 px (primeiro em y 75); enviar "vitoria" leva a `/busca?q=vitoria` e a topbar mostra o termo; Esc fecha a gaveta |
 | Em 320×568 | Campo 203×44 e botão 44×44 cabem no painel de 280; `scrollWidth` = `clientWidth` = 320 |
+
+## 16/12/2026 — rail aceso nas telas filhas e foco da gaveta
+
+| Ponto | Medida |
+| --- | --- |
+| Item aceso no rail (desktop 1440) | `/` Comarcas; `/comarca/MUN0001` Comarcas; `/local/FOR0001` Comarcas; `/contato/C001803` Comarcas; `/municipio/3205309` (302 para a comarca) e `/municipio/3200102` (302 para o local) Comarcas; `/local/MUN0000` Sede; `/uteis` Úteis; `/busca?q=vitoria` nenhum |
+| Gaveta 390×844, abertura | Foco vai para `div#gaveta` (`tabindex="-1"`), não para o campo — no celular o teclado não sobe junto com o menu |
+| Ordem do Tab (9 controles) | `#busca-gaveta` → botão Buscar → Comarcas → Sede → Telefones → Úteis → Ramais → Favoritos → Fechar → volta a `#busca-gaveta`; Shift+Tab no campo vai para Fechar |
+| Fechamento | Esc e botão Fechar removem o diálogo e devolvem o foco a `.botao-menu` |
