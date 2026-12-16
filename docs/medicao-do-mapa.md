@@ -760,7 +760,7 @@ Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed
 
 | Ponto | Medida |
 | --- | --- |
-| Item aceso no rail (desktop 1440) | `/` Comarcas; `/comarca/MUN0001` Comarcas; `/local/FOR0001` Comarcas; `/contato/C001803` Comarcas; `/municipio/3205309` (302 para a comarca) e `/municipio/3200102` (302 para o local) Comarcas; `/local/MUN0000` Sede; `/uteis` Úteis; `/busca?q=vitoria` nenhum |
+| Item aceso no rail (desktop 1440) | `/` Comarcas; `/comarca/MUN0001` Comarcas; `/municipio/3205309` (302 para a comarca) e `/municipio/3200102` (302 para o local) Comarcas; `/local/FOR0001`, `/local/UNI0001` (unidade de fórum), `/contato/C000003` e `/contato/C000004` (do fórum) Comarcas; `/local/MUN0000`, `/local/UNI0660` e `/local/UNI0661` (unidades da Sede), `/contato/C000918`, `/contato/C000932` e `/contato/C000946` (da Sede) Sede; `/uteis` Úteis; `/telefones` Telefones; `/busca?q=vitoria` nenhum |
 | Gaveta 390×844, abertura | Foco vai para `div#gaveta` (`tabindex="-1"`), não para o campo — no celular o teclado não sobe junto com o menu |
 | Ordem do Tab (9 controles) | `#busca-gaveta` → botão Buscar → Comarcas → Sede → Telefones → Úteis → Ramais → Favoritos → Fechar → volta a `#busca-gaveta`; Shift+Tab no campo vai para Fechar |
 | Fechamento | Esc e botão Fechar removem o diálogo e devolvem o foco a `.botao-menu` |

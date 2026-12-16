@@ -57,6 +57,7 @@ it('mantém Comarcas aceso da capa até a ficha do contato', function () {
         '/',
         '/comarca/'.$comarca->chave,
         '/local/'.$forum->chave,
+        '/local/'.$unidade->chave,
         '/contato/'.$contato->chave,
     ];
 
@@ -66,7 +67,34 @@ it('mantém Comarcas aceso da capa até a ficha do contato', function () {
     }
 });
 
-it('acende Sede na página da Sede, os canais nos seus destinos e nada na busca', function () {
+it('mantém Sede aceso em tudo o que pertence à Sede', function () {
+    $sede = Local::factory()->sede()->create();
+    $unidade = No::factory()->create([
+        'local_id' => $sede->id, 'nome' => 'Coordenadoria Central', 'ordem_num' => 1,
+    ]);
+    $setor = No::factory()->create([
+        'local_id' => $sede->id, 'pai_id' => $unidade->id, 'nome' => 'Protocolo', 'ordem_num' => 1,
+    ]);
+
+    $contatoSede = Contato::factory()->create(['local_id' => $sede->id, 'no_id' => null]);
+    $contatoUnidade = Contato::factory()->create(['local_id' => $sede->id, 'no_id' => $unidade->id]);
+    $contatoSetor = Contato::factory()->create(['local_id' => $sede->id, 'no_id' => $setor->id]);
+
+    $rotas = [
+        '/local/'.$sede->chave,
+        '/local/'.$unidade->chave,
+        '/contato/'.$contatoSede->chave,
+        '/contato/'.$contatoUnidade->chave,
+        '/contato/'.$contatoSetor->chave,
+    ];
+
+    foreach ($rotas as $rota) {
+        $resposta = $this->get($rota)->assertOk();
+        expect(rail_aceso($resposta->getContent()))->toBe(['Sede'], $rota);
+    }
+});
+
+it('acende os canais nos seus destinos e deixa a busca sem item', function () {
     Local::factory()->sede()->create();
 
     expect(rail_aceso($this->get('/local/MUN0000')->assertOk()->getContent()))->toBe(['Sede']);
