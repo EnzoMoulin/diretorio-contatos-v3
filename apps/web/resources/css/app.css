@@ -230,11 +230,13 @@ body.app {
    margem dos outros controles; a área de toque continua com 44 px de altura e
    a largura do bloco.
 
-   Entre 1024 e 1319 px a coluna 1fr é menor que a marca com o descritor (341
-   px) + respiro: o texto pequeno sai e ficam logo + "Ramal", sem encostar na
-   busca centralizada. A partir de 1320 px a coluna volta a comportar os 341 px
-   com folga (372 px em 1320). */
-@media (min-width: 1024px) and (max-width: 1319px) {
+   Entre 768 e 1319 px o descritor sai: em 1024–1319 a coluna 1fr é menor que a
+   marca com o descritor (341 px) + respiro, e em 768–1023 (tablet, topbar
+   ainda em flex) ele roubava largura da busca — o placeholder só não cortava
+   a partir de 795 px (16/12/2026: sobra −26 px em 768, 0 em 794). A partir de
+   1320 px a coluna volta a comportar os 341 px com folga (372 px em 1320).
+   Abaixo de 768 o bloco do celular já esconde o descritor. */
+@media (min-width: 768px) and (max-width: 1319px) {
     .marca-topo small {
         display: none;
     }
@@ -570,6 +572,47 @@ body.app {
         display: flex;
         flex-direction: column;
         gap: 4px;
+    }
+
+    /* Porta da busca global no celular: nas telas do mapa a topbar fica em uma
+       linha só (o enquadramento depende disso) e o campo da topbar não cabe;
+       este campo na gaveta atende todas as rotas. */
+    .gaveta-busca {
+        display: flex;
+        gap: 8px;
+        padding-bottom: 10px;
+        margin-bottom: 4px;
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .gaveta-busca input {
+        flex: 1;
+        min-width: 0;
+        height: 44px;
+        padding: 0 10px;
+        border: 1px solid var(--control-border);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
+        font: inherit;
+        font-size: 14px;
+    }
+
+    .gaveta-busca input::placeholder {
+        color: var(--text-muted);
+    }
+
+    .gaveta-busca button {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--control-border);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
     }
 
     .gaveta-painel .rail-item {
