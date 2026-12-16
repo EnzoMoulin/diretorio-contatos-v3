@@ -31,6 +31,15 @@
          "Perto de mim"); o Referer não leva caminho para fora. --}}
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>@yield('titulo', 'Ramal · contatos do Judiciário do Espírito Santo')</title>
+    {{-- Ícone da aba (16/12/2026): a marca da topbar (o R com o ponto do ramal)
+         em tinta escura sobre o bloco teal do acento, o mesmo par `--on-accent`
+         / `--accent`. O SVG é o preferido dos browsers (e não herda
+         `currentColor`, por isso as cores são fixas); o ICO de 16/32/48 é o
+         fallback que o browser pede sozinho em `/favicon.ico`; o PNG de 180 é
+         o ícone de tela inicial do iOS, que não lê SVG. --}}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="alternate icon" href="/favicon.ico" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     {{-- Tema: o escuro é o padrão mesmo com `prefers-color-scheme: light`; só
          uma escolha gravada troca. Roda antes da folha de estilo para o
          primeiro quadro já nascer no tema certo. --}}

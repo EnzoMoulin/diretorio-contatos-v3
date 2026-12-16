@@ -267,10 +267,15 @@ Foco: contorno de 2 px em `--accent` com 2 px de afastamento. Alvo de toque: ≥
 └────┴─────────────────────────────────────────────────────────────────┘
 ```
 
-- **Topbar** sempre visível: marca "Ramal" (wordmark + símbolo de um traço que se bifurca), busca
+- **Topbar** sempre visível: marca "Ramal" (wordmark + o símbolo R com o ponto do ramal), busca
   centralizada (atalho `Ctrl+K`, nunca o único caminho), alternador de tema, botão "Gestão" só para
   autenticado, selo de demonstração à direita. Regra: **controle sem efeito não entra** — o alternador
   de tema entrou em 12/12/2026, junto com o tema claro medido (ver 5.8).
+- **Ícone da aba** (16/12/2026): a mesma marca da topbar (R + ponto) em tinta escura `#0B1220` sobre
+  bloco arredondado teal `#2DD4BF` — o par `--on-accent`/`--accent`, 10,06:1 — em
+  `apps/web/public/favicon.svg`, com `favicon.ico` de 16/32/48 e `apple-touch-icon.png` de 180 px
+  para a tela inicial do iOS. O bloco mantém o R legível em aba clara e escura; o SVG não usa
+  `currentColor` porque é carregado como imagem e não herda a cor do texto.
 - **Rail único**, 64 px recolhido / 240 px expandido *por cima* do mapa (não empurra): Comarcas, Sede,
   Telefones úteis, Configurações. "Favoritos" só se entrar no `v3.0` — e uma vez.
 - **Painel** com largura fixa de **424 px** (F-5, 20/11/2026; a proposta inicial era
