@@ -107,6 +107,12 @@ O mais discreto que ainda passa nos dois fundos é `#748692` (4,96 / 4,53), mas 
 `#8CA3B6` é o candidato, com margem e sem competir com o texto principal. Accent e texto não
 mudam: a paleta escura se sustenta, o defeito é só o token de rótulo.
 
+**Ícone da aba (16/12/2026).** A marca da topbar (R + ponto) em `#0B1220` sobre bloco `#2DD4BF`
+arredondado — o mesmo par accent/texto da tabela, 10,06:1 — em SVG, com ICO de 16/32/48 e PNG de
+180 px para a tela inicial do iOS (`apps/web/public/`). O bloco não é decoração: o SVG é carregado
+como imagem e não herda `currentColor`, e a tinta fixa do símbolo sumiria em aba escura ou clara
+se dependesse do fundo que o browser escolhe.
+
 ### Dupla tipográfica
 
 Space Grotesk (Florian Karsten, OFL 1.1) em títulos e UI grande + JetBrains Mono (JetBrains, OFL 1.1)

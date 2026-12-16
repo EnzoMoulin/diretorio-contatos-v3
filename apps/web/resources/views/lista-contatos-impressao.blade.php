@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Ramal · folha A4 · {{ $rotulo['plural'] === 'WhatsApp' ? 'WhatsApp' : ucfirst($rotulo['plural']) }}</title>
     <meta name="robots" content="noindex">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <style>
         :root {
             --tinta: #17211d;
