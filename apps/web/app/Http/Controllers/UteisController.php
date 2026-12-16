@@ -16,8 +16,6 @@ class UteisController extends Controller
         return view('uteis', [
             'grupos' => $uteis['grupos'],
             'total' => $uteis['total'],
-            'mascarados' => $uteis['mascarados'],
-            'semFonte' => $uteis['sem_fonte'],
             // A lista não pertence a comarca: o mapa fica no estado inteiro,
             // como na capa, e o painel é quem responde.
             'mapa' => $lista['mapa'],

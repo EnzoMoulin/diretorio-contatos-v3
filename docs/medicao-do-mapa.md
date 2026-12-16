@@ -706,3 +706,17 @@ em 1440×950 e 390×844. Cada serviço de `/uteis` virou um grupo com uma estrel
 | Papel | `emulateMedia('print')`: as 8 estrelas de `.util-grupo-cabeca` com `display: none`; `.util-nome` em `rgb(71, 85, 105)`, `.contato-valor` em `rgb(17, 17, 17)` e fio entre grupos em `rgb(203, 213, 225)` |
 | Ícone | Mesmo desenho do telefone de disco, ampliado no `@case('uteis')`: monofone em arco com `<g transform="translate(12 6.4) scale(1.22) translate(-12 -6.4)">` e `vector-effect="non-scaling-stroke"` (traço 1,7 preservado), base retangular `x 3,8–20,2 × y 12,7–20,6`, `rx="2,5"`, e disco `r="2,4"`. Caixa do svg 22×22 px; tinta (getBBox) **19 × 18,1 unidades** em x 2,5, y 2,5 = 17,4 × 16,6 px, contra 15,6 × 17,3 da oitava rodada; vizinhos: Sede 19,6 × 16, Telefones 16,2 × 16,2, Ramais 17,2 × 17, Comarcas 12,8 × 16,8, Favoritos 16,2 × 15,6 |
 | Prova | Pest **179 testes / 1.225 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |
+
+## Décima rodada: fone de chamada no rail, linha centrada e notas fora (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado),
+em 1440×950 e 390×844. O ícone de Úteis foi trocado, a linha de contato foi centrada e as duas
+notas de rodapé do painel saíram.
+
+| Ponto | Medida |
+| --- | --- |
+| Alinhamento | Desktop: `.linha-util` com `align-items: center`; `li`, `.contato-icone`, `svg`, `.contato-valor` e `.botao-copiar` com centro em y **316,6** (antes o texto ficava em 310,1 — 6,5 px acima do ícone). Celular: todos em y **667,7** (antes o ícone ficava em 660,7 — 7 px acima do número). `.linha-util .contato-icone { margin-top: 0 }`; altura da linha segue **44 px** no desktop e **58 px** no celular |
+| Notas | Painel com **0** `.uteis-nota` e `innerText` sem "documento de origem" nem "mascarados"; `$mascarados`/`$semFonte` saíram do controller e `mascarados`/`sem_fonte` de `ListarUteis`; `UteisTest` afirma `assertDontSee` das duas frases. O número mascarado segue sem `href` de `tel:` e com o valor-botão de copiar |
+| Ícone | `@case('uteis')` = fone com duas ondas de chamada (bocal Lucide `M13.832 16.568…` + ondas `M14.05 2a9 9…` e `M14.05 6A5 5…`), 22×22 px no rail, tinta **20 × 20 unidades** (x 2–22, y 2–22), traço 1,7; **2×** no HTML servido (`/uteis`: rail e gaveta), **0×** o `rect` da nona rodada (`x="3.8" y="12.7"`) |
+| Largura | `scrollWidth` = `clientWidth` no painel (422/422 em 1440; 388/388 em 390); `docSW` = `innerW` em 1440; no celular `innerW` 390 e `docSW` 390 |
+| Prova | Pest **179 testes / 1.226 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |
