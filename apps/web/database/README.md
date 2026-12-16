@@ -1,6 +1,6 @@
 # `apps/web/database/` — migrations do Laravel
 
-A camada de banco e o esqueleto da aplicação estão versionados. As migrations são a **única** fonte
+A camada de banco e a aplicação Laravel estão versionadas. As migrations são a **única** fonte
 de DDL do app: o baseline não copia o schema para PHP, ele executa `db/schema.sql` inteiro.
 
 ## Ordem
@@ -17,7 +17,7 @@ o Laravel ordena.
 
 ## Rodar
 
-Pré-requisitos: o app em `apps/web/` com `vendor/` e PHP 8.4 com `pdo_pgsql`. Com Sail:
+Pré-requisitos: o app em `apps/web/` com `vendor/` e PHP 8.6 com `pdo_pgsql`. Com Sail:
 
 ```bash
 cd apps/web
