@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Ícone da aba: a marca da topbar (o R com o ponto do ramal) em tinta
+       escura sobre o bloco teal do acento. O SVG do favicon é carregado como
+       imagem e não herda `currentColor` da página, então as cores são fixas:
+       o bloco garante a leitura em aba clara e em aba escura. O desenho é o
+       mesmo do topbar; a versão de traço 2 é a que fecha o R em 16 px. -->
+  <rect width="24" height="24" rx="5.5" fill="#2dd4bf"/>
+  <g fill="none" stroke="#0b1220" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.4 19V4.2h4.4a4.35 4.35 0 0 1 0 8.7H6.4"/>
+    <path d="M10.7 12.9 17 19"/>
+  </g>
+  <circle cx="17.5" cy="19.5" r="2.1" fill="#0b1220"/>
+</svg>

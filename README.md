@@ -5,7 +5,7 @@
 
 **O que este repositório é, em engenharia:** consulta pública de contatos de uma estrutura em quatro
 níveis (comarca → local → unidade → setor), com 1.807 contatos e 856 nós na base de demonstração, em
-Laravel 13 + PHP 8.4 + PostgreSQL. HTML e JSON saem do mesmo processo (Blade e `/api/v1`), e a API
+Laravel 13 + PHP 8.6 + PostgreSQL. HTML e JSON saem do mesmo processo (Blade e `/api/v1`), e a API
 segue o formato da [v2](https://github.com/EnzoMoulin/diretorio-contatos-v2). A autorização de edição por escopo já está
 modelada e testada em Policies; a área de gestão ainda não tem tela. É a terceira fase do mesmo
 produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Projeto de portfólio;
@@ -17,62 +17,35 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
 
 ## Estado
 
-- **Na `main`:** busca na API com léxico de sinônimos (`GET /api/v1/busca`) e a busca global em
-  `/busca` com resultados agrupados por tipo; listagens por canal em `/telefones` (1.019), `/emails`
-  (297) e `/whatsapp` (47), com filtro por comarca, local, unidade ou setor e folha A4 do recorte;
-  índice reverso de ramais em `/ramais` (444 ramais); autorização por escopo (`DiretorioPolicy`) com
-  testes.
-- **Consulta pública — item 5 (#75), fechada:** a moldura da Direção A está no ar (topbar de 56 px,
-  rail de 64 px, tema escuro dos tokens do §5.2, tipografia auto-hospedada) e as quatro telas já vivem
-  dentro dela; o conteúdo segue com a paleta provisória até a repintura das próximas fatias. A **fatia 2**
-  já desenha o mapa: os 78 municípios do IBGE (UF 32) estão versionados em `apps/web/resources/malha/`,
-  a home é o mapa com o painel de resumo e o recorte enquadra em 8,25 (1440×900), 7,75 (1408×768) e 6,75
-  (390×844) — inset da Grande Vitória e legenda, os dois como obstáculo do recorte (12 px de folga). A
-  lista de comarcas voltou à capa (69 + a estrutura central, na ordem do catálogo) e cada linha abre
-  `/comarca/{chave}`, que enquadra o município em 12,5, destaca a comarca e lista os fóruns com os números
-  que fecham com o topo; `MUN0000` (a Sede, que é local) usa a mesma view. A **fatia 3 fechou** pela página
-  do local e pela ficha do contato: `/local/{chave}` serve fórum, estrutura central e unidade com os
-  contatos do próprio local, os setores como seção ancorada (o setor responde 302 para a unidade com `#`)
-  e o endereço com mapa externo e cópia — e cada linha de contato leva a `/contato/{chave}`, a última tela
-  da navegação: a unidade é o título, `tipo · descrição` é o rótulo (e o setor, quando o contato é de
-  setor, vem numa linha própria ligada à âncora dele) e o valor vem em destaque, com copiar,
-  `tel:` no celular, `wa.me` só com número completo, compartilhar e endereço no Maps. O "voltar" segue o
-  **dono** do contato — unidade com a âncora do setor, fórum ou estrutura central —, nunca o histórico do
-  navegador. A **busca global** entrou em `/busca` (#64): campo no topo e no painel (Ctrl/⌘ K foca, mas
-  não é o único caminho), resultados agrupados por tipo com a **origem** no subtítulo, `total` como
-  número de destaque e corte em 20 anunciado; cada linha abre a tela que já existe e o telefone útil
-  disca quando o valor não está mascarado. Os **favoritos** entraram em `/favoritos`: a estrela é sempre
-  de um nó (fórum, unidade ou setor, nunca do contato), as chaves moram no `localStorage` e a lista
-  respeita a ordem do navegador — código que não existe mais sai calado. Todo **local** (unidade,
-  fórum e Sede) imprime a **ficha A4** (`window.print()` no cabeçalho): peça própria, setores em duas
-  colunas, o recolhido também sai e a nota de demonstração fecha a folha. A fatia 3 fechou com `/uteis` — os 11 números de
-  apoio fora da hierarquia, com cópia e `tel:` só para valor real — e `/municipio/{ibge}`: comarca
-  ativa leva **302** para a comarca, os 9 sem comarca ganham o estado vazio com o município destacado
-  no mapa, e código fora dos 78 responde **404**. A **ideia 01** entrou em seguida: com `/?cep=` a
-  capa ordena as comarcas pela distância **em linha reta** até o fórum de cada uma, marca o ponto de
-  partida no mapa e diz de onde mediu (o centro do município, não a sua rua) — 70 dos 73 locais têm
-  coordenada derivada de endereço, em `locais_geo`, com precisão, fonte e data.
-  A **fatia 4** fechou em 12/12/2026 o que faltava do item: o **tema claro** com
-  os pares medidos em AA (texto 16,5:1, suave 6,0:1, acento 6,0:1, borda de
-  controle 3,9:1, contorno da malha 3,1:1) e alternador na topbar — o escuro
-  continua sendo o padrão mesmo com `prefers-color-scheme: light`, e a escolha
-  mora em `ramal:tema`; a **folha de três alturas** no celular (recolhida 16 dvh,
-  meia 56 dvh, cheia 88 dvh) com puxador que arrasta e encaixa no degrau mais
-  próximo, e o puxador nasce no JS para a folha sem JavaScript continuar a de
-  antes; e o **"Perto de mim" pelo GPS do navegador**, que manda `?lat=&lon=`
-  (três casas, ~110 m) para a mesma ação do CEP — os dois caminhos convivem: o
-  CEP funciona sem permissão e é o que se compartilha, o GPS é o atalho de um
-  toque no celular. O mapa relê os tokens e repinta as camadas na troca de tema.
-- **Em aberto** ([issues](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues)): o deploy no
-  Render com Neon (item 7). A consulta pública e a ideia 01 fecharam: as peças de mapa que o plano decidiu
-  no §5.5 entraram nas [#97](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues/97) (pinos de
-  fórum, destaque da busca, chip "Grande Vitória") e na
-  [#104](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues/104) (pino e ponto da Sede, espelho
-  painel ↔ mapa). A segunda passada de 13/12 fechou o endereço oficial da Sede, o brasão legível sobre o
-  disco de Vitória, o espelho disco → linha, a contagem no município e a paridade medida com o protótipo —
-  o retrato está em `docs/auditoria-v3-vs-prototipo.md`.
-- **Adiado:** o painel Filament (item 6). **Fora de escopo:** o marco v4 (FastAPI), aposentado pelo ADR-010; a especificação fica congelada e só reabre com requisito medido.
-- **Deploy:** blueprint do Render pronto (`render.yaml`, Postgres no Neon); vem depois do item 5 e antes do admin, para a primeira URL pública já nascer com a Direção A.
+- **Na `main` (16/12/2026):** Laravel 13 + PHP 8.6, migrações, seeders e a API de leitura no
+  contrato da v2 (`GET /api/v1/hierarquia`, busca com léxico de sinônimos, locais, nós e contatos
+  por canal). As listagens `/telefones` (1.019), `/emails` (297) e `/whatsapp` (47) filtram por
+  comarca, local, unidade ou setor e imprimem a folha A4 do recorte; `/ramais` indexa 444 ramais;
+  a busca em `/busca` conta por tipo, aceita `?tipo=` e pagina de 20 em 20 na tela (`?pagina=`)
+  sem mudar o contrato da API. A autorização de edição por escopo (`EscopoResolvido` +
+  `DiretorioPolicy`) está modelada e testada, ainda sem tela de gestão.
+- **Consulta pública — item 5 (#75), fechada:** a moldura da Direção A está na `main` — topbar de
+  56 px, rail de 64 px com seis destinos (Comarcas · Sede · Telefones · Úteis · Ramais ·
+  Favoritos), gaveta no celular, tema escuro padrão e claro em `ramal:tema`. O mapa municipal do
+  IBGE (78 municípios, 70 dos 73 locais geocodificados) traz os pinos de fórum e o pino da Sede,
+  com o brasão sobre o disco de Vitória; a lista de comarcas tem as 69 comarcas ativas, e a Sede
+  fica na sidebar e no mapa, fora da lista. Cada comarca abre `/comarca/{chave}`; `/local/{chave}`
+  serve fórum, estrutura central e unidade com setores ancorados; `/contato/{chave}` mostra a
+  ficha com `tel:` só no número real e `wa.me` só completo; a busca global, os favoritos, a ficha
+  A4 de fóruns, Sede, unidades, setores e recortes e `/municipio/{ibge}` (302 para comarca ativa,
+  estado vazio para os 9 municípios sem comarca, 404 fora dos 78) completam a consulta.
+- **Perto de mim e Úteis:** com `/?cep=` ou pelo GPS do navegador, "Perto de mim" devolve cinco
+  fóruns — os da comarca do usuário primeiro, depois os mais próximos —, numerados no painel e
+  no mapa, com a distância em linha reta a partir do centro do município e o ponto de partida
+  marcado. `/uteis` é destino do rail: 11 números em 8 serviços, uma linha por número, cópia com
+  aviso, impressão, `tel:` só no número real e favorito por serviço (`UTEIS-<slug>`) além da
+  página (`UTEIS`).
+- **Em aberto:** o deploy no Render com Neon (item 7, issue
+  [#92](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues/92)), que depende do login do
+  Enzo; o painel Filament (item 6) segue adiado; o marco v4 (FastAPI) está fora de escopo pelo
+  ADR-010.
+- **Deploy:** blueprint do Render pronto (`render.yaml`, Postgres no Neon); a primeira URL
+  pública nasce com a Direção A quando o passo do runbook for executado.
 
 ## O que olhar no código
 
@@ -87,8 +60,9 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
 
 ## Status em detalhe
 
-**Fase de fundação concluída: banco e esqueleto versionados.** O `apps/web/` tem Laravel 13 + PHP
-8.4, migrations, models, seeders e a primeira leitura no banco (`GET /` e `GET /api/v1/hierarquia`).
+**Base, API e consulta pública entregues.** O `apps/web/` tem Laravel 13 + PHP 8.6, migrations,
+models, seeders, a API de leitura e as telas da Direção A. As linhas abaixo guardam a construção
+desde a fundação até 16/12/2026; quando uma linha foi superada por outra, ela mesma diz isso.
 
 A camada de autorização por nó está versionada: `EscopoResolvido` + `DiretorioPolicy` decidem edição
 por comarca, local ou nó (`ADMIN` edita tudo; `GESTOR_COMARCA` e `EDITOR` dentro do escopo; `DEMO` só
@@ -99,7 +73,7 @@ lê rótulo e lugar — a diferença é decisão registrada em `docs/paridade-co
 
 O protótipo navegável da direção A, em Laravel + TALL, vive fora do repositório (`IDEIAS PARA O V3/`,
 no `.gitignore`) e foi validado em nove rodadas de revisão, três delas com o Claude; a fumaça dele
-está em `tests/e2e/` e serviu de referência para o e2e das telas da consulta.
+está em `tests/e2e/` e serviu de régua para a implementação das telas da consulta em `apps/web/`.
 
 | Já feito | Onde |
 | :--- | :--- |
@@ -140,9 +114,14 @@ está em `tests/e2e/` e serviu de referência para o e2e das telas da consulta.
 | **Serviço de Úteis favoritável e ícone de telefone de disco redesenhado** (15/12/2026, oitava rodada): cada subtítulo de `/uteis` virou um local/setor favoritável — `TelefoneUtil::chaveDoGrupo()` deriva `UTEIS-<slug do nome>` (ex.: `UTEIS-ESCOLA-DE-FORMACAO`), `ListarUteis` devolve `grupo` por linha e a estrela fica ao lado do nome do serviço, repetida nas linhas do mesmo grupo e sincronizada pelo `favoritos.js` (11 estrelas para 8 serviços). `ResolverFavoritos` resolve o grupo como `setor`, contexto "Telefones úteis", contagem de números e âncora do primeiro (`/uteis#UTL...`); a página continua favorita à parte (`UTEIS`). O ícone do rail trocou o aparelho de base retangular pelo desenho das duas referências recebidas (escolhida a mais limpa): monofone em arco, base em sino e um anel de disco, com vão visível entre fone e base a 22 px. Medido em 1440×950 e 390×844: linhas de Úteis seguem 49,3–50,3 px e 75,8–76,8 px; estrela 22 px no desktop (alvo de 32 px pelo pseudo-elemento) e 44 px no celular (a caixa real do botão, com margem vertical negativa que mantém a linha em 75,8–76,8 px), sem overflow; **179 testes / 1.220 asserções** verdes, Pint `passed`, PHPStan 0, privacidade 0, build OK | `apps/web/app/Models/TelefoneUtil.php`, `apps/web/app/Actions/{ListarUteis,ResolverFavoritos}.php`, `apps/web/resources/views/{uteis,favoritos,components/icone}.blade.php`, `apps/web/resources/css/app.css`, `apps/web/tests/Feature/{UteisTest,FavoritosTest}.php`, `docs/medicao-do-mapa.md` |
 | **Úteis agrupada por serviço e ícone do rail no tamanho dos vizinhos** (15/12/2026, nona rodada): `ListarUteis` passou a devolver `grupos` e o painel de `/uteis` virou **um grupo por serviço** — cabeçalho com `<h3 class="util-nome">` (13 px/500), contagem só quando há 2+ números e **uma** estrela de favorito por serviço, seguido de uma linha por número (ícone, número em mono e pílula "copiar", com o `id` da chave na linha); saíram o `.util-sub` e a estrela repetida em cada linha (8 estrelas de serviço + a da página, antes 12). O serviço continua favoritável via `UTEIS-<slug>` (`ResolverFavoritos`/`FavoritosTest` inalterados no comportamento); no papel as estrelas do grupo ficam ocultas e o fio entre grupos escurece. O ícone do rail **não trocou de desenho**: monofone em arco com `scale(1.22)` e `vector-effect="non-scaling-stroke"` sobre base retangular 16,4×7,9 (`rx="2,5"`) e disco `r="2,4"`; a tinta foi de 15,6×17,3 para **19×18,1 unidades** (17,4×16,6 px na caixa de 22 px), igual aos vizinhos. Medido em 1440×950 e 390×844: cabeçalho de grupo 44 px (56 px no celular, estrela 44×44), linhas 44–45 px (58–59 px), 422/422 e 388/388 sem overflow; clicar na estrela grava `UTEIS-ESCOLA-DE-FORMACAO` e `/favoritos` resolve `setor · Telefones úteis · 2 contatos` → `/uteis#UTL0005`; **179 testes / 1.225 asserções** verdes, Pint `passed`, PHPStan 0, privacidade 0, build OK | `apps/web/app/Actions/ListarUteis.php`, `apps/web/app/Http/Controllers/UteisController.php`, `apps/web/resources/views/{uteis,components/icone}.blade.php`, `apps/web/resources/css/app.css`, `apps/web/tests/Feature/UteisTest.php`, `docs/{v3-interface,plano-v3,medicao-do-mapa}.md` |
 | **Úteis com fone de chamada no rail, linha centrada e notas de rodapé fora** (15/12/2026, décima rodada): o `@case('uteis')` do `x-icone` deixou o telefone de disco e virou **fone com duas ondas de chamada** (paths `M13.832 16.568…`, `M14.05 2a9 9…`, `M14.05 6A5 5…`; tinta 20×20 unidades em x 2–22, y 2–22, 2× no HTML servido: rail e gaveta). Na `.linha-util`, `align-items: center` e `.linha-util .contato-icone { margin-top: 0 }` põem ícone, número e pílula no mesmo centro vertical (o número subia 6,5 px no desktop; o ícone subia 7 px no celular). Saíram as duas notas de rodapé do painel ("Nenhum destes números tem documento de origem — sem selo de procedência." e "11 números mascarados na demonstração: o X não disca."), com `.uteis-nota` do CSS, `$mascarados`/`$semFonte` do controller e as chaves `mascarados`/`sem_fonte` de `ListarUteis`; `UteisTest` afirma a ausência das notas. Medido em 1440×950 e 390×844: centros em y 316,6 (desktop) e 667,7 (celular) para ícone, número e pílula; linhas seguem 44 px e 58 px, sem overflow (422/422 e 388/388); **179 testes / 1.226 asserções** verdes, Pint `passed`, PHPStan 0, privacidade 0, build OK | `apps/web/resources/views/{uteis,components/icone}.blade.php`, `apps/web/resources/css/app.css`, `apps/web/app/Actions/ListarUteis.php`, `apps/web/app/Http/Controllers/UteisController.php`, `apps/web/tests/Feature/UteisTest.php`, `docs/{v3-interface,plano-v3,medicao-do-mapa}.md` |
+
+| **Busca paginada, rail de seis destinos e cabeçalho no celular** (16/12/2026, #125): `/busca` passou a consultar o conjunto inteiro, contar por tipo, filtrar por `?tipo=` (lista fechada; valor inválido vale como todos) e paginar de 20 em 20 na tela com `?pagina=`, "Mostrando X–Y de N" e anterior/próxima — a API segue no teto de 20. O rail perdeu "Gestão · em breve" e ficou com seus seis destinos; a comarca no celular mostra as três métricas em três colunas; Favoritos ganhou "Ver telefones úteis"; o ícone de Úteis encolheu para a tinta de Telefones (16,2 × 16,2); e o cabeçalho do painel mantém as ações ao lado do título quando cabem, em vez de sempre empilhar. Quatro usos de `--accent-soft` (token inexistente) viraram `--accent`/`--accent-hover`. Medido em 1440×900 e 390×844; **181 testes / 1.254 asserções** verdes, Pint, PHPStan 0, privacidade 0 | `apps/web/app/Http/Controllers/BuscaController.php`, `apps/web/resources/css/app.css`, `apps/web/resources/views/busca.blade.php`, `apps/web/resources/views/favoritos.blade.php`, `apps/web/resources/views/components/icone.blade.php`, `apps/web/resources/views/layouts/consulta.blade.php`, `apps/web/tests/Feature/BuscaTelaTest.php`, `apps/web/tests/Feature/FavoritosTest.php` |
 | **Mapa nome→chave do comparador** (issue #43): `GET /api/v1/locais` com `comarca` (`MUN####`) e `tipo` (`FORUM`/`SEDE`), os 73 locais na ordem do catálogo com a Sede (`MUN0000`) primeiro, `nos` de primeiro nível e o total de `contatos` | `apps/web/app/Actions/ListarLocais.php`, `apps/web/tests/Feature/LocaisTest.php` |
 | **Nós de um local para o comparador** (issue #43): `GET /api/v1/locais/{chave}/nos` com os nós de primeiro nível ativos na ordem do catálogo, `contatos` por subárvore e `contatos_sem_no` — o bloco sem título do catálogo, que o v2 chamava de "Atendimento geral" | `apps/web/app/Actions/ListarNosDoLocal.php`, `apps/web/tests/Feature/NosDoLocalTest.php` |
 | **Escopo e autorização por nó** (item 3): `EscopoResolvido` calculado uma vez por requisição, `DiretorioPolicy`, `Contato::editaveisPor()`, `ConcederAcesso`/`RevogarAcesso` com chave validada e `auditoria` das tabelas do app | `apps/web/app/Escopo`, `apps/web/app/Policies`, `apps/web/app/Actions`, `apps/web/tests/Feature/EscopoTest.php` |
+| **Ícone da aba com a marca sobre o bloco teal** (16/12/2026): a aba do browser ganhou favicon — o R com o ponto do ramal em tinta escura sobre o bloco arredondado teal do acento (o par `--on-accent`/`--accent`, contraste 10,06:1), em SVG (`favicon.svg`), ICO com 16/32/48 (`favicon.ico`, o que o browser pede sozinho) e PNG de 180 px para a tela inicial do iOS (`apple-touch-icon.png`); o `head` de `layouts/consulta.blade.php` anuncia os três e a folha A4 repete o SVG. O SVG não herda `currentColor` (é carregado como imagem), por isso as cores são fixas; o bloco mantém o R legível em aba clara e escura | `apps/web/public/favicon.svg`, `apps/web/public/favicon.ico`, `apps/web/public/apple-touch-icon.png`, `apps/web/resources/views/layouts/consulta.blade.php`, `apps/web/tests/Feature/FaviconTest.php` |
+| **Busca na gaveta do celular e descritor da marca até 1319 px** (16/12/2026): a topbar do mapa esconde o campo de busca abaixo de 768 px para ficar em uma linha só, e a gaveta não tinha porta para `/busca`; a gaveta ganhou um formulário no topo (campo 203×44, botão 44×44, `role="search"`) que envia `?q=` para a busca e atende todas as rotas. Em 768–1023 o descritor da marca (341 px) roubava largura da busca e cortava o placeholder (sobra −26 px em 768, correta só a partir de 795); a regra que já o escondia em 1024–1319 vale agora de 768 a 1319 (sobra 217 px em 768) e o texto volta em ≥1320. Medido em 768, 790, 794, 795, 1024, 1319, 1320 e 1440; **186 testes / 1.279 asserções** verdes, Pint, PHPStan 0, privacidade 0 | `apps/web/resources/css/app.css`, `apps/web/resources/views/layouts/consulta.blade.php`, `apps/web/tests/Feature/HierarquiaTest.php`, `docs/{v3-interface,medicao-do-mapa}.md` |
+| **Rail aceso até a ficha do contato e foco preso na gaveta** (16/12/2026): Comarcas fica aceso em `/`, `/comarca/*`, `/local/*`, `/contato/*` e `/municipio/*` — exceto tudo o que pertence à Sede (`/local/MUN0000`, a página de uma unidade da Sede como `/local/UNI0660` e a ficha de contato da Sede, do próprio local, de unidade ou de setor), que mantém Sede aceso pelo `comarca` nulo do dono; `/busca` segue sem item aceso; a gaveta do celular virou diálogo com foco gerenciado (`resources/js/navegacao.js`, Alpine `navegacao`): abrir foca o diálogo (`tabindex="-1"`), Tab e Shift+Tab circulam pelos nove controles (campo, Buscar, seis destinos, Fechar) e Esc ou Fechar devolvem o foco ao botão de menu. Medido em 390×844 e nas rotas reais (Vitória, `/local/FOR0001`, `/local/UNI0001`, `/contato/C000003`, `/contato/C000918`, `/municipio/3205309`); **189 testes / 1.311 asserções** verdes, Pint, PHPStan 0, privacidade 0 | `apps/web/resources/views/layouts/consulta.blade.php`, `apps/web/resources/js/{app,navegacao}.js`, `apps/web/tests/Feature/RailAtivoTest.php`, `docs/{v3-interface,medicao-do-mapa}.md` |
 | Direção visual escolhida: **A — mapa protagonista**, paleta slate + turquesa | `docs/identidade-visual.md` |
 | Blueprint de deploy e imagem Docker (nginx + php-fpm, migrations no entrypoint) | `render.yaml`, `apps/web/Dockerfile`, `apps/web/docker/producao/` |
 | CI: varredura de privacidade + DDL em Postgres 16 real | `.github/workflows/testes.yml` |
@@ -167,7 +146,8 @@ está em `tests/e2e/` e serviu de referência para o e2e das telas da consulta.
 
 ## Stack
 
-- **Laravel 13 / PHP 8.4** serve HTML e JSON do mesmo processo (Blade).
+- **Laravel 13 / PHP 8.6** no runtime, no CI e na imagem (o `composer.json` mantém o piso `^8.4`)
+  serve HTML e JSON do mesmo processo (Blade e `/api/v1`).
 - O front é **Vite 8 + Tailwind 4 + Alpine 3**, instalado na fatia 1 da consulta; as telas usam a
   moldura da Direção A e os tokens do `app.css`, sem CDN. O **Filament** do backoffice continua
   adiado (item 6): não há `livewire`/`filament` no `composer.lock`, e o admin será decidido quando
@@ -182,7 +162,7 @@ está em `tests/e2e/` e serviu de referência para o e2e das telas da consulta.
 Decidido em 12/11/2026 (`docs/adr-009-um-repo-para-v3-e-v4.md`) e revisado em 25/11/2026
 (`docs/adr-010-backend-unico-em-laravel.md`). A v4 não é um quarto repositório — mas também não é
 fase em curso: o `v3.0` tem **um** deployável. O app está em `apps/web/`: migrations, models,
-factories, seeders, a primeira leitura (capa e `/api/v1/hierarquia`) e a régua de estilo/tipo/teste.
+factories, seeders, as telas da consulta e a API de leitura, e a régua de estilo/tipo/teste.
 
 ```
 apps/web/          Laravel 13 + Blade            → deployável 1 (Dockerfile próprio)
@@ -206,9 +186,9 @@ db/testar-schema.sh
 # com o seed da v2 ao lado (1.807 contatos, 856 nós) — os repos são irmãos por desenho
 SEED_JSON=../diretorio-contatos-v2/seed_mascarado.json db/testar-schema.sh
 
-# app — num clone novo, instale as dependências antes (vendor/ não é versionado)
-(cd apps/web && docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/var/www/html" -w /var/www/html \
-  laravelsail/php84-composer:latest composer install --ignore-platform-reqs)
+# app — num clone novo, com PHP 8.6 e as extensões do Laravel (pdo_pgsql, intl, mbstring, zip)
+(cd apps/web && composer install)
+# o Sail de compose.yaml ainda usa o runtime 8.4; CI e imagem de produção usam 8.6
 (cd apps/web && { test -f .env || cp .env.example .env; } && ./vendor/bin/sail up -d \
   && ./vendor/bin/sail artisan key:generate && ./vendor/bin/sail artisan migrate --seed)
 # sem o repo irmão montado, o seeder cria 12 contatos sintéticos (ver apps/web/README.md)
@@ -464,14 +444,14 @@ todo PR e push — a imagem não é construída localmente (não há Docker aqui
    python3 db/carregar-geo.py --csv <caminho-do-csv> | psql "$DB_URL" -v ON_ERROR_STOP=1
    ```
 
-   Sem esse passo o mapa funciona, mas perde a distância e a ordenação por CEP —
+   Sem esse passo o mapa funciona, mas perde a distância e o "Perto de mim" (CEP e GPS) —
    degrada calado. Linha cujo `chave` não existe na base é reportada em stderr.
 5. **Conferir**: `psql "$DB_URL" -tAc "select (select count(*) from comarcas),
    (select count(*) from locais), (select count(*) from nos),
    (select count(*) from contatos), (select count(*) from locais_geo)"` →
    `69|73|856|1807|70`.
 
-**Ainda não deployado (11/12/2026).**
+**Ainda não deployado (16/12/2026); issue #92 aberta.**
 
 ## Documentos
 

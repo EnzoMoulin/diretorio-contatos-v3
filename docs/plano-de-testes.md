@@ -1,7 +1,7 @@
 # Plano de testes — v3
 
 _Fechado em 11/12/2026 (issue #10). Números medidos nesta data: suíte **123 testes / 936 asserções**
-(CI do `21034cac`, marco da fatia 3), DDL **70 PASS** no host com o seed do v2, acessibilidade em **16 páginas × 2 temas**,
+(CI do `8f70e03`, marco da fatia 3), DDL **70 PASS** no host com o seed do v2, acessibilidade em **16 páginas × 2 temas**,
 Pint/Larastan/Pest/Blade/DDL/privacidade/imagem rodando no CI._
 
 _Atualizado com a ideia 01 (#5, PR #90): suíte **142 testes / 979 asserções** (CI do PR #90), DDL_

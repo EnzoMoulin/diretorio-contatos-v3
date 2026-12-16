@@ -7,7 +7,7 @@
 `docs/adr/`.
 
 > **Status em 25/11/2026 — item 1 do `v3.0` entregue.** Laravel 13 + PHP 8.4 em `apps/web/` (PR #35,
-> squash `aa9a0c9`; issue #4 fechada), com a primeira leitura (`GET /` e `GET /api/v1/hierarquia`) lendo o
+> squash `a221400`; issue #4 fechada), com a primeira leitura (`GET /` e `GET /api/v1/hierarquia`) lendo o
 > Postgres e os quatro jobs do `laravel.yml` verdes e **required** no ruleset `protege-default`: `Pint (PSR-12)`,
 > `Larastan (análise estática)`, `Pest (Feature)` e `Blade e rotas (sem servidor)`, somados aos dois que já
 > eram exigidos. As migrations do item 2 também estão versionadas (PR #34). **Risco registrado:** o build da
@@ -267,10 +267,15 @@ Foco: contorno de 2 px em `--accent` com 2 px de afastamento. Alvo de toque: ≥
 └────┴─────────────────────────────────────────────────────────────────┘
 ```
 
-- **Topbar** sempre visível: marca "Ramal" (wordmark + símbolo de um traço que se bifurca), busca
+- **Topbar** sempre visível: marca "Ramal" (wordmark + o símbolo R com o ponto do ramal), busca
   centralizada (atalho `Ctrl+K`, nunca o único caminho), alternador de tema, botão "Gestão" só para
   autenticado, selo de demonstração à direita. Regra: **controle sem efeito não entra** — o alternador
   de tema entrou em 12/12/2026, junto com o tema claro medido (ver 5.8).
+- **Ícone da aba** (16/12/2026): a mesma marca da topbar (R + ponto) em tinta escura `#0B1220` sobre
+  bloco arredondado teal `#2DD4BF` — o par `--on-accent`/`--accent`, 10,06:1 — em
+  `apps/web/public/favicon.svg`, com `favicon.ico` de 16/32/48 e `apple-touch-icon.png` de 180 px
+  para a tela inicial do iOS. O bloco mantém o R legível em aba clara e escura; o SVG não usa
+  `currentColor` porque é carregado como imagem e não herda a cor do texto.
 - **Rail único**, 64 px recolhido / 240 px expandido *por cima* do mapa (não empurra): Comarcas, Sede,
   Telefones úteis, Configurações. "Favoritos" só se entrar no `v3.0` — e uma vez.
 - **Painel** com largura fixa de **424 px** (F-5, 20/11/2026; a proposta inicial era
@@ -304,12 +309,12 @@ desktop.
 | Seção de setor | cabeçalho clicável (nome, tipo e contagem) que recolhe e reabre as linhas de canal na própria página da unidade; âncora `#UNI0027`. Sem tela própria (5.9) |
 | Voltar do contato | a tela de contato é a última: chip "voltar" no topo, com o destino no `title` e no `aria-label`. O destino segue **quem é o dono do contato**: unidade (`/local/{unidade}#{setor}`, quando é setor), fórum (`/local/{fórum}`) ou comarca (`/comarca/{chave}`; a Sede vira "estrutura central"). Link, não `history.back()`: precisa funcionar em link direto, favorito e histórico vazio. No celular, 44 px |
 | Toast | "Copiado" após cópia, 2 s, `aria-live="polite"` |
-| Navegação no celular | o rail (64 px de ícones) não cabe em 390 px e desaparece; no lugar entra um botão de menu de 44 px no topo que abre uma gaveta com os mesmos quatro destinos, **com rótulo escrito** e 44 px por item. Fixa no desktop, sob demanda no celular |
+| Navegação no celular | o rail (64 px de ícones) não cabe em 390 px e desaparece; no lugar entra um botão de menu de 44 px no topo que abre uma gaveta com os mesmos seis destinos, **com rótulo escrito** e 44 px por item. Fixa no desktop, sob demanda no celular |
 | Ação de canal | **copiar sempre**. Telefone/ramal: `tel:` no **celular apenas** — no desktop não há aparelho que disque, e um botão que não faz nada é ruído. WhatsApp: `wa.me`, que abre o app no celular e o WhatsApp Web no desktop, **só com número completo** (no demo o número vem mascarado e o botão aparece desabilitado). E-mail: `mailto:` |
 | Compartilhar | botão em toda ficha de contato: usa `navigator.share` onde existe e, sem ele, copia o link canônico do contato com aviso "Link do contato copiado". O que se compartilha é a **URL do contato**, não o texto da tela: quem recebe cai na ficha certa |
 | Endereço | o endereço do local (18 dos 856 nós) é link para o Google Maps: `https://www.google.com/maps/search/?api=1&query=` + endereço e CEP urlencoded, em nova aba, com sublinhado sólido discreto e ícone de saída. Vale na ficha do contato e no cartão da unidade |
 | Sidebar | ordem fixa: **Comarcas · Sede · Telefones · Úteis · Ramais · Favoritos** (F-11, 19/11; Ramais entrou em 10/12/2026 e Úteis em 15/12/2026, logo abaixo de Telefones — revisão em `docs/v3-interface.md`, "Decisões de navegação"). Sede é `MUN0000`, não é comarca e por isso tem item próprio. **Reconferir não entra na consulta pública**: é gestão interna, atrás do item `Gestão` (no v3, o painel Filament) |
-| Gestão | no **pé do rail**, separada por um fio e empurrada para baixo por `margin-top: auto`: é modo, não destino, e não disputa a ordem da navegação. **Sem sessão é porta, não menu** (24/11): o item é link direto para `/entrar`, porque um popover de um item só custa um clique e não oferece escolha; com sessão abre Conferência e Sair, com a identidade no cabeçalho e Sair como ação de conta. **Sem item "Ajustes"**: em v3.0 os ajustes reais vivem no Filament, em `/admin`. No celular, o mesmo lugar no pé da gaveta. Saiu do topo: a mesma ação em dois cantos da tela divide a atenção e a topbar fica para busca e tema |
+| Gestão | **fora do menu público desde 16/12/2026**: o item "Gestão · em breve" do pé do rail saiu (era o único destino que não levava a lugar nenhum e quebrava a regra 4 de `docs/v3-interface.md` — "nada de item em breve em menu de protótipo"). O rail tem **seis destinos** (Comarcas · Sede · Telefones · Úteis · Ramais · Favoritos) e rola em silêncio em janela baixa. A Gestão real é o `/admin` do Filament (item 6, adiado), com casca própria; quando entrar, volta como destino, não como placeholder |
 | Impressão | toda unidade tem **ficha imprimível** (`window.print()` no cabeçalho) e a folha é uma **peça própria**, não o painel: `.ficha-impressao` fica oculta na tela e, no print, `.painel-corpo > *:not(.ficha-impressao)` sai de cena. A4 retrato, duas colunas de setores, número em mono à esquerda e tipo à direita; quando o setor é homogêneo o tipo sobe para o título (`CARTÓRIO · TELEFONE · 7`) e não se repete em cada linha. E-mail e endereço ganham a linha inteira, a unidade pequena imprime em uma coluna com corpo maior, e a nota de dados fictícios fecha a ficha no pé — **em fluxo, não `fixed`**: medido em 11/12/2026, no Chrome o `fixed` só pinta dentro da caixa de conteúdo (`bottom` negativo sai do papel; `bottom: 0` faz a última linha passar por baixo dele), e repetir a nota a cada página exigiria fatiar a ficha à mão. Setor recolhido na tela sai impresso: a ficha lê o dado, não o `x-show`. É o modo balcão: o papel não rola nem clica |
 | Zoom do mapa | à direita, alinhado com a borda esquerda do painel (`right: calc(1.25rem + 26.5rem + 1rem)`), porque a coluna esquerda é do recorte. `left: auto !important` vence o `left: 0` do Leaflet. No celular fica no canto superior direito |
 | Telefones úteis | **agrupada por serviço, uma linha por número** (15/12/2026, nona rodada): cada serviço é um grupo com cabeçalho próprio (`.util-grupo-cabeca`) — nome em `.util-nome` (13 px, peso 500, `--text`; `h3`), contagem (`.util-grupo-conta`, 10 px mono) só quando o serviço tem 2+ números e **uma** estrela de favorito à direita — e, embaixo, as linhas de número (quadrado de ícone de telefone, número em mono como título, pílula "copiar" à direita — sem a seta `›`, que na Sede abre a ficha do contato e aqui não teria destino; a âncora de cada chave fica na linha, `/uteis#UTL...`). Grupos separados por fio `var(--rule)`; linhas internas por fio de 70%. Na décima rodada a linha centralizou ícone, número e pílula no mesmo eixo (`align-items: center`, `.linha-util .contato-icone { margin-top: 0 }`) e as duas notas de rodapé (documento de origem / números mascarados) saíram do painel. Cada número real é **link `tel:` no próprio valor** (`.util-valor-link`, na régua do `link-canal`), com a pílula de copiar fora do link, e o número **mascarado é botão de copiar** no próprio valor (`.util-valor-copia`, aviso "Número copiado" no toast), com a pílula repetindo a ação; o "discar" só do celular saiu porque o link já disca. A lista não entra no mapa; a **página** é favoritável (chave `UTEIS`, tipo `lista`, sem contagem) e **cada serviço** (`nome`) é um local favoritável (`UTEIS-<slug do nome>`, tipo `setor`, contagem de números e âncora do primeiro número), com **uma estrela por grupo** no cabeçalho (8 estrelas de serviço + a da página; antes eram 11, repetidas em cada linha); cada número individual não é favoritável. O painel tem o cabeçalho das outras consultas (título, rótulo, ações: copiar link, imprimir, favoritar), 12 px entre rótulo e ações, e **não tem "voltar"**: com Úteis no rail, a página é destino, não filha de Comarcas. No fim do painel de Comarcas a lista segue **atalho** para a tela, não acordeão: a miniatura repetia nome e número sem os canais de ação; o contador fica porque informa quanto há do outro lado (24/11) |
@@ -535,7 +540,7 @@ implementa.
 
 | # | Entrega | Critério de pronto |
 |---|---|---|
-| 1 | ~~Esqueleto Laravel 13 + PHP 8.4, Docker, Pint, Pest, CI (lint + testes)~~ — **entregue em 25/11/2026** (PR #35, `aa9a0c9`) | `pest` verde no CI — **cumprido**: quatro jobs verdes e required no ruleset (Docker versionado, build não exercitado) |
+| 1 | ~~Esqueleto Laravel 13 + PHP 8.4, Docker, Pint, Pest, CI (lint + testes)~~ — **entregue em 25/11/2026** (PR #35, `a221400`) | `pest` verde no CI — **cumprido**: quatro jobs verdes e required no ruleset (Docker versionado, build não exercitado) |
 | 2 | Migrações do `db/schema.sql` (FKs e CHECK reais) + carga do seed do v2 (sem `fonte`/`vigente_desde` até o D-3 — ver §13 F-2) | seed idempotente, contagens conferidas |
 | 3 | Policies de escopo por nó + testes de Policy sem HTTP | paridade dos 36 casos do v2 em `docs/paridade-testes-v2.md`; `ADMIN` ∨ escopo (`GESTOR_COMARCA`/`EDITOR`), `DEMO` só lê; nenhum teste depende de rota do Filament |
 | 4 | API `/api/v1` só leitura + testes de contrato | rotas do contrato respondendo |
@@ -799,7 +804,7 @@ extração possível.
 O protótipo em `IDEIAS PARA O V3/wireframe/` **não é descartável como referência**: ele já está na
 stack do v3 (Laravel + Blade + Alpine + Vite + Leaflet), então o que foi validado ali vira **regra de
 implementação**, não código. A **direção** é implementada no `apps/web`; o markup não é promovido
-(decisão de 26/11, no marco `7c276d44`) — o que se copia é a medida, não o arquivo. A partilha é:
+(decisão de 26/11, no marco `31c39c1e`) — o que se copia é a medida, não o arquivo. A partilha é:
 
 | Peça | Destino | Regra |
 |---|---|---|
@@ -849,7 +854,7 @@ hierarquia — a unidade é o título e o link do "voltar" segue o **dono** do c
 `contexto` é a origem (unidade pai no setor, unidade do contato, sempre com a comarca) e o número vira
 título só na linha de contato e de telefone útil. O painel tem campo com rótulo visível e botão,
 `Ctrl/⌘ K` como atalho, grupos na ordem fixa com contagem rotulada, `total` como número de destaque,
-corte de 20 anunciado e a expansão ("Também buscando: …") visível. Cada linha abre a tela que já
+corte de 20 anunciado (substituído pela paginação em 16/12/2026, ver abaixo) e a expansão ("Também buscando: …") visível. Cada linha abre a tela que já
 existe — e o telefone útil disca quando o valor não está mascarado. Sem medida nova de mapa: a
 geometria é a mesma das fatias anteriores; a página entra no harness de acessibilidade
 (`/busca` e `/busca?q=atendimento`).
@@ -986,3 +991,5 @@ mascarados), junto com `.uteis-nota` do CSS, `$mascarados`/`$semFonte` do contro
 `mascarados`/`sem_fonte` de `ListarUteis`; o teste passou a afirmar a ausência das notas. Medido
 em `docs/medicao-do-mapa.md`, seção "Décima rodada". **179 testes / 1.226 asserções** verdes,
 Pint `passed`, PHPStan 0 erros, `varrer_privacidade.py` 0, `npm run build` OK.
+
+**Refinamento de 16/12/2026 (busca, métrica do celular, rail e Favoritos):** a tela de busca deixou de cortar em 20 sem saída. `BuscaController` consulta o conjunto inteiro (`Buscar::executar($termo, 0)`) e a tela conta por tipo (`array_count_values`), filtra por `?tipo=` (lista fechada `TIPOS`, valor inválido vale como "todos" — a busca não vira mais lista vazia) e pagina de 20 em 20 (`?pagina=`), com "Mostrando 1–20 de 154 resultados", "Página 1 de 8" e Anterior/Próxima. Com "cartorio" (154 = 86 unidades/setores + 68 contatos) os chips mostram todos + cada grupo com a contagem do conjunto, não do recorte; antes os 20 primeiros eram todos unidades e os 68 contatos eram inalcançáveis. O destaque do mapa continua no recorte exibido. `docs/v3-interface.md` §Navegação, item 14, traz as regras; a tela de busca levou `busca-tipos` (pílulas de 36 px, 44 px no celular), `busca-conta`, `busca-limpar`, `busca-paginas`; `--accent-soft` (usado em 4 pontos mas nunca definido) virou `--accent`/`--accent-hover`. A comarca no celular ganhou `.numeros-mapa.numeros-tres` (três colunas de 117,3 px em 390 px; dd 19 px, dt 9 px) — a grade 2×2 com três filhos deixava uma célula vazia. O botão "Ver telefones úteis" entrou em `/favoritos` ao lado de "Ver sede", tanto no estado vazio (`.favoritos-acoes`) quanto no rodapé da lista (`.favoritos-atalhos`). O ícone de Úteis no rail encolheu para `scale(0.81)` em torno do centro com `vector-effect="non-scaling-stroke"` — tinta 16,2 × 16,2, igual à de Telefones. **181 testes / 1.254 asserções** verdes, Pint `passed`, PHPStan 0 erros, `npm run build` OK. Fica em aberto para decisão do usuário o item 4 da revisão (duas línguas visuais: app slate/turquesa/Space Grotesk vs. "folha" creme/Georgia em `/telefones` e `/ramais`) — nada alterado nas listagens.

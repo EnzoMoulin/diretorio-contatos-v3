@@ -1,6 +1,8 @@
 @php
     // Rail definitivo do v3.0 (decisão de 10/12/2026, revista em 15/12/2026):
-    // Comarcas · Sede · Telefones · Úteis · Ramais · Favoritos, com Gestão no pé.
+    // Comarcas · Sede · Telefones · Úteis · Ramais · Favoritos. O item "Gestão
+    // · em breve" saiu em 16/12/2026: era o único que não levava a lugar nenhum
+    // (a Gestão de verdade é o Filament, com casca própria).
     // As três listagens por canal moram dentro de Telefones. "Úteis" ganhou item
     // próprio logo abaixo de "Telefones" (antes `/uteis` acendia Telefones): o
     // rótulo "Telefones" não anunciava a aba Úteis, e a lista de números de apoio
@@ -9,10 +11,24 @@
     // Até 13/12 o rail e o painel mandavam para `/comarca/MUN0000`, que montava
     // outra tela para o mesmo nome; a rota da comarca ficou só como atalho para
     // links antigos (302).
+    // Tudo o que pertence à Sede mantém "Sede" aceso: a página do local
+    // MUN0000, a página de uma unidade da Sede (local/{chave} de um nó) e a
+    // ficha de contato cujo local não tem comarca — inclusive contato de
+    // setor. `comarca` nulo é o que distingue a estrutura central de um fórum.
+    $semComarca = static fn (mixed $dono): bool => is_array($dono)
+        && array_key_exists('comarca', $dono) && $dono['comarca'] === null;
+
+    $naSede = request()->routeIs('local', 'contato')
+        && ($semComarca($local ?? null) || $semComarca($contato ?? null));
+
     $destinos = [
-        ['rotulo' => 'Comarcas', 'icone' => 'comarcas', 'rota' => 'inicio', 'ativo' => request()->routeIs('inicio')],
+        ['rotulo' => 'Comarcas', 'icone' => 'comarcas', 'rota' => 'inicio',
+            // O rail marca a seção, não a tela: toda a descida do painel
+            // (comarca → local → contato) e o município seguem sob Comarcas,
+            // menos o que é da Sede, que tem item próprio.
+            'ativo' => request()->routeIs('inicio', 'comarca', 'contato', 'municipio', 'local') && ! $naSede],
         ['rotulo' => 'Sede', 'icone' => 'sede', 'rota' => 'local', 'chave' => 'MUN0000',
-            'ativo' => request()->route('chave') === 'MUN0000' && request()->routeIs('local')],
+            'ativo' => $naSede],
         ['rotulo' => 'Telefones', 'icone' => 'telefones', 'rota' => 'canal.telefones', 'ativo' => request()->routeIs('canal.*')],
         ['rotulo' => 'Úteis', 'icone' => 'uteis', 'rota' => 'uteis', 'ativo' => request()->routeIs('uteis')],
         ['rotulo' => 'Ramais', 'icone' => 'ramais', 'rota' => 'ramais', 'ativo' => request()->routeIs('ramais')],
@@ -29,6 +45,15 @@
          "Perto de mim"); o Referer não leva caminho para fora. --}}
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>@yield('titulo', 'Ramal · contatos do Judiciário do Espírito Santo')</title>
+    {{-- Ícone da aba (16/12/2026): a marca da topbar (o R com o ponto do ramal)
+         em tinta escura sobre o bloco teal do acento, o mesmo par `--on-accent`
+         / `--accent`. O SVG é o preferido dos browsers (e não herda
+         `currentColor`, por isso as cores são fixas); o ICO de 16/32/48 é o
+         fallback que o browser pede sozinho em `/favicon.ico`; o PNG de 180 é
+         o ícone de tela inicial do iOS, que não lê SVG. --}}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="alternate icon" href="/favicon.ico" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     {{-- Tema: o escuro é o padrão mesmo com `prefers-color-scheme: light`; só
          uma escolha gravada troca. Roda antes da folha de estilo para o
          primeiro quadro já nascer no tema certo. --}}
@@ -43,13 +68,13 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('estilos')
 </head>
-<body class="app @yield('corpo-classe')" x-data="{ menu: false }">
+<body class="app @yield('corpo-classe')" x-data="navegacao">
     <a class="pular" href="#conteudo">Ir para o conteúdo</a>
 
     <header class="topbar">
         <div class="topo-marca">
             <button class="botao-menu" type="button" aria-label="Abrir navegação" aria-controls="gaveta"
-                    :aria-expanded="menu ? 'true' : 'false'" @click="menu = true">
+                    :aria-expanded="menu ? 'true' : 'false'" @click="abrir($event)">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                      stroke-linecap="round" aria-hidden="true">
                     <path d="M4 7h16M4 12h16M4 17h16" />
@@ -117,26 +142,12 @@
     <div class="moldura">
         <nav class="rail" aria-label="Navegação principal">
             @foreach ($destinos as $destino)
-                @if ($destino['rota'])
-                    <a class="rail-item" href="{{ route($destino['rota'], $destino['chave'] ?? []) }}"
-                       @if ($destino['ativo']) aria-current="page" @endif>
-                        <x-icone :nome="$destino['icone']" />
-                        <span>{{ $destino['rotulo'] }}</span>
-                    </a>
-                @else
-                    <span class="rail-item" aria-disabled="true">
-                        <x-icone :nome="$destino['icone']" />
-                        <span>{{ $destino['rotulo'] }}</span>
-                        <span class="rail-em-breve">{{ $destino['nota'] }}</span>
-                    </span>
-                @endif
+                <a class="rail-item" href="{{ route($destino['rota'], $destino['chave'] ?? []) }}"
+                   @if ($destino['ativo']) aria-current="page" @endif>
+                    <x-icone :nome="$destino['icone']" />
+                    <span>{{ $destino['rotulo'] }}</span>
+                </a>
             @endforeach
-
-            <span class="rail-item rail-pe" aria-disabled="true">
-                <x-icone nome="gestao" />
-                <span>Gestão</span>
-                <span class="rail-em-breve">em breve</span>
-            </span>
         </nav>
 
         <main id="conteudo" class="area @yield('area-classe')">
@@ -146,32 +157,33 @@
 
     <template x-if="menu">
         <div class="gaveta" id="gaveta" role="dialog" aria-modal="true" aria-label="Navegação"
-             @keydown.escape.window="menu = false">
+             tabindex="-1" @keydown.escape.window="fechar()" @keydown.tab="prender($event)">
             <div class="gaveta-painel">
-                @foreach ($destinos as $destino)
-                    @if ($destino['rota'])
-                        <a class="rail-item" href="{{ route($destino['rota'], $destino['chave'] ?? []) }}" @click="menu = false"
-                           @if ($destino['ativo']) aria-current="page" @endif>
-                            <x-icone :nome="$destino['icone']" />
-                            <span>{{ $destino['rotulo'] }}</span>
-                        </a>
-                    @else
-                        <span class="rail-item" aria-disabled="true">
-                            <x-icone :nome="$destino['icone']" />
-                            <span>{{ $destino['rotulo'] }}</span>
-                            <span class="rail-em-breve">{{ $destino['nota'] }}</span>
-                        </span>
-                    @endif
-                @endforeach
+                {{-- No celular a topbar do mapa esconde a busca (fica em uma linha
+                     só); este campo é a porta da busca global em todas as telas. --}}
+                <form class="gaveta-busca" method="get" action="{{ route('busca') }}" role="search">
+                    <label class="sr-only" for="busca-gaveta">Buscar no diretório</label>
+                    <input id="busca-gaveta" name="q" type="search" autocomplete="off"
+                           placeholder="Buscar no diretório">
+                    <button type="submit" aria-label="Buscar">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="10.5" cy="10.5" r="6.2" />
+                            <path d="m15.2 15.2 4.6 4.6" />
+                        </svg>
+                    </button>
+                </form>
 
-                <span class="rail-item rail-pe" aria-disabled="true">
-                    <x-icone nome="gestao" />
-                    <span>Gestão</span>
-                    <span class="rail-em-breve">em breve</span>
-                </span>
+                @foreach ($destinos as $destino)
+                    <a class="rail-item" href="{{ route($destino['rota'], $destino['chave'] ?? []) }}" @click="menu = false"
+                       @if ($destino['ativo']) aria-current="page" @endif>
+                        <x-icone :nome="$destino['icone']" />
+                        <span>{{ $destino['rotulo'] }}</span>
+                    </a>
+                @endforeach
             </div>
 
-            <button class="gaveta-fechar" type="button" aria-label="Fechar navegação" @click="menu = false">
+            <button class="gaveta-fechar" type="button" aria-label="Fechar navegação" @click="fechar()">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                      stroke-linecap="round" aria-hidden="true">
                     <path d="m6 6 12 12M18 6 6 18" />
