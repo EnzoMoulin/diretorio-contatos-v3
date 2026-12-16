@@ -3457,15 +3457,11 @@ a.linha-busca:focus-visible {
         margin-left: auto;
     }
 
-    /* No celular as ações voltam para abaixo do rótulo: os alvos de toque
-       têm 44 px e o título de 22 px fica apertado ao lado deles; o cabeçalho
-       empilha como na largura estreita. */
-    .cabeca-local,
-    .cabeca-comarca,
-    .cabeca-uteis {
-        flex-direction: column;
-        align-items: stretch;
-    }
+    /* O cabeçalho não força empilhamento no celular (16/12/2026): as ações
+       ficam ao lado do título na mesma linha quando cabem, como no desktop,
+       e o `flex-wrap` do bloco só as derruba para baixo quando o nome é
+       longo. Antes uma coluna fixa jogava "copiar link" para debaixo de
+       "Vitória" mesmo sobrando largura. */
 
     /* No celular o metadado quebra em duas linhas em vez de truncar: o
        contexto ("Sede Administrativa") é a informação que diferencia dois
