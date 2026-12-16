@@ -65,7 +65,7 @@ it('mostra a capa com os totais do diretório', function () {
     $this->get('/')
         ->assertOk()
         // A marca agora é da moldura (topbar), não do conteúdo da capa.
-        ->assertSee('Ramais e contatos do Espírito Santo')
+        ->assertSee('Contatos do Judiciário do Espírito Santo')
         ->assertSee('Demonstração')
         // A lista de comarcas saiu da capa na fatia 2 (volta no passo 4); o que
         // a capa prova agora é o mapa: a malha desenha, e o código IBGE da
@@ -73,15 +73,12 @@ it('mostra a capa com os totais do diretório', function () {
         ->assertSee('id="mapa"', false)
         ->assertSee('role="img"', false)
         ->assertSee('3205309')
-        // A lista de comarcas saiu da capa na fatia 2 e voltou no passo 4; o
-        // cabeçalho do painel é quem carrega o contrato de contagem — comarcas
-        // + Sede, nunca "locais" (a tabela `locais` tem 73: 72 fóruns + a Sede).
-        // Chamar o número de "locais" colocava 70 ao lado de 72 fóruns.
-        ->assertSee('e a Sede')
-        // 13/12: a Sede ganhou seção própria ("Estrutura central"), em vez de
-        // abrir a lista de comarcas como se fosse uma.
-        ->assertSee('Estrutura central')
-        ->assertSee('sem polígono no mapa')
+        // O resumo do painel conta só comarcas (14/12): a Sede saiu da lista e
+        // do cabeçalho — chamá-la de comarca era o defeito. Ela continua na
+        // sidebar e no brasão do mapa.
+        ->assertDontSee('e a Sede')
+        ->assertDontSee('Estrutura central')
+        ->assertDontSee('sem polígono no mapa')
         ->assertSee('Vitória')
         ->assertSee('data-comarca', false)
         ->assertDontSee('<small>locais</small>', false);

@@ -106,6 +106,15 @@ it('leva cada resultado para a tela que já existe', function () {
         ->assertSee(route('contato', $contato->chave));
 });
 
+it('anuncia o teclado de resultados na página de busca', function () {
+    busca_fixture();
+
+    $this->get('/busca?q=cartorio')
+        ->assertOk()
+        ->assertSee('class="busca-atalhos"', false)
+        ->assertSee('percorrem os resultados');
+});
+
 it('aciona o telefone útil só quando o valor não está mascarado', function () {
     $aberto = TelefoneUtil::factory()->create(['nome' => 'Central de ajuda', 'valor' => '(27) 3232-0000']);
     TelefoneUtil::factory()->create(['nome' => 'Central mascarada', 'valor' => '(27) 3232-XXXX']);

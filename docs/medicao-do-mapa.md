@@ -15,7 +15,7 @@ Este documento é o recorte de medição, não a especificação visual — a es
 | Enquadramento da comarca | **zoom 12,5** em 1440×900 | `plano-v3.md` §5 (passo 4) |
 | Enquadramento no celular | **zoom 6,75** em 390×844 | protótipo e v3, `enquadramento.mjs` |
 | Área livre (retângulo do enquadramento) | rail 64 + 28 à esquerda · painel 424 + 28 à direita · 28 acima e abaixo (topbar 56 entra no topo) | protótipo e v3 |
-| Inset "Grande Vitória" | **144 × 208 px**, 16 px à direita do rail e **92** do pé (caixa em `x 80`, `y 600` em 1440×900, 16 px acima da pílula "Perto de mim"), só com **zoom < 9,5** e viewport **≥ 1280** | protótipo e v3, `enquadramento.mjs` |
+| Inset "Grande Vitória" | **160 × 264 px** (era 144×208; 112×208 entre 13 e 14/12), 16 px à direita do rail e **36** do pé (caixa em `x 80`, `y 600` em 1440×900, acima do crédito do IBGE), só com **zoom < 9,5** e viewport **≥ 1280** — 160 é o mínimo em que a dica de 91 px cabe em qualquer direção sem cortar | v3, `enquadramento.mjs` (14/12/2026) |
 | Controle de zoom | dois botões de **44 × 44 px** (grupo 46 × 90), no alto à direita: **28 px** do topo e borda direita na da legenda (painel + 40); no celular, 12 px do topo e 12 da direita | v3, `enquadramento.mjs` (13/12/2026) |
 | Malha municipal | **78 polígonos**, **9 sem comarca** (hachura) | IBGE, UF 32 |
 | Município pequeno | extensão < 0,6° ganha `pad(0.14)` | protótipo |
@@ -23,11 +23,12 @@ Este documento é o recorte de medição, não a especificação visual — a es
 Duas regras que a régua cobra e que não são de gosto: o zoom é o maior múltiplo de **0,25** que cabe,
 aplicado **sem animação** no primeiro quadro (animar deixava o mapa em 7 e saltava depois); e legenda
 e inset entram como **obstáculo** — o recorte desliza para o lado oposto, com 12 px de folga, e nunca
-fica sob eles. Os outros dois controles flutuantes não são obstáculo, são composição: o **zoom** no
-alto à direita e a **pílula "Perto de mim"** no pé da coluna da esquerda, com o inset acima dela.
+fica sob eles. O controle de **zoom** não é obstáculo, é composição, no alto à direita.
 
-A pílula e o inset dividem a coluna da esquerda desde 13/12/2026: o inset senta em `bottom: 92`
-(44 px da pílula + 16 de intervalo) para o botão não cobrir o card — a régua reprova a sobreposição.
+A pílula "Perto de mim" saiu do mapa em 14/12/2026 (foi para a linha do CEP, no painel), e com ela o
+`bottom: 92`: o inset senta em `bottom: 36`, acima do crédito do IBGE (21 px de altura a 6 px do pé) —
+com pé 16 a linha da fonte cobria a borda de baixo do cartão. A régua reprova crédito sobre o inset e
+cobra a linha do CEP (campo, "Ver distâncias" e a mira do GPS) alinhada e com alvo de 34/44 px.
 
 ## A régua é executável
 
@@ -38,8 +39,9 @@ COMARCA=MUN0001 node tests/medicoes/enquadramento.mjs http://127.0.0.1:8000
 
 Mede, por cenário (`home` 1440×900, `home-1408` 1408×768, `celular` 390×844, `comarca` com
 `COMARCA=`): zoom, retângulo desenhado do estado e as quatro margens dentro do retângulo livre, inset,
-legenda, cobertura por legenda/inset, controle de zoom (dois alvos de 44 px no canto alto) e a pílula
-fora do inset, contagem de polígonos, rolagem horizontal e `pageerror`. Sai `1` quando algo não bate.
+legenda, cobertura por legenda/inset, controle de zoom (dois alvos de 44 px no canto alto), a linha do
+CEP (mesma linha e alvo do GPS) e o crédito fora do inset, contagem de polígonos, rolagem horizontal e
+`pageerror`. Sai `1` quando algo não bate.
 
 As margens e a cobertura saem da **caixa desenhada** (`window.__malha.caixa`, publicada pelo mapa em
 pixels do container) — não de `mapa.getBounds()`, que é o viewport e devolvia sempre `0/0/0/0`. Até o
@@ -60,7 +62,7 @@ Nada além disto, e nada disto é detalhe interno — é o que permite medir de 
 | `[data-mapa="inset"]` | o inset da Grande Vitória |
 | `[data-mapa="legenda"]` | a legenda |
 | `[data-mapa="zoom"]` | o controle de zoom (dois botões de 44 px, no canto alto direito) |
-| `.perto-mapa` | a pílula "Perto de mim" (medida só quando está visível) |
+| `.perto-campo` | a linha do CEP: campo, "Ver distâncias" e o botão de mira do GPS (medida só quando visível) |
 
 Exposição em produção — **a decidir**, não decidido: o mais simples é `window.__mapa` existir sempre
 (custa nada e não revela dado), mas se o dono preferir não deixar o mapa acessível pelo console na URL
@@ -104,9 +106,9 @@ de forma por causa da coleta.
 | Desenho | `resources/js/mapa.js` (Leaflet 1.9, sem tiles: o oceano é o fundo do app) desenha os 78 polígonos da malha e publica `window.__mapa` |
 | Enquadramento | `enquadrar()` acha o maior múltiplo de 0,25 que cabe na área livre e centraliza no **meio do retângulo livre**, não no meio do container; `setView(..., { animate: false })` |
 | Área livre | medida no DOM: painel 424 + 28 à direita e 28 em cima/embaixo no desktop; no celular, folha de 56 dvh no pé + 10 de folga |
-| Inset | mini-mapa da Grande Vitória (7 municípios, 144 × 208) criado só quando fica visível; `role="img"` com nome e o SVG interno `aria-hidden` |
+| Inset | mini-mapa da Grande Vitória (7 municípios, **160 × 264** desde 14/12/2026; 144×208 antes) criado só quando fica visível; `role="img"` com nome e o SVG interno `aria-hidden` |
 | Trindade | o IBGE põe Trindade e Martim Vaz (lng ≈ -29,3) no MultiPolygon de Vitória; o desenho corta a geometria fora da janela do litoral (21,7 S / 17,4 N · 42,4 O / 39,2 L, a mesma do protótipo) e o **arquivo versionado continua íntegro** — sem esse corte o “estado” mede 12° de largura e o enquadramento cai para 6,5 |
-| Prova | `node tests/medicoes/enquadramento.mjs` → **8,25** (1440×900), **7,75** (1408×768), **6,75** (390×844), inset 144×208, sem `pageerror`; `node tests/medicoes/malha.mjs` continua verde; Pest verde (70 testes na ocasião); acessibilidade OK |
+| Prova | `node tests/medicoes/enquadramento.mjs` → **8,25** (1440×900), **7,75** (1408×768), **6,75** (390×844), inset 160×264 (144×208 na medição original), sem `pageerror`; `node tests/medicoes/malha.mjs` continua verde; Pest verde (70 testes na ocasião); acessibilidade OK |
 
 Duas correções de moldura que o passo 2 obrigou, porque os números antigos não fechavam:
 
@@ -240,7 +242,7 @@ setores nem filhos — fecha com o valor, as ações e o caminho de volta. A uni
 | --- | --- |
 | Rota | `GET /contato/{chave}` com `ObterContato` + `ContatoController` + `contato.blade.php`. Chave inexistente, contato de local arquivado ou de nó arquivado responde **404** — a mesma regra da página do local e da comarca |
 | Dono e "voltar" | O título é o **dono** do contato: unidade (contato de setor), fórum (contato do próprio local) ou estrutura central (`MUN0000`, que na v3 é local). O chip "voltar" aponta para `/local/{dono}` — com `#UNI####` quando o contato é de setor — e o `aria-label` diz o destino ("Voltar para unidade · Secretaria"). Nunca `history.back()`: link direto, favorito e busca chegam sem histórico. Medido: `C000002` → `/local/UNI0011#UNI0040`; `C001803` (Sede) → `/local/MUN0000`, rótulo "estrutura central" |
-| Hierarquia | Rótulo `tipo · setor` em mono caixa alta e valor em destaque: telefone em **20 px** (1,25 rem) e e-mail em **17 px** (1,0625 rem) — o endereço longo cabe nos 390 px sem cortar. Medido em `C001803` (Telefone · Geral) e `C000001` (`3jecivel-vitoria@exemplo.jus.br`, E-mail · Institucional) |
+| Hierarquia | Rótulo `tipo · descrição` em mono caixa alta (com o setor numa linha própria, `setor · Nome`, ligado à âncora da unidade, desde 14/12/2026) e valor em destaque: telefone em **20 px** (1,25 rem) e e-mail em **17 px** (1,0625 rem) — o endereço longo cabe nos 390 px sem cortar. Medido em `C001803` (Telefone · Geral) e `C000001` (`3jecivel-vitoria@exemplo.jus.br`, E-mail · Institucional) |
 | Ações por tipo | Telefone e ramal: copiar + `tel:`; e-mail: copiar + `mailto:`; WhatsApp: copiar + `wa.me` **só com número completo**. O `tel:` existe no HTML mas o CSS o esconde fora do celular (`.so-celular`), então no desktop não há botão de ligar; número mascarado (contém `X`) não gera `wa.me` nem `tel:` — a ficha explica "número mascarado na demonstração" no `title`. Medido: o seed tem **1.510 contatos mascarados** e os 297 restantes são e-mails, então a ficha real mostra copiar + compartilhar (e "abrir e-mail" no e-mail); o "ligar" só aparece com número discável, e é o teste que o cobre |
 | Compartilhar | `navigator.share` quando existe, com queda para cópia do **link canônico** (`route('contato', chave)`), não o texto da tela: quem recebe abre a mesma ficha. O aviso sai em `role="status"` + `aria-live="polite"` e o toast some em 2,4 s |
 | Irmãos | "outros contatos" lista o que é do **mesmo dono** — mesmo local e mesmo nó — sem repetir o próprio, na ordem do catálogo (`scopeNaOrdemDoCatalogo`, o mesmo escopo da página do local). Medido: `C001803` tem **4** irmãos; `C000746` (ramal de setor) tem **0** e o bloco não aparece |
@@ -493,7 +495,228 @@ O que custou:
 | Dica na borda do recorte | a caixa tem **~76×34 px** e a miniatura **144×208**: centrada, ela saía pela borda em Guarapari (−10 px à esquerda) e Fundão (−4 px em cima). `sticky: false` ancora a dica no centro do município, e `direcaoDaDica` escolhe o lado pelo centro projetado — Fundão desce, Guarapari abre à direita. Medidas as **7 dicas**: **0 cortadas** (folga mínima 5 px). A seta do Leaflet fica presa embaixo nas quatro direções, então `.dica-inset::before` sai de cena: na miniatura a caixa é o próprio ponteiro |
 | Escopo novo no `estado` | `comarcaPorIbge` e `semComarca` passaram a ser funções do `estado`, não variáveis do `iniciar`: o `criarInset` é montado antes de `comarcaPorIbge` existir no escopo, e sem isso a dica da miniatura não resolve a comarca |
 | Brasão × Fórum Cível | 240 m entre os dois, ≈4 px no zoom de abertura. `desviarSede()` mede com `mapa.latLngToContainerPoint` e leva o brasão ao primeiro canto livre de `CANTOS` (±17 px); medido no zoom 12,5: classe `pino-desviado`, `--desvio-x: -17px`, `--desvio-y: -17px`, haste de **24 px a −135°**, 1,5 px, teal a 65% ligando o canto do brasão ao ponto exato. Acima do zoom 14 a distância passa de 34 px e o desvio some sozinho. O `zIndexOffset: 500` sozinho não bastava: empilhava, mas sumia com o losango |
-| Título e marca | `<title>` da moldura: **"Ramal · diretório de contatos do Espírito Santo"**; wordmark: **"Ramais e contatos do Espírito Santo"** (era "Diretório de contatos", que repetia a categoria). O rodapé da ficha impressa saiu de "do PJES" para "do Espírito Santo" — era o único lugar com a sigla da instituição |
+| Título e marca | `<title>` da moldura: **"Ramal · diretório de contatos do Espírito Santo"**; wordmark: **"Ramais e contatos do Espírito Santo"** (era "Diretório de contatos", que repetia a categoria) — substituído em 14/12 pela marca final **"Ramal · contatos do Judiciário do Espírito Santo"**. O rodapé da ficha impressa saiu de "do PJES" para "do Espírito Santo" — era o único lugar com a sigla da instituição |
 | Destino da Sede | rail, linha do painel e pino do mapa abrem **`/local/MUN0000`**. `/comarca/MUN0000` responde **302** para a página do local, em vez de montar a tela de comarca para um local sem polígono; a tela da comarca perdeu o ramo da Sede (`foco-ponto`, seção "unidades", olho "estrutura central") |
 | Lista de comarcas | a Sede saiu da primeira posição: seção **"Estrutura central · 1 local"**, depois **"Grande Vitória · 7 comarcas"** e **"Interior · 62 comarcas"**. Cabeçalho de coluna **"contatos"** com `aria-hidden="true"` — cada linha já anuncia "contatos: N" ao leitor de tela |
 | Prova | Pest **164 testes / 1.089 asserções** em 21,5 s; Pint `passed`; PHPStan **0 erros**; build do Vite OK. Testes novos: rótulo da coluna com a contagem da seção e a Sede em seção própria com o link do local; a Sede na rota de comarca virou teste de **redirect** |
+
+## Revisão do recorte, dica medida e GPS na linha do CEP (14/12/2026)
+
+| Ponto | Medida |
+| --- | --- |
+| Recorte | `.inset` passou de 112×208 para **160×264**, `left: 16`, `bottom: 36` (o crédito do IBGE ocupa 6..27 e com pé 16 cobria a borda de baixo do cartão). No 1440×900 a caixa fica em `x 80`, `y 600`; o mapa interno mede 142×223,8 e o desenho dos sete municípios, 122×218. Com 112 o desenho media 83×148 e a dica de 91 px não cabia em direção nenhuma dentro dos 94 px do quadro |
+| Título | "GRANDE VITÓRIA" numa linha: `white-space: nowrap`, texto de 100 px em 9,5 px de fonte, em caixa de 142 (21 px de folga de cada lado; com 11 px desde 15/12/2026 são 110,9 px e 15,5 px de folga — ver seção final) |
+| Dica | `#inset-mapa` passou a `overflow: visible` (era `overflow: hidden` o que cortava a dica). `direcaoDaDica(ponto, tamanho, dica)` recebe a **caixa real medida no DOM** (91×35 px em "Cariacica · 137 contatos", não a estimativa de 76 px de antes) e ancora em `parte.getCenter()` — o centroide do polígono, que é o mesmo ponto que o Leaflet usa em `_prepareOpen` — e não no centro da bounding box. Ordem das direções: `top` → `bottom` → `right` → `left`. Medidas as 7 dicas por hover real: **0 cortadas**, folga mínima 1 px (Guarapari); Fundão desce, Vitória abre à esquerda, as outras cinco em cima. Antes: Guarapari −25 px e Fundão −6 px |
+| Linha do CEP | O GPS saiu da terceira linha do cabeçalho e virou o **quadrado de mira ao lado do campo** (`[data-perto-gps]`, `hidden` sem JS, 34 px no desktop e 44 no toque): campo, "Ver distâncias" e mira na mesma linha. Com GPS aplicado, o formulário mostra "distâncias a partir de você · limpar"; "Localizando…" em tom neutro (`[data-tipo="buscando"]`) e a falha em vermelho |
+| Chip | `.mapa-chip` desceu de `bottom: 92` para `36` (o lugar do inset quando o inset não aparece; o 92 era acima da pílula que saiu do mapa) |
+| Régua | `enquadramento.mjs` cobra 160×264, pé 36, crédito fora do cartão, a linha do CEP alinhada (mesmo topo) e o alvo do GPS 34/44 px; a checagem da pílula (`.perto-mapa`) saiu, o seletor agora é `.perto-campo` |
+| Pinos no celular | Revisados em 390×844, dsf 3, `?lat=-20.320&lon=-40.340`: 5 selos de 15 px legíveis, sem sobreposição entre si nem com o losango vizinho, nenhum cortado pela folha, pelo crédito ou pela borda |
+| Prova | Pest **164 testes** verdes; PHPStan **0 erros**; `enquadramento.mjs` verde nos três cenários; Playwright no celular com GPS negado (aviso + botão reabilitado) e concedido (navega para `?lat=-20.320&lon=-40.340` e mostra a linha de estado); varredura de privacidade com 0 telefone/e-mail nos caminhos do diff |
+
+## Navegação, contagens e simetria dos painéis (14/12/2026)
+
+| Ponto | Medida |
+| --- | --- |
+| Resumo de Comarcas | **"69 comarcas · 1.521 contatos"**. `ListarComarcas` passou a somar `contatos` das comarcas (`array_sum`) em vez de `Contato::count()`: **1.807** é a base inteira, com **286** da Sede; **1.521** é só comarcas (conferido no Postgres: 1.807 total, 1.521 com `locais.comarca_id IS NOT NULL`, 1 Sede, 69 comarcas ativas). O teste novo separa 4 contatos de comarca + 3 da Sede e exige 4 no painel |
+| Sede fora de Comarcas | O painel da Sede não tem `<nav class="trilha">` nem "Comarcas" (a condição é `$local['comarca'] || $local['forum']`; Sede tem `forum` nulo e `comarca` nula) e não tem botão de voltar (`$voltar` só nasce para fórum ou unidade). Unidade da Sede mostra só o elo da Sede e o voltar aponta para `/local/MUN0000` |
+| Rótulos | ~~O olho de todos os painéis do mapa é "ESPÍRITO SANTO"~~ (saiu em 14/12/2026, ver a seção final); a linha abaixo do título é `rótulo · fórum/comarca` ou `rótulo`, e o `MUN####` saiu do `ficha-meta`/`ficha-pe` (continua na URL e nas chaves internas). Comarca: `comarca · IBGE …`; município: `município · IBGE …` |
+| Voltar | `<x-voltar :href :para>` é um link (não `history.back()`), usado em comarca (→ início), local (fórum → comarca; unidade/fórum da Sede → estrutura central; Sede não tem), contato (→ dono, via `dono.rotuloVoltar`) e nas listas planas (→ início). Mesmo alvo de toque de 44 px no celular |
+| Voltar ao topo | `<x-voltar-topo />` no fim de cada painel (âncora real `#painel-mapa`, `data-voltar-topo`); `voltar-topo.js` mede `scrollHeight > clientHeight`, esconde quando o conteúdo cabe (área de 1440×900 na comarca: 786 = 786, botão oculto) e mostra quando rola (início 3.874 × 786), com rolagem suave, foco no `#painel-titulo` e respeito a `prefers-reduced-motion`. Em Favoritos mede a página; `setTimeout` no lugar de `rAF` para aba em segundo plano |
+| Favoritos | "Ver comarcas" e "Ver sede" no estado vazio e no rodapé `.favoritos-atalhos`, com o mesmo peso e altura; "Ver sede" aponta para `/local/MUN0000` |
+| Topbar e simetria | Em ≥1024 px, `.topbar` vira grid `1fr minmax(0, 520px) 1fr` (marca à esquerda, busca centralizada, ações à direita); `.marca-topo small` subiu para **12,5 px**; `.painel-mapa` uniformizado (gap 16, padding 22, h1 24 px) e `.cabeca-*` sem gaps próprios (superado em 15/12/2026: cabeçalho de local/comarca com 4 px entre a linha e o subtítulo) |
+| Quatro melhorias aprovadas | 1) **Voltar ao topo** nas telas legadas `/telefones`, `/whatsapp`, `/emails` e `/ramais`: `<x-voltar-topo alvo="topo-folha" />` no fim da `.pagina`, com `#topo-folha` no `.folha` e `scroll-margin-top` de 68 px (122 no celular, onde a topbar legada tem 109 px); 2) **teclado na busca** (`resources/js/busca.js`): ↑/↓ percorrem os `a.linha-busca`, ↑ no primeiro volta ao campo, `Home`/`End` vão aos extremos, `Esc` no campo limpa o termo e em resultado devolve o foco ao campo com o texto selecionado; lembrete `.busca-atalhos` some no toque; 3) **Copiar link** no cabeçalho de comarca e local (`data-copiar` + `copiar.js`, rótulo estável `min-width: 104px`), na linha do olho, sem apertar o título; 4) **ficha A4 para fórum e Sede** via `ObterLocal::fichaDoLocal()`: contatos diretos + árvore na ordem do catálogo, folhas sem canal ditas e unidades intermediárias sem contato sem cabeçalho vazio; fórum de teste saiu com **41 blocos / 81 linhas em 3 páginas A4** e a Sede com **166 blocos / 286 linhas**; nenhum bloco estourou a largura de 688 px da coluna de impressão |
+| Simetria global | Tokens de geometria (`--raio-painel 16`, `--espaco-painel 16`, `--padding-painel 22`, `--gutter 28`) aplicados a topbar, painel, folha e favoritos; em 1440×900 a topbar mede **56 px de altura com padding 0 28**, o painel abre em **x 988, y 84, 424×788**, a `.folha` em **y 84, 960 px** e Favoritos em **y 84** — todos no mesmo topo; o cabeçalho de comarca/local virou duas linhas (então olho + ações na primeira, título inteiro na segunda — o olho saiu em 14/12/2026 e a primeira linha ficou só com as ações), então "Sede Administrativa" cabe em uma linha (h1 27 px de altura, 363 px de largura; superado em 15/12/2026: o título volta para a primeira linha, ao lado das ações quando cabe e acima delas quando o nome é longo — ver seção final); a folha legada ganhou o mesmo raio de 16 px; no celular (390×844) nenhuma tela tem overflow horizontal e os três botões da Sede cabem na linha do olho (211 px) |
+| Prova | Pest **168 testes / 1.131 asserções** em 16,1 s; Pint `passed`; PHPStan **0 erros**; build do Vite OK; ficha conferida em `Page.printToPDF` (A4, 3 páginas no fórum, nenhum `scrollWidth > clientWidth` em blocos/linhas); teclado da busca e cópia do link exercitados no navegador (rótulo vira "copiado" e volta em 1,6 s); novos testes em `FichaImpressaoTest`, `ComarcasTest`, `LocalTest`, `BuscaTelaTest`, `RamaisTest` e `ListagemContatosTest` |
+
+## Painéis sem olho, setor do contato e comarca de um só fórum (14/12/2026)
+
+| Ponto | Medida |
+| --- | --- |
+| Olho | `<p class="painel-olho">Espírito Santo</p>` saiu de início, busca, úteis, município, comarca e local (a regra `.cabeca-linha .painel-olho` morreu junto). Resta só o de Favoritos, que diz "guardados neste navegador". O estado é o mesmo em toda a base; o título e a trilha já dizem o lugar |
+| Ações do local | Ordem **copiar link → imprimir → estrela** (a estrela fecha o grupo, na ponta). `title`: "Copiar link", "Imprimir/Salvar PDF", "Salvar nos favoritos"; `aria-label` do imprimir: "Imprimir/Salvar PDF de {nome}"; o da estrela trocou "Guardar" por "Salvar" no Blade e no `favoritos.js` |
+| Trilha | Em 390×844 a trilha de `C001015` (`COMARCAS › CACHOEIRO DE ITAPEMIRIM › FÓRUM DESEMBARGADOR HORTA ARAÚJO`) quebra em duas linhas (itens de 53, 169 e 228 px; `ol` com 356 px de largura e 88 px de altura), sem `scrollWidth > clientWidth` e sem reticências. Em 1440×950 o painel de 424 px comporta a trilha em uma linha. Desde 15/12/2026 os elos usam `inline-flex` com `align-items: center` e o texto dos dois alinha no mesmo topo (ver seção final) |
+| Setor | `<p class="contato-setor">setor · Nome</p>` entre o título da unidade e o rótulo `tipo · descrição`, com link para `/local/{unidade}#{setor}`. Medido em `C001015`: "setor · Cartório" → `/local/UNI0393#UNI0408`. O painel de contato continua: é a única tela com `tel:`/`mailto:`/`wa.me`, copiar/compartilhar e os outros contatos do mesmo dono. Desde 15/12/2026 o parágrafo fica em fluxo inline (sem `display: flex`), então "setor ·" e o valor começam na mesma linha e o link só quebra quando a linha acaba |
+| Favoritos | "fórum" → "fórum/órgão" na ajuda, no vazio e no `tipo` de `ResolverFavoritos`; "Ver comarcas"/"Ver sede" sem `text-transform` (minúsculas como os demais elos). Comarca não é favoritável: o favorito é de nó (fórum/órgão, unidade, setor) e a comarca é agrupamento/rota de passagem |
+| Comarca de um fórum | `GET /comarca/MUN0029` responde **302 → /local/FOR0032** (Cachoeiro de Itapemirim, um fórum ativo); `ComarcaController` conta os fóruns ativos de locais ativos pelo mesmo recorte de `ObterComarca` (`ObterLocal::comarca()` e `ObterContato` devolvem `foruns: int`); o painel de seleção só existe com 2+ ou 0 fóruns. No `FOR0032`: trilha `COMARCAS › CACHOEIRO DE ITAPEMIRIM` com a comarca em `<span class="trilha-texto">` (sem link) e voltar "Voltar para as comarcas"; com 2+ fóruns o voltar é "Voltar para comarca · Linhares" |
+| Subtítulo e código | `contato-dono a` passou a usar `text-decoration` (sublinhado nas duas linhas do título, não só na última) — defeito antigo que apareceu com "Núcleo de Audiência de Custódia – Subnúcleo Sul" em 390 px |
+| Prova | Pest **171 testes / 1.155 asserções** verdes; build do Vite OK; sem overflow horizontal em 390×844 nas telas medidas |
+
+
+## Cabeçalhos, trilha, setor, Comarcas e topbar (15/12/2026)
+
+*(O cabeçalho do local/comarca desta seção foi superado na seção final: as ações descem para abaixo do rótulo.)*
+
+| Ponto | Medida |
+| --- | --- |
+| Cabeçalho do local | O `h1` entrou para dentro de `.cabeca-linha`, antes de `.cabeca-acoes`, com `flex: 0 1 auto`, `min-width: 0` e margem 0 (a regra `.cabeca-linha + h1` morreu). Em 1440×950 o "Fórum Cível" divide a linha com os botões (centros em 205 px; h1 127,3 px + ações 186,6 px em 378 px úteis). No `FOR0005` o nome de duas linhas "Fórum Desembargador Antônio José Miguel Feu Rosa" ocupa a largura toda e as ações descem para a linha de baixo, alinhadas à direita (8 px de vão) — o título nunca fica abaixo dos botões. Em 390×844 o "Fórum Cível" ainda cabe ao lado das ações (vão de 28,7 px) e o nome longo fica em duas linhas acima delas |
+| Local e comarca | `.cabeca-local` e `.cabeca-comarca` viraram coluna com `gap: 4px` entre a linha do título e o subtítulo (`local-meta`/`comarca-chave`); comarca com "Vitória" mede centros iguais (168 px) para h1 e botão |
+| Trilha | `.trilha a, .trilha-texto` com `display: inline-flex; align-items: center`: o texto dos elos mede o mesmo `y` (156,25 px em 1440; 503,63 px em 390), acabando com o desnível de 3,25 px entre o `<a>` de 20 px (44 no celular) e o `<span>` de 13,5 px; em `FOR0005` "Comarcas › Serra" alinha na mesma linha |
+| Setor no contato | `.contato-setor` sem `display: flex`: "setor ·" e "Gabinete, Assessoria e Sala de Audiência da 10ª Secretaria Inteligente (1º, 6º, 8º e 9º JECs)" começam na mesma linha (236,4 px em 1440; 606,4 px em 390) e o link quebra na largura do painel (2 linhas, caixa de 30,8 px); contato com "Cartório" segue em uma linha |
+| Comarcas | `.painel-comarcas .cabeca-lista h1` com `margin-top: -4px` (substitui os 8 px): a tinta de "Comarcas" fica a **24 px** da borda superior (era 36) e a 24 px da esquerda — medido em pixel na captura 1440×950; `.painel-comarcas > .lista-comarcas` sobe 6 px (vão de 16 para 10 px de caixa). A dica do CEP termina em 257 e `CONTATOS` começa em 276: 19 px de tinta livre entre os dois |
+| Inset da Grande Vitória | `.inset-titulo` de 9,5 para **11 px** com `line-height: 1.3`: a caixa do título continua com 22,3 px, o cartão segue 160×264 e o mapa interno 142×223,7; `enquadramento.mjs` verde em 8,25 / 7,75 / 6,75. "GRANDE VITÓRIA" mede 110,9 px em 142 (15,5 px de folga de cada lado) e o texto fica centrado (104,5..215,4 no cartão 89..231) |
+| Topbar | `.marca-topo` sem padding lateral (era `0 6px`): a logo começa em x 28, a calha esquerda, e as ações terminam em 1412 = 1440 − 28 (simetria de 28 px nas duas pontas); marca com 341,1 px em 1440 e centro vertical nos 44 px. Entre 1024 e 1319 px o `small` sai (em 1319 a coluna `1fr` tem 308,5 px para 341 px de marca com texto; sem o texto a marca fica em 83,5 px); a partir de 1320 px volta (vão de 30,9 px até a busca em 1320; a busca segue centralizada, x 460..980 em 1440). Em 390×844 menu em x 16, marca em 72, ações terminando em 374 (16 px da borda) |
+| Prova | Pest **171 testes / 1.155 asserções** verdes; `enquadramento.mjs` **OK** nos três cenários; build do Vite OK; capturas em 1440×950 e 390×844 de início, comarca, local e contato sem overflow horizontal |
+
+## Ações abaixo do rótulo no cabeçalho (15/12/2026, noite)
+
+*(Superada na seção final: as ações voltam para a linha do título quando cabem; no celular seguem abaixo do rótulo.)*
+
+| Ponto | Medida |
+| --- | --- |
+| Ordem | Título → rótulo → botões de ação → números em `local.blade.php` (Sede, fórum, unidade) e `comarca.blade.php`. `.cabeca-linha` saiu do markup e do CSS (morreu junto `.cabeca-linha h1`); o `h1` de `.cabeca-local`/`.cabeca-comarca` fica com `margin: 0` e o `gap: 4px` do cabeçalho dá o respiro entre título, rótulo e ações |
+| Local | Em 1440×950 a Sede mede h1 363×27 em y 107, `.local-meta` em y 138 (15 px de caixa) e `.cabeca-acoes` 187×32 em x 1187, y 157 (vãos de 4 px). No `FOR0005` o nome em duas linhas (363×55 em y 189) leva o rótulo a y 248 e as ações a y 267 — não volta a dividir a linha com o título |
+| Comarca | Em 1440×950 "Vitória": h1 378×27 em y 153, `.comarca-chave` em y 184 e `.cabeca-acoes` 115×30 em x 1274, y 203. Em 390×844 a coluna mede 356 px e o cabeçalho não tem `scrollWidth > clientWidth` |
+| Celular | Em 390×844 a Sede põe `.cabeca-acoes` 211×44 em x 162, abaixo do rótulo; a página não tem overflow horizontal (docSW 390) |
+| Contato | Não mudou: a estrela segue ao lado do título do dono (`.cabeca-dono`) e a fileira copiar/ligar/whatsapp/e-mail/compartilhar já fica abaixo do valor — o cabeçalho do contato não usa `.cabeca-acoes` |
+| Prova | `assertSeeInOrder` novo em `LocalTest` (`painel-titulo` → `local-meta` → `cabeca-acoes`) e `ComarcasTest` (`painel-titulo` → `comarca-chave` → `cabeca-acoes`); Pest **171 testes / 1.157 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `npm run build` OK; capturas em 1440×950 e 390×844 |
+
+## Ações na linha do título quando cabem (15/12/2026, noite)
+
+| Ponto | Medida |
+| --- | --- |
+| Regra | Título e rótulo viram `.cabeca-titulo` (coluna flex à esquerda); `.cabeca-acoes` é o segundo item de `.cabeca-local`/`.cabeca-comarca` com `flex-wrap: wrap`. Quando a largura intrínseca do bloco (maior entre título e rótulo) + 8 px + ações cabe na linha, os botões dividem a linha do título; quando não cabe, o wrap os derruba para abaixo do rótulo, alinhados à direita. Sem JS |
+| Desktop (1440×950, painel 422) | **Fórum Cível** (`FOR0001`): cabeçalho 46 px, h1 127×27 em y 189, rótulo em y 220, ações 187×32 em x 1202, y 189 (mesma linha); **Vitória** (`MUN0001`): cabeçalho 46 px, h1 150×27 em y 153, rótulo em y 184, ação 115×30 em x 1274, y 153; **Sede** (`MUN0000`): 222 + 8 + 187 > 378, cabeçalho 82 px, h1 em y 107, rótulo em y 138, ações 187×32 em y 157; **`FOR0005`** (duas linhas, 55 px): cabeçalho 110 px, rótulo em y 248, ações em y 267 |
+| Celular (390×844) | O cabeçalho força `flex-direction: column` em `max-width: 767px` (alvos de 44 px): Sede 92 px (h1 y 430, rótulo y 459, ações 211×44 em y 478), Fórum Cível 92 px, Vitória 92 px (ação 115×44 em y 540); `docSW` 390 e zero overflow no cabeçalho. O seletor `.painel-mapa .cabeca-local h1`/`.cabeca-comarca h1` com `margin: 0` vence a margem de 6 px que `.painel-mapa h1` aplicava no celular (o cabeçalho encolheu de 104 para 92 px) |
+| Contato | A estrela continua ao lado do título do dono (`.cabeca-dono`) e a fileira de ações abaixo do valor. Na ficha de contato de setor, `data-favorito` é a **unidade** (o dono), não o setor — `ContatoTest` cobre com `assertSee`/`assertDontSee` |
+| Prova | Pest **171 testes / 1.159 asserções** verdes; PHPStan **0 erros**; `npm run build` OK; capturas e medidas em 1440×950 e 390×844 |
+
+## Ajuste do painel de Úteis: ações, número-link, favorito e gaveta acima do painel (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado, com
+`UTL0001` trocado por um número sintético discável (`(27) 3232-0000`) para ver o link e depois
+restaurado).
+
+| Ponto | Medida |
+| --- | --- |
+| Cabeçalho (`/uteis`) | `.cabeca-uteis` 378×109 em 1440×950 (h1 em y 107, rótulo em duas linhas y 138–180, `.cabeca-acoes` 187×32 em x 1202, y 184): empilha como a Sede, porque "Telefones úteis" + 8 + 187 > 378. Três ações: `copiar link` 115×30, imprimir 32×32, estrela 32×32 — mesmas peças de `local`/`comarca`. **Nenhum `.botao-voltar`** na página |
+| Celular (390×844) | `.cabeca-uteis` 356×116 (h1 y 432, rótulo y 461, ações 211×44 em x 162, y 504); `docSW` 390 sem overflow; os três botões com 44 px de altura |
+| Número-link | Número real vira `<a class="util-valor util-valor-link" href="tel:2732320000">` (sintético: `(27) 3232-0000` está em `.privacidade-sinteticos`) com cor `--accent` (`rgb(45, 212, 191)`) e fio inferior de 40% de opacidade; altura do alvo 44 px no celular; no print `color: inherit; border-bottom: 0`. A cópia fica em `.util-acoes`, fora do link |
+| Quebra do número no celular | Com o "discar" fora, `.util-fim` de 46% para **52%**: o valor passa de 97 px (duas linhas, 36 px de altura) para **112×18** em uma linha; o bloco do nome fica com 129 px |
+| Favorito `UTEIS` | `GET /favoritos/dados?chaves=UTEIS` devolve `chave=UTEIS, nome="Telefones úteis", tipo=lista, contexto="Espírito Santo", contatos=null, url=/uteis`; `/favoritos` omite a contagem quando `contatos` é `null` |
+| Gaveta × painel | `.gaveta` `z-index` 60 → **600** (acima de `.painel-mapa`, 500): o pé `rail-em-breve` ("Gestão em breve") fica em y 784–832 e o `elementFromPoint` no centro devolve `rail-em-breve` dentro da gaveta (antes devolvia `linha-nome` do painel). `.toast` 60 → **560** (acima do painel, abaixo da gaveta) |
+| Ícone do rail | `@case('uteis')` virou bocal pequeno + interrogação: bocal `translate(.6 7.6) scale(.55)` com `vector-effect="non-scaling-stroke"` (sem ele o traço caía de 1,7 para 0,94), "?" com `stroke-width` 1,9 e ponto 2,4; lido em 22 px no rail e no zoom 3× |
+| Impressão | Em `emulateMedia('print')`: `.cabeca-acoes` e `.util-acoes` somem, cabeçalho permanece, link sem cor nem sublinhado |
+| Prova | Pest **176 testes / 1.190 asserções** verdes (`UteisTest` 7, `FavoritosTest` 7); Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0 dado real; `npm run build` OK; capturas em 1440×950, 1280×900 e 390×844 |
+
+## Terceira rodada do painel de Úteis: agrupamento, cópia no mascarado, ícone e respiro (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado: os 11
+números com X; o link `tel:` é coberto pelo `UteisTest` com `(27) 3232-0000`, que está em
+`.privacidade-sinteticos`).
+
+| Ponto | Medida |
+| --- | --- |
+| Respiro do cabeçalho (`/uteis`) | `.cabeca-uteis` 378×117 em x 1011, y 107 (antes 378×109); h1 y 107; `.painel-linha` 378×42 em y 138; `.cabeca-acoes` 187×32 em x 1202, y 192 — **12 px** entre o fim do rótulo (180) e o topo das ações (192), antes 4 px |
+| Agrupamento | **8** `.linha-util` para **11** `.util-numero`: Central de ajuda 1, Banco (SAC) 1, Banco (Ouvidoria) 1, Corregedoria 1, Escola de formação 2, Previdência (perícia) 3, Sindicato 1, Ordem dos Advogados 1. Cada número mantém o `id` da chave (`/uteis#UTL0005`…), então a âncora da busca continua valendo |
+| Número mascarado | É `<button class="util-valor util-valor-link util-valor-copia" type="button">`, não mais `<span>`: 11 botões, 0 `<a>` no seed mascarado; cor `rgb(45, 212, 191)` (`--accent`), fio inferior de 40% de opacidade, JetBrains Mono 13 px, `cursor: pointer`. Clique copia `(27) 3232-XXXX` (lido de `navigator.clipboard.readText()`), mostra `.toast` "Número copiado" com `toast-visivel` e some em 2,4 s — o mesmo toast de `compartilhar.js`, agora em `resources/js/aviso.js` |
+| Número real | `UteisTest` prova `<a class="util-valor util-valor-link" href="tel:2732320000">` **e** a pílula de copiar fora do link (`aria-label="Copiar Detran: (27) 3232-0000"`) — o comportamento de 15/12/2026 de manhã segue igual |
+| Ícone do rail | `@case('uteis')` virou `<circle cx="12" cy="12" r="8.7">` + haste `M12 11.2v5.1` (traço 1,9) + ponto `M12 7.8h.01` (traço 2,6); `r="8.7"` aparece **2** vezes no HTML (`/uteis`): rail e gaveta do celular |
+| Celular (390×844) | `.cabeca-uteis` 356×124 em x 17, y 386; `.cabeca-acoes` 211×44 em x 162, y 466; `.util-numero` 112×44; `docSW` 390 **sem overflow** e `scrollWidth` do painel igual ao `clientWidth`; alvo de toque do número 44 px |
+| Impressão | Em `emulateMedia('print')`: `.cabeca-acoes` `display: none`; o número-botão sai com `color: rgb(17, 17, 17)` e `border-bottom: 0` |
+| Prova | Pest **177 testes / 1.201 asserções** verdes (`UteisTest` 8); Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0 dado real; `npm run build` OK |
+
+## Quarta rodada do painel de Úteis: lista igual à de contatos do local e ícone de telefone (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado — 11
+números com X; o `tel:` do número real é coberto pelo `UteisTest` com `(27) 3232-0000`).
+
+| Ponto | Medida |
+| --- | --- |
+| Linha | **11** `.linha-util`, uma por número, **47–48 px** de altura (a linha de contato da Sede: 47 px); quadrado de ícone 28×28 em x 1011, y 263; valor 112×18 em x 1049, y 262 — mono 13 px peso 500, `rgb(234, 251, 255)`; subtítulo `Telefone · Central de ajuda` 271×15 em y 280; pílula 59×30 em x 1330, y 262 — **as mesmas caixas da linha de contato da Sede** medidas no mesmo navegador: ícone 28×28, valor 18 px de altura, pílula 59×30 em x 1330 |
+| Formato | o **número é o título** e `Telefone · <nome>` desce para a linha de baixo: 11 subtítulos, com "Escola de formação" duas vezes e "Previdência (perícia)" três (o nome repete só ali, nunca como título); pílula "copiar" visível em maiúsculas por `text-transform` (o DOM diz `copiar`); cada `<li>` leva `id="UTL..."` |
+| Número mascarado | `<button class="contato-valor util-valor-copia" data-copiar="(27) 3232-XXXX" data-aviso="Número copiado">`; o clique copia `(27) 3232-XXXX` (`navigator.clipboard.readText()`) e mostra o `.toast` "Número copiado" com `toast-visivel`; a pílula repete a ação |
+| Número real | `UteisTest` prova `<a class="contato-valor util-valor-link" href="tel:2732320000">(27) 3232-0000</a>` e a pílula fora do link (`aria-label="Copiar Detran: (27) 3232-0000"`) |
+| Ícone do rail | `@case('uteis')` = `<circle cx="12" cy="12" r="9.1">` + `<g transform="translate(6.46 6.5) scale(.46)">` com o handset do Lucide e `vector-effect="non-scaling-stroke"`; `r="9.1"` aparece **2** vezes no HTML (`/uteis`), rail e gaveta. Candidatos testados no rail: bocal + ondas (perto do bocal de Telefones), mesa (barra + trapézio, lido como impressora), círculo + fone (escolhido) |
+| Celular (390×844) | linha **74** px; `.contato-valor` e `.botao-copiar` com 44 px de alvo; `docSW` 390 **sem overflow**, `scrollWidth` do painel igual ao `clientWidth` |
+| Impressão | Em `emulateMedia('print')`: `.linha-util .botao-copiar` `display: none`; o valor imprime em `rgb(17, 17, 17)` e subtítulo e fonte em `rgb(71, 85, 105)`; o ícone mantém a cor de acento |
+| Prova | Pest **177 testes / 1.203 asserções** verdes (`UteisTest` 8); Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0 dado real; `npm run build` OK |
+
+## Quinta rodada do painel de Úteis: ícone de telefone de disco (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado; a
+página é a mesma, só o glifo do rail mudou).
+
+| Ponto | Medida |
+| --- | --- |
+| Ícone do rail | `@case('uteis')` = monofone `M6.8 4.1h10.4…` + base `<rect x="3.3" y="12.4" width="17.4" height="7.5" rx="2">` + disco `<circle cx="12" cy="16.15" r="2.55">`; `svg` **22×22 px** em x 20,5, y 246,97, `stroke-width` 1,7 (herdado do `svg`) |
+| Ocorrências no HTML | string do novo `path` aparece **2×** em `/uteis` (rail e gaveta do celular); `circle[cx="12"][cy="12"][r="9.1"]` do ícone antigo: **0** |
+| Candidatos no rail | Playwright 3×, escuro e claro, trocando só o `innerHTML` do `svg` alvo: casco em arco leu como maleta; disco com ponto central leu como câmera; base retangular + disco vazado leu como telefone de disco/aparelho de mesa e foi o escolhido |
+| Celular (390×844) | gaveta aberta pelo botão "Abrir navegação" com o telefone de disco; `docSW` 390 = `innerW`, **sem overflow** |
+| Prova | Pest **177 testes / 1.203 asserções** verdes (`UteisTest` 8); Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0 dado real; só Blade (sem `npm run build`) |
+
+## Sexta rodada do painel de Úteis: nome do serviço com presença (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado), em
+1440×950 (escuro e claro) e 390×844. O número continua sendo o título; o que mudou foi o peso do
+nome do serviço na linha, sem seção nem acordeão.
+
+| Ponto | Medida |
+| --- | --- |
+| Texto | **11** `.linha-util` e **11** `.util-nome`; ocorrências de `Telefone ·` no painel: **0** (antes eram 11 prefixos, todos iguais — os 11 itens são `tipo = Telefone`); "Escola de formação" 2×, "Previdência (perícia)" 3×, agora só no nome |
+| Tipografia | `.util-nome` **12 px, peso 500**, `line-height` 16,8 px, cor `rgb(234, 251, 255)` (escuro) / `rgb(16, 26, 36)` (claro), a mesma de `--text`; número segue `.contato-valor` mono **13 px/500**; fonte 9,5 px mono; vão número→nome de 1 px |
+| Altura da linha | **49,3–50,3 px** no desktop (era 47–48 px na quarta rodada); **75,8–76,8 px** no celular (era 74 px) — 2 px a mais por linha, 22 px no total das 11 |
+| Caixas (1440) | conteúdo do painel 422 px de `clientWidth` (424 px de borda, 378 px de conteúdo interno); `.util-nome` 271×17 px na primeira linha, `.contato-valor` 112×18 px; `scrollWidth` 422 = `clientWidth` 422 |
+| Papel | Em `emulateMedia('print')`: `.util-nome` em `rgb(17, 17, 17)`, peso 500, 12 px; `.linha-util .botao-copiar` com `display: none` |
+| Celular (390×844) | `.util-nome` 12 px; `docSW` 390 = `innerW` 390; painel 388 = 388; **sem overflow** |
+| Prova | Pest **177 testes / 1.204 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |
+
+## Sétima rodada do painel de Úteis e títulos do painel (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado), em
+1440×950 (escuro e claro) e 390×844. Duas mudanças: o nome do serviço saiu de `--text` e o título
+de 24 px que abre o painel ganhou a mesma margem superior e esquerda.
+
+| Ponto | Medida |
+| --- | --- |
+| Cor do subtítulo | `.util-nome`: **12 px, peso 500**, `line-height` 16,8 px, `rgb(140, 163, 182)` no escuro (`--text-muted`) e `rgb(76, 97, 117)` no claro; antes era `rgb(234, 251, 255)` / `rgb(16, 26, 36)` (a mesma de `--text`). `.contato-valor` segue em `--text`: `rgb(234, 251, 255)` / `rgb(16, 26, 36)` |
+| Contraste | `--text-muted` sobre `--surface`: **6,53:1** no escuro (`#8CA3B6` em `#111C2E`) e **6,41:1** no claro (`#4C6175` em `#FFFFFF`); o valor em `--text` fica em 16,06:1 / 17,57:1. Ambos acima de 4,5:1 para texto pequeno |
+| Linha | **49,3–50,3 px** no desktop e **75,8–76,8 px** no celular — as alturas da sexta rodada não mudaram; o painel continua sem overflow (`scrollWidth` 422 = `clientWidth` 422 em 1440; 388 = 388 em 390; `docSW` 390 = `innerW` 390) |
+| Papel | Em `emulateMedia('print')`: `.util-nome` em `rgb(71, 85, 105)` (`#475569`), `.contato-valor` em `rgb(17, 17, 17)` (`#111`) e `.linha-util .botao-copiar` com `display: none` |
+| Títulos (1440) | Comarcas, Sede, Telefones úteis e Busca: caixa do `h1` em **x 23, y 19** (tinta em **x 24, y 24**; Úteis mede x 23 pela tinta do "T"); antes Sede e Úteis ficavam em tinta y 28 e Busca em y 35–36. `.cabeca-topo` aplica `margin-top: -4px`; `.cabeca-municipio h1` passou a `margin: 0` e fica alinhado a comarca/local depois do voltar (y 69) |
+| Títulos (390) | Topo do painel: Comarcas e Úteis em y 57, Sede e Busca em y 55 (o vão entre `.puxador` e `<header>` é 16 px nos painéis de Comarcas/Úteis e 14 px nos de local/Busca — o que difere em 2 px é o vão do painel, não a margem do título); x 17 nos quatro; painéis filhos seguem com voltar/trilha acima (comarca/município y 121, local y 175) |
+| Prova | Pest **177 testes / 1.204 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |
+
+## Oitava rodada: serviço de Úteis favoritável e ícone redesenhado (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado),
+em 1440×950 e 390×844. Cada subtítulo de `/uteis` passou a ser um local favoritável e o ícone
+do rail foi refeito a partir das duas referências recebidas.
+
+| Ponto | Medida |
+| --- | --- |
+| Estrelas | **11** `.linha-util`, **11** `.util-sub` e **11** botões de serviço; **8** grupos distintos: Escola de formação 2, Previdência (perícia) 3, os outros 6 com 1. A estrela fica dentro do subtítulo, depois do nome (`data-favorito="UTEIS-<slug>"`); `data-favorito="UTEIS"` da página continua **1** |
+| Altura | Desktop **49,3–50,3 px** (mesmas alturas da sexta rodada); celular **75,8–76,8 px**; `scrollWidth` = `clientWidth` no painel (422/422 em 1440; 388/388 em 390) e `docSW` = `innerW` (390) |
+| Botão | Desktop **22×22 px** (ícone 13 px), pseudo-elemento `::after` com `inset: -5px` = alvo de 32 px; celular **44×44 px** (ícone 13 px), `::after` com `inset: 0` — a régua de acessibilidade mede a caixa real do botão a 390 px, e a margem vertical `-14px` mantém a linha em 75,8–76,8 px; a caixa de 22/44 px não altera a altura da linha graças à margem vertical negativa |
+| Interação | Clicar na 1ª estrela de Escola de formação deixa as **duas** com `aria-pressed="true"` e grava `{"v":1,"chaves":["UTEIS-ESCOLA-DE-FORMACAO"]}`; recarregar mantém as duas acesas; clicar na última apaga as duas e deixa `chaves: []`. Em `/favoritos`, o item resolve como **Escola de formação** · `setor · Telefones úteis · 2 contatos` e aponta para `/uteis#UTL0005` |
+| Papel | `emulateMedia('print')`: `.util-sub .favorito-botao` com `display: none`; o nome e o número seguem no papel |
+| Ícone | O `@case('uteis')` agora é monofone em arco, base em sino e anel de disco, 22×22 px no rail (`x-icone`), traço 1,7; o vão entre fone e base ficou visível no recorte em 4× (a versão anterior tinha base retangular e disco `r=2,55`) |
+| Prova | Pest **179 testes / 1.220 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |
+
+## Nona rodada: Úteis agrupada por serviço e ícone do rail ampliado (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado),
+em 1440×950 e 390×844. Cada serviço de `/uteis` virou um grupo com uma estrela no cabeçalho e o
+ícone do rail foi ampliado para o tamanho dos vizinhos.
+
+| Ponto | Medida |
+| --- | --- |
+| Estrutura | **8** `.grupo-util`, **8** `.util-grupo-cabeca`, **11** `.linha-util`, **0** `.util-sub`; **9** botões `data-favorito` no painel = 8 estrelas de serviço (uma por grupo) + a da página (`UTEIS`); a contagem `.util-grupo-conta` só sai nos grupos com 2+ números — Escola de formação `2` e Previdência (perícia) `3`, os outros 6 sem contagem. Âncoras `UTL0001`–`UTL0011` seguem na linha |
+| Altura | Cabeçalho de grupo **44 px** no desktop e **56 px** no celular (8+4 px de padding + estrela real de 44 px); linhas **44–45 px** / **58–59 px**; estrela do grupo **32×32 px** no desktop e **44×44 px** no celular, borda direita em x 1389 (mesma das pílulas); `scrollWidth` = `clientWidth` no painel (422/422 em 1440; 388/388 em 390) e `docSW` = `innerW` (390); `scrollHeight` 1215 no desktop e 1510 no celular |
+| Interação | Clicar em `[data-favorito="UTEIS-ESCOLA-DE-FORMACAO"]` deixa o botão com `aria-pressed="true"`, rótulo "Remover Escola de formação dos favoritos" e grava `{"v":1,"chaves":["UTEIS-ESCOLA-DE-FORMACAO"]}`; em `/favoritos` o item resolve como **Escola de formação** · `setor · Telefones úteis · 2 contatos` e aponta para `/uteis#UTL0005` (comportamento de `ResolverFavoritos` inalterado) |
+| Papel | `emulateMedia('print')`: as 8 estrelas de `.util-grupo-cabeca` com `display: none`; `.util-nome` em `rgb(71, 85, 105)`, `.contato-valor` em `rgb(17, 17, 17)` e fio entre grupos em `rgb(203, 213, 225)` |
+| Ícone | Mesmo desenho do telefone de disco, ampliado no `@case('uteis')`: monofone em arco com `<g transform="translate(12 6.4) scale(1.22) translate(-12 -6.4)">` e `vector-effect="non-scaling-stroke"` (traço 1,7 preservado), base retangular `x 3,8–20,2 × y 12,7–20,6`, `rx="2,5"`, e disco `r="2,4"`. Caixa do svg 22×22 px; tinta (getBBox) **19 × 18,1 unidades** em x 2,5, y 2,5 = 17,4 × 16,6 px, contra 15,6 × 17,3 da oitava rodada; vizinhos: Sede 19,6 × 16, Telefones 16,2 × 16,2, Ramais 17,2 × 17, Comarcas 12,8 × 16,8, Favoritos 16,2 × 15,6 |
+| Prova | Pest **179 testes / 1.225 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |
+
+## Décima rodada: fone de chamada no rail, linha centrada e notas fora (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado),
+em 1440×950 e 390×844. O ícone de Úteis foi trocado, a linha de contato foi centrada e as duas
+notas de rodapé do painel saíram.
+
+| Ponto | Medida |
+| --- | --- |
+| Alinhamento | Desktop: `.linha-util` com `align-items: center`; `li`, `.contato-icone`, `svg`, `.contato-valor` e `.botao-copiar` com centro em y **316,6** (antes o texto ficava em 310,1 — 6,5 px acima do ícone). Celular: todos em y **667,7** (antes o ícone ficava em 660,7 — 7 px acima do número). `.linha-util .contato-icone { margin-top: 0 }`; altura da linha segue **44 px** no desktop e **58 px** no celular |
+| Notas | Painel com **0** `.uteis-nota` e `innerText` sem "documento de origem" nem "mascarados"; `$mascarados`/`$semFonte` saíram do controller e `mascarados`/`sem_fonte` de `ListarUteis`; `UteisTest` afirma `assertDontSee` das duas frases. O número mascarado segue sem `href` de `tel:` e com o valor-botão de copiar |
+| Ícone | `@case('uteis')` = fone com duas ondas de chamada (bocal Lucide `M13.832 16.568…` + ondas `M14.05 2a9 9…` e `M14.05 6A5 5…`), 22×22 px no rail, tinta **20 × 20 unidades** (x 2–22, y 2–22), traço 1,7; **2×** no HTML servido (`/uteis`: rail e gaveta), **0×** o `rect` da nona rodada (`x="3.8" y="12.7"`) |
+| Largura | `scrollWidth` = `clientWidth` no painel (422/422 em 1440; 388/388 em 390); `docSW` = `innerW` em 1440; no celular `innerW` 390 e `docSW` 390 |
+| Prova | Pest **179 testes / 1.226 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |

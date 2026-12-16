@@ -8,11 +8,11 @@ use App\Models\No;
 uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
 
 /**
- * Ficha A4 por unidade (fatia 3, passo 4 da #75).
- *
- * A ficha é peça própria: oculta na tela e impressa inteira, com todos os
- * setores abertos — inclusive os recolhidos e os sem canal. A unidade é a
- * unidade de impressão (plano §5.5/§5.9): fórum e Sede não imprimem ficha.
+ * Ficha A4 por unidade, fórum e Sede (fatia 3, passo 4 da #75; fórum e Sede
+ * em 14/12). A ficha é peça própria: oculta na tela e impressa inteira, com
+ * todos os setores abertos — inclusive os recolhidos e os sem canal. No fórum
+ * e na Sede ela desce a árvore: contatos diretos, unidades e setores na ordem
+ * do catálogo.
  *
  * @return array{forum: Local, unidade: No, setor: No, vazio: No}
  */
@@ -57,6 +57,13 @@ function ficha_fixture(): array
         'nome' => 'Arquivo',
         'pai_id' => $unidade->id,
         'ordem_num' => 2,
+    ]);
+
+    // Contato do próprio fórum: na ficha do fórum ele abre o bloco "Contatos
+    // do fórum", antes das unidades.
+    Contato::factory()->create([
+        'local_id' => $forum->id, 'no_id' => null, 'tipo' => 'Telefone',
+        'valor' => '(27) 3333-0000', 'descricao' => 'Atendimento',
     ]);
 
     Contato::factory()->create([
@@ -104,11 +111,61 @@ it('imprime a ficha da unidade inteira, com os setores abertos', function () {
         ->toContain('impresso em');
 });
 
-it('não oferece ficha no fórum: a unidade é a unidade de impressão', function () {
+it('imprime a ficha do fórum com os contatos e a árvore de unidades e setores', function () {
     ['forum' => $forum] = ficha_fixture();
 
-    $this->get('/local/'.$forum->chave)
+    $html = $this->get('/local/'.$forum->chave)
         ->assertOk()
-        ->assertDontSee('class="ficha-impressao"', false)
-        ->assertDontSee('Imprimir a ficha A4');
+        ->assertSee('Imprimir/Salvar PDF de Fórum de Linhares')
+        ->getContent();
+
+    $ficha = substr($html, (int) strpos($html, 'class="ficha-impressao"'));
+
+    expect($ficha)
+        ->toContain('Ramal · ficha do fórum')
+        ->toContain('Contatos do fórum')
+        ->toContain('(27) 3333-0000')
+        ->toContain('Secretaria')
+        ->toContain('Secretaria › Balcão')
+        ->toContain('Secretaria › Arquivo')
+        // O tipo do setor homogêneo sobe para o título; o vazio continua dito.
+        ->toContain('<em>Ramal</em>')
+        ->toContain('sem canal cadastrado')
+        ->toContain('Contatos do Judiciário do Espírito Santo')
+        ->not->toContain('Ramal · ficha da unidade');
+});
+
+it('imprime a ficha da estrutura central com as unidades e os contatos', function () {
+    $sede = Local::factory()->sede()->create([
+        'endereco' => 'Palácio Exemplo, 1',
+        'cep' => '29000-000',
+    ]);
+
+    $presidencia = No::factory()->create([
+        'chave' => 'UNI0001',
+        'local_id' => $sede->id,
+        'nome' => 'Presidência',
+        'pai_id' => null,
+        'ordem_num' => 1,
+    ]);
+
+    Contato::factory()->create([
+        'local_id' => $sede->id, 'no_id' => $presidencia->id, 'tipo' => 'Ramal',
+        'valor' => 'XXXX', 'descricao' => 'Gabinete',
+    ]);
+
+    $html = $this->get('/local/MUN0000')
+        ->assertOk()
+        ->assertSee('Imprimir/Salvar PDF de Sede Administrativa')
+        ->getContent();
+
+    $ficha = substr($html, (int) strpos($html, 'class="ficha-impressao"'));
+
+    expect($ficha)
+        ->toContain('Ramal · ficha da estrutura central')
+        ->toContain('Sede Administrativa')
+        ->toContain('unidades')
+        ->toContain('Presidência')
+        ->toContain('Gabinete')
+        ->not->toContain('Ramal · ficha do fórum');
 });

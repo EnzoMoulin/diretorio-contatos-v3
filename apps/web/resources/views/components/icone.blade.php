@@ -25,6 +25,17 @@
             <path d="M6.2 3.6h3l1.5 4-2 1.4a12.6 12.6 0 0 0 6.3 6.3l1.4-2 4 1.5v3a2 2 0 0 1-2.2 2A17.4 17.4 0 0 1 4.2 5.8a2 2 0 0 1 2-2.2Z" />
             @break
 
+        @case('uteis')
+            {{-- Fone com ondas de chamada (15/12/2026, décima rodada): o
+                 telefone de disco das rodadas anteriores saiu porque o dono
+                 não gostou do desenho; o bocal com as duas ondas diz "ligar /
+                 atendimento" e se separa do bocal solto de Telefones pela
+                 silhueta aberta das ondas no canto superior direito. --}}
+            <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+            <path d="M14.05 2a9 9 0 0 1 8 7.94" />
+            <path d="M14.05 6A5 5 0 0 1 18 10" />
+            @break
+
         @case('ramais')
             <path d="M9.5 3.5 7.5 20.5M16.5 3.5l-2 17M3.8 8.8h16.4M3 15.2h16.4" />
             @break
@@ -69,6 +80,11 @@
             <circle cx="6" cy="12" r="2.5" />
             <circle cx="18" cy="18.5" r="2.5" />
             <path d="m8.3 10.7 7.4-4M8.3 13.3l7.4 4" />
+            @break
+
+        @case('link')
+            <path d="M10.2 13.8a3.6 3.6 0 0 0 5.1 0l2.8-2.8a3.6 3.6 0 0 0-5.1-5.1l-1 1" />
+            <path d="M13.8 10.2a3.6 3.6 0 0 0-5.1 0l-2.8 2.8a3.6 3.6 0 0 0 5.1 5.1l1-1" />
             @break
 
         @case('telefone')

@@ -16,8 +16,11 @@ PR #34; este é o esqueleto da aplicação, com Pint, Larastan e Pest ligados.
 - `GET /api/v1/locais?comarca=&tipo=` — os 73 locais (72 fóruns e a Sede `MUN0000`) na
   ordem do catálogo, com `nos` de primeiro nível e o total de `contatos`; é o mapa
   nome→chave que o comparador de contrato esperava.
-- `GET /uteis` — os 11 telefones úteis na ordem do seed, com valor, cópia e discador só
-  para número real (mascarado não abre `tel:`).
+- `GET /uteis` — os 11 telefones úteis na ordem do seed, **uma linha por número no formato da
+  lista de contatos do local**: ícone de telefone, número em mono como título, `tipo · nome`
+  embaixo e a pílula "copiar" à direita; o valor real é `tel:` no próprio valor e o mascarado é
+  botão de copiar (mascarado não abre `tel:`); o painel tem copiar link, Imprimir/Salvar PDF e
+  favoritar a página (chave `UTEIS`).
 - `GET /municipio/{ibge}` — código IBGE de 7 dígitos: comarca ativa responde **302** para
   `/comarca/{chave}`; os 9 municípios sem comarca ganham o estado vazio com o mapa
   destacado; código fora dos 78 responde **404**.
@@ -29,9 +32,10 @@ PR #34; este é o esqueleto da aplicação, com Pint, Larastan e Pest ligados.
   área livre e publica `window.__mapa`; o inset da Grande Vitória, a legenda (base direita, também
   obstáculo do recorte) e o crédito vivem na mesma tela.
 - **Moldura da consulta (Direção A):** todas as telas estendem `layouts/consulta.blade.php` —
-  topbar de 56 px com marca, busca e selo de demonstração, rail de 64 px com os cinco destinos e
-  Gestão no pé, gaveta no celular. O conteúdo de cada tela ainda está na paleta provisória: a
-  repintura é das próximas fatias do item 5.
+  topbar de 56 px com marca, busca e selo de demonstração, rail de 64 px com os seis destinos
+  (Comarcas · Sede · Telefones · Úteis · Ramais · Favoritos) e Gestão no pé, gaveta no celular.
+  O conteúdo de cada tela ainda está na paleta provisória: a repintura é das próximas fatias do
+  item 5.
 - `php artisan migrate --seed` — cria o administrador e carrega o seed mascarado
   do v2 quando ele existe; sem o arquivo, gera um conjunto sintético.
 

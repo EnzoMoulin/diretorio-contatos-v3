@@ -48,10 +48,11 @@ final class ObterContato
      *     mascarado: bool,
      *     vigencia: array{fonte: string, desde: string}|null,
      *     dono: array{chave: string, nome: string, rotuloVoltar: string, url: string},
-     *     trilha: array{comarca: array{chave: string, nome: string}|null, forum: array{chave: string, nome: string}|null},
+     *     setor: array{chave: string, nome: string, url: string}|null,
+     *     trilha: array{comarca: array{chave: string, nome: string, foruns: int}|null, forum: array{chave: string, nome: string}|null},
      *     endereco: string,
      *     cep: string,
-     *     comarca: array{chave: string, nome: string, ibge: string|null}|null,
+     *     comarca: array{chave: string, nome: string, ibge: string|null, foruns: int}|null,
      *     irmaos: list<array{chave: string, tipo: string, valor: string, descricao: string}>
      * }|null
      */
@@ -97,6 +98,12 @@ final class ObterContato
         $dono = $this->dono($local, $no, $pai);
         [$endereco, $cep] = $this->lugar($local, $no, $pai);
 
+        $foruns = $local->comarca === null ? 0 : Local::query()
+            ->where('comarca_id', $local->comarca_id)
+            ->where('tipo', 'FORUM')
+            ->whereNull('arquivado_em')
+            ->count();
+
         return [
             'chave' => $contato->chave,
             'tipo' => $contato->tipo,
@@ -106,10 +113,18 @@ final class ObterContato
             'mascarado' => str_contains((string) $contato->valor, 'X'),
             'vigencia' => $this->vigencia($contato),
             'dono' => $dono,
+            // O setor onde o contato mora (quando o dono é a unidade): o título
+            // diz a unidade, esta linha diz o setor, e o link é a âncora dele.
+            'setor' => $no !== null && $pai !== null ? [
+                'chave' => $no->chave,
+                'nome' => $no->nome,
+                'url' => $dono['url'],
+            ] : null,
             'trilha' => [
                 'comarca' => $local->comarca === null ? null : [
                     'chave' => $local->comarca->chave,
                     'nome' => $local->comarca->nome,
+                    'foruns' => $foruns,
                 ],
                 // A trilha só mostra o fórum quando o dono está abaixo dele.
                 'forum' => $dono['chave'] === $local->chave ? null : [
@@ -123,6 +138,7 @@ final class ObterContato
                 'chave' => $local->comarca->chave,
                 'nome' => $local->comarca->nome,
                 'ibge' => $local->comarca->codigo_ibge,
+                'foruns' => $foruns,
             ],
             'irmaos' => $this->irmaos($contato),
         ];

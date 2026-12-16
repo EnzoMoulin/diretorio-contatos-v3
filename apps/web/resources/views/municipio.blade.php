@@ -16,13 +16,18 @@
          afirmação sobre o dado, não uma página de erro. O mapa fica no estado
          inteiro e o polígono mantém a hachura, com contorno tracejado — a
          ausência é local, e a vizinhança continua visível. --}}
-    <aside class="painel-mapa painel-municipio" aria-labelledby="painel-titulo">
+    <aside class="painel-mapa painel-municipio" id="painel-mapa" aria-labelledby="painel-titulo">
+        <x-voltar :href="route('inicio')" para="as comarcas" />
+
         <header class="cabeca-municipio">
-            <p class="painel-olho">município</p>
             <h1 id="painel-titulo">
                 {{ $municipio['nome'] }} <span class="municipio-uf">· ES</span>
             </h1>
-            <p class="comarca-chave">IBGE {{ $municipio['ibge'] }}</p>
+            <p class="comarca-chave">
+                município
+                <span aria-hidden="true">·</span>
+                IBGE {{ $municipio['ibge'] }}
+            </p>
         </header>
 
         <h2 class="municipio-titulo">Sem comarca declarada nesta base</h2>
@@ -51,5 +56,7 @@
             <x-icone nome="voltar" />
             Ver todas as comarcas
         </a>
+
+        <x-voltar-topo />
     </aside>
 @endsection

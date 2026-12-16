@@ -77,6 +77,8 @@ it('lista os ramais em ordem numérica com comarca, unidade e setor', function (
     $resposta = $this->get('/ramais')->assertOk();
 
     $resposta->assertSeeInOrder(['(27) 3333-0011', '(27) 3333-0012', '(27) 3333-0045'])
+        ->assertSee('data-voltar-topo', false)
+        ->assertSee('href="#topo-folha"', false)
         ->assertSee('Vitória')
         ->assertSee('Fórum Cível')
         ->assertSee('Vara Cível')

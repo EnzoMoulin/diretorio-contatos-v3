@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Folha A4 · {{ $rotulo['plural'] === 'WhatsApp' ? 'WhatsApp' : ucfirst($rotulo['plural']) }} · Ramal</title>
+    <title>Ramal · folha A4 · {{ $rotulo['plural'] === 'WhatsApp' ? 'WhatsApp' : ucfirst($rotulo['plural']) }}</title>
     <meta name="robots" content="noindex">
     <style>
         :root {
@@ -365,7 +365,7 @@
 
     <main class="folha">
         <header class="folha-topo">
-            <span><b>Ramal</b> · diretório de contatos</span>
+            <span><b>Ramal</b> · Contatos do Judiciário do Espírito Santo</span>
             <span>{{ $data }}</span>
         </header>
 
@@ -439,7 +439,7 @@
         @endif
 
         <div class="folha-rodape">
-            Ramal · diretório de contatos · {{ $temMascara ? 'dados de demonstração mascarados' : 'dados do catálogo' }}
+            Ramal · Contatos do Judiciário do Espírito Santo · {{ $temMascara ? 'dados de demonstração mascarados' : 'dados do catálogo' }}
         </div>
     </main>
 </body>

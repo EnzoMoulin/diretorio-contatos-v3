@@ -13,7 +13,7 @@
         : (($fonte ?? null) === 'gps' ? 'sua localização' : 'seu CEP');
 @endphp
 
-@section('titulo', 'Ramal · comarcas do Espírito Santo')
+@section('titulo', 'Ramal · contatos do Judiciário do Espírito Santo')
 @section('corpo-classe', 'rota-mapa')
 @section('area-classe', 'area-mapa')
 
@@ -23,52 +23,26 @@
             :legenda="$lista['legenda']"
             :origem="$origem"
             rotulo="Mapa das comarcas do Espírito Santo"
-            descricao="Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. Cada município é um polígono; nove deles não têm comarca. A lista com as comarcas e a estrutura central fica no painel." />
+            descricao="Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. Cada município é um polígono; nove deles não têm comarca. A lista de comarcas fica no painel." />
 
-    {{-- Perto de mim flutuando no mapa (fatia 4): um toque em vez de oito
-         dígitos. Nasce escondido e só aparece quando `perto.js` liga o
-         comportamento — sem JavaScript, o CEP no painel continua sendo o
-         caminho. Com o GPS já aplicado, a pílula vira o estado e oferece
-         "limpar", que volta à ordem do catálogo. --}}
-    <div class="perto-mapa" data-perto-mapa hidden>
-        @if (($fonte ?? null) === 'gps')
-            <span class="perto-mapa-acao perto-mapa-ativo">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="3.2" />
-                    <circle cx="12" cy="12" r="7.5" />
-                    <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22" />
-                </svg>
-                <span>a partir de você</span>
-            </span>
-            <a class="perto-mapa-acao perto-mapa-limpar" href="{{ route('inicio') }}">limpar</a>
-        @else
-            <button class="perto-mapa-acao" type="button" data-perto>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="3.2" />
-                    <circle cx="12" cy="12" r="7.5" />
-                    <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22" />
-                </svg>
-                <span data-perto-rotulo>Perto de mim</span>
-            </button>
-        @endif
-        <p class="perto-mapa-nota" data-perto-nota role="status" hidden></p>
-    </div>
+    {{-- "Perto de mim" saiu do mapa em 14/12: era uma pílula no canto de baixo
+         que competia com o recorte e parecia controle dele. A ação — GPS do
+         navegador — foi para a linha do CEP, onde é a alternativa a digitar
+         oito dígitos, e o `perto.js` passou a procurar `[data-perto-gps]`. --}}
 
     {{-- A capa é a porta de entrada (fatia 2, passo 4 da #75): o mapa do estado
-         e, no painel, a lista completa em ordem de catálogo — a estrutura
-         central em seção própria (13/12: a Sede não é comarca, e na mesma
-         lista ela lia como uma), depois Grande Vitória e Interior. Cada comarca
-         abre /comarca/{chave}; a Sede abre a página do local dela.
-         Com `?cep=`, a lista troca para ordem de distância (ideia 01). --}}
-    <aside class="painel-mapa painel-comarcas" aria-labelledby="painel-titulo">
-        <header class="cabeca-lista">
-            <p class="painel-olho">Espírito Santo</p>
+         e, no painel, a lista completa em ordem de catálogo — Grande Vitória e
+         Interior. A Sede saiu da lista em 14/12: não é comarca, o resumo diz
+         "69 comarcas" e ela tem entrada própria na sidebar. Com `?cep=` (ou
+         GPS), a lista vira os cinco fóruns mais próximos (ideia 20). --}}
+    <aside class="painel-mapa painel-comarcas" id="painel-mapa" aria-labelledby="painel-titulo">
+        <header class="cabeca-lista cabeca-topo">
             <h1 id="painel-titulo">Comarcas</h1>
             <p class="painel-resumo">
-                <span>{{ $lista['totais']['comarcas'] }} {{ $lista['totais']['comarcas'] === 1 ? 'comarca' : 'comarcas' }} e a Sede</span>
+                <span>{{ $lista['totais']['comarcas'] }} {{ $lista['totais']['comarcas'] === 1 ? 'comarca' : 'comarcas' }}</span>
                 <span aria-hidden="true">·</span>
+                {{-- Só comarcas: a Sede é órgão próprio e tem a própria entrada
+                     no rail — o número não soma os contatos dela. --}}
                 <span>{{ number_format($lista['totais']['contatos'], 0, ',', '.') }} contatos</span>
             </p>
 
@@ -82,8 +56,42 @@
                            placeholder="00000-000" maxlength="9" value="{{ $cep }}"
                            aria-describedby="perto-dica">
                     <button type="submit">Ver distâncias</button>
+                    @if (($fonte ?? null) !== 'gps')
+                        <button class="perto-gps-acao" type="button" data-perto-gps hidden
+                                aria-label="Usar minha localização" title="Usar minha localização">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="3.2" />
+                                <circle cx="12" cy="12" r="7.5" />
+                                <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22" />
+                            </svg>
+                        </button>
+                    @endif
                 </div>
-                <p class="perto-dica" id="perto-dica">Ordena as comarcas pela distância em linha reta até o seu CEP.</p>
+
+                {{-- GPS do navegador (fatia 4, 14/12): o alvo ao lado do campo, na
+                     mesma linha do CEP — era uma linha própria ("usar minha
+                     localização") que comia a terceira linha do cabeçalho. Nasce
+                     `hidden` e só aparece quando `perto.js` confirma que o
+                     navegador tem geolocalização; sem JavaScript, o CEP continua
+                     sendo o caminho. Com o GPS aplicado, o botão dá lugar à
+                     linha de estado + "limpar", que volta à ordem do catálogo. --}}
+                @if (($fonte ?? null) === 'gps')
+                    <div class="perto-gps">
+                        <span class="perto-gps-estado">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="3.2" />
+                                <circle cx="12" cy="12" r="7.5" />
+                                <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22" />
+                            </svg>
+                            distâncias a partir de você
+                        </span>
+                        <a class="perto-gps-limpar" href="{{ route('inicio') }}">limpar</a>
+                    </div>
+                @endif
+                <p class="perto-gps-nota" data-perto-nota role="status" hidden></p>
+                <p class="perto-dica" id="perto-dica">Ordena os fóruns pela distância em linha reta a partir do seu CEP ou da sua localização.</p>
             </form>
 
             @if ($aviso)
@@ -91,34 +99,53 @@
             @endif
         </header>
 
-        @if ($perto)
-            <nav class="lista-comarcas lista-perto" aria-label="Comarcas por distância">
-                <div class="secao-lista">
-                    <span>Mais perto de {{ $deOnde }}</span>
-                    <a class="secao-acao" href="{{ route('inicio') }}">ordem do catálogo</a>
-                </div>
+        @if ($foruns && count($foruns['linhas']) > 0)
+            @php
+                $secoes = [];
+                if (count($foruns['da_comarca']) > 0) {
+                    $secoes[] = ['titulo' => 'Fóruns da comarca de ' . $foruns['comarca'], 'linhas' => $foruns['da_comarca']];
+                }
+                if (count($foruns['outros']) > 0) {
+                    $secoes[] = [
+                        'titulo' => $foruns['comarca'] === null ? 'Mais perto de ' . $deOnde : 'Outros fóruns próximos · em linha reta',
+                        'linhas' => $foruns['outros'],
+                    ];
+                }
+            @endphp
+            <nav class="lista-comarcas lista-perto" aria-label="Fóruns por distância" data-perto-foruns>
+                @foreach ($secoes as $secao)
+                    <div class="secao-lista">
+                        <span>{{ $secao['titulo'] }}</span>
+                        @if ($loop->first)
+                            <a class="secao-acao" href="{{ route('inicio') }}">ordem do catálogo</a>
+                        @endif
+                    </div>
 
-                @foreach ($perto['linhas'] as $linha)
-                    <a class="linha-comarca" href="{{ route('comarca', $linha['chave']) }}"
-                       data-comarca="{{ $linha['chave'] }}"
-                       @if ($linha['ibge'] !== '') data-ibge="{{ $linha['ibge'] }}" @endif>
-                        <span class="linha-texto">
-                            <span class="linha-nome">{{ $linha['nome'] }}</span>
-                            <span class="linha-meta">
-                                {{ $linha['rotulo'] }}
-                                <span aria-hidden="true">·</span>
-                                {{ $linha['foruns'] }} {{ $linha['foruns'] === 1 ? 'fórum' : 'fóruns' }}
+                    @foreach ($secao['linhas'] as $linha)
+                        {{-- Ideia 20 (14/12): a linha é o FÓRUM, não a comarca. O
+                             `data-local` é o que o mapa lê para numerar o pino
+                             (1..5) e acender os dois no hover; o número é
+                             decorativo — quem lê por leitor de tela recebe a
+                             posição em texto. --}}
+                        <a class="linha-comarca linha-forum" href="{{ route('local', $linha['chave']) }}"
+                           data-local="{{ $linha['chave'] }}" data-numero="{{ $linha['numero'] }}">
+                            <span class="linha-numero" aria-hidden="true">{{ $linha['numero'] }}</span>
+                            <span class="linha-texto">
+                                <span class="sr-only">posição {{ $linha['numero'] }}: </span>
+                                <span class="linha-nome">{{ $linha['nome'] }}</span>
+                                <span class="linha-meta">
+                                    Comarca de {{ $linha['comarca'] }}
+                                    <span aria-hidden="true">·</span>
+                                    {{ $linha['km'] }} km
+                                    @if ($linha['aprox'])
+                                        <span aria-hidden="true">·</span>
+                                        posição aproximada
+                                    @endif
+                                </span>
                             </span>
-                        </span>
-                        <span class="linha-km">
-                            @if ($linha['km'] === null)
-                                <span class="sr-only">sem coordenada</span>—
-                            @else
-                                <span class="sr-only">distância aproximada: </span>{{ $linha['km'] }} km
-                            @endif
-                        </span>
-                        <span class="linha-seta" aria-hidden="true"><x-icone nome="chevron" /></span>
-                    </a>
+                            <span class="linha-seta" aria-hidden="true"><x-icone nome="chevron" /></span>
+                        </a>
+                    @endforeach
                 @endforeach
             </nav>
 
@@ -129,10 +156,7 @@
                     Distância em linha reta, a partir do centro de
                     {{ $localidade !== '' ? $localidade : 'seu município' }} — não é rota.
                 @endif
-                @if ($perto['sem_geo'] > 0)
-                    {{ $perto['sem_geo'] }} {{ $perto['sem_geo'] === 1 ? 'local ficou' : 'locais ficaram' }}
-                    sem coordenada e {{ $perto['sem_geo'] === 1 ? 'aparece' : 'aparecem' }} no fim da lista.
-                @endif
+                Cinco fóruns, no máximo; o mapa numera os mesmos cinco.
             </p>
         @else
             <nav class="lista-comarcas" aria-label="Comarcas por região">
@@ -141,25 +165,9 @@
                      "contatos: N" — repetir aqui dobraria a leitura. --}}
                 <div class="lista-cabecalho" aria-hidden="true"><span>contatos</span></div>
 
-                @if (count($lista['sede']) > 0)
-                    <div class="secao-lista">
-                        <span>Estrutura central</span>
-                        <span class="secao-conta" aria-hidden="true">· {{ count($lista['sede']) }} {{ count($lista['sede']) === 1 ? 'local' : 'locais' }}</span>
-                    </div>
-                @endif
-
-                @foreach ($lista['sede'] as $sede)
-                    <a class="linha-comarca" href="{{ route('local', $sede['chave']) }}" data-comarca="{{ $sede['chave'] }}">
-                        <span class="linha-texto">
-                            <span class="linha-nome">{{ $sede['nome'] }}</span>
-                            <span class="linha-meta">sem polígono no mapa</span>
-                        </span>
-                        <span class="linha-contagem">
-                            <span class="sr-only">contatos: </span>{{ $sede['contatos'] }}
-                        </span>
-                        <span class="linha-seta" aria-hidden="true"><x-icone nome="chevron" /></span>
-                    </a>
-                @endforeach
+                {{-- A Sede saiu daqui (14/12): a lista é de comarca judiciária e
+                     o resumo diz "69 comarcas". Ela continua alcançável pela
+                     entrada própria na sidebar e pelo brasão no mapa. --}}
 
                 @foreach ($lista['grupos'] as $grupo)
                     <div class="secao-lista">
@@ -206,5 +214,7 @@
                 <small>Consultar →</small>
             </a>
         </div>
+
+        <x-voltar-topo />
     </aside>
 @endsection

@@ -1,11 +1,13 @@
 import Alpine from 'alpinejs';
 import { ligarAtalhoBusca } from './atalho';
+import { ligarBuscaTeclado } from './busca';
 import { ligarCopiar } from './copiar';
 import { ligarCompartilhar } from './compartilhar';
 import { ligarFavoritos, listaFavoritos } from './favoritos';
 import { ligarTema } from './tema';
 import { ligarFolha } from './folha';
 import { ligarPerto } from './perto';
+import { ligarVoltarTopo } from './voltar-topo';
 
 // Tipografia do produto: Space Grotesk (texto e títulos) e JetBrains Mono
 // (números, ramais e rótulos). Auto-hospedadas via Fontsource — sem CDN, OFL 1.1.
@@ -26,6 +28,9 @@ ligarCompartilhar();
 // Ctrl/⌘ K foca a busca. Atalho conveniente, nunca o único caminho.
 ligarAtalhoBusca();
 
+// ↑/↓ percorrem os resultados da busca; Esc limpa/volta ao campo.
+ligarBuscaTeclado();
+
 // Favoritos (fatia 3, passo 4): estrela delegada em toda página e a lista
 // que resolve os códigos guardados no navegador.
 Alpine.data('listaFavoritos', listaFavoritos);
@@ -37,5 +42,6 @@ ligarFavoritos();
 ligarTema();
 ligarFolha();
 ligarPerto();
+ligarVoltarTopo();
 
 Alpine.start();

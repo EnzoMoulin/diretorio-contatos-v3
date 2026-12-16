@@ -14,6 +14,8 @@ it('lista os telefones com o link de discagem', function () {
     $this->get('/telefones')
         ->assertOk()
         ->assertSee('Telefones')
+        ->assertSee('data-voltar-topo', false)
+        ->assertSee('href="#topo-folha"', false)
         ->assertSee('(27) 3333-0003')
         ->assertSee('(27) 3333-0001')
         ->assertSee('(27) 3333-0002')

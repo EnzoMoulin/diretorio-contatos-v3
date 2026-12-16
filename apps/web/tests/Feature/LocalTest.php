@@ -80,11 +80,19 @@ function local_fixture(): array
 }
 
 it('abre o fórum com o Geral primeiro, as unidades em ordem e os números da régua', function () {
-    ['forum' => $forum, 'protocolo' => $protocolo] = local_fixture();
+    ['comarca' => $comarca, 'forum' => $forum, 'protocolo' => $protocolo] = local_fixture();
 
     $this->get('/local/'.$forum->chave)
         ->assertOk()
         ->assertSee('Fórum de Linhares')
+        ->assertSee('Copiar link de Fórum de Linhares')
+        // Ordem do cabeçalho (15/12, noite): título → rótulo → ações.
+        ->assertSeeInOrder(['id="painel-titulo"', 'class="local-meta"', 'class="cabeca-acoes"'], false)
+        // Comarca de um só fórum não tem painel de escolha (14/12): o voltar
+        // leva às comarcas e o elo da comarca vira texto.
+        ->assertSee('aria-label="Voltar para as comarcas"', false)
+        ->assertSee('<span class="trilha-texto">Linhares</span>', false)
+        ->assertDontSee('href="'.route('comarca', $comarca->chave).'"', false)
         // O contato do próprio local vem antes das unidades, e o Geral abre o
         // bloco mesmo tendo ordem maior que o e-mail.
         ->assertSeeInOrder(['Telefone · Geral', 'E-mail · Institucional'], false)
@@ -115,6 +123,18 @@ it('abre a unidade com cada setor como seção ancorada e o vazio declarado', fu
         ->assertSeeInOrder(['<dt>setores</dt>', '<dd>2</dd>', '<dt>contatos</dt>', '<dd>1</dd>'], false);
 });
 
+it('volta para o painel da comarca quando ela tem mais de um fórum', function () {
+    ['comarca' => $comarca, 'forum' => $forum] = local_fixture();
+
+    Local::factory()->create(['comarca_id' => $comarca->id, 'nome' => 'Juizado de Linhares', 'ordem_num' => 2]);
+
+    $this->get('/local/'.$forum->chave)
+        ->assertOk()
+        ->assertSee('aria-label="Voltar para comarca · Linhares"', false)
+        ->assertSee('href="'.route('comarca', $comarca->chave).'"', false)
+        ->assertDontSee('<span class="trilha-texto">Linhares</span>', false);
+});
+
 it('redireciona o setor para a unidade com a âncora dele', function () {
     ['secretaria' => $secretaria, 'balcao' => $balcao] = local_fixture();
 
@@ -133,7 +153,24 @@ it('abre a estrutura central como local, com as unidades dela', function () {
         ->assertOk()
         ->assertSee('estrutura central')
         ->assertSee('Presidência')
+        // A Sede é órgão próprio, não comarca: não ganha trilha com "Comarcas"
+        // nem botão de voltar (não há painel anterior).
+        ->assertDontSee('Você está em')
+        ->assertDontSee('class="botao-voltar"', false)
         ->assertSeeInOrder(['<dt>unidades</dt>', '<dd>1</dd>', '<dt>contatos</dt>', '<dd>2</dd>'], false);
+});
+
+it('unidade da Sede volta para a Sede e não para Comarcas (14/12)', function () {
+    $sede = Local::factory()->sede()->create(['nome' => 'Sede Administrativa']);
+    $unidade = No::factory()->create(['local_id' => $sede->id, 'nome' => 'Presidência', 'pai_id' => null]);
+
+    $this->get('/local/'.$unidade->chave)
+        ->assertOk()
+        ->assertSee('Você está em')
+        ->assertSee('href="'.route('local', $sede->chave).'"', false)
+        ->assertSee('aria-label="Voltar para estrutura central · Sede Administrativa"', false)
+        // Sem o primeiro elo "Comarcas" — a Sede não pertence a essa lista.
+        ->assertDontSee('<li><a href="'.route('inicio').'">Comarcas</a></li>', false);
 });
 
 it('só oferece "ver todos" quando a unidade passa de oito setores', function () {

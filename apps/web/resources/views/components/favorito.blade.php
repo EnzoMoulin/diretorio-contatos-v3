@@ -7,7 +7,7 @@
 <button type="button" class="favorito-botao" data-favorito="{{ $chave }}"
         data-favorito-nome="{{ $nome }}"
         aria-pressed="false"
-        aria-label="Guardar {{ $nome }} nos favoritos"
-        title="Guardar nos favoritos">
+        aria-label="Salvar {{ $nome }} nos favoritos"
+        title="Salvar nos favoritos">
     <span class="favorito-icone" aria-hidden="true"><x-icone nome="favoritos" /></span>
 </button>
