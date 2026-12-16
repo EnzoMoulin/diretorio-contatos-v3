@@ -38,10 +38,10 @@ it('lista os telefones úteis na ordem do seed e não disca valor mascarado', fu
         ->assertSee('(27) 3232-XXXX')
         ->assertSee('Portal do Detran · desde 03/2026')
         ->assertSee('href="tel:2732320000"', false)
-        ->assertSee('1 número mascarado');
+        ->assertDontSee('números mascarados');
 });
 
-it('avisa quando nenhum telefone útil tem procedência e não inventa discador', function () {
+it('não inventa discador para número mascarado e omite as notas de rodapé', function () {
     TelefoneUtil::factory()->create([
         'chave' => 'UTL0009',
         'nome' => 'Ouvidoria',
@@ -50,7 +50,8 @@ it('avisa quando nenhum telefone útil tem procedência e não inventa discador'
 
     $this->get('/uteis')
         ->assertOk()
-        ->assertSee('Nenhum destes números tem documento de origem')
+        ->assertDontSee('Nenhum destes números tem documento de origem')
+        ->assertDontSee('não disca')
         ->assertDontSee('href="tel:', false)
         ->assertDontSee('Portal do Detran');
 });
@@ -59,4 +60,168 @@ it('diz quando a base não tem telefone útil', function () {
     $this->get('/uteis')
         ->assertOk()
         ->assertSee('Nenhum telefone útil cadastrado nesta base.');
+});
+
+/**
+ * Itens do `<nav class="rail">` na ordem em que o Blade os desenha: href e se
+ * o item está aceso. Recorte por regex de propósito — o que importa é o rail,
+ * não o HTML inteiro da página.
+ */
+function itensDoRail(string $html): array
+{
+    preg_match('/<nav class="rail"[^>]*>(.*?)<\/nav>/s', $html, $bloco);
+    preg_match_all('/<a class="rail-item" href="([^"]+)"([^>]*)>/', $bloco[1] ?? '', $achados, PREG_SET_ORDER);
+
+    return array_map(
+        fn (array $a) => ['href' => $a[1], 'atual' => str_contains($a[2], 'aria-current="page"')],
+        $achados,
+    );
+}
+
+it('dá a Úteis um item próprio no rail, logo abaixo de Telefones, sem acender Telefones', function () {
+    $itens = itensDoRail($this->get('/uteis')->assertOk()->getContent());
+
+    expect(array_column($itens, 'href'))->toBe([
+        route('inicio'),
+        route('local', 'MUN0000'),
+        route('canal.telefones'),
+        route('uteis'),
+        route('ramais'),
+        route('favoritos'),
+    ]);
+
+    $acesos = array_values(array_filter($itens, fn (array $item) => $item['atual']));
+
+    expect($acesos)->toHaveCount(1)
+        ->and($acesos[0]['href'])->toBe(route('uteis'));
+});
+
+it('mantém Telefones aceso nas listagens por canal e apaga Úteis', function () {
+    $itens = itensDoRail($this->get('/telefones')->assertOk()->getContent());
+    $acesos = array_values(array_filter($itens, fn (array $item) => $item['atual']));
+
+    expect($acesos)->toHaveCount(1)
+        ->and($acesos[0]['href'])->toBe(route('canal.telefones'));
+});
+
+it('dá ao painel de úteis as ações de consulta e nenhum botão de voltar', function () {
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0001',
+        'nome' => 'Detran',
+        'valor' => '(27) 3232-0000',
+        'ordem_idx' => 1,
+    ]);
+
+    $this->get('/uteis')
+        ->assertOk()
+        ->assertSeeInOrder(['id="painel-titulo"', 'class="cabeca-acoes"', 'data-copiar="'.route('uteis').'"'], false)
+        ->assertSee('aria-label="Copiar link de Telefones úteis"', false)
+        ->assertSee('aria-label="Imprimir/Salvar PDF de Telefones úteis"', false)
+        ->assertSee('onclick="window.print()"', false)
+        ->assertSee('data-favorito="UTEIS"', false)
+        ->assertSee('Salvar Telefones úteis nos favoritos')
+        ->assertDontSee('class="botao-voltar"', false)
+        ->assertDontSee('Voltar para as comarcas');
+});
+
+it('faz do número real um link tel: e do mascarado um botão de copiar', function () {
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0001',
+        'nome' => 'Detran',
+        'valor' => '(27) 3232-0000',
+        'ordem_idx' => 1,
+    ]);
+
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0002',
+        'nome' => 'Central de ajuda',
+        'valor' => '(27) 3232-XXXX',
+        'ordem_idx' => 2,
+    ]);
+
+    $this->get('/uteis')
+        ->assertOk()
+        ->assertSee('class="contato-valor util-valor-link"', false)
+        ->assertSee('href="tel:2732320000">(27) 3232-0000</a>', false)
+        ->assertSee('data-copiar="(27) 3232-0000"', false)
+        ->assertSee('aria-label="Copiar Detran: (27) 3232-0000"', false)
+        ->assertSee('class="contato-valor util-valor-copia"', false)
+        ->assertSee('data-copiar="(27) 3232-XXXX"', false)
+        ->assertSee('data-aviso="Número copiado"', false)
+        ->assertDontSee('<span class="contato-valor">(27) 3232-XXXX</span>', false)
+        ->assertDontSee('Discar para', false);
+});
+
+it('agrupa os números por serviço, na ordem do seed, sem repetir o nome em cada linha', function () {
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0005',
+        'nome' => 'Escola de formação',
+        'tipo' => 'Telefone',
+        'valor' => '(27) 3232-XXXX',
+        'ordem_idx' => 5,
+    ]);
+
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0006',
+        'nome' => 'Escola de formação',
+        'tipo' => 'Telefone',
+        'valor' => '(27) 3232-XXXX',
+        'ordem_idx' => 6,
+    ]);
+
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0007',
+        'nome' => 'Previdência (perícia)',
+        'tipo' => 'Telefone',
+        'valor' => '(27) 3231-XXXX',
+        'ordem_idx' => 7,
+    ]);
+
+    $html = $this->get('/uteis')->assertOk()->getContent();
+
+    expect(substr_count($html, 'class="linha-util"'))->toBe(3)
+        ->and(substr_count($html, 'class="contato-icone" aria-hidden="true">'))->toBe(3)
+        ->and(substr_count($html, 'class="grupo-util"'))->toBe(2)
+        ->and(substr_count($html, '<h3 class="util-nome">Escola de formação</h3>'))->toBe(1)
+        ->and(substr_count($html, '<h3 class="util-nome">Previdência (perícia)</h3>'))->toBe(1)
+        ->and(substr_count($html, '<span class="util-grupo-conta">2</span>'))->toBe(1)
+        ->and(substr_count($html, 'class="util-grupo-conta"'))->toBe(1)
+        ->and(substr_count($html, 'Telefone ·'))->toBe(0)
+        ->and(substr_count($html, 'id="UTL0005"'))->toBe(1)
+        ->and(substr_count($html, 'id="UTL0006"'))->toBe(1)
+        ->and(substr_count($html, 'id="UTL0007"'))->toBe(1)
+        ->and(substr_count($html, 'class="util-sub"'))->toBe(0);
+});
+
+it('dá uma estrela ao serviço no cabeçalho do grupo, não em cada número', function () {
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0005',
+        'nome' => 'Escola de formação',
+        'valor' => '(27) 3232-XXXX',
+        'ordem_idx' => 5,
+    ]);
+
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0006',
+        'nome' => 'Escola de formação',
+        'valor' => '(27) 3232-XXXX',
+        'ordem_idx' => 6,
+    ]);
+
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0007',
+        'nome' => 'Previdência (perícia)',
+        'valor' => '(27) 3231-XXXX',
+        'ordem_idx' => 7,
+    ]);
+
+    $html = $this->get('/uteis')->assertOk()->getContent();
+
+    expect(substr_count($html, 'class="util-grupo-cabeca"'))->toBe(2)
+        ->and(substr_count($html, 'data-favorito="UTEIS-ESCOLA-DE-FORMACAO"'))->toBe(1)
+        ->and(substr_count($html, 'data-favorito="UTEIS-PREVIDENCIA-PERICIA"'))->toBe(1)
+        ->and(substr_count($html, 'data-favorito="UTEIS"'))->toBe(1)
+        ->and(substr_count($html, 'data-favorito="'))->toBe(3)
+        ->and(substr_count($html, 'data-favorito-nome="Escola de formação"'))->toBe(1)
+        ->and(substr_count($html, 'data-favorito="UTL000'))->toBe(0);
 });

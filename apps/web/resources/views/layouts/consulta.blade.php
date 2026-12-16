@@ -1,15 +1,20 @@
 @php
-    // Rail definitivo do v3.0 (decisão de 10/12/2026): Comarcas · Sede · Telefones ·
-    // Ramais · Favoritos, com Gestão no pé. As três listagens por canal moram dentro
-    // de Telefones. A Sede abre a página do local (`/local/MUN0000`), a mesma do
-    // pino no mapa — setores, contatos e ficha. Até 13/12 o rail e o painel
-    // mandavam para `/comarca/MUN0000`, que montava outra tela para o mesmo nome;
-    // a rota da comarca ficou só como atalho para links antigos (302).
+    // Rail definitivo do v3.0 (decisão de 10/12/2026, revista em 15/12/2026):
+    // Comarcas · Sede · Telefones · Úteis · Ramais · Favoritos, com Gestão no pé.
+    // As três listagens por canal moram dentro de Telefones. "Úteis" ganhou item
+    // próprio logo abaixo de "Telefones" (antes `/uteis` acendia Telefones): o
+    // rótulo "Telefones" não anunciava a aba Úteis, e a lista de números de apoio
+    // só aparecia no atalho do fim do painel. A Sede abre a página do local
+    // (`/local/MUN0000`), a mesma do pino no mapa — setores, contatos e ficha.
+    // Até 13/12 o rail e o painel mandavam para `/comarca/MUN0000`, que montava
+    // outra tela para o mesmo nome; a rota da comarca ficou só como atalho para
+    // links antigos (302).
     $destinos = [
         ['rotulo' => 'Comarcas', 'icone' => 'comarcas', 'rota' => 'inicio', 'ativo' => request()->routeIs('inicio')],
         ['rotulo' => 'Sede', 'icone' => 'sede', 'rota' => 'local', 'chave' => 'MUN0000',
             'ativo' => request()->route('chave') === 'MUN0000' && request()->routeIs('local')],
-        ['rotulo' => 'Telefones', 'icone' => 'telefones', 'rota' => 'canal.telefones', 'ativo' => request()->routeIs('canal.*', 'uteis')],
+        ['rotulo' => 'Telefones', 'icone' => 'telefones', 'rota' => 'canal.telefones', 'ativo' => request()->routeIs('canal.*')],
+        ['rotulo' => 'Úteis', 'icone' => 'uteis', 'rota' => 'uteis', 'ativo' => request()->routeIs('uteis')],
         ['rotulo' => 'Ramais', 'icone' => 'ramais', 'rota' => 'ramais', 'ativo' => request()->routeIs('ramais')],
         ['rotulo' => 'Favoritos', 'icone' => 'favoritos', 'rota' => 'favoritos', 'ativo' => request()->routeIs('favoritos')],
     ];

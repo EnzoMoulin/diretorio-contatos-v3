@@ -78,7 +78,7 @@
             </nav>
         @endif
 
-        <header class="cabeca-local">
+        <header class="cabeca-local{{ $voltar ? '' : ' cabeca-topo' }}">
             {{-- Ordem do dono (15/12, noite): título → rótulo do local → ações →
                  números. Título e rótulo ficam na coluna da esquerda; as ações
                  dividem a linha do título quando cabem ao lado (flex-wrap) e,

@@ -579,3 +579,144 @@ O que custou:
 | Celular (390×844) | O cabeçalho força `flex-direction: column` em `max-width: 767px` (alvos de 44 px): Sede 92 px (h1 y 430, rótulo y 459, ações 211×44 em y 478), Fórum Cível 92 px, Vitória 92 px (ação 115×44 em y 540); `docSW` 390 e zero overflow no cabeçalho. O seletor `.painel-mapa .cabeca-local h1`/`.cabeca-comarca h1` com `margin: 0` vence a margem de 6 px que `.painel-mapa h1` aplicava no celular (o cabeçalho encolheu de 104 para 92 px) |
 | Contato | A estrela continua ao lado do título do dono (`.cabeca-dono`) e a fileira de ações abaixo do valor. Na ficha de contato de setor, `data-favorito` é a **unidade** (o dono), não o setor — `ContatoTest` cobre com `assertSee`/`assertDontSee` |
 | Prova | Pest **171 testes / 1.159 asserções** verdes; PHPStan **0 erros**; `npm run build` OK; capturas e medidas em 1440×950 e 390×844 |
+
+## Ajuste do painel de Úteis: ações, número-link, favorito e gaveta acima do painel (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado, com
+`UTL0001` trocado por um número sintético discável (`(27) 3232-0000`) para ver o link e depois
+restaurado).
+
+| Ponto | Medida |
+| --- | --- |
+| Cabeçalho (`/uteis`) | `.cabeca-uteis` 378×109 em 1440×950 (h1 em y 107, rótulo em duas linhas y 138–180, `.cabeca-acoes` 187×32 em x 1202, y 184): empilha como a Sede, porque "Telefones úteis" + 8 + 187 > 378. Três ações: `copiar link` 115×30, imprimir 32×32, estrela 32×32 — mesmas peças de `local`/`comarca`. **Nenhum `.botao-voltar`** na página |
+| Celular (390×844) | `.cabeca-uteis` 356×116 (h1 y 432, rótulo y 461, ações 211×44 em x 162, y 504); `docSW` 390 sem overflow; os três botões com 44 px de altura |
+| Número-link | Número real vira `<a class="util-valor util-valor-link" href="tel:2732320000">` (sintético: `(27) 3232-0000` está em `.privacidade-sinteticos`) com cor `--accent` (`rgb(45, 212, 191)`) e fio inferior de 40% de opacidade; altura do alvo 44 px no celular; no print `color: inherit; border-bottom: 0`. A cópia fica em `.util-acoes`, fora do link |
+| Quebra do número no celular | Com o "discar" fora, `.util-fim` de 46% para **52%**: o valor passa de 97 px (duas linhas, 36 px de altura) para **112×18** em uma linha; o bloco do nome fica com 129 px |
+| Favorito `UTEIS` | `GET /favoritos/dados?chaves=UTEIS` devolve `chave=UTEIS, nome="Telefones úteis", tipo=lista, contexto="Espírito Santo", contatos=null, url=/uteis`; `/favoritos` omite a contagem quando `contatos` é `null` |
+| Gaveta × painel | `.gaveta` `z-index` 60 → **600** (acima de `.painel-mapa`, 500): o pé `rail-em-breve` ("Gestão em breve") fica em y 784–832 e o `elementFromPoint` no centro devolve `rail-em-breve` dentro da gaveta (antes devolvia `linha-nome` do painel). `.toast` 60 → **560** (acima do painel, abaixo da gaveta) |
+| Ícone do rail | `@case('uteis')` virou bocal pequeno + interrogação: bocal `translate(.6 7.6) scale(.55)` com `vector-effect="non-scaling-stroke"` (sem ele o traço caía de 1,7 para 0,94), "?" com `stroke-width` 1,9 e ponto 2,4; lido em 22 px no rail e no zoom 3× |
+| Impressão | Em `emulateMedia('print')`: `.cabeca-acoes` e `.util-acoes` somem, cabeçalho permanece, link sem cor nem sublinhado |
+| Prova | Pest **176 testes / 1.190 asserções** verdes (`UteisTest` 7, `FavoritosTest` 7); Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0 dado real; `npm run build` OK; capturas em 1440×950, 1280×900 e 390×844 |
+
+## Terceira rodada do painel de Úteis: agrupamento, cópia no mascarado, ícone e respiro (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado: os 11
+números com X; o link `tel:` é coberto pelo `UteisTest` com `(27) 3232-0000`, que está em
+`.privacidade-sinteticos`).
+
+| Ponto | Medida |
+| --- | --- |
+| Respiro do cabeçalho (`/uteis`) | `.cabeca-uteis` 378×117 em x 1011, y 107 (antes 378×109); h1 y 107; `.painel-linha` 378×42 em y 138; `.cabeca-acoes` 187×32 em x 1202, y 192 — **12 px** entre o fim do rótulo (180) e o topo das ações (192), antes 4 px |
+| Agrupamento | **8** `.linha-util` para **11** `.util-numero`: Central de ajuda 1, Banco (SAC) 1, Banco (Ouvidoria) 1, Corregedoria 1, Escola de formação 2, Previdência (perícia) 3, Sindicato 1, Ordem dos Advogados 1. Cada número mantém o `id` da chave (`/uteis#UTL0005`…), então a âncora da busca continua valendo |
+| Número mascarado | É `<button class="util-valor util-valor-link util-valor-copia" type="button">`, não mais `<span>`: 11 botões, 0 `<a>` no seed mascarado; cor `rgb(45, 212, 191)` (`--accent`), fio inferior de 40% de opacidade, JetBrains Mono 13 px, `cursor: pointer`. Clique copia `(27) 3232-XXXX` (lido de `navigator.clipboard.readText()`), mostra `.toast` "Número copiado" com `toast-visivel` e some em 2,4 s — o mesmo toast de `compartilhar.js`, agora em `resources/js/aviso.js` |
+| Número real | `UteisTest` prova `<a class="util-valor util-valor-link" href="tel:2732320000">` **e** a pílula de copiar fora do link (`aria-label="Copiar Detran: (27) 3232-0000"`) — o comportamento de 15/12/2026 de manhã segue igual |
+| Ícone do rail | `@case('uteis')` virou `<circle cx="12" cy="12" r="8.7">` + haste `M12 11.2v5.1` (traço 1,9) + ponto `M12 7.8h.01` (traço 2,6); `r="8.7"` aparece **2** vezes no HTML (`/uteis`): rail e gaveta do celular |
+| Celular (390×844) | `.cabeca-uteis` 356×124 em x 17, y 386; `.cabeca-acoes` 211×44 em x 162, y 466; `.util-numero` 112×44; `docSW` 390 **sem overflow** e `scrollWidth` do painel igual ao `clientWidth`; alvo de toque do número 44 px |
+| Impressão | Em `emulateMedia('print')`: `.cabeca-acoes` `display: none`; o número-botão sai com `color: rgb(17, 17, 17)` e `border-bottom: 0` |
+| Prova | Pest **177 testes / 1.201 asserções** verdes (`UteisTest` 8); Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0 dado real; `npm run build` OK |
+
+## Quarta rodada do painel de Úteis: lista igual à de contatos do local e ícone de telefone (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado — 11
+números com X; o `tel:` do número real é coberto pelo `UteisTest` com `(27) 3232-0000`).
+
+| Ponto | Medida |
+| --- | --- |
+| Linha | **11** `.linha-util`, uma por número, **47–48 px** de altura (a linha de contato da Sede: 47 px); quadrado de ícone 28×28 em x 1011, y 263; valor 112×18 em x 1049, y 262 — mono 13 px peso 500, `rgb(234, 251, 255)`; subtítulo `Telefone · Central de ajuda` 271×15 em y 280; pílula 59×30 em x 1330, y 262 — **as mesmas caixas da linha de contato da Sede** medidas no mesmo navegador: ícone 28×28, valor 18 px de altura, pílula 59×30 em x 1330 |
+| Formato | o **número é o título** e `Telefone · <nome>` desce para a linha de baixo: 11 subtítulos, com "Escola de formação" duas vezes e "Previdência (perícia)" três (o nome repete só ali, nunca como título); pílula "copiar" visível em maiúsculas por `text-transform` (o DOM diz `copiar`); cada `<li>` leva `id="UTL..."` |
+| Número mascarado | `<button class="contato-valor util-valor-copia" data-copiar="(27) 3232-XXXX" data-aviso="Número copiado">`; o clique copia `(27) 3232-XXXX` (`navigator.clipboard.readText()`) e mostra o `.toast` "Número copiado" com `toast-visivel`; a pílula repete a ação |
+| Número real | `UteisTest` prova `<a class="contato-valor util-valor-link" href="tel:2732320000">(27) 3232-0000</a>` e a pílula fora do link (`aria-label="Copiar Detran: (27) 3232-0000"`) |
+| Ícone do rail | `@case('uteis')` = `<circle cx="12" cy="12" r="9.1">` + `<g transform="translate(6.46 6.5) scale(.46)">` com o handset do Lucide e `vector-effect="non-scaling-stroke"`; `r="9.1"` aparece **2** vezes no HTML (`/uteis`), rail e gaveta. Candidatos testados no rail: bocal + ondas (perto do bocal de Telefones), mesa (barra + trapézio, lido como impressora), círculo + fone (escolhido) |
+| Celular (390×844) | linha **74** px; `.contato-valor` e `.botao-copiar` com 44 px de alvo; `docSW` 390 **sem overflow**, `scrollWidth` do painel igual ao `clientWidth` |
+| Impressão | Em `emulateMedia('print')`: `.linha-util .botao-copiar` `display: none`; o valor imprime em `rgb(17, 17, 17)` e subtítulo e fonte em `rgb(71, 85, 105)`; o ícone mantém a cor de acento |
+| Prova | Pest **177 testes / 1.203 asserções** verdes (`UteisTest` 8); Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0 dado real; `npm run build` OK |
+
+## Quinta rodada do painel de Úteis: ícone de telefone de disco (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado; a
+página é a mesma, só o glifo do rail mudou).
+
+| Ponto | Medida |
+| --- | --- |
+| Ícone do rail | `@case('uteis')` = monofone `M6.8 4.1h10.4…` + base `<rect x="3.3" y="12.4" width="17.4" height="7.5" rx="2">` + disco `<circle cx="12" cy="16.15" r="2.55">`; `svg` **22×22 px** em x 20,5, y 246,97, `stroke-width` 1,7 (herdado do `svg`) |
+| Ocorrências no HTML | string do novo `path` aparece **2×** em `/uteis` (rail e gaveta do celular); `circle[cx="12"][cy="12"][r="9.1"]` do ícone antigo: **0** |
+| Candidatos no rail | Playwright 3×, escuro e claro, trocando só o `innerHTML` do `svg` alvo: casco em arco leu como maleta; disco com ponto central leu como câmera; base retangular + disco vazado leu como telefone de disco/aparelho de mesa e foi o escolhido |
+| Celular (390×844) | gaveta aberta pelo botão "Abrir navegação" com o telefone de disco; `docSW` 390 = `innerW`, **sem overflow** |
+| Prova | Pest **177 testes / 1.203 asserções** verdes (`UteisTest` 8); Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0 dado real; só Blade (sem `npm run build`) |
+
+## Sexta rodada do painel de Úteis: nome do serviço com presença (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado), em
+1440×950 (escuro e claro) e 390×844. O número continua sendo o título; o que mudou foi o peso do
+nome do serviço na linha, sem seção nem acordeão.
+
+| Ponto | Medida |
+| --- | --- |
+| Texto | **11** `.linha-util` e **11** `.util-nome`; ocorrências de `Telefone ·` no painel: **0** (antes eram 11 prefixos, todos iguais — os 11 itens são `tipo = Telefone`); "Escola de formação" 2×, "Previdência (perícia)" 3×, agora só no nome |
+| Tipografia | `.util-nome` **12 px, peso 500**, `line-height` 16,8 px, cor `rgb(234, 251, 255)` (escuro) / `rgb(16, 26, 36)` (claro), a mesma de `--text`; número segue `.contato-valor` mono **13 px/500**; fonte 9,5 px mono; vão número→nome de 1 px |
+| Altura da linha | **49,3–50,3 px** no desktop (era 47–48 px na quarta rodada); **75,8–76,8 px** no celular (era 74 px) — 2 px a mais por linha, 22 px no total das 11 |
+| Caixas (1440) | conteúdo do painel 422 px de `clientWidth` (424 px de borda, 378 px de conteúdo interno); `.util-nome` 271×17 px na primeira linha, `.contato-valor` 112×18 px; `scrollWidth` 422 = `clientWidth` 422 |
+| Papel | Em `emulateMedia('print')`: `.util-nome` em `rgb(17, 17, 17)`, peso 500, 12 px; `.linha-util .botao-copiar` com `display: none` |
+| Celular (390×844) | `.util-nome` 12 px; `docSW` 390 = `innerW` 390; painel 388 = 388; **sem overflow** |
+| Prova | Pest **177 testes / 1.204 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |
+
+## Sétima rodada do painel de Úteis e títulos do painel (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado), em
+1440×950 (escuro e claro) e 390×844. Duas mudanças: o nome do serviço saiu de `--text` e o título
+de 24 px que abre o painel ganhou a mesma margem superior e esquerda.
+
+| Ponto | Medida |
+| --- | --- |
+| Cor do subtítulo | `.util-nome`: **12 px, peso 500**, `line-height` 16,8 px, `rgb(140, 163, 182)` no escuro (`--text-muted`) e `rgb(76, 97, 117)` no claro; antes era `rgb(234, 251, 255)` / `rgb(16, 26, 36)` (a mesma de `--text`). `.contato-valor` segue em `--text`: `rgb(234, 251, 255)` / `rgb(16, 26, 36)` |
+| Contraste | `--text-muted` sobre `--surface`: **6,53:1** no escuro (`#8CA3B6` em `#111C2E`) e **6,41:1** no claro (`#4C6175` em `#FFFFFF`); o valor em `--text` fica em 16,06:1 / 17,57:1. Ambos acima de 4,5:1 para texto pequeno |
+| Linha | **49,3–50,3 px** no desktop e **75,8–76,8 px** no celular — as alturas da sexta rodada não mudaram; o painel continua sem overflow (`scrollWidth` 422 = `clientWidth` 422 em 1440; 388 = 388 em 390; `docSW` 390 = `innerW` 390) |
+| Papel | Em `emulateMedia('print')`: `.util-nome` em `rgb(71, 85, 105)` (`#475569`), `.contato-valor` em `rgb(17, 17, 17)` (`#111`) e `.linha-util .botao-copiar` com `display: none` |
+| Títulos (1440) | Comarcas, Sede, Telefones úteis e Busca: caixa do `h1` em **x 23, y 19** (tinta em **x 24, y 24**; Úteis mede x 23 pela tinta do "T"); antes Sede e Úteis ficavam em tinta y 28 e Busca em y 35–36. `.cabeca-topo` aplica `margin-top: -4px`; `.cabeca-municipio h1` passou a `margin: 0` e fica alinhado a comarca/local depois do voltar (y 69) |
+| Títulos (390) | Topo do painel: Comarcas e Úteis em y 57, Sede e Busca em y 55 (o vão entre `.puxador` e `<header>` é 16 px nos painéis de Comarcas/Úteis e 14 px nos de local/Busca — o que difere em 2 px é o vão do painel, não a margem do título); x 17 nos quatro; painéis filhos seguem com voltar/trilha acima (comarca/município y 121, local y 175) |
+| Prova | Pest **177 testes / 1.204 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |
+
+## Oitava rodada: serviço de Úteis favoritável e ícone redesenhado (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado),
+em 1440×950 e 390×844. Cada subtítulo de `/uteis` passou a ser um local favoritável e o ícone
+do rail foi refeito a partir das duas referências recebidas.
+
+| Ponto | Medida |
+| --- | --- |
+| Estrelas | **11** `.linha-util`, **11** `.util-sub` e **11** botões de serviço; **8** grupos distintos: Escola de formação 2, Previdência (perícia) 3, os outros 6 com 1. A estrela fica dentro do subtítulo, depois do nome (`data-favorito="UTEIS-<slug>"`); `data-favorito="UTEIS"` da página continua **1** |
+| Altura | Desktop **49,3–50,3 px** (mesmas alturas da sexta rodada); celular **75,8–76,8 px**; `scrollWidth` = `clientWidth` no painel (422/422 em 1440; 388/388 em 390) e `docSW` = `innerW` (390) |
+| Botão | Desktop **22×22 px** (ícone 13 px), pseudo-elemento `::after` com `inset: -5px` = alvo de 32 px; celular **44×44 px** (ícone 13 px), `::after` com `inset: 0` — a régua de acessibilidade mede a caixa real do botão a 390 px, e a margem vertical `-14px` mantém a linha em 75,8–76,8 px; a caixa de 22/44 px não altera a altura da linha graças à margem vertical negativa |
+| Interação | Clicar na 1ª estrela de Escola de formação deixa as **duas** com `aria-pressed="true"` e grava `{"v":1,"chaves":["UTEIS-ESCOLA-DE-FORMACAO"]}`; recarregar mantém as duas acesas; clicar na última apaga as duas e deixa `chaves: []`. Em `/favoritos`, o item resolve como **Escola de formação** · `setor · Telefones úteis · 2 contatos` e aponta para `/uteis#UTL0005` |
+| Papel | `emulateMedia('print')`: `.util-sub .favorito-botao` com `display: none`; o nome e o número seguem no papel |
+| Ícone | O `@case('uteis')` agora é monofone em arco, base em sino e anel de disco, 22×22 px no rail (`x-icone`), traço 1,7; o vão entre fone e base ficou visível no recorte em 4× (a versão anterior tinha base retangular e disco `r=2,55`) |
+| Prova | Pest **179 testes / 1.220 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |
+
+## Nona rodada: Úteis agrupada por serviço e ícone do rail ampliado (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado),
+em 1440×950 e 390×844. Cada serviço de `/uteis` virou um grupo com uma estrela no cabeçalho e o
+ícone do rail foi ampliado para o tamanho dos vizinhos.
+
+| Ponto | Medida |
+| --- | --- |
+| Estrutura | **8** `.grupo-util`, **8** `.util-grupo-cabeca`, **11** `.linha-util`, **0** `.util-sub`; **9** botões `data-favorito` no painel = 8 estrelas de serviço (uma por grupo) + a da página (`UTEIS`); a contagem `.util-grupo-conta` só sai nos grupos com 2+ números — Escola de formação `2` e Previdência (perícia) `3`, os outros 6 sem contagem. Âncoras `UTL0001`–`UTL0011` seguem na linha |
+| Altura | Cabeçalho de grupo **44 px** no desktop e **56 px** no celular (8+4 px de padding + estrela real de 44 px); linhas **44–45 px** / **58–59 px**; estrela do grupo **32×32 px** no desktop e **44×44 px** no celular, borda direita em x 1389 (mesma das pílulas); `scrollWidth` = `clientWidth` no painel (422/422 em 1440; 388/388 em 390) e `docSW` = `innerW` (390); `scrollHeight` 1215 no desktop e 1510 no celular |
+| Interação | Clicar em `[data-favorito="UTEIS-ESCOLA-DE-FORMACAO"]` deixa o botão com `aria-pressed="true"`, rótulo "Remover Escola de formação dos favoritos" e grava `{"v":1,"chaves":["UTEIS-ESCOLA-DE-FORMACAO"]}`; em `/favoritos` o item resolve como **Escola de formação** · `setor · Telefones úteis · 2 contatos` e aponta para `/uteis#UTL0005` (comportamento de `ResolverFavoritos` inalterado) |
+| Papel | `emulateMedia('print')`: as 8 estrelas de `.util-grupo-cabeca` com `display: none`; `.util-nome` em `rgb(71, 85, 105)`, `.contato-valor` em `rgb(17, 17, 17)` e fio entre grupos em `rgb(203, 213, 225)` |
+| Ícone | Mesmo desenho do telefone de disco, ampliado no `@case('uteis')`: monofone em arco com `<g transform="translate(12 6.4) scale(1.22) translate(-12 -6.4)">` e `vector-effect="non-scaling-stroke"` (traço 1,7 preservado), base retangular `x 3,8–20,2 × y 12,7–20,6`, `rx="2,5"`, e disco `r="2,4"`. Caixa do svg 22×22 px; tinta (getBBox) **19 × 18,1 unidades** em x 2,5, y 2,5 = 17,4 × 16,6 px, contra 15,6 × 17,3 da oitava rodada; vizinhos: Sede 19,6 × 16, Telefones 16,2 × 16,2, Ramais 17,2 × 17, Comarcas 12,8 × 16,8, Favoritos 16,2 × 15,6 |
+| Prova | Pest **179 testes / 1.225 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |
+
+## Décima rodada: fone de chamada no rail, linha centrada e notas fora (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado),
+em 1440×950 e 390×844. O ícone de Úteis foi trocado, a linha de contato foi centrada e as duas
+notas de rodapé do painel saíram.
+
+| Ponto | Medida |
+| --- | --- |
+| Alinhamento | Desktop: `.linha-util` com `align-items: center`; `li`, `.contato-icone`, `svg`, `.contato-valor` e `.botao-copiar` com centro em y **316,6** (antes o texto ficava em 310,1 — 6,5 px acima do ícone). Celular: todos em y **667,7** (antes o ícone ficava em 660,7 — 7 px acima do número). `.linha-util .contato-icone { margin-top: 0 }`; altura da linha segue **44 px** no desktop e **58 px** no celular |
+| Notas | Painel com **0** `.uteis-nota` e `innerText` sem "documento de origem" nem "mascarados"; `$mascarados`/`$semFonte` saíram do controller e `mascarados`/`sem_fonte` de `ListarUteis`; `UteisTest` afirma `assertDontSee` das duas frases. O número mascarado segue sem `href` de `tel:` e com o valor-botão de copiar |
+| Ícone | `@case('uteis')` = fone com duas ondas de chamada (bocal Lucide `M13.832 16.568…` + ondas `M14.05 2a9 9…` e `M14.05 6A5 5…`), 22×22 px no rail, tinta **20 × 20 unidades** (x 2–22, y 2–22), traço 1,7; **2×** no HTML servido (`/uteis`: rail e gaveta), **0×** o `rect` da nona rodada (`x="3.8" y="12.7"`) |
+| Largura | `scrollWidth` = `clientWidth` no painel (422/422 em 1440; 388/388 em 390); `docSW` = `innerW` em 1440; no celular `innerW` 390 e `docSW` 390 |
+| Prova | Pest **179 testes / 1.226 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |

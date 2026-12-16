@@ -36,7 +36,7 @@
          "69 comarcas" e ela tem entrada própria na sidebar. Com `?cep=` (ou
          GPS), a lista vira os cinco fóruns mais próximos (ideia 20). --}}
     <aside class="painel-mapa painel-comarcas" id="painel-mapa" aria-labelledby="painel-titulo">
-        <header class="cabeca-lista">
+        <header class="cabeca-lista cabeca-topo">
             <h1 id="painel-titulo">Comarcas</h1>
             <p class="painel-resumo">
                 <span>{{ $lista['totais']['comarcas'] }} {{ $lista['totais']['comarcas'] === 1 ? 'comarca' : 'comarcas' }}</span>

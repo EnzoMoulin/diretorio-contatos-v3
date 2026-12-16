@@ -361,6 +361,15 @@ body.app {
     padding: 8px 0 10px;
     border-right: 1px solid var(--rule);
     background: var(--bg);
+    /* Seis destinos + Gestão no pé passam de 420 px: em janela baixa o pé
+       seria cortado. Rola em silêncio (sem barra, que roubaria largura dos
+       56 px do item dentro dos 64 px do rail). */
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+    display: none;
 }
 
 .rail-item {
@@ -565,7 +574,10 @@ body.app {
     .gaveta {
         position: fixed;
         inset: 0;
-        z-index: 60;
+        /* Acima do painel do mapa (500): no celular o painel é folha fixa no
+           rodapé e cobria o pé da gaveta ("Gestão em breve" ficava atrás,
+           15/12/2026). A gaveta é modal — fica na frente de tudo. */
+        z-index: 600;
         display: grid;
         grid-template-columns: minmax(0, 280px) 1fr;
         background: var(--scrim);
@@ -685,8 +697,21 @@ body.app {
    é mais específico que `.painel-mapa h1` para vencer também a margem de
    6 px do celular. */
 .painel-mapa .cabeca-local h1,
-.painel-mapa .cabeca-comarca h1 {
+.painel-mapa .cabeca-comarca h1,
+.painel-mapa .cabeca-uteis h1,
+.painel-mapa .cabeca-municipio h1 {
     margin: 0;
+}
+
+/* Títulos que abrem o painel — Comarcas, Sede, Telefones úteis e Busca: a
+   tinta do h1 de 24 px começa 5 px abaixo da caixa de linha, então o
+   `margin-top: -4px` deixa a margem superior (24 px) igual à esquerda (24 px),
+   como o "Comarcas". A classe vai no header da tela, não no `:first-child`,
+   porque no celular o `.puxador` é o primeiro filho do painel. Os painéis
+   filhos (comarca, local, contato, município) começam no voltar/trilha e não
+   recebem a classe. */
+.painel-mapa .cabeca-topo h1 {
+    margin-top: -4px;
 }
 
 .painel-linha {
@@ -2043,12 +2068,20 @@ a.linha-comarca.espelho .linha-contagem {
    rótulo e alinhadas à direita. O `h1` perde as margens do bloco (o `gap`
    do cabeçalho dá o respiro). */
 .cabeca-local,
-.cabeca-comarca {
+.cabeca-comarca,
+.cabeca-uteis {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     column-gap: 8px;
     row-gap: 4px;
+}
+
+/* Em Úteis as ações sempre caem abaixo do rótulo de duas linhas (título +
+   rótulo + ações não cabem em 378 px); o respiro de 4 px do cabeçalho comum
+   deixava os botões colados no texto (15/12/2026). */
+.cabeca-uteis {
+    row-gap: 12px;
 }
 
 .cabeca-titulo {
@@ -2508,7 +2541,9 @@ a.linha-comarca.espelho .linha-contagem {
     position: fixed;
     bottom: calc(var(--topbar) + 16px);
     left: 50%;
-    z-index: 60;
+    /* Acima do painel (500): no celular a folha do painel cobre o rodapé e o
+       aviso de "copiado" nasceria atrás dela; na gaveta (600) o modal vence. */
+    z-index: 560;
     margin: 0;
     padding: 8px 14px;
     border: 1px solid var(--accent);
@@ -2967,6 +3002,16 @@ a.linha-busca:focus-visible {
         display: inline-flex;
     }
 
+    /* O número-link e o número-botão são alvos de toque: 44 px de altura, como
+       o botão de copiar ao lado (a linha já tem essa altura mínima no
+       celular). */
+    .util-valor-link,
+    .util-valor-copia {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
     /* O título é link de volta: no celular, alvo de 44 px como os demais. */
     .contato-dono a {
         display: inline-flex;
@@ -3322,7 +3367,8 @@ a.linha-busca:focus-visible {
        têm 44 px e o título de 22 px fica apertado ao lado deles; o cabeçalho
        empilha como na largura estreita. */
     .cabeca-local,
-    .cabeca-comarca {
+    .cabeca-comarca,
+    .cabeca-uteis {
         flex-direction: column;
         align-items: stretch;
     }
@@ -3355,26 +3401,21 @@ a.linha-busca:focus-visible {
     gap: 16px;
 }
 
-/* "Comarcas" a 24 px da borda superior (a tinta do h1 de 24 px começa 5 px
-   abaixo da caixa de linha; com a caixa em y 103 a tinta fica em 108, o mesmo
-   respiro de 24 px da borda esquerda). O `-4px` substitui a margem de 8 px. */
-.painel-comarcas .cabeca-lista h1 {
-    margin-top: -4px;
-}
-
 /* A lista sobe 6 px no vão do cabeçalho: o intervalo até a dica do CEP cai de
    16 para 10 px de caixa e CONTATOS ainda respira antes do texto (15/12). */
 .painel-comarcas > .lista-comarcas {
     margin-top: -6px;
 }
 
-.cabeca-uteis,
 .cabeca-municipio {
     display: flex;
     flex-direction: column;
     gap: 0;
 }
 
+/* O cabeçalho de úteis (15/12/2026) segue o flex-wrap de `.cabeca-local`: o
+   título e o rótulo ficam na coluna da esquerda (`.cabeca-titulo`) e as ações
+   dividem a linha quando cabem, ou descem alinhadas à direita. */
 .lista-uteis {
     display: flex;
     flex-direction: column;
@@ -3389,20 +3430,18 @@ a.linha-busca:focus-visible {
 
 .linha-util {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 10px;
-    padding: 5px 6px;
+    padding: 7px 6px;
     scroll-margin-top: 12px;
+}
+
+.linha-util .contato-icone {
+    margin-top: 0;
 }
 
 .linha-util + .linha-util {
     border-top: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
-}
-
-.util-tipo {
-    font-size: 11px;
-    line-height: 1.35;
-    color: var(--text-muted);
 }
 
 .util-fonte {
@@ -3413,35 +3452,95 @@ a.linha-busca:focus-visible {
     color: var(--text-muted);
 }
 
-/* O valor fica no fim da linha, em mono; a cópia e o discador são alvos
-   separados para o toque não copiar quando quer ligar. */
-.util-fim {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 8px;
-    max-width: 52%;
-}
-
-.util-valor {
-    min-width: 0;
-    font-family: var(--fonte-mono);
+/* O serviço é o local/setor do número: o nome vem uma vez no cabeçalho do
+   grupo, com a contagem de números e a única estrela de favorito; cada número
+   embaixo é uma linha de contato do local (ícone, valor em mono e pílula de
+   copiar). Antes o nome e a estrela se repetiam em cada linha do mesmo
+   serviço e liam como favorito do contato (15/12/2026, nona rodada). */
+.util-nome {
+    margin: 0;
     font-size: 13px;
     font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.4;
-    text-align: right;
-    overflow-wrap: anywhere;
+    line-height: 1.35;
+    color: var(--text);
 }
 
-.util-acoes {
+.grupo-util {
+    scroll-margin-top: 12px;
+}
+
+.grupo-util + .grupo-util {
+    margin-top: 2px;
+    border-top: 1px solid var(--rule);
+}
+
+.util-grupo-cabeca {
     display: flex;
-    flex: none;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
+    padding: 8px 6px 4px;
 }
 
-.uteis-nota,
+.util-grupo-cabeca .util-nome {
+    flex: 1;
+    min-width: 0;
+}
+
+.util-grupo-conta {
+    flex: none;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+}
+
+.lista-uteis-itens {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* A linha de Úteis é a linha de contato do local (`.contato-icone`,
+   `.contato-texto`, `.contato-valor`): valor em mono como título e pílula
+   "copiar" à direita; o nome do serviço e a estrela ficam uma vez no
+   cabeçalho do grupo (`.util-grupo-cabeca`). O número real é
+   link `tel:` na régua do `link-canal` — cor de acento e fio discreto —, com a
+   cópia na pílula fora do link; o mascarado não disca, então o próprio valor
+   é botão de copiar (15/12/2026), com o aviso no toast compartilhado. */
+.util-valor-copia {
+    align-self: flex-start;
+    appearance: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+.util-valor-copia:hover {
+    color: var(--accent);
+}
+
+.util-valor-copia:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.util-valor-link {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.util-valor-link:hover {
+    border-bottom-color: currentColor;
+}
+
+.util-valor-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
 .municipio-nota {
     margin: 0;
     padding: 7px 10px;
@@ -3495,19 +3594,6 @@ a.linha-busca:focus-visible {
 }
 
 @media (max-width: 767px) {
-    .linha-util {
-        padding: 10px 6px;
-    }
-
-    .linha-util .linha-nome {
-        white-space: normal;
-    }
-
-    .util-fim {
-        max-width: 46%;
-    }
-
-    .util-acoes .botao-copiar,
     .voltar-municipio {
         min-height: 44px;
     }
@@ -3547,6 +3633,9 @@ a.linha-busca:focus-visible {
     .botao-voltar,
     .voltar-topo,
     .cabeca-local,
+    .cabeca-acoes,
+    .linha-util .botao-copiar,
+    .util-grupo-cabeca .favorito-botao,
     .numeros-mapa,
     .bloco-local,
     .bloco-contatos,
@@ -3603,6 +3692,24 @@ a.linha-busca:focus-visible {
         -webkit-backdrop-filter: none;
         overflow: visible;
         color: #111;
+    }
+
+    /* Na folha a lista de úteis imprime como texto: o valor perde cor e
+       sublinhado, como no catálogo impresso, e `tipo · nome` e a fonte ficam
+       em tinta de papel (o `--text-muted` do tema escuro é claro demais). */
+    .linha-util .contato-valor,
+    .util-valor-link {
+        color: inherit;
+        border-bottom: 0;
+    }
+
+    .linha-util .util-fonte,
+    .util-nome {
+        color: #475569;
+    }
+
+    .grupo-util + .grupo-util {
+        border-top-color: #cbd5e1;
     }
 
     .ficha-impressao {

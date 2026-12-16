@@ -308,11 +308,11 @@ desktop.
 | Ação de canal | **copiar sempre**. Telefone/ramal: `tel:` no **celular apenas** — no desktop não há aparelho que disque, e um botão que não faz nada é ruído. WhatsApp: `wa.me`, que abre o app no celular e o WhatsApp Web no desktop, **só com número completo** (no demo o número vem mascarado e o botão aparece desabilitado). E-mail: `mailto:` |
 | Compartilhar | botão em toda ficha de contato: usa `navigator.share` onde existe e, sem ele, copia o link canônico do contato com aviso "Link do contato copiado". O que se compartilha é a **URL do contato**, não o texto da tela: quem recebe cai na ficha certa |
 | Endereço | o endereço do local (18 dos 856 nós) é link para o Google Maps: `https://www.google.com/maps/search/?api=1&query=` + endereço e CEP urlencoded, em nova aba, com sublinhado sólido discreto e ícone de saída. Vale na ficha do contato e no cartão da unidade |
-| Sidebar | ordem fixa: **Comarcas · Sede · Telefones · Favoritos** (F-11, 19/11). Sede é `MUN0000`, não é comarca e por isso tem item próprio. **Reconferir não entra na consulta pública**: é gestão interna, atrás do item `Gestão` (no v3, o painel Filament) |
+| Sidebar | ordem fixa: **Comarcas · Sede · Telefones · Úteis · Ramais · Favoritos** (F-11, 19/11; Ramais entrou em 10/12/2026 e Úteis em 15/12/2026, logo abaixo de Telefones — revisão em `docs/v3-interface.md`, "Decisões de navegação"). Sede é `MUN0000`, não é comarca e por isso tem item próprio. **Reconferir não entra na consulta pública**: é gestão interna, atrás do item `Gestão` (no v3, o painel Filament) |
 | Gestão | no **pé do rail**, separada por um fio e empurrada para baixo por `margin-top: auto`: é modo, não destino, e não disputa a ordem da navegação. **Sem sessão é porta, não menu** (24/11): o item é link direto para `/entrar`, porque um popover de um item só custa um clique e não oferece escolha; com sessão abre Conferência e Sair, com a identidade no cabeçalho e Sair como ação de conta. **Sem item "Ajustes"**: em v3.0 os ajustes reais vivem no Filament, em `/admin`. No celular, o mesmo lugar no pé da gaveta. Saiu do topo: a mesma ação em dois cantos da tela divide a atenção e a topbar fica para busca e tema |
 | Impressão | toda unidade tem **ficha imprimível** (`window.print()` no cabeçalho) e a folha é uma **peça própria**, não o painel: `.ficha-impressao` fica oculta na tela e, no print, `.painel-corpo > *:not(.ficha-impressao)` sai de cena. A4 retrato, duas colunas de setores, número em mono à esquerda e tipo à direita; quando o setor é homogêneo o tipo sobe para o título (`CARTÓRIO · TELEFONE · 7`) e não se repete em cada linha. E-mail e endereço ganham a linha inteira, a unidade pequena imprime em uma coluna com corpo maior, e a nota de dados fictícios fecha a ficha no pé — **em fluxo, não `fixed`**: medido em 11/12/2026, no Chrome o `fixed` só pinta dentro da caixa de conteúdo (`bottom` negativo sai do papel; `bottom: 0` faz a última linha passar por baixo dele), e repetir a nota a cada página exigiria fatiar a ficha à mão. Setor recolhido na tela sai impresso: a ficha lê o dado, não o `x-show`. É o modo balcão: o papel não rola nem clica |
 | Zoom do mapa | à direita, alinhado com a borda esquerda do painel (`right: calc(1.25rem + 26.5rem + 1rem)`), porque a coluna esquerda é do recorte. `left: auto !important` vence o `left: 0` do Leaflet. No celular fica no canto superior direito |
-| Telefones Úteis | cada número é `tel:`; o botão de copiar continua ao lado. A lista não entra no mapa nem no índice de favoritos. No fim do painel é **atalho** para a tela, não acordeão: a miniatura repetia nome e número sem os canais de ação; o contador fica porque informa quanto há do outro lado (24/11) |
+| Telefones úteis | **agrupada por serviço, uma linha por número** (15/12/2026, nona rodada): cada serviço é um grupo com cabeçalho próprio (`.util-grupo-cabeca`) — nome em `.util-nome` (13 px, peso 500, `--text`; `h3`), contagem (`.util-grupo-conta`, 10 px mono) só quando o serviço tem 2+ números e **uma** estrela de favorito à direita — e, embaixo, as linhas de número (quadrado de ícone de telefone, número em mono como título, pílula "copiar" à direita — sem a seta `›`, que na Sede abre a ficha do contato e aqui não teria destino; a âncora de cada chave fica na linha, `/uteis#UTL...`). Grupos separados por fio `var(--rule)`; linhas internas por fio de 70%. Na décima rodada a linha centralizou ícone, número e pílula no mesmo eixo (`align-items: center`, `.linha-util .contato-icone { margin-top: 0 }`) e as duas notas de rodapé (documento de origem / números mascarados) saíram do painel. Cada número real é **link `tel:` no próprio valor** (`.util-valor-link`, na régua do `link-canal`), com a pílula de copiar fora do link, e o número **mascarado é botão de copiar** no próprio valor (`.util-valor-copia`, aviso "Número copiado" no toast), com a pílula repetindo a ação; o "discar" só do celular saiu porque o link já disca. A lista não entra no mapa; a **página** é favoritável (chave `UTEIS`, tipo `lista`, sem contagem) e **cada serviço** (`nome`) é um local favoritável (`UTEIS-<slug do nome>`, tipo `setor`, contagem de números e âncora do primeiro número), com **uma estrela por grupo** no cabeçalho (8 estrelas de serviço + a da página; antes eram 11, repetidas em cada linha); cada número individual não é favoritável. O painel tem o cabeçalho das outras consultas (título, rótulo, ações: copiar link, imprimir, favoritar), 12 px entre rótulo e ações, e **não tem "voltar"**: com Úteis no rail, a página é destino, não filha de Comarcas. No fim do painel de Comarcas a lista segue **atalho** para a tela, não acordeão: a miniatura repetia nome e número sem os canais de ação; o contador fica porque informa quanto há do outro lado (24/11) |
 | Lista de comarcas | ordem do catálogo com grupos declarados ("Grande Vitória · 7 comarcas", "Interior · 62 comarcas") e a Sede numa seção própria acima ("Estrutura central · 1 local"); **cabeçalho de coluna "contatos"** desde 13/12/2026 (noite), `aria-hidden` porque cada linha já anuncia a contagem ao leitor de tela. O rótulo tinha saído em 24/11; voltou porque o número sozinho não dizia do que era. A palavra "comarcas" nos grupos deixou de ser redundante quando a seção da Sede entrou na mesma coluna: "· 7" ao lado de "· 1 local" lê como duas unidades diferentes |
 | Cartão de fórum | nome, endereço, **linha de métricas** ("15 unidades · 81 contatos"), e-mail e ações. A contagem não flutua no canto: na linha, ela compara entre cards e não disputa com o nome (24/11) |
 | Favorito de setor | mesmo mecanismo do nó (código, índice do servidor, `localStorage`), com a estrela **ao lado** do cabeçalho recolhível, nunca dentro dele — o toque na estrela não recolhe a seção; o destino é a unidade, na âncora do setor (24/11) |
@@ -575,8 +575,12 @@ notificações.
 - **Consulta pública em Blade + Alpine**, com o Livewire restrito ao admin do item 6: o
   comportamento dos sete estados já foi provado no protótipo, e o painel de 424 px precisa de
   interação local (abas, filtros, folha) sem ida ao servidor.
-- **Rail definitivo com cinco destinos** — Comarcas · Sede · Telefones · Ramais · Favoritos —, com
+- **Rail definitivo com seis destinos** — Comarcas · Sede · Telefones · Úteis · Ramais · Favoritos —, com
   Gestão no pé e as três listagens por canal em abas dentro de Telefones, mantendo o rótulo do F-11.
+  A decisão de 10/12/2026 tinha cinco destinos; **Úteis ganhou item próprio em 15/12/2026**, logo
+  abaixo de Telefones: o rótulo "Telefones" não anunciava a aba Úteis, e a lista de números de apoio
+  só aparecia no atalho do fim do painel de Comarcas, depois das 69 comarcas. `/uteis` passa a acender
+  "Úteis" (Telefones acende só em `canal.*`).
 
 ### Decisão de 11/12/2026 (admin na demo, depois do deploy)
 
@@ -883,3 +887,102 @@ o mapa no zoom da home e o polígono em destaque, e código fora da lista respon
 vazio só afirma ausência onde o município existe. A busca mantém o discador para o número real e manda
 o mascarado para `/uteis#chave`. O selo de procedência virou `App\Support\Procedencia`, compartilhado
 com a ficha do contato. Medidas em `docs/medicao-do-mapa.md`, seção "Fatia 3, passo 5".
+
+**Ajustado em 15/12/2026, depois do rail de seis destinos:** o painel de `/uteis` deixou de ter
+"voltar" — com "Úteis" no rail a tela é destino, não filha de Comarcas — e ganhou o cabeçalho das
+outras consultas (`.cabeca-uteis` com `.cabeca-titulo` + `.cabeca-acoes`: copiar link,
+Imprimir/Salvar PDF e favoritar a página). O número real virou **link `tel:` no próprio valor**
+(`.util-valor-link`, na régua do `link-canal`), com o botão de copiar fora do link; o "discar"
+só do celular saiu, e `.util-fim` no celular passou de 46% para 52% porque o número quebrava em
+duas linhas. "Telefones úteis" entrou no índice de favoritos como **favorito de lugar** (chave
+`UTEIS`, tipo `lista`, contexto "Espírito Santo", sem contagem — o número individual não é
+favoritável). O ícone do rail virou bocal com interrogação (o fone de atendimento lia como fone de
+ouvido). A gaveta do celular passou a ficar acima do painel do mapa (`z-index: 600`; `.painel-mapa`
+é 500) e o `.toast` em 560 — o pé "Gestão em breve" ficava coberto. Medido em
+`docs/medicao-do-mapa.md`, seção "Ajuste do painel de Úteis". **176 testes / 1.190 asserções**
+verdes, Pint `passed`, PHPStan 0 erros, `varrer_privacidade.py` 0, `npm run build` OK.
+
+**Terceira rodada do painel de Úteis (15/12/2026):** o ícone do rail virou **círculo com "i"**
+(o bocal + "?" lia como fone com interrogação solta; o "i" é a única forma que sobrevive aos 22 px
+do rail sem detalhe interno); `ListarUteis` passou a devolver `grupos` (além de `itens`), e o
+painel mostra **uma linha por nome** — Escola de formação com 2 números, Previdência (perícia)
+com 3 —, cada número com a sua chave como âncora (`/uteis#UTL...`); o **número mascarado**, que
+não disca, virou botão que copia (`.util-valor-copia`, com o mesmo desenho de link e o aviso
+"Número copiado" no toast compartilhado em `resources/js/aviso.js`), enquanto o número real
+segue `tel:` com a pílula "copiar" ao lado; `.cabeca-uteis` ganhou `row-gap: 12px` porque o
+respiro de 4 px do cabeçalho comum deixava os botões colados no rótulo de duas linhas. O título
+fica **"Telefones úteis"** (caixa de frase). Medido em `docs/medicao-do-mapa.md`, seção "Terceira
+rodada do painel de Úteis". **177 testes / 1.201 asserções** verdes, Pint `passed`, PHPStan 0
+erros, `varrer_privacidade.py` 0, `npm run build` OK.
+
+**Quarta rodada do painel de Úteis (15/12/2026):** a lista passou a ser a **linha de contato do
+local da Sede**: quadrado de ícone de telefone, número em mono como título, `tipo · nome` embaixo
+e a pílula "copiar" à direita (sem a seta `›`, que na Sede abre a ficha e aqui não teria
+destino). `ListarUteis` voltou a devolver só `itens` — um número por linha, 11 linhas; "Escola de
+formação" e "Previdência (perícia)" se repetem apenas no subtítulo, nunca como título — e cada
+`<li>` leva o `id` da chave; o valor mascarado continua botão que copia (`.util-valor-copia`,
+herdando `.contato-valor`) e a pílula repete a ação. O ícone do rail passou a **círculo com fone**
+(`circle r="9.1"` + handset do Lucide em `translate(6.46 6.5) scale(.46)` com
+`vector-effect="non-scaling-stroke"`), quarta tentativa: o círculo com "i" não dizia telefone, e
+o mesa (barra + trapézio) lia como impressora. A impressão esconde as pílulas e imprime o valor
+em tinta de papel. Medido em `docs/medicao-do-mapa.md`, seção "Quarta rodada do painel de Úteis".
+**177 testes / 1.203 asserções** verdes, Pint `passed`, PHPStan 0 erros, `varrer_privacidade.py`
+0, `npm run build` OK.
+
+**Quinta rodada do painel de Úteis (15/12/2026):** só o ícone do rail mudou. O `@case('uteis')`
+do `x-icone` deixou o círculo com fone e virou **telefone de disco** — monofone com as duas
+conchas (`y 4,1–9,5`), base arredondada (`x 3,3–20,7`, `y 12,4–19,9`, `rx="2"`) e disco central
+vazado (`r="2,55"`). Testado no rail com Playwright (3×, escuro e claro): o casco em arco lia como
+maleta e o disco com ponto central como câmera; a base retangular com disco vazado leu como
+aparelho de mesa clássico e se separa do bocal solto de "Telefones". O glifo aparece 2× no HTML
+servido de `/uteis` (rail e gaveta) e 0× o anel antigo `r="9.1"`; mede 22×22 px, traço 1,7, e a
+gaveta do celular (390×844) segue sem overflow. Medido em `docs/medicao-do-mapa.md`, seção
+"Quinta rodada do painel de Úteis". **177 testes / 1.203 asserções** verdes, Pint `passed`,
+PHPStan 0 erros, `varrer_privacidade.py` 0; só Blade, sem `npm run build`.
+
+**Sexta rodada do painel de Úteis (15/12/2026):** o nome do serviço ganhou presença na própria
+linha, sem criar seção: saiu o prefixo "Telefone ·" — os 11 números úteis são telefone e o painel
+já é de telefones —, e o nome sozinho no subtítulo subiu para `.util-nome` (12 px, peso 500, cor
+do texto; o número segue mono 13 px/500 e a fonte 9,5 px). A linha passou de 47–48 px para
+49,3–50,3 px no desktop e de 74 px para 75,8–76,8 px no celular (390, sem overflow); no papel o
+nome sai em `#111` e a pílula de copiar continua oculta. **177 testes / 1.204 asserções** verdes,
+Pint `passed`, PHPStan 0 erros, `varrer_privacidade.py` 0, `npm run build` OK.
+
+**Sétima rodada do painel de Úteis e títulos do painel (15/12/2026):** o número e o subtítulo da
+linha de Úteis deixaram de ter a mesma cor: o valor segue em `--text` (mono 13 px/500) e o nome do
+serviço passou para `--text-muted` (12 px/500; contraste 6,53:1 no escuro e 6,41:1 no claro). No
+papel o nome sai em `#475569` e o valor em `#111`. Os títulos que abrem o painel — Comarcas, Sede,
+Telefones úteis e Busca — receberam `.cabeca-topo` no `<header>` e `margin-top: -4px`: em 1440×950
+a caixa do `h1` fica em y 19 e a tinta a 24 px do topo, igual aos 24 px da esquerda. No celular a
+classe funciona apesar de o `.puxador` ser o primeiro filho; `.cabeca-municipio h1` ficou com
+`margin: 0` como comarca e local. Medido em `docs/medicao-do-mapa.md`, seção "Sétima rodada do
+painel de Úteis e títulos do painel". **177 testes / 1.204 asserções** verdes, Pint `passed`,
+PHPStan 0 erros, `varrer_privacidade.py` 0, `npm run build` OK.
+
+**Nona rodada do painel de Úteis (15/12/2026):** cada serviço virou um grupo com cabeçalho
+próprio e **uma** estrela de favorito, e os números ficaram embaixo. `ListarUteis` desdobrou a
+lista plana em `grupos` (chave, nome e itens na ordem do seed), `uteis.blade.php` passou a
+renderizar `<li class="grupo-util">` com `.util-grupo-cabeca` (`h3.util-nome` 13 px/500 em
+`--text`, `.util-grupo-conta` só quando há 2+ números e `<x-favorito>` do serviço) seguido de
+`ul.lista-uteis-itens` com uma `.linha-util` por número; o `.util-sub` e a estrela repetida por
+linha saíram (8 estrelas de serviço + `UTEIS` da página = 9 no painel, antes 12). O CSS trocou
+`.util-sub` por `.grupo-util`/`.util-grupo-cabeca`/`.util-grupo-conta`/`.lista-uteis-itens`;
+cabeçalho 44 px no desktop e 56 px no celular (estrela real de 44 px), linhas 44–45 px e 58–59 px,
+sem overflow. O ícone do rail (mesmo telefone de disco, `@case('uteis')` do `x-icone`) foi
+ampliado: monofone em arco com `scale(1.22)` e `vector-effect="non-scaling-stroke"` e base
+retangular `x 3,8–20,2 × y 12,7–20,6` (`rx="2,5"`) com disco `r="2,4"`; a tinta mede 19 × 18,1
+unidades (17,4 × 16,6 px na caixa de 22 px), no tamanho dos vizinhos do rail. Medido em
+`docs/medicao-do-mapa.md`, seção "Nona rodada". **179 testes / 1.225 asserções** verdes, Pint
+`passed`, PHPStan 0 erros, `varrer_privacidade.py` 0, `npm run build` OK.
+
+**Décima rodada do painel de Úteis (15/12/2026):** o ícone do rail trocou de telefone de disco
+para **fone com duas ondas de chamada** (`@case('uteis')` do `x-icone`: bocal + ondas
+`M14.05 2a9 9…` e `M14.05 6A5 5…`; tinta 20 × 20 unidades, 2× no HTML servido), porque o dono
+não gostou do desenho anterior. Na linha de contato, `align-items: center` e
+`.linha-util .contato-icone { margin-top: 0 }` fizeram ícone, número e pílula dividirem o mesmo
+centro vertical (antes o número ficava 6,5 px acima do ícone no desktop e o ícone 7 px acima do
+número no celular). Saíram do painel as duas notas de rodapé (documento de origem e números
+mascarados), junto com `.uteis-nota` do CSS, `$mascarados`/`$semFonte` do controller e as chaves
+`mascarados`/`sem_fonte` de `ListarUteis`; o teste passou a afirmar a ausência das notas. Medido
+em `docs/medicao-do-mapa.md`, seção "Décima rodada". **179 testes / 1.226 asserções** verdes,
+Pint `passed`, PHPStan 0 erros, `varrer_privacidade.py` 0, `npm run build` OK.

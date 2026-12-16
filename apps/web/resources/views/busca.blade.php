@@ -34,7 +34,7 @@
          resultado nunca é página nova — cada linha leva à tela que já existe.
          O número de destaque é `total`, não o recorte de 20. --}}
     <aside class="painel-mapa painel-busca" id="painel-mapa" aria-labelledby="painel-titulo">
-        <header class="cabeca-busca">
+        <header class="cabeca-busca cabeca-topo">
             <h1 id="painel-titulo">
                 @if ($termo === '')
                     O que você procura?
