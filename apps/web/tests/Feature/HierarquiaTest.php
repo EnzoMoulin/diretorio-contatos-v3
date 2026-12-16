@@ -8,6 +8,18 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
+it('dá porta à busca global na gaveta do celular', function () {
+    Local::factory()->sede()->create();
+
+    $this->get('/')
+        ->assertOk()
+        // Abaixo de 768 px a topbar do mapa esconde o campo de busca para
+        // ficar em uma linha; o campo da gaveta é a porta que resta.
+        ->assertSee('class="gaveta-busca"', false)
+        ->assertSee('action="'.route('busca').'"', false)
+        ->assertSee('id="busca-gaveta"', false);
+});
+
 it('devolve a hierarquia no formato do contrato do v2', function () {
     Local::factory()->sede()->create(['nome' => 'Sede Administrativa', 'ordem_num' => 1]);
     $vitoria = Comarca::factory()->create(['nome' => 'Vitória', 'ordem_num' => 2]);
