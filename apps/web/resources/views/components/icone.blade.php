@@ -30,10 +30,16 @@
                  telefone de disco das rodadas anteriores saiu porque o dono
                  não gostou do desenho; o bocal com as duas ondas diz "ligar /
                  atendimento" e se separa do bocal solto de Telefones pela
-                 silhueta aberta das ondas no canto superior direito. --}}
-            <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
-            <path d="M14.05 2a9 9 0 0 1 8 7.94" />
-            <path d="M14.05 6A5 5 0 0 1 18 10" />
+                 silhueta aberta das ondas no canto superior direito.
+                 Em 16/12/2026 o glifo encolheu 0,81 em torno do centro para a
+                 tinta (16,2 × 16,2) ficar do tamanho do bocal de Telefones
+                 (16,2 × 16,2): sem a escala ele media 20 × 20 e lia maior que
+                 a aba de cima. `non-scaling-stroke` mantém o traço 1,7. --}}
+            <g transform="translate(12 12) scale(0.81) translate(-12 -12)">
+                <path vector-effect="non-scaling-stroke" d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+                <path vector-effect="non-scaling-stroke" d="M14.05 2a9 9 0 0 1 8 7.94" />
+                <path vector-effect="non-scaling-stroke" d="M14.05 6A5 5 0 0 1 18 10" />
+            </g>
             @break
 
         @case('ramais')

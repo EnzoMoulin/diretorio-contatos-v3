@@ -137,7 +137,9 @@ it('abre a tela de favoritos com o estado vazio e o rail ativo', function () {
         ->assertSee('Abra um fórum/órgão, uma unidade, um setor ou Telefones úteis e toque na estrela do cabeçalho — em Úteis, cada serviço tem a sua ao lado do nome.')
         ->assertSee('Ver comarcas')
         ->assertSee('Ver sede')
+        ->assertSee('Ver telefones úteis')
         ->assertSee('href="'.route('local', 'MUN0000').'"', false)
+        ->assertSee('href="'.route('uteis').'"', false)
         ->assertSee('href="'.route('favoritos').'"', false)
         ->assertSee('aria-current="page"', false);
 });

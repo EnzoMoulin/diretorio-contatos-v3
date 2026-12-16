@@ -2,7 +2,7 @@
 
 **Material enviado sobre:** `c290fc5` (tip do PR #47, fora da main) e `fcdb719` (morto no v2) —
 pedido de 26/11/2026.
-Base: `diretorio-contatos-v3` no marco `c35ad2fc` (main), de árvore idêntica à de 26/11, e
+Base: `diretorio-contatos-v3` no marco `a8db3376` (main), de árvore idêntica à de 26/11, e
 `diretorio-contatos-v2` em `bb9b62b`.
 O texto do pré-mortem de 26/11 foi escrito sobre `c290fc5` e `fcdb719`; a moldura foi corrigida, o
 miolo não.

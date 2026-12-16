@@ -566,7 +566,7 @@ O que custou:
 | Ordem | Título → rótulo → botões de ação → números em `local.blade.php` (Sede, fórum, unidade) e `comarca.blade.php`. `.cabeca-linha` saiu do markup e do CSS (morreu junto `.cabeca-linha h1`); o `h1` de `.cabeca-local`/`.cabeca-comarca` fica com `margin: 0` e o `gap: 4px` do cabeçalho dá o respiro entre título, rótulo e ações |
 | Local | Em 1440×950 a Sede mede h1 363×27 em y 107, `.local-meta` em y 138 (15 px de caixa) e `.cabeca-acoes` 187×32 em x 1187, y 157 (vãos de 4 px). No `FOR0005` o nome em duas linhas (363×55 em y 189) leva o rótulo a y 248 e as ações a y 267 — não volta a dividir a linha com o título |
 | Comarca | Em 1440×950 "Vitória": h1 378×27 em y 153, `.comarca-chave` em y 184 e `.cabeca-acoes` 115×30 em x 1274, y 203. Em 390×844 a coluna mede 356 px e o cabeçalho não tem `scrollWidth > clientWidth` |
-| Celular | Em 390×844 a Sede põe `.cabeca-acoes` 211×44 em x 162, abaixo do rótulo; a página não tem overflow horizontal (docSW 390) |
+| Celular | Em 390×844 a Sede punha `.cabeca-acoes` 211×44 em x 162, abaixo do rótulo (superado em 16/12/2026: as ações só descem quando não cabem — ver a seção de 16/12/2026); a página não tem overflow horizontal (docSW 390) |
 | Contato | Não mudou: a estrela segue ao lado do título do dono (`.cabeca-dono`) e a fileira copiar/ligar/whatsapp/e-mail/compartilhar já fica abaixo do valor — o cabeçalho do contato não usa `.cabeca-acoes` |
 | Prova | `assertSeeInOrder` novo em `LocalTest` (`painel-titulo` → `local-meta` → `cabeca-acoes`) e `ComarcasTest` (`painel-titulo` → `comarca-chave` → `cabeca-acoes`); Pest **171 testes / 1.157 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `npm run build` OK; capturas em 1440×950 e 390×844 |
 
@@ -576,7 +576,7 @@ O que custou:
 | --- | --- |
 | Regra | Título e rótulo viram `.cabeca-titulo` (coluna flex à esquerda); `.cabeca-acoes` é o segundo item de `.cabeca-local`/`.cabeca-comarca` com `flex-wrap: wrap`. Quando a largura intrínseca do bloco (maior entre título e rótulo) + 8 px + ações cabe na linha, os botões dividem a linha do título; quando não cabe, o wrap os derruba para abaixo do rótulo, alinhados à direita. Sem JS |
 | Desktop (1440×950, painel 422) | **Fórum Cível** (`FOR0001`): cabeçalho 46 px, h1 127×27 em y 189, rótulo em y 220, ações 187×32 em x 1202, y 189 (mesma linha); **Vitória** (`MUN0001`): cabeçalho 46 px, h1 150×27 em y 153, rótulo em y 184, ação 115×30 em x 1274, y 153; **Sede** (`MUN0000`): 222 + 8 + 187 > 378, cabeçalho 82 px, h1 em y 107, rótulo em y 138, ações 187×32 em y 157; **`FOR0005`** (duas linhas, 55 px): cabeçalho 110 px, rótulo em y 248, ações em y 267 |
-| Celular (390×844) | O cabeçalho força `flex-direction: column` em `max-width: 767px` (alvos de 44 px): Sede 92 px (h1 y 430, rótulo y 459, ações 211×44 em y 478), Fórum Cível 92 px, Vitória 92 px (ação 115×44 em y 540); `docSW` 390 e zero overflow no cabeçalho. O seletor `.painel-mapa .cabeca-local h1`/`.cabeca-comarca h1` com `margin: 0` vence a margem de 6 px que `.painel-mapa h1` aplicava no celular (o cabeçalho encolheu de 104 para 92 px) |
+| Celular (390×844) | **(superado em 16/12/2026 — ver a seção de 16/12/2026, o cabeçalho não força mais coluna)** O cabeçalho forçava `flex-direction: column` em `max-width: 767px` (alvos de 44 px): Sede 92 px (h1 y 430, rótulo y 459, ações 211×44 em y 478), Fórum Cível 92 px, Vitória 92 px (ação 115×44 em y 540); `docSW` 390 e zero overflow no cabeçalho. O seletor `.painel-mapa .cabeca-local h1`/`.cabeca-comarca h1` com `margin: 0` vence a margem de 6 px que `.painel-mapa h1` aplicava no celular (o cabeçalho encolheu de 104 para 92 px) |
 | Contato | A estrela continua ao lado do título do dono (`.cabeca-dono`) e a fileira de ações abaixo do valor. Na ficha de contato de setor, `data-favorito` é a **unidade** (o dono), não o setor — `ContatoTest` cobre com `assertSee`/`assertDontSee` |
 | Prova | Pest **171 testes / 1.159 asserções** verdes; PHPStan **0 erros**; `npm run build` OK; capturas e medidas em 1440×950 e 390×844 |
 
@@ -720,3 +720,28 @@ notas de rodapé do painel saíram.
 | Ícone | `@case('uteis')` = fone com duas ondas de chamada (bocal Lucide `M13.832 16.568…` + ondas `M14.05 2a9 9…` e `M14.05 6A5 5…`), 22×22 px no rail, tinta **20 × 20 unidades** (x 2–22, y 2–22), traço 1,7; **2×** no HTML servido (`/uteis`: rail e gaveta), **0×** o `rect` da nona rodada (`x="3.8" y="12.7"`) |
 | Largura | `scrollWidth` = `clientWidth` no painel (422/422 em 1440; 388/388 em 390); `docSW` = `innerW` em 1440; no celular `innerW` 390 e `docSW` 390 |
 | Prova | Pest **179 testes / 1.226 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |
+
+## Refinamento: busca paginada com filtro, três métricas na comarca e rail sem "em breve" (16/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado), em 1440×900 e 390×844.
+
+| Ponto | Medida |
+| --- | --- |
+| Busca | `?q=cartorio`: título "cartorio", destaque **154**, chips "todos 154 · unidades e setores 86 · contatos 68" (36 px de altura no desktop, 3 chips em uma linha), linha "Mostrando 1–20 de 154 resultados", 20 `.linha-busca`, navegação "Página 1 de 8" com `rel="next"` |
+| Filtro | `?q=cartorio&tipo=contato`: chip contatos com `aria-current="page"`, "Mostrando 1–20 de 68 contatos · ver todos", um grupo (20 contatos); `pagina=2` mostra "Mostrando 21–40 de 68 contatos", "Página 2 de 4", `rel="prev"` e `rel="next"` corretos |
+| Tipo inválido | `?tipo=inventado` cai em todos (dois grupos no fixture); `?tipo=util` sem resultado avisa "Nenhum resultado deste tipo para 'cartorio'." e oferece "ver todos" |
+| Comarca no celular | `.numeros-mapa.numeros-tres`: `grid-template-columns` **117,3 px × 3** em 390 px; células 117×56 px em x 18/136/255, y 601; `dd` 19 px, `dt` 9 px, sem quebra nem corte (FÓRUNS 2 · UNIDADES 26 · CONTATOS 166) |
+| Favoritos | três `.favoritos-acao` no cartão vazio ("Ver comarcas", "Ver sede", "Ver telefones úteis" → `/`, `/local/MUN0000`, `/uteis`) e os mesmos três no rodapé; no celular quebram em duas linhas (2 + 1), 44 px de altura, sem corte |
+| Rail | `innerText` = "Comarcas Sede Telefones Úteis Ramais Favoritos" (sem "Gestão"); `svg.getBBox()`: Telefones **16,2 × 16,2** e Úteis **16,2 × 16,2** (Sede 19,6 × 16; Ramais 17,2 × 17; Comarcas 12,8 × 16,8; Favoritos 16,2 × 15,6) |
+| Prova | Pest **181 testes / 1.254 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `npm run build` OK |
+
+## Ações ao lado do título no celular quando cabem (16/12/2026)
+
+| Ponto | Medida |
+| --- | --- |
+| Regra | Saiu o `flex-direction: column` que `max-width: 767px` aplicava em `.cabeca-local`, `.cabeca-comarca` e `.cabeca-uteis`. O cabeçalho segue o mesmo `flex-wrap: wrap` do desktop: `.cabeca-titulo` + 8 px + `.cabeca-acoes` na mesma linha quando a largura intrínseca cabe; só desce (alinhado à direita, via `margin-left: auto`) quando o nome é longo. Sem JS |
+| Vitória no celular (390×844) | `h1` 150×25 em x 17, y 492; `.cabeca-acoes` 115×44 em x 258, y 492 — **mesma linha**, 91 px de folga entre o título e o botão; `docSW` 390 e zero overflow no painel |
+| Fórum Cível (`FOR0001`) | `h1` 117×25 em x 17; `.cabeca-acoes` 211×44 em x 162, mesma linha; os três botões (copiar link 115×44, imprimir 44×44, estrela 44×44) mantêm alvo de 44 px |
+| Nome longo (`FOR0031`, 52 caracteres) | `h1` 356×50 em duas linhas em y 546; ações descem para y 620, alinhadas à direita (x 162–373) — comportamento pedido |
+| Telefones úteis | `h1` 356×25 em y 428; ações 211×44 em y 508, abaixo (150 + 8 + 211 > 356); título e botões sem corte |
+| Desktop (1440×900) | Sem regressão: Vitória `h1` 150×27 e ações 115×30 em y 153; Fórum Cível `h1` 127×27 e ações 187×32 em y 189; Úteis com ações em y 188 |

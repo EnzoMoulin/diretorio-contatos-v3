@@ -19,4 +19,4 @@ bb9b62b  # v2, marco de 28/11 citado no README (base da limpeza de 09/12; o HEAD
 a93aeb1  # v2, medicao da paridade de testes (docs/plano-v3.md)
 
 # --- v3, fora da main --------------------------------------------------------
-c290fc5  # v3, tip do PR #47 (squash): material do pre-mortem de 26/11; moldura corrigida no marco c35ad2fc
+c290fc5  # v3, tip do PR #47 (squash): material do pre-mortem de 26/11; moldura corrigida no marco a8db3376
