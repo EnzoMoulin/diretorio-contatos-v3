@@ -11,15 +11,24 @@
     // Até 13/12 o rail e o painel mandavam para `/comarca/MUN0000`, que montava
     // outra tela para o mesmo nome; a rota da comarca ficou só como atalho para
     // links antigos (302).
+    // Tudo o que pertence à Sede mantém "Sede" aceso: a página do local
+    // MUN0000, a página de uma unidade da Sede (local/{chave} de um nó) e a
+    // ficha de contato cujo local não tem comarca — inclusive contato de
+    // setor. `comarca` nulo é o que distingue a estrutura central de um fórum.
+    $semComarca = static fn (mixed $dono): bool => is_array($dono)
+        && array_key_exists('comarca', $dono) && $dono['comarca'] === null;
+
+    $naSede = request()->routeIs('local', 'contato')
+        && ($semComarca($local ?? null) || $semComarca($contato ?? null));
+
     $destinos = [
         ['rotulo' => 'Comarcas', 'icone' => 'comarcas', 'rota' => 'inicio',
             // O rail marca a seção, não a tela: toda a descida do painel
-            // (comarca → local → contato) e o município seguem sob Comarcas.
-            // A Sede é destino próprio (local MUN0000) e fica de fora.
-            'ativo' => request()->routeIs('inicio', 'comarca', 'contato', 'municipio')
-                || (request()->routeIs('local') && request()->route('chave') !== 'MUN0000')],
+            // (comarca → local → contato) e o município seguem sob Comarcas,
+            // menos o que é da Sede, que tem item próprio.
+            'ativo' => request()->routeIs('inicio', 'comarca', 'contato', 'municipio', 'local') && ! $naSede],
         ['rotulo' => 'Sede', 'icone' => 'sede', 'rota' => 'local', 'chave' => 'MUN0000',
-            'ativo' => request()->route('chave') === 'MUN0000' && request()->routeIs('local')],
+            'ativo' => $naSede],
         ['rotulo' => 'Telefones', 'icone' => 'telefones', 'rota' => 'canal.telefones', 'ativo' => request()->routeIs('canal.*')],
         ['rotulo' => 'Úteis', 'icone' => 'uteis', 'rota' => 'uteis', 'ativo' => request()->routeIs('uteis')],
         ['rotulo' => 'Ramais', 'icone' => 'ramais', 'rota' => 'ramais', 'ativo' => request()->routeIs('ramais')],
