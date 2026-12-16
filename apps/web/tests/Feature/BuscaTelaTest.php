@@ -73,7 +73,7 @@ it('diz o termo e a expansão quando não acha nada', function () {
         ->assertSee('testamento');
 });
 
-it('mostra o total, corta em 20 e avisa o corte', function () {
+it('mostra o total, pagina de 20 em 20 e deixa ver o resto', function () {
     $sede = Local::factory()->sede()->create();
 
     foreach (range(1, 21) as $i) {
@@ -83,10 +83,58 @@ it('mostra o total, corta em 20 e avisa o corte', function () {
     $resposta = $this->get('/busca?q=unidade')->assertOk();
     $html = $resposta->getContent();
 
-    // O número de destaque é o total; o recorte de 20 é o que a tela desenha.
+    // O número de destaque é o total; o recorte de 20 é a página 1 de 2.
     expect($html)->toContain('<dd>21</dd>')
-        ->toContain('Mostrando os 20 primeiros')
+        ->toContain('Mostrando 1–20 de 21 resultados')
+        ->toContain('Página 1 de 2')
+        ->toContain('rel="next"')
         ->and(substr_count($html, 'class="linha-busca"'))->toBe(20);
+
+    // A página 2 traz o último resultado: nada fica fora do alcance.
+    $pagina2 = $this->get('/busca?q=unidade&pagina=2')->assertOk();
+    expect(substr_count($pagina2->getContent(), 'class="linha-busca"'))->toBe(1)
+        ->and($pagina2->getContent())->toContain('Página 2 de 2')
+        ->toContain('Mostrando 21–21 de 21 resultados')
+        ->not->toContain('rel="next"');
+
+    // Página fora do intervalo cai na última, em vez de virar lista vazia.
+    $this->get('/busca?q=unidade&pagina=99')
+        ->assertOk()
+        ->assertSee('Página 2 de 2');
+});
+
+it('conta por tipo e filtra pelo grupo escolhido', function () {
+    busca_fixture();
+
+    // O fixture dá 1 unidade/setor e 1 contato para "cartorio": os dois chips
+    // aparecem com a contagem, e cada um filtra a própria lista.
+    $todos = $this->get('/busca?q=cartorio')->assertOk();
+    $todos->assertSee('class="busca-tipos"', false)
+        ->assertSee('busca-grupo-no', false)
+        ->assertSee('busca-grupo-contato', false)
+        ->assertSee('tipo=no', false)
+        ->assertSee('tipo=contato', false);
+
+    $soContato = $this->get('/busca?q=cartorio&tipo=contato')->assertOk();
+    $soContato->assertSee('busca-grupo-contato', false)
+        ->assertDontSee('busca-grupo-no', false)
+        ->assertSee('aria-current="page"', false);
+
+    // Tipo inválido na URL não quebra nem filtra: vale como "todos".
+    $this->get('/busca?q=cartorio&tipo=inventado')
+        ->assertOk()
+        ->assertSee('busca-grupo-no', false)
+        ->assertSee('busca-grupo-contato', false);
+});
+
+it('avisa quando o filtro não tem resultado e devolve o caminho de volta', function () {
+    busca_fixture();
+
+    $this->get('/busca?q=cartorio&tipo=util')
+        ->assertOk()
+        ->assertSee('Nenhum resultado deste tipo para “cartorio”.')
+        ->assertSee('ver todos')
+        ->assertDontSee('class="linha-busca"', false);
 });
 
 it('leva cada resultado para a tela que já existe', function () {

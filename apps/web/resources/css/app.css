@@ -361,9 +361,9 @@ body.app {
     padding: 8px 0 10px;
     border-right: 1px solid var(--rule);
     background: var(--bg);
-    /* Seis destinos + Gestão no pé passam de 420 px: em janela baixa o pé
-       seria cortado. Rola em silêncio (sem barra, que roubaria largura dos
-       56 px do item dentro dos 64 px do rail). */
+    /* Seis destinos passam de 336 px: em janela baixa o rail rola em silêncio
+       (sem barra, que roubaria largura dos 56 px do item dentro dos 64 px do
+       rail). */
     overflow-y: auto;
     scrollbar-width: none;
 }
@@ -403,26 +403,6 @@ body.app {
 .rail-item[aria-current="page"] {
     background: var(--chip-bg);
     color: var(--accent);
-}
-
-.rail-item[aria-disabled="true"] {
-    cursor: default;
-}
-
-.rail-item[aria-disabled="true"]:hover {
-    background: transparent;
-    color: var(--text-muted);
-}
-
-.rail-em-breve {
-    font-family: var(--fonte-mono);
-    font-size: 9px;
-    letter-spacing: 0.03em;
-    color: var(--text-muted);
-}
-
-.rail-pe {
-    margin-top: auto;
 }
 
 /* ------------------------------------------------------------------ área */
@@ -1456,6 +1436,27 @@ body.app {
 
     .numeros-mapa dd {
         font-size: 20px;
+    }
+
+    /* A comarca tem três números (fóruns · unidades · contatos): no celular a
+       grade 2×2 deixava a quarta célula vazia, que lia como número faltando.
+       Três colunas cabem em 390 px (≈118 px cada); Sede e local têm dois
+       números e continuam na grade 2×1, porque não levam a classe. */
+    .numeros-mapa.numeros-tres {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .numeros-mapa.numeros-tres > div {
+        padding: 9px 10px;
+    }
+
+    .numeros-mapa.numeros-tres dd {
+        font-size: 19px;
+    }
+
+    .numeros-mapa.numeros-tres dt {
+        font-size: 9px;
+        letter-spacing: 0.04em;
     }
 
     .inset,
@@ -2846,18 +2847,109 @@ a.cartao-forum.espelho {
     background: var(--surface);
 }
 
-.busca-nota,
-.busca-corte {
+.busca-nota {
     margin: 0;
     font-size: 12px;
     line-height: 1.5;
     color: var(--text-muted);
 }
 
-.busca-nota b,
-.busca-corte b {
+.busca-nota b {
     font-weight: 500;
     color: var(--text);
+}
+
+/* Filtro por tipo e paginação (16/12/2026): a contagem de cada grupo é do
+   conjunto inteiro, não do recorte de 20. Chips de pílula, na régua das
+   sugestões da busca; 36 px no desktop, 44 px no toque (bloco mobile). */
+.busca-tipos {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.busca-tipo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 11px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.busca-tipo:hover {
+    border-color: var(--control-border);
+    color: var(--text);
+}
+
+.busca-tipo[aria-current="page"] {
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    background: var(--chip-bg);
+    color: var(--accent);
+}
+
+.busca-tipo-num {
+    font-family: var(--fonte-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+}
+
+.busca-conta {
+    font-variant-numeric: tabular-nums;
+}
+
+.busca-limpar {
+    color: var(--accent);
+    text-underline-offset: 2px;
+}
+
+.busca-limpar:hover {
+    color: var(--accent-hover);
+}
+
+.busca-paginas {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.busca-pagina {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--control-border);
+    border-radius: 9px;
+    color: var(--accent);
+    font-size: 12.5px;
+    text-decoration: none;
+}
+
+.busca-pagina:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.busca-pagina-morta {
+    border-color: var(--rule);
+    color: var(--text-muted);
+    opacity: 0.55;
+    cursor: default;
+}
+
+.busca-pagina-onde {
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
 }
 
 /* Lembrete de teclado: curto, em mono, some no toque (onde não há setas). */
@@ -2993,7 +3085,9 @@ a.linha-busca:focus-visible {
     .botao-copiar,
     .botao-voltar,
     .voltar-topo,
-    .linha-contato-alvo {
+    .linha-contato-alvo,
+    .busca-tipo,
+    .busca-pagina {
         min-height: 44px;
     }
 
@@ -3234,7 +3328,7 @@ a.linha-busca:focus-visible {
 }
 
 .favorito-link:hover .favorito-nome {
-    color: var(--accent-soft);
+    color: var(--accent);
 }
 
 .favorito-remover {
@@ -3284,7 +3378,7 @@ a.linha-busca:focus-visible {
     padding: 0 14px;
     border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
     border-radius: 10px;
-    color: var(--accent-soft);
+    color: var(--accent);
     font-size: 13px;
     text-decoration: none;
 }
@@ -3294,8 +3388,8 @@ a.linha-busca:focus-visible {
     color: var(--accent);
 }
 
-/* "Ver comarcas" e "Ver sede" lado a lado, com o mesmo peso e altura
-   (estado vazio e rodapé da lista). */
+/* "Ver comarcas", "Ver sede" e "Ver telefones úteis" lado a lado, com o mesmo
+   peso e altura (estado vazio e rodapé da lista). */
 .favoritos-acoes,
 .favoritos-atalhos {
     display: flex;

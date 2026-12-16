@@ -1,6 +1,8 @@
 @php
     // Rail definitivo do v3.0 (decisão de 10/12/2026, revista em 15/12/2026):
-    // Comarcas · Sede · Telefones · Úteis · Ramais · Favoritos, com Gestão no pé.
+    // Comarcas · Sede · Telefones · Úteis · Ramais · Favoritos. O item "Gestão
+    // · em breve" saiu em 16/12/2026: era o único que não levava a lugar nenhum
+    // (a Gestão de verdade é o Filament, com casca própria).
     // As três listagens por canal moram dentro de Telefones. "Úteis" ganhou item
     // próprio logo abaixo de "Telefones" (antes `/uteis` acendia Telefones): o
     // rótulo "Telefones" não anunciava a aba Úteis, e a lista de números de apoio
@@ -117,26 +119,12 @@
     <div class="moldura">
         <nav class="rail" aria-label="Navegação principal">
             @foreach ($destinos as $destino)
-                @if ($destino['rota'])
-                    <a class="rail-item" href="{{ route($destino['rota'], $destino['chave'] ?? []) }}"
-                       @if ($destino['ativo']) aria-current="page" @endif>
-                        <x-icone :nome="$destino['icone']" />
-                        <span>{{ $destino['rotulo'] }}</span>
-                    </a>
-                @else
-                    <span class="rail-item" aria-disabled="true">
-                        <x-icone :nome="$destino['icone']" />
-                        <span>{{ $destino['rotulo'] }}</span>
-                        <span class="rail-em-breve">{{ $destino['nota'] }}</span>
-                    </span>
-                @endif
+                <a class="rail-item" href="{{ route($destino['rota'], $destino['chave'] ?? []) }}"
+                   @if ($destino['ativo']) aria-current="page" @endif>
+                    <x-icone :nome="$destino['icone']" />
+                    <span>{{ $destino['rotulo'] }}</span>
+                </a>
             @endforeach
-
-            <span class="rail-item rail-pe" aria-disabled="true">
-                <x-icone nome="gestao" />
-                <span>Gestão</span>
-                <span class="rail-em-breve">em breve</span>
-            </span>
         </nav>
 
         <main id="conteudo" class="area @yield('area-classe')">
@@ -149,26 +137,12 @@
              @keydown.escape.window="menu = false">
             <div class="gaveta-painel">
                 @foreach ($destinos as $destino)
-                    @if ($destino['rota'])
-                        <a class="rail-item" href="{{ route($destino['rota'], $destino['chave'] ?? []) }}" @click="menu = false"
-                           @if ($destino['ativo']) aria-current="page" @endif>
-                            <x-icone :nome="$destino['icone']" />
-                            <span>{{ $destino['rotulo'] }}</span>
-                        </a>
-                    @else
-                        <span class="rail-item" aria-disabled="true">
-                            <x-icone :nome="$destino['icone']" />
-                            <span>{{ $destino['rotulo'] }}</span>
-                            <span class="rail-em-breve">{{ $destino['nota'] }}</span>
-                        </span>
-                    @endif
+                    <a class="rail-item" href="{{ route($destino['rota'], $destino['chave'] ?? []) }}" @click="menu = false"
+                       @if ($destino['ativo']) aria-current="page" @endif>
+                        <x-icone :nome="$destino['icone']" />
+                        <span>{{ $destino['rotulo'] }}</span>
+                    </a>
                 @endforeach
-
-                <span class="rail-item rail-pe" aria-disabled="true">
-                    <x-icone nome="gestao" />
-                    <span>Gestão</span>
-                    <span class="rail-em-breve">em breve</span>
-                </span>
             </div>
 
             <button class="gaveta-fechar" type="button" aria-label="Fechar navegação" @click="menu = false">

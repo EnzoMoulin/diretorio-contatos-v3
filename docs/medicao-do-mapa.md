@@ -720,3 +720,17 @@ notas de rodapé do painel saíram.
 | Ícone | `@case('uteis')` = fone com duas ondas de chamada (bocal Lucide `M13.832 16.568…` + ondas `M14.05 2a9 9…` e `M14.05 6A5 5…`), 22×22 px no rail, tinta **20 × 20 unidades** (x 2–22, y 2–22), traço 1,7; **2×** no HTML servido (`/uteis`: rail e gaveta), **0×** o `rect` da nona rodada (`x="3.8" y="12.7"`) |
 | Largura | `scrollWidth` = `clientWidth` no painel (422/422 em 1440; 388/388 em 390); `docSW` = `innerW` em 1440; no celular `innerW` 390 e `docSW` 390 |
 | Prova | Pest **179 testes / 1.226 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |
+
+## Refinamento: busca paginada com filtro, três métricas na comarca e rail sem "em breve" (16/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado), em 1440×900 e 390×844.
+
+| Ponto | Medida |
+| --- | --- |
+| Busca | `?q=cartorio`: título "cartorio", destaque **154**, chips "todos 154 · unidades e setores 86 · contatos 68" (36 px de altura no desktop, 3 chips em uma linha), linha "Mostrando 1–20 de 154 resultados", 20 `.linha-busca`, navegação "Página 1 de 8" com `rel="next"` |
+| Filtro | `?q=cartorio&tipo=contato`: chip contatos com `aria-current="page"`, "Mostrando 1–20 de 68 contatos · ver todos", um grupo (20 contatos); `pagina=2` mostra "Mostrando 21–40 de 68 contatos", "Página 2 de 4", `rel="prev"` e `rel="next"` corretos |
+| Tipo inválido | `?tipo=inventado` cai em todos (dois grupos no fixture); `?tipo=util` sem resultado avisa "Nenhum resultado deste tipo para 'cartorio'." e oferece "ver todos" |
+| Comarca no celular | `.numeros-mapa.numeros-tres`: `grid-template-columns` **117,3 px × 3** em 390 px; células 117×56 px em x 18/136/255, y 601; `dd` 19 px, `dt` 9 px, sem quebra nem corte (FÓRUNS 2 · UNIDADES 26 · CONTATOS 166) |
+| Favoritos | três `.favoritos-acao` no cartão vazio ("Ver comarcas", "Ver sede", "Ver telefones úteis" → `/`, `/local/MUN0000`, `/uteis`) e os mesmos três no rodapé; no celular quebram em duas linhas (2 + 1), 44 px de altura, sem corte |
+| Rail | `innerText` = "Comarcas Sede Telefones Úteis Ramais Favoritos" (sem "Gestão"); `svg.getBBox()`: Telefones **16,2 × 16,2** e Úteis **16,2 × 16,2** (Sede 19,6 × 16; Ramais 17,2 × 17; Comarcas 12,8 × 16,8; Favoritos 16,2 × 15,6) |
+| Prova | Pest **181 testes / 1.254 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `npm run build` OK |
