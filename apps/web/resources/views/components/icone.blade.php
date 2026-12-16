@@ -26,16 +26,17 @@
             @break
 
         @case('uteis')
-            {{-- Telefone de disco com o monofone pousado na base (15/12/2026,
-                 sétima rodada): das duas referências recebidas, esta é a mais
-                 limpa a 22 px — monofone em arco, corpo em sino e um único
-                 anel de disco. As duas conchas do fone e o berço da outra
-                 referência sumiriam no tamanho do rail; aqui sobra o gesto
-                 clássico do aparelho de mesa, diferente do bocal de
-                 "Telefones". --}}
-            <path d="M4.2 8.4c0-3 3.3-5.2 7.8-5.2s7.8 2.2 7.8 5.2c0 .7-.5 1.2-1.2 1.2h-.9c-.7 0-1.3-.4-1.5-1l-.3-.8c-.2-.5-.7-.9-1.2-.9h-3.4c-.5 0-1 .4-1.2.9l-.3.8c-.2.6-.8 1-1.5 1h-.9c-.7 0-1.2-.5-1.2-1.2Z" />
-            <path d="M9.4 13.1h5.2c.5 0 .9.3 1.1.7l1.3 2.7c.2.4.3.8.3 1.2v.8c0 1.1-.9 2-2 2H8.7c-1.1 0-2-.9-2-2v-.8c0-.4.1-.8.3-1.2l1.3-2.7c.2-.4.6-.7 1.1-.7Z" />
-            <circle cx="12" cy="17.1" r="2" />
+            {{-- Telefone de disco com o monofone sobre a base (15/12/2026,
+                 nona rodada): o desenho da oitava rodada lia menor que os
+                 vizinhos no rail porque a base em sino tinha só 10,6 unidades
+                 de largura. Aqui o monofone cresce 22% em torno do centro e a
+                 base retangular ocupa 16,4 unidades, como o prédio e o hash;
+                 o `non-scaling-stroke` mantém o traço 1,7 do svg. --}}
+            <g transform="translate(12 6.4) scale(1.22) translate(-12 -6.4)">
+                <path vector-effect="non-scaling-stroke" d="M4.2 8.4c0-3 3.3-5.2 7.8-5.2s7.8 2.2 7.8 5.2c0 .7-.5 1.2-1.2 1.2h-.9c-.7 0-1.3-.4-1.5-1l-.3-.8c-.2-.5-.7-.9-1.2-.9h-3.4c-.5 0-1 .4-1.2.9l-.3.8c-.2.6-.8 1-1.5 1h-.9c-.7 0-1.2-.5-1.2-1.2Z" />
+            </g>
+            <rect x="3.8" y="12.7" width="16.4" height="7.9" rx="2.5" />
+            <circle cx="12" cy="16.65" r="2.4" />
             @break
 
         @case('ramais')
