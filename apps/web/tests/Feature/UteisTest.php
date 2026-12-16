@@ -151,7 +151,7 @@ it('faz do número real um link tel: e do mascarado um botão de copiar', functi
         ->assertDontSee('Discar para', false);
 });
 
-it('mostra um número por linha, no formato da lista de contatos do local', function () {
+it('agrupa os números por serviço, na ordem do seed, sem repetir o nome em cada linha', function () {
     TelefoneUtil::factory()->create([
         'chave' => 'UTL0005',
         'nome' => 'Escola de formação',
@@ -180,15 +180,19 @@ it('mostra um número por linha, no formato da lista de contatos do local', func
 
     expect(substr_count($html, 'class="linha-util"'))->toBe(3)
         ->and(substr_count($html, 'class="contato-icone" aria-hidden="true">'))->toBe(3)
-        ->and(substr_count($html, 'class="contato-tipo util-nome">Escola de formação'))->toBe(2)
-        ->and(substr_count($html, 'class="contato-tipo util-nome">Previdência (perícia)'))->toBe(1)
+        ->and(substr_count($html, 'class="grupo-util"'))->toBe(2)
+        ->and(substr_count($html, '<h3 class="util-nome">Escola de formação</h3>'))->toBe(1)
+        ->and(substr_count($html, '<h3 class="util-nome">Previdência (perícia)</h3>'))->toBe(1)
+        ->and(substr_count($html, '<span class="util-grupo-conta">2</span>'))->toBe(1)
+        ->and(substr_count($html, 'class="util-grupo-conta"'))->toBe(1)
         ->and(substr_count($html, 'Telefone ·'))->toBe(0)
         ->and(substr_count($html, 'id="UTL0005"'))->toBe(1)
         ->and(substr_count($html, 'id="UTL0006"'))->toBe(1)
-        ->and(substr_count($html, 'id="UTL0007"'))->toBe(1);
+        ->and(substr_count($html, 'id="UTL0007"'))->toBe(1)
+        ->and(substr_count($html, 'class="util-sub"'))->toBe(0);
 });
 
-it('dá a cada subtítulo a estrela do serviço, compartilhada pelas linhas do mesmo nome', function () {
+it('dá uma estrela ao serviço no cabeçalho do grupo, não em cada número', function () {
     TelefoneUtil::factory()->create([
         'chave' => 'UTL0005',
         'nome' => 'Escola de formação',
@@ -212,10 +216,11 @@ it('dá a cada subtítulo a estrela do serviço, compartilhada pelas linhas do m
 
     $html = $this->get('/uteis')->assertOk()->getContent();
 
-    expect(substr_count($html, 'class="util-sub"'))->toBe(3)
-        ->and(substr_count($html, 'data-favorito="UTEIS-ESCOLA-DE-FORMACAO"'))->toBe(2)
+    expect(substr_count($html, 'class="util-grupo-cabeca"'))->toBe(2)
+        ->and(substr_count($html, 'data-favorito="UTEIS-ESCOLA-DE-FORMACAO"'))->toBe(1)
         ->and(substr_count($html, 'data-favorito="UTEIS-PREVIDENCIA-PERICIA"'))->toBe(1)
         ->and(substr_count($html, 'data-favorito="UTEIS"'))->toBe(1)
-        ->and(substr_count($html, 'data-favorito-nome="Escola de formação"'))->toBe(2)
+        ->and(substr_count($html, 'data-favorito="'))->toBe(3)
+        ->and(substr_count($html, 'data-favorito-nome="Escola de formação"'))->toBe(1)
         ->and(substr_count($html, 'data-favorito="UTL000'))->toBe(0);
 });

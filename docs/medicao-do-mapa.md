@@ -691,3 +691,18 @@ do rail foi refeito a partir das duas referências recebidas.
 | Papel | `emulateMedia('print')`: `.util-sub .favorito-botao` com `display: none`; o nome e o número seguem no papel |
 | Ícone | O `@case('uteis')` agora é monofone em arco, base em sino e anel de disco, 22×22 px no rail (`x-icone`), traço 1,7; o vão entre fone e base ficou visível no recorte em 4× (a versão anterior tinha base retangular e disco `r=2,55`) |
 | Prova | Pest **179 testes / 1.220 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |
+
+## Nona rodada: Úteis agrupada por serviço e ícone do rail ampliado (15/12/2026)
+
+Medido no Chromium do Playwright contra o servidor local (`127.0.0.1:8000`, seed mascarado),
+em 1440×950 e 390×844. Cada serviço de `/uteis` virou um grupo com uma estrela no cabeçalho e o
+ícone do rail foi ampliado para o tamanho dos vizinhos.
+
+| Ponto | Medida |
+| --- | --- |
+| Estrutura | **8** `.grupo-util`, **8** `.util-grupo-cabeca`, **11** `.linha-util`, **0** `.util-sub`; **9** botões `data-favorito` no painel = 8 estrelas de serviço (uma por grupo) + a da página (`UTEIS`); a contagem `.util-grupo-conta` só sai nos grupos com 2+ números — Escola de formação `2` e Previdência (perícia) `3`, os outros 6 sem contagem. Âncoras `UTL0001`–`UTL0011` seguem na linha |
+| Altura | Cabeçalho de grupo **44 px** no desktop e **56 px** no celular (8+4 px de padding + estrela real de 44 px); linhas **44–45 px** / **58–59 px**; estrela do grupo **32×32 px** no desktop e **44×44 px** no celular, borda direita em x 1389 (mesma das pílulas); `scrollWidth` = `clientWidth` no painel (422/422 em 1440; 388/388 em 390) e `docSW` = `innerW` (390); `scrollHeight` 1215 no desktop e 1510 no celular |
+| Interação | Clicar em `[data-favorito="UTEIS-ESCOLA-DE-FORMACAO"]` deixa o botão com `aria-pressed="true"`, rótulo "Remover Escola de formação dos favoritos" e grava `{"v":1,"chaves":["UTEIS-ESCOLA-DE-FORMACAO"]}`; em `/favoritos` o item resolve como **Escola de formação** · `setor · Telefones úteis · 2 contatos` e aponta para `/uteis#UTL0005` (comportamento de `ResolverFavoritos` inalterado) |
+| Papel | `emulateMedia('print')`: as 8 estrelas de `.util-grupo-cabeca` com `display: none`; `.util-nome` em `rgb(71, 85, 105)`, `.contato-valor` em `rgb(17, 17, 17)` e fio entre grupos em `rgb(203, 213, 225)` |
+| Ícone | Mesmo desenho do telefone de disco, ampliado no `@case('uteis')`: monofone em arco com `<g transform="translate(12 6.4) scale(1.22) translate(-12 -6.4)">` e `vector-effect="non-scaling-stroke"` (traço 1,7 preservado), base retangular `x 3,8–20,2 × y 12,7–20,6`, `rx="2,5"`, e disco `r="2,4"`. Caixa do svg 22×22 px; tinta (getBBox) **19 × 18,1 unidades** em x 2,5, y 2,5 = 17,4 × 16,6 px, contra 15,6 × 17,3 da oitava rodada; vizinhos: Sede 19,6 × 16, Telefones 16,2 × 16,2, Ramais 17,2 × 17, Comarcas 12,8 × 16,8, Favoritos 16,2 × 15,6 |
+| Prova | Pest **179 testes / 1.225 asserções** verdes; Pint `passed`; PHPStan **0 erros**; `varrer_privacidade.py` 0; `npm run build` OK |

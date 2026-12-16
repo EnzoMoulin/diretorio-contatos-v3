@@ -13,10 +13,11 @@ use App\Support\Procedencia;
  * (`ordem_idx`, `chave`); a página só acrescenta o que a linha precisa saber:
  * se o valor está mascarado (não disca) e se há selo de procedência.
  *
- * Um número por linha, como a lista de contatos do local: o valor é o título
- * e o nome do serviço vai embaixo. O nome é o local do número — o serviço tem
- * um ou mais números —, então a linha também leva `grupo`, a chave estável
- * usada para favoritar o serviço (15/12/2026).
+ * Os números vêm agrupados pelo serviço (o local do número): o serviço tem um
+ * ou mais números e cada grupo leva `nome` e `chave` estável (`UTEIS-<slug>`)
+ * para a estrela de favorito ficar uma vez no cabeçalho do grupo, não em cada
+ * número (15/12/2026, nona rodada). `itens` continua sendo a lista plana, na
+ * ordem do seed, uma linha por número.
  */
 final class ListarUteis
 {
@@ -32,6 +33,20 @@ final class ListarUteis
      *         discavel: bool,
      *         vigencia: array{fonte: string, desde: string}|null
      *     }>,
+     *     grupos: list<array{
+     *         chave: string,
+     *         nome: string,
+     *         itens: list<array{
+     *             chave: string,
+     *             grupo: string,
+     *             nome: string,
+     *             tipo: string,
+     *             valor: string,
+     *             mascarado: bool,
+     *             discavel: bool,
+     *             vigencia: array{fonte: string, desde: string}|null
+     *         }>
+     *     }>,
      *     total: int,
      *     mascarados: int,
      *     sem_fonte: bool
@@ -45,6 +60,7 @@ final class ListarUteis
             ->get(['chave', 'nome', 'tipo', 'valor', 'fonte', 'vigente_desde']);
 
         $itens = [];
+        $grupos = [];
         $comFonte = 0;
 
         foreach ($uteis as $util) {
@@ -57,7 +73,7 @@ final class ListarUteis
                 $comFonte++;
             }
 
-            $itens[] = [
+            $item = [
                 'chave' => (string) $util->chave,
                 'grupo' => TelefoneUtil::chaveDoGrupo((string) $util->nome),
                 'nome' => (string) $util->nome,
@@ -68,10 +84,23 @@ final class ListarUteis
                 'discavel' => ! $mascarado && strlen($digitos) >= 8,
                 'vigencia' => $vigencia,
             ];
+
+            $itens[] = $item;
+
+            if (! isset($grupos[$item['grupo']])) {
+                $grupos[$item['grupo']] = [
+                    'chave' => $item['grupo'],
+                    'nome' => $item['nome'],
+                    'itens' => [],
+                ];
+            }
+
+            $grupos[$item['grupo']]['itens'][] = $item;
         }
 
         return [
             'itens' => $itens,
+            'grupos' => array_values($grupos),
             'total' => count($itens),
             'mascarados' => count(array_filter($itens, static fn (array $item): bool => $item['mascarado'])),
             // Só quando nenhuma linha tem procedência: é uma frase sobre a

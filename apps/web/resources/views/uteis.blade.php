@@ -11,18 +11,19 @@
             rotulo="Mapa do Espírito Santo com as comarcas e os contatos"
             descricao="Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. Os telefones úteis não pertencem a comarca e não aparecem no mapa: estão na lista do painel." />
 
-    {{-- Telefones úteis (fatia 3, passo 5 da #75): lista curta e plana, fora da
+    {{-- Telefones úteis (fatia 3, passo 5 da #75): lista curta, fora da
          hierarquia de comarcas. O painel segue o cabeçalho das outras telas de
          consulta — título, rótulo e ações (copiar link, imprimir, favoritar) —
          sem o "voltar": com "Úteis" no rail, a página é destino, não filha de
-         Comarcas (15/12/2026). A lista é a mesma do local da Sede: ícone em
-         quadrado, valor em mono como título, o **nome do serviço** embaixo —
-         sozinho, sem o prefixo "Telefone ·", que se repetia nas 11 linhas — e
-         a pílula "copiar" à direita (15/12/2026). O número real é link `tel:`, com a
-         cópia na pílula fora do link; o mascarado não disca, então o próprio
-         valor é botão de copiar (aviso no toast) e a pílula repete a ação.
-         Cada linha mantém a sua chave como âncora (`/uteis#UTL...`), que é
-         para onde a busca aponta. --}}
+         Comarcas (15/12/2026). Os números ficam agrupados pelo serviço — o
+         setor/local do número —, com o nome no cabeçalho do grupo e uma única
+         estrela de favorito ao lado; cada número é a linha de contato do local
+         da Sede: ícone em quadrado, valor em mono como título e a pílula
+         "copiar" à direita. O número real é link `tel:`, com a cópia na pílula
+         fora do link; o mascarado não disca, então o próprio valor é botão de
+         copiar (aviso no toast) e a pílula repete a ação. Cada linha mantém a
+         sua chave como âncora (`/uteis#UTL...`), que é para onde a busca
+         aponta. --}}
     <aside class="painel-mapa painel-uteis" id="painel-mapa" aria-labelledby="painel-titulo">
         <header class="cabeca-uteis cabeca-topo">
             <div class="cabeca-titulo">
@@ -59,42 +60,52 @@
                 </h2>
 
                 <ul class="lista-uteis">
-                    @foreach ($itens as $item)
-                        <li class="linha-util" id="{{ $item['chave'] }}">
-                            <span class="contato-icone" aria-hidden="true"><x-icone nome="telefone" /></span>
-
-                            <span class="contato-texto">
-                                @if ($item['discavel'])
-                                    <a class="contato-valor util-valor-link"
-                                       href="tel:{{ preg_replace('/[^0-9+]/', '', $item['valor']) }}">{{ $item['valor'] }}</a>
-                                @else
-                                    <button class="contato-valor util-valor-copia" type="button"
-                                            data-copiar="{{ $item['valor'] }}"
-                                            data-aviso="Número copiado"
-                                            aria-label="Copiar {{ $item['valor'] }}"
-                                            title="Copiar número">{{ $item['valor'] }}</button>
+                    @foreach ($grupos as $grupo)
+                        {{-- O serviço é o local do número (um setor): o nome
+                             vem uma vez no cabeçalho do grupo, com uma única
+                             estrela, e os números ficam embaixo, cada um com
+                             a sua pílula de copiar (15/12/2026, nona
+                             rodada). Antes a estrela se repetia em cada linha
+                             do mesmo serviço e lia como favorito do contato. --}}
+                        <li class="grupo-util">
+                            <div class="util-grupo-cabeca">
+                                <h3 class="util-nome">{{ $grupo['nome'] }}</h3>
+                                @if (count($grupo['itens']) > 1)
+                                    <span class="util-grupo-conta">{{ count($grupo['itens']) }}</span>
                                 @endif
+                                <x-favorito :chave="$grupo['chave']" :nome="$grupo['nome']" />
+                            </div>
 
-                                <span class="util-sub">
-                                    <span class="contato-tipo util-nome">{{ $item['nome'] }}</span>
+                            <ul class="lista-uteis-itens">
+                                @foreach ($grupo['itens'] as $item)
+                                    <li class="linha-util" id="{{ $item['chave'] }}">
+                                        <span class="contato-icone" aria-hidden="true"><x-icone nome="telefone" /></span>
 
-                                    {{-- A estrela é do serviço (o local), não do
-                                         número: o mesmo nome em duas ou três linhas
-                                         aponta para a mesma chave de grupo, e o
-                                         `favoritos.js` sincroniza todas (15/12/2026). --}}
-                                    <x-favorito :chave="$item['grupo']" :nome="$item['nome']" />
-                                </span>
+                                        <span class="contato-texto">
+                                            @if ($item['discavel'])
+                                                <a class="contato-valor util-valor-link"
+                                                   href="tel:{{ preg_replace('/[^0-9+]/', '', $item['valor']) }}">{{ $item['valor'] }}</a>
+                                            @else
+                                                <button class="contato-valor util-valor-copia" type="button"
+                                                        data-copiar="{{ $item['valor'] }}"
+                                                        data-aviso="Número copiado"
+                                                        aria-label="Copiar {{ $item['valor'] }}"
+                                                        title="Copiar número">{{ $item['valor'] }}</button>
+                                            @endif
 
-                                @if ($item['vigencia'])
-                                    <span class="util-fonte">{{ $item['vigencia']['fonte'] }} · desde {{ $item['vigencia']['desde'] }}</span>
-                                @endif
-                            </span>
+                                            @if ($item['vigencia'])
+                                                <span class="util-fonte">{{ $item['vigencia']['fonte'] }} · desde {{ $item['vigencia']['desde'] }}</span>
+                                            @endif
+                                        </span>
 
-                            <button class="botao-copiar" type="button"
-                                    data-copiar="{{ $item['valor'] }}"
-                                    aria-label="Copiar {{ $item['nome'] }}: {{ $item['valor'] }}">
-                                <span class="rotulo-copiar">copiar</span>
-                            </button>
+                                        <button class="botao-copiar" type="button"
+                                                data-copiar="{{ $item['valor'] }}"
+                                                aria-label="Copiar {{ $item['nome'] }}: {{ $item['valor'] }}">
+                                            <span class="rotulo-copiar">copiar</span>
+                                        </button>
+                                    </li>
+                                @endforeach
+                            </ul>
                         </li>
                     @endforeach
                 </ul>

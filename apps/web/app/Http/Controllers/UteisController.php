@@ -14,7 +14,7 @@ class UteisController extends Controller
         $lista = $listar->executar();
 
         return view('uteis', [
-            'itens' => $uteis['itens'],
+            'grupos' => $uteis['grupos'],
             'total' => $uteis['total'],
             'mascarados' => $uteis['mascarados'],
             'semFonte' => $uteis['sem_fonte'],
