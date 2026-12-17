@@ -11,11 +11,12 @@ uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
 /**
  * Ficha do contato — fatia 3, passo 2 da #75.
  *
- * A página é a folha da navegação: o dono (unidade, fórum ou estrutura central)
- * é o título e o caminho de volta; o valor é o que se copia. O que estes testes
- * provam é a regra — dono e âncora do "voltar", ação por tipo, selo só quando
- * declarado, 404 de nó arquivado e o link da linha do local —, não os totais do
- * seed, que continuam medidos contra o banco cheio.
+ * A página é a folha da navegação: o dono mais específico (setor, unidade ou
+ * fórum/Sede) é o título e recebe a estrela; a unidade do setor sobe para o fio
+ * e o valor é o que se copia. O que estes testes provam é a regra — foco e
+ * âncora do "voltar", ação por tipo, selo só quando declarado, 404 de nó
+ * arquivado e o link da linha do local —, não os totais do seed, que continuam
+ * medidos contra o banco cheio.
  *
  * @return array{comarca: Comarca, forum: Local, unidade: No, setor: No}
  */
@@ -46,7 +47,7 @@ function contato_fixture(): array
     return compact('comarca', 'forum', 'unidade', 'setor');
 }
 
-it('abre a ficha do contato de setor com a unidade no título e o voltar ancorado', function () {
+it('abre a ficha do contato de setor com o setor no título, a unidade no fio e o voltar ancorado', function () {
     ['forum' => $forum, 'unidade' => $unidade, 'setor' => $setor] = contato_fixture();
 
     $contato = Contato::factory()->create([
@@ -56,15 +57,21 @@ it('abre a ficha do contato de setor com a unidade no título e o voltar ancorad
 
     $this->get('/contato/'.$contato->chave)
         ->assertOk()
-        // O título é o dono, não o valor: a unidade é o último nível com tela.
+        // O título é o dono mais específico (o setor), não a unidade e não o
+        // valor; o link do título leva à âncora dele na página da unidade.
         ->assertSee('id="painel-titulo"', false)
-        ->assertSee('Secretaria')
-        // O setor do contato vem entre o título e o tipo, com a âncora dele.
-        ->assertSee('class="contato-setor"', false)
-        ->assertSeeInOrder(['Secretaria', 'setor', 'Protocolo', 'Telefone · Balcão'], false)
-        // A estrela da ficha guarda a unidade (o dono), não o setor.
-        ->assertSee('data-favorito="'.$unidade->chave.'"', false)
-        ->assertDontSee('data-favorito="'.$setor->chave.'"', false)
+        ->assertSeeInOrder([
+            'id="painel-titulo"',
+            'href="'.route('local', $unidade->chave).'#'.$setor->chave.'"',
+            '>Protocolo</a>',
+        ], false)
+        // O fio mostra comarca, fórum e a unidade acima do setor.
+        ->assertSeeInOrder(['Linhares', 'Fórum de Linhares', 'Secretaria', 'Protocolo', 'Telefone · Balcão'], false)
+        ->assertSee('href="'.route('local', $unidade->chave).'">Secretaria</a>', false)
+        ->assertDontSee('class="contato-setor"', false)
+        // A estrela guarda o setor (o dono do título), não a unidade.
+        ->assertSee('data-favorito="'.$setor->chave.'"', false)
+        ->assertDontSee('data-favorito="'.$unidade->chave.'"', false)
         ->assertSee('(27) 3333-0001')
         // O voltar vai para a unidade com a âncora do setor e diz o destino.
         ->assertSee('href="'.route('local', $unidade->chave).'#'.$setor->chave.'"', false)
@@ -136,6 +143,36 @@ it('chama a estrutura central pelo nome e não oferece whatsapp com número masc
         ->assertOk()
         ->assertSee('https://wa.me/27991110001', false)
         ->assertSee('Voltar para estrutura central · Sede Administrativa', false);
+});
+
+it('no setor da Sede, o título é o setor e a Sede e a unidade vão para o fio', function () {
+    $sede = Local::factory()->sede()->create(['nome' => 'Sede Administrativa']);
+    $unidade = No::factory()->create(['local_id' => $sede->id, 'nome' => 'Presidência', 'pai_id' => null]);
+    $setor = No::factory()->create(['local_id' => $sede->id, 'nome' => 'Chefia de Gabinete', 'pai_id' => $unidade->id]);
+
+    $contato = Contato::factory()->create([
+        'local_id' => $sede->id, 'no_id' => $setor->id,
+        'tipo' => 'Ramal', 'valor' => '(27) 3333-0002', 'descricao' => 'Chefia de Gabinete',
+    ]);
+
+    $this->get('/contato/'.$contato->chave)
+        ->assertOk()
+        // Fio: Sede e unidade, na ordem da árvore, antes do título do setor.
+        ->assertSeeInOrder([
+            'href="'.route('local', $sede->chave).'">Sede Administrativa</a>',
+            'href="'.route('local', $unidade->chave).'">Presidência</a>',
+            'id="painel-titulo"',
+            'href="'.route('local', $unidade->chave).'#'.$setor->chave.'">Chefia de Gabinete</a>',
+        ], false)
+        ->assertSee('href="'.route('local', $sede->chave).'"', false)
+        // A estrela é do setor; o voltar segue para a unidade com a âncora.
+        ->assertSee('data-favorito="'.$setor->chave.'"', false)
+        ->assertDontSee('data-favorito="'.$unidade->chave.'"', false)
+        ->assertDontSee('data-favorito="'.$sede->chave.'"', false)
+        ->assertSee('href="'.route('local', $unidade->chave).'#'.$setor->chave.'"', false)
+        ->assertSee('aria-label="Voltar para unidade · Presidência"', false)
+        // Sem comarca, o fio não ganha o elo "Comarcas".
+        ->assertDontSee('>Comarcas</a>', false);
 });
 
 it('mostra o selo de procedência só quando fonte e data estão declaradas', function () {

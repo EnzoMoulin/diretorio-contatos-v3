@@ -68,7 +68,7 @@ Nenhuma rota de escrita existe: `/api/v1` é de leitura por decisão (ADR-010 + 
 | `/busca` | resultados agrupados, corte em 20, expansão dita na tela | `BuscaTelaTest` — 9 casos |
 | `/comarca/{chave}` | comarca com números, fóruns e foco do mapa; 302 para o único fórum da comarca (14/12/2026); 404 para inexistente/arquivada | `ComarcasTest` — 11 casos |
 | `/local/{chave}` | fórum, estrutura central e unidade; setor → 302 com âncora; voltar às comarcas com um só fórum e à comarca com 2+ | `LocalTest` — 8 casos |
-| `/contato/{chave}` | unidade no título, linha do setor (`setor · Nome`), `tipo · descrição`, valor, dono no Maps, 404 para arquivado | `ContatoTest` — 10 casos |
+| `/contato/{chave}` | dono mais específico no título (setor, unidade ou fórum/Sede), unidade no fio da trilha, `tipo · descrição`, valor, dono no Maps, 404 para arquivado | `ContatoTest` — 11 casos |
 | `/favoritos` e `/favoritos/dados` | chaves de nó em `localStorage`, ordem do navegador, chave morta sai calada; `UTEIS` como favorita de lugar, sem contagem | `FavoritosTest` — 7 casos |
 | `/municipio/{ibge}` | comarca ativa → 302, arquivada não conta, 9 sem comarca → estado vazio, fora dos 78 → 404 | `MunicipioTest` — 6 casos + dataset de códigos |
 | `/uteis` | 11 números na ordem do seed, `tel:` só para número real e no próprio valor, cabeçalho com ações e sem "voltar", `Úteis` aceso no rail | `UteisTest` — 7 casos |
@@ -213,7 +213,7 @@ que os testes provam — e o que eles deliberadamente não provam:
 
 **O que não é provado:** a geocodificação em si (rede, Nominatim/BrasilAPI) e a precisão da coordenada
 — o CSV é dado derivado, fora do git, e a tela declara o grau (`endereco`, `cep`, `municipio`) em vez
-de prometer rua. Medido à mão em 11/12/2026: 70 de 73 locais, 21 em nível de rua.
+de prometer rua. Medido à mão em 17/12/2026: 73 de 73 locais com coordenada, 72 em nível de endereço e 1 na praça (manual).
 
 ### 8. Deploy e imagem
 
