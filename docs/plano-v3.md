@@ -307,6 +307,7 @@ desktop.
 | Migalha | chip removível (Comarca › Local); remover volta um nível sem recarregar a tela. Setor não é nível |
 | Selo de procedência | `fonte · desde mês/ano`, só quando declarado; ausência de data não vira "atual" |
 | Seção de setor | cabeçalho clicável (nome, tipo e contagem) que recolhe e reabre as linhas de canal na própria página da unidade; âncora `#UNI0027`. Sem tela própria (5.9) |
+| Contatos do local | o bloco que abre o painel de fórum, sede e unidade tem o mesmo cabeçalho recolhível dos setores — contagem e seta à vista, `aria-expanded` + `aria-controls`, recolher esconde só as linhas (17/12/2026) |
 | Voltar do contato | a tela de contato é a última: chip "voltar" no topo, com o destino no `title` e no `aria-label`. O destino segue **quem é o dono do contato**: unidade (`/local/{unidade}#{setor}`, quando é setor), fórum (`/local/{fórum}`) ou comarca (`/comarca/{chave}`; a Sede vira "estrutura central"). Link, não `history.back()`: precisa funcionar em link direto, favorito e histórico vazio. No celular, 44 px. O **título e a estrela** são do nó mais específico — o setor, quando há — e a unidade dele sobe para o fio da trilha (17/12/2026) |
 | Toast | "Copiado" após cópia, 2 s, `aria-live="polite"` |
 | Navegação no celular | o rail (64 px de ícones) não cabe em 390 px e desaparece; no lugar entra um botão de menu de 44 px no topo que abre uma gaveta com os mesmos seis destinos, **com rótulo escrito** e 44 px por item. Fixa no desktop, sob demanda no celular |
@@ -454,6 +455,8 @@ tela com uma linha.
    quer ler não clica; o clique serve para compactar uma unidade grande, não como porta de entrada.
    O cabeçalho é alvo de toque inteiro (44 px, medido no celular), com `aria-expanded` e seta que gira.
    Recolher não esconde o setor nem a contagem — esconde só as linhas de contato.
+   Desde 17/12/2026 os contatos do próprio local (fórum, sede, unidade) seguem a mesma regra no bloco
+   que abre o painel: o cabeçalho recolhe as linhas, nunca a seção nem a contagem.
 7. Endereço e "copiar" são do local: só 18 dos 856 nós têm endereço próprio.
 
 **No `apps/web` (fatia 3, passo 1, 10/12/2026):** `ObterLocal` + `LocalController` + `local.blade.php`
