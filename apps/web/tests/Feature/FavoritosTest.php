@@ -161,18 +161,20 @@ it('marca com a estrela o cabeçalho e cada setor da página do local', function
         ->assertSee('data-favorito-nome="Secretaria"', false);
 });
 
-it('marca com a estrela o dono do contato, nunca o contato', function () {
-    ['forum' => $forum, 'unidade' => $unidade, 'contatoLocal' => $contatoLocal, 'contatoSetor' => $contatoSetor] = favoritos_fixture();
+it('marca com a estrela o dono do título do contato, nunca o contato', function () {
+    ['forum' => $forum, 'unidade' => $unidade, 'setor' => $setor, 'contatoLocal' => $contatoLocal, 'contatoSetor' => $contatoSetor] = favoritos_fixture();
 
     $this->get('/contato/'.$contatoLocal->chave)
         ->assertOk()
         ->assertSee('data-favorito="'.$forum->chave.'"', false)
         ->assertDontSee('data-favorito="'.$contatoLocal->chave.'"', false);
 
-    // Contato de setor: o dono é a unidade, como no caminho de volta.
+    // Contato de setor: a estrela é do setor, o mesmo dono do título; a
+    // unidade fica no fio e no "voltar" (17/12/2026).
     $this->get('/contato/'.$contatoSetor->chave)
         ->assertOk()
-        ->assertSee('data-favorito="'.$unidade->chave.'"', false)
+        ->assertSee('data-favorito="'.$setor->chave.'"', false)
+        ->assertDontSee('data-favorito="'.$unidade->chave.'"', false)
         ->assertDontSee('data-favorito="'.$contatoSetor->chave.'"', false);
 });
 

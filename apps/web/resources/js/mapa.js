@@ -64,7 +64,9 @@ const ESTILO_ATIVO = {
     color: cor('--accent-hover', '#5eead4'),
     weight: 1.6,
     fillColor: cor('--malha-fill', '#5e7794'),
-    fillOpacity: 0.32,
+    // 0.40: o hover fica entre a malha (0.30) e o foco (0.46) e é visível no
+    // claro, onde 0.32 sobre o fundo quase não mudava a mancha.
+    fillOpacity: 0.4,
 };
 
 /**
@@ -818,11 +820,9 @@ function criarDiscos(mapa, comarcas, centros, porCodigo, foco, rota, maximo, res
             const municipio = porCodigo.get(String(comarca.ibge));
 
             ponto.on('mouseover', () => {
-                // A linha da comarca acende no painel (§5.5): antes o disco só
-                // pintava o polígono, e o espelho existia apenas no sentido
-                // contrário. `espelhar` faz o realce e, se a linha estiver fora
-                // da vista do painel, rola até ela — um destaque que ninguém vê
-                // não é destaque.
+                // A linha da comarca acende no painel (§5.5) sem rolar a lista:
+                // o hover não move o painel (17/12/2026 — rolar no hover fazia
+                // a lista pular toda vez que o ponteiro cruzava uma comarca).
                 espelhar(comarca.ibge, true);
                 municipio?.setStyle(apagado ? ESTILO_MALHA_RECUADA : ESTILO_ATIVO);
                 ponto.setStyle({ fillOpacity: apagado ? 0.32 : 0.95 });
@@ -1398,20 +1398,6 @@ async function iniciar() {
 
     estado.realcar = realcar;
 
-    /**
-     * Disco → painel (§5.5). O disco acende a linha da comarca como o polígono
-     * faz; a diferença é que ele também traz a linha para a vista quando ela
-     * está fora do painel — o disco é um alvo pequeno e discreto, e quem mira
-     * nele espera ver a lista responder.
-     */
-    const espelharDisco = (codigo, ativo) => {
-        realcar(codigo, ativo);
-
-        if (ativo) {
-            linhasPorIbge.get(String(codigo))?.scrollIntoView({ block: 'nearest' });
-        }
-    };
-
     camada.eachLayer((parte) => {
         const codigo = parte.feature ? String(parte.feature.properties.codarea) : '';
         if (codigo) {
@@ -1494,7 +1480,7 @@ async function iniciar() {
         return acesa(feature) ? base : ESTILO_MALHA_RECUADA;
     };
 
-    const discos = criarDiscos(mapa, comarcas, centroidesDe(desenho), porCodigo, foco, rotaComarca, maximo, restaurar, comResultado, espelharDisco);
+    const discos = criarDiscos(mapa, comarcas, centroidesDe(desenho), porCodigo, foco, rotaComarca, maximo, restaurar, comResultado, realcar);
 
     window.__malha.discos = discos.size;
 
