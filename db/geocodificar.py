@@ -12,24 +12,31 @@ banco, quando existe, foi inserida à parte.
 
 Método, em cascata — o primeiro candidato **dentro do município da comarca** vence:
 
-  1. **Photon pelo nome do fórum** (`Fórum …`, comarca, ES). Muitos fóruns estão
-     mapeados no OSM como `amenity=courthouse`; quando o nome bate (ou o resultado
-     é um fórum na mesma cidade), o pino cai no prédio.
-  2. **Nominatim pelo endereço limpo**, com até 5 resultados; o primeiro dentro do
+  1. **Nominatim pelo endereço limpo**, com até 5 resultados; o primeiro dentro do
      município. `house`/`building`/`road`/`amenity` → `endereco`; bairro → `cep`;
-     cidade → `municipio`.
-  3. **Photon pelo endereço limpo** — cobre o que o Nominatim não acha, inclusive
+     cidade → `municipio`. O endereço oficial vem antes do nome: o prédio do fórum
+     pode ter mudado e o nó antigo do OSM (com o nome certo) continua no lugar
+     velho — os pinos do Fórum Criminal de Vitória e de Águia Branca são os casos.
+  2. **Photon pelo endereço limpo** — cobre o que o Nominatim não acha, inclusive
      o prédio marcado como `courthouse` no OSM.
-  4. **Rua sem número** (tira `nº`, `Ed.`, `1º andar` e o número do imóvel) no
-     Nominatim e no Photon: quando o número não existe no OSM, o pino cai na rua
-     certa em vez de no centro da cidade.
-  5. **CEP na BrasilAPI** (`cep/v2`): na prática devolve o centro do município —
+  3. **Rua sem número** (tira `s/nº`, `nº`, `Ed.`, `1º andar` e o número do imóvel)
+     no Nominatim e no Photon: quando o número não existe no OSM, o pino cai na
+     rua certa em vez de no centro da cidade.
+  4. **Photon só pelo logradouro** (logradouro + cidade/UF, sem praça/bairro): filtra
+     `street`/`highway`, então um prédio vizinho (ex.: CRAS) não vira o fórum; é o
+     que resolve a rua de Águia Branca mesmo com a grafia do seed diferente do OSM.
+  5. **Photon pelo nome do fórum** (`Fórum …`, comarca, ES). Muitos fóruns estão
+     mapeados no OSM como `amenity=courthouse`; quando o nome bate (ou o resultado
+     é um prédio na mesma cidade), o pino cai no prédio — só depois do endereço.
+  6. **CEP na BrasilAPI** (`cep/v2`): na prática devolve o centro do município —
      por isso `municipio`. É o piso, não o alvo.
 
 `--melhorar` reconsulta só o que ainda não é `endereco` (e o que falta) e só
 substitui quando a precisão melhora; `--refazer` reconsulta os 72 e troca o
 resultado, mas nunca descarta uma linha existente se a consulta falhar. O CSV é
 a memória do processo; rodar de novo sem flags só consulta o que falta.
+`--chaves FOR0002,FOR0068` refaz só essas linhas, mesmo que já sejam `endereco`
+ou `manual` — para corrigir um pino pontual sem tocar nos outros 70.
 
 A validação usa a malha municipal do IBGE (`apps/web/resources/malha/
 uf32-municipios.geojson`, a mesma do mapa): ponto fora do município da comarca é
@@ -39,6 +46,7 @@ Uso:
     python3 db/geocodificar.py                     # completa o que falta
     python3 db/geocodificar.py --melhorar          # reconsulta o que não é endereco
     python3 db/geocodificar.py --refazer           # refaz os 72
+    python3 db/geocodificar.py --chaves FOR0002,FOR0068   # refaz só essas linhas
     python3 db/geocodificar.py --limite 5          # ensaio
     python3 db/geocodificar.py --saida /tmp/x.csv
 
@@ -69,6 +77,7 @@ CABECALHO = ['chave', 'nome', 'comarca', 'cep', 'lat', 'lon', 'precisao', 'fonte
 FONTE_CEP = 'brasilapi/cep/v2'
 FONTE_NOMINATIM = 'nominatim/endereco'
 FONTE_PHOTON = 'photon/endereco'
+FONTE_PHOTON_RUA = 'photon/rua'
 FONTE_PHOTON_NOME = 'photon/nome'
 INTERVALO = 1.1          # 1 req/s com folga
 TIMEOUT = 15.0
@@ -190,8 +199,9 @@ def por_cep(cep: str) -> tuple[float, float, str, str, str] | None:
 
 
 def limpar(endereco: str) -> str:
-    """Endereço para consulta: tira `nº`, troca travessão por vírgula, normaliza."""
+    """Endereço para consulta: tira `s/nº`, `nº`, troca travessão por vírgula, normaliza."""
     t = endereco or ''
+    t = re.sub(r'\bs\s*/\s*n(?:[º°o]\.?)?', ' ', t, flags=re.I)
     t = re.sub(r'\bn[º°]\.?\s*', ' ', t, flags=re.I)
     t = t.replace('–', ',').replace('—', ',')
     t = re.sub(r'\s+-\s+', ', ', t)
@@ -309,6 +319,27 @@ def photon_endereco(q: str, ibge: str, malha: Malha) -> tuple[float, float, str,
     return None
 
 
+def rua_simples(endereco: str, comarca: str) -> str:
+    """Só o logradouro + cidade/ES + Brasil: sem bairro, praça, número ou complemento."""
+    partes = [p.strip() for p in limpar(endereco).split(',') if p.strip()]
+    if not partes:
+        return ''
+    rua = re.sub(r'\s*[-–]\s*\d+.*$', '', partes[0]).strip()
+    cidade = next((p for p in reversed(partes[1:]) if re.search(r'/\s*[A-Za-z]{2}$', p)), '')
+    if not cidade and comarca:
+        cidade = f'{comarca}/ES'
+    return ', '.join(x for x in (rua, cidade, 'Brasil') if x)
+
+
+def photon_rua(q: str, ibge: str, malha: Malha) -> tuple[float, float, str, str, str] | None:
+    """Só resultado de logradouro: evita que um prédio ao lado (ex.: CRAS) vire o fórum."""
+    for r in photon(q, ibge, malha):
+        p = r['props']
+        if (p.get('type') or '').lower() == 'street' or p.get('osm_key') == 'highway':
+            return r['lat'], r['lon'], 'endereco', FONTE_PHOTON_RUA, (p.get('name') or p.get('street') or '')
+    return None
+
+
 # ------------------------------------------------------------------ catálogo
 def locais_do_seed(seed: dict) -> list[dict]:
     """Os 72 fóruns, com a comarca e o código IBGE do município da comarca."""
@@ -331,7 +362,7 @@ def melhor_candidato(cands: list[tuple[float, float, str, str, str]]) -> tuple[f
 
 
 def geocodificar(local: dict, malha: Malha) -> tuple[float, float, str, str, str] | None:
-    """Cascata: nome → endereço (Nominatim, Photon) → rua sem número → CEP."""
+    """Cascata: endereço (Nominatim, Photon, rua, rua sem número) → nome → CEP."""
     cands: list[tuple] = []
 
     def relatar(rotulo: str, p: tuple | None) -> None:
@@ -341,14 +372,9 @@ def geocodificar(local: dict, malha: Malha) -> tuple[float, float, str, str, str
         else:
             print(f'    {rotulo}: nada dentro do município')
 
-    p = photon_nome(local, malha)
-    relatar('photon nome', p)
-    if p:
-        cands.append(p)
-        if p[2] == 'endereco':
-            return p
-    time.sleep(INTERVALO)
-
+    # O endereço oficial vem antes do nome: o prédio do fórum pode ter mudado e
+    # o nó antigo do OSM (com o nome certo) continua lá, apontando para o
+    # endereço velho. Endereço que resolve manda; nome é fallback.
     if local['endereco']:
         end = limpar(local['endereco'])
 
@@ -386,6 +412,24 @@ def geocodificar(local: dict, malha: Malha) -> tuple[float, float, str, str, str
                     return p
             time.sleep(INTERVALO)
 
+        rua_fina = rua_simples(local['endereco'], local['comarca'])
+        if rua_fina and rua_fina != rua:
+            p = photon_rua(rua_fina, local['ibge'], malha)
+            relatar('photon rua simples', p)
+            if p:
+                cands.append(p)
+                if p[2] == 'endereco':
+                    return p
+            time.sleep(INTERVALO)
+
+    p = photon_nome(local, malha)
+    relatar('photon nome', p)
+    if p:
+        cands.append(p)
+        if p[2] == 'endereco':
+            return p
+    time.sleep(INTERVALO)
+
     cep = digitos(local['cep'])
     if cep and not cands:
         p = por_cep(cep)
@@ -422,12 +466,15 @@ def main() -> int:
     p.add_argument('--limite', type=int, default=0, help='consulta no máximo N locais (ensaio)')
     p.add_argument('--refazer', action='store_true', help='ignora o CSV e refaz os 72')
     p.add_argument('--melhorar', action='store_true', help='reconsulta o que ainda não é endereco')
+    p.add_argument('--chaves', default='', help='refaz só estas chaves (separadas por vírgula), mesmo endereco/manual')
     args = p.parse_args()
 
     seed = json.load(open(args.seed, encoding='utf-8'))
     locais = locais_do_seed(seed)
     malha = Malha(args.malha)
     feitos = {} if args.refazer else ler_csv(args.saida)
+    alvos = {c.strip().upper() for c in args.chaves.split(',') if c.strip()} or None
+    vistos: set[str] = set()
     if not malha.por_ibge:
         print('! malha vazia: nenhum ponto será validado pelo município', file=sys.stderr)
 
@@ -439,7 +486,11 @@ def main() -> int:
     pendentes, novos, melhorados, consultados = [], 0, 0, 0
     for i, local in enumerate(locais, 1):
         atual = feitos.get(local['chave'])
-        if not args.refazer and atual:
+        if alvos is not None:
+            if local['chave'] not in alvos:
+                continue
+            vistos.add(local['chave'])
+        elif not args.refazer and atual:
             if not (args.melhorar and atual.get('precisao') not in ('endereco', 'manual')):
                 continue
         if args.limite and consultados >= args.limite:
@@ -457,7 +508,7 @@ def main() -> int:
             continue
 
         lat, lon, precisao, fonte, _detalhe = ponto
-        if atual is not None and not args.refazer:
+        if atual is not None and not args.refazer and alvos is None:
             if RANK.get(precisao, 0) <= RANK.get(atual.get('precisao', ''), 0):
                 print(f'    sem ganho ({precisao} ≤ {atual.get("precisao")}); mantida')
                 continue
@@ -471,6 +522,9 @@ def main() -> int:
         gravar_csv(args.saida, feitos)   # não perder o trabalho se cair
 
     gravar_csv(args.saida, feitos)
+    if alvos is not None and (alvos - vistos):
+        print(f'! chaves inexistentes: {", ".join(sorted(alvos - vistos))}', file=sys.stderr)
+        return 2
     por_precisao, por_fonte = {}, {}
     for linha in feitos.values():
         por_precisao[linha['precisao']] = por_precisao.get(linha['precisao'], 0) + 1

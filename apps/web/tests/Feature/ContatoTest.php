@@ -222,9 +222,32 @@ it('lista os outros contatos do mesmo dono, sem o próprio, na ordem do catálog
 
     $this->get('/contato/'.$proprio->chave)
         ->assertOk()
-        ->assertSee('outros contatos')
+        ->assertSee('outros contatos do setor')
         ->assertSee('(27) 3333-0009')
         ->assertDontSee('(27) 3333-0099');
+});
+
+it('diz de quem são os outros contatos: fórum, unidade ou setor', function () {
+    ['forum' => $forum, 'unidade' => $unidade, 'setor' => $setor] = contato_fixture();
+
+    $doForum = Contato::factory()->create(['local_id' => $forum->id, 'no_id' => null, 'tipo' => 'Telefone']);
+    Contato::factory()->create(['local_id' => $forum->id, 'no_id' => null, 'tipo' => 'E-mail', 'valor' => 'forum@exemplo.jus.br']);
+
+    $daUnidade = Contato::factory()->create(['local_id' => $forum->id, 'no_id' => $unidade->id, 'tipo' => 'Telefone']);
+    Contato::factory()->create(['local_id' => $forum->id, 'no_id' => $unidade->id, 'tipo' => 'E-mail', 'valor' => 'unidade@exemplo.jus.br']);
+
+    $doSetor = Contato::factory()->create(['local_id' => $forum->id, 'no_id' => $setor->id, 'tipo' => 'Telefone']);
+    Contato::factory()->create(['local_id' => $forum->id, 'no_id' => $setor->id, 'tipo' => 'E-mail', 'valor' => 'setor@exemplo.jus.br']);
+
+    $this->get('/contato/'.$doForum->chave)->assertOk()->assertSee('outros contatos do fórum');
+    $this->get('/contato/'.$daUnidade->chave)->assertOk()->assertSee('outros contatos da unidade');
+    $this->get('/contato/'.$doSetor->chave)->assertOk()->assertSee('outros contatos do setor');
+
+    $sede = Local::factory()->sede()->create(['nome' => 'Sede Administrativa']);
+    $daSede = Contato::factory()->create(['local_id' => $sede->id, 'no_id' => null, 'tipo' => 'Telefone']);
+    Contato::factory()->create(['local_id' => $sede->id, 'no_id' => null, 'tipo' => 'E-mail', 'valor' => 'sede@exemplo.jus.br']);
+
+    $this->get('/contato/'.$daSede->chave)->assertOk()->assertSee('outros contatos da sede');
 });
 
 it('põe o endereço do dono no Google Maps e a comarca no rodapé da ficha', function () {
