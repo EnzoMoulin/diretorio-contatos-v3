@@ -125,7 +125,8 @@
 
             {{-- Alternador de tema (fatia 4). `aria-pressed` diz qual tema está
                  ligado: falso = escuro (o padrão), verdadeiro = claro. --}}
-            <button class="botao-tema" type="button" data-tema-botao aria-pressed="false" aria-label="Tema claro">
+            <button class="botao-tema" type="button" data-tema-botao aria-pressed="false"
+                    aria-label="Tema claro" data-dica="Mudar para o tema claro">
                 <svg class="glifo-sol" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                      stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="4.2" />

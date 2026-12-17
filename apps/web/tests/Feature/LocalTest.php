@@ -85,6 +85,7 @@ it('abre o fórum com o Geral primeiro, as unidades em ordem e os números da r�
     $this->get('/local/'.$forum->chave)
         ->assertOk()
         ->assertSee('Fórum de Linhares')
+        ->assertSee('contatos do fórum')
         ->assertSee('Copiar link de Fórum de Linhares')
         // Ordem do cabeçalho (15/12, noite): título → rótulo → ações.
         ->assertSeeInOrder(['id="painel-titulo"', 'class="local-meta"', 'class="cabeca-acoes"'], false)
@@ -152,6 +153,7 @@ it('abre a estrutura central como local, com as unidades dela', function () {
     $this->get('/local/'.$sede->chave)
         ->assertOk()
         ->assertSee('estrutura central')
+        ->assertSee('contatos da sede')
         ->assertSee('Presidência')
         // A Sede é órgão próprio, não comarca: não ganha trilha com "Comarcas"
         // nem botão de voltar (não há painel anterior).

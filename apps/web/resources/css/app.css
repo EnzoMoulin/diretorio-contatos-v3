@@ -340,6 +340,7 @@ body.app {
    o sol (vai para o claro), no claro a lua (volta para o escuro). O alvo é de
    44 px como todo controle da moldura. */
 .botao-tema {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -357,6 +358,45 @@ body.app {
     border-color: var(--accent);
     background: var(--hover-bg);
     color: var(--accent);
+}
+
+/* Dica do alternador: aparece no hover e no foco de teclado, dizendo a ação
+   ("Mudar para o tema claro/escuro") — o sol/lua só sugere. O `data-dica` é
+   trocado pelo `tema.js` junto com o estado. */
+.botao-tema::after {
+    content: attr(data-dica);
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 70;
+    padding: 6px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.28);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-3px);
+    transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s;
+}
+
+[data-theme="light"] .botao-tema::after {
+    box-shadow: 0 6px 18px rgb(15 23 42 / 0.14);
+}
+
+.botao-tema:hover::after,
+.botao-tema:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
 }
 
 .botao-tema .glifo-lua {
