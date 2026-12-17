@@ -65,9 +65,9 @@ rotular como "aproximado" quando o resultado vier do centroide do CEP.
 - A BrasilAPI devolve **centro do município**, não centroide do CEP (medido: três CEPs de Vitória →
   mesmo ponto). A tabela ganhou `precisao` com quatro valores (`endereco`, `cep`, `municipio`,
   `manual`) e a tela diz "a partir do centro de <cidade>", em vez de prometer distância de rua.
-- Geocodificação real: **70 de 73** locais (21 em nível de rua pelo Nominatim, 49 no centro do
-  município pelo BrasilAPI); 3 pendentes — 1 endereço mascarado no seed e 2 sem match nas duas
-  fontes. Comarca sem coordenada aparece no fim da lista, com traço.
+- Geocodificação real: **73 de 73** locais (17/12/2026) — 72 em nível de endereço (71 fóruns e a
+  Sede) e 1 na praça, aproximado (`FOR0068`, `manual`); a cascata Photon/Nominatim por nome e
+  endereço, validada dentro do município, substituiu os 49 pontos de centro de município do BrasilAPI.
 - A ordem por distância é **em linha reta** (haversine), não rota; a nota do painel diz isso.
 
 ### 02 — Índice de confiança do contato + "Saúde da base"
@@ -300,7 +300,7 @@ preferiu o do protótipo ("acho que o Perto de mim do wireframe está melhor").
    outras comarcas" —, mais a nota "ordem do catálogo" como hoje.
 3. O mapa **numera** os cinco no lugar do losango (1..5); pino fora da lista continua sem número.
 4. **Espelho** lista ↔ mapa: hover/foco na linha abre a dica do pino e acende o losango; hover no pino
-   acende a linha e rola o painel até ela (o mecanismo já existe por comarca e passa a aceitar fórum).
+   acende a linha — sem rolar o painel desde 17/12/2026 — (o mecanismo já existe por comarca e passa a aceitar fórum).
 5. Enquadramento com o **ponto de partida + os cinco**, e o ponto desenhado como no protótipo (círculo
    de precisão tracejado).
 6. Estados: município sem comarca → "sem comarca própria" com os mais próximos; fora do ES → aviso, sem

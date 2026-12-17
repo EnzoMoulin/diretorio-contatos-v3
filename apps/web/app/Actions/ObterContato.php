@@ -11,10 +11,12 @@ use App\Support\Procedencia;
  * Ficha do contato — fatia 3, passo 2 da #75.
  *
  * A página de contato é a última da navegação: o setor não tem tela (§5.9) e o
- * contato também não é um nível — é uma folha. Por isso o que manda no topo é
- * **quem é o dono**: a unidade (quando o contato está num setor), a unidade ou o
- * fórum (contato do próprio local), e a estrutura central, que na v3 é o local
- * `MUN0000`, não uma comarca.
+ * contato também não é um nível — é uma folha. Por isso o título é **o dono mais
+ * específico**: o setor (nó com pai), a unidade (nó sem pai) ou o local (fórum
+ * ou estrutura central, para contato sem nó). A unidade do setor não vira
+ * título (17/12/2026): ela sobe para o fio da trilha e o "voltar" continua indo
+ * para a página que tem tela, com a âncora do setor. A estrela guarda o mesmo
+ * dono do título — favoritar a ficha é favoritar o lugar que ela mostra.
  *
  * Decisões que valem registro:
  *
@@ -48,8 +50,8 @@ final class ObterContato
      *     mascarado: bool,
      *     vigencia: array{fonte: string, desde: string}|null,
      *     dono: array{chave: string, nome: string, rotuloVoltar: string, url: string},
-     *     setor: array{chave: string, nome: string, url: string}|null,
-     *     trilha: array{comarca: array{chave: string, nome: string, foruns: int}|null, forum: array{chave: string, nome: string}|null},
+     *     foco: array{chave: string, nome: string, url: string},
+     *     trilha: array{comarca: array{chave: string, nome: string, foruns: int}|null, forum: array{chave: string, nome: string}|null, unidade: array{chave: string, nome: string}|null},
      *     endereco: string,
      *     cep: string,
      *     comarca: array{chave: string, nome: string, ibge: string|null, foruns: int}|null,
@@ -96,6 +98,7 @@ final class ObterContato
         }
 
         $dono = $this->dono($local, $no, $pai);
+        $foco = $this->foco($local, $no, $pai);
         [$endereco, $cep] = $this->lugar($local, $no, $pai);
 
         $foruns = $local->comarca === null ? 0 : Local::query()
@@ -113,24 +116,26 @@ final class ObterContato
             'mascarado' => str_contains((string) $contato->valor, 'X'),
             'vigencia' => $this->vigencia($contato),
             'dono' => $dono,
-            // O setor onde o contato mora (quando o dono é a unidade): o título
-            // diz a unidade, esta linha diz o setor, e o link é a âncora dele.
-            'setor' => $no !== null && $pai !== null ? [
-                'chave' => $no->chave,
-                'nome' => $no->nome,
-                'url' => $dono['url'],
-            ] : null,
+            // Título e estrela da ficha: o nó mais específico (o setor), não a
+            // unidade. `dono` continua sendo o destino do "voltar".
+            'foco' => $foco,
             'trilha' => [
                 'comarca' => $local->comarca === null ? null : [
                     'chave' => $local->comarca->chave,
                     'nome' => $local->comarca->nome,
                     'foruns' => $foruns,
                 ],
-                // A trilha só mostra o fórum quando o dono está abaixo dele.
-                'forum' => $dono['chave'] === $local->chave ? null : [
+                // A trilha só mostra o fórum (ou a Sede) quando o título não é o
+                // próprio local.
+                'forum' => $foco['chave'] === $local->chave ? null : [
                     'chave' => $local->chave,
                     'nome' => $local->nome,
                 ],
+                // A unidade do setor é o nível com tela acima do título.
+                'unidade' => $no !== null && $pai !== null ? [
+                    'chave' => $pai->chave,
+                    'nome' => $pai->nome,
+                ] : null,
             ],
             'endereco' => $endereco,
             'cep' => $cep,
@@ -176,6 +181,32 @@ final class ObterContato
             'nome' => $no->nome,
             'rotuloVoltar' => 'unidade',
             'url' => route('local', $no->chave),
+        ];
+    }
+
+    /**
+     * O dono que dá título à ficha e recebe a estrela: o nó do contato (setor
+     * ou unidade) ou, sem nó, o local. A URL é o destino do título; o setor
+     * aponta para a âncora dele na página da unidade — a única tela que existe.
+     *
+     * @return array{chave: string, nome: string, url: string}
+     */
+    private function foco(Local $local, ?No $no, ?No $pai): array
+    {
+        if ($no === null) {
+            return [
+                'chave' => $local->chave,
+                'nome' => $local->nome,
+                'url' => route('local', $local->chave),
+            ];
+        }
+
+        return [
+            'chave' => $no->chave,
+            'nome' => $no->nome,
+            'url' => $pai === null
+                ? route('local', $no->chave)
+                : route('local', $pai->chave).'#'.$no->chave,
         ];
     }
 
