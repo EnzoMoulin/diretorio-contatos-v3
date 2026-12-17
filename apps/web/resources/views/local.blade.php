@@ -166,21 +166,37 @@
         @endif
 
         @if ($local['contatos'])
-            <section class="bloco-contatos" id="contatos" aria-labelledby="titulo-contatos">
+            {{-- Os contatos do próprio local recolhem como um setor: o cabeçalho
+                 inteiro é o botão (44 px), a seta gira e a contagem fica à vista
+                 (recolher esconde as linhas, nunca a seção nem a contagem). Sem
+                 JS o bloco aparece aberto: o `x-show` é leitura, não regra. --}}
+            <section class="bloco-contatos bloco-recolhivel" id="contatos" aria-labelledby="titulo-contatos"
+                     x-data="{ aberto: true }">
                 <h2 class="secao-titulo" id="titulo-contatos">
-                    {{ $local['tipo'] === 'unidade'
-                        ? 'contatos da unidade'
-                        : ($local['rotulo'] === 'fórum'
-                            ? 'contatos do fórum'
-                            : ($local['rotulo'] === 'estrutura central' ? 'contatos da sede' : 'contatos do local')) }}
-                    <span class="secao-conta">{{ count($local['contatos']) }}</span>
+                    <button class="secao-botao" type="button"
+                            aria-expanded="true"
+                            :aria-expanded="aberto ? 'true' : 'false'"
+                            aria-controls="contatos-lista"
+                            @click="aberto = !aberto">
+                        <span class="secao-nome">
+                            {{ $local['tipo'] === 'unidade'
+                                ? 'contatos da unidade'
+                                : ($local['rotulo'] === 'fórum'
+                                    ? 'contatos do fórum'
+                                    : ($local['rotulo'] === 'estrutura central' ? 'contatos da sede' : 'contatos do local')) }}
+                        </span>
+                        <span class="secao-conta">{{ count($local['contatos']) }}</span>
+                        <span class="secao-seta" aria-hidden="true"><x-icone nome="chevron" /></span>
+                    </button>
                 </h2>
 
-                <ul class="lista-contatos">
-                    @foreach ($local['contatos'] as $contato)
-                        <x-linha-contato :contato="$contato" />
-                    @endforeach
-                </ul>
+                <div class="secao-corpo" id="contatos-lista" x-show="aberto">
+                    <ul class="lista-contatos">
+                        @foreach ($local['contatos'] as $contato)
+                            <x-linha-contato :contato="$contato" />
+                        @endforeach
+                    </ul>
+                </div>
             </section>
         @endif
 

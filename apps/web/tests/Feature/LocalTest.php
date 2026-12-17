@@ -86,6 +86,8 @@ it('abre o fórum com o Geral primeiro, as unidades em ordem e os números da r�
         ->assertOk()
         ->assertSee('Fórum de Linhares')
         ->assertSee('contatos do fórum')
+        ->assertSee('class="bloco-contatos bloco-recolhivel"', false)
+        ->assertSee('aria-controls="contatos-lista"', false)
         ->assertSee('Copiar link de Fórum de Linhares')
         // Ordem do cabeçalho (15/12, noite): título → rótulo → ações.
         ->assertSeeInOrder(['id="painel-titulo"', 'class="local-meta"', 'class="cabeca-acoes"'], false)
@@ -106,6 +108,35 @@ it('abre o fórum com o Geral primeiro, as unidades em ordem e os números da r�
         ->assertSee('Rua Exemplo, 101')
         ->assertSee('https://www.google.com/maps/search/?api=1&amp;query=', false)
         ->assertSee('linhares@exemplo.jus.br');
+});
+
+it('recolhe os contatos do local no cabeçalho, como um setor', function () {
+    ['forum' => $forum, 'secretaria' => $secretaria] = local_fixture();
+    Contato::factory()->create(['local_id' => $forum->id, 'no_id' => $secretaria->id]);
+
+    $this->get('/local/'.$forum->chave)
+        ->assertOk()
+        ->assertSeeInOrder([
+            'aria-expanded="true"',
+            'aria-controls="contatos-lista"',
+            'contatos do fórum',
+            'id="contatos-lista"',
+        ], false)
+        ->assertSee('<span class="secao-seta" aria-hidden="true">', false);
+
+    // A unidade com contato próprio tem o mesmo cabeçalho recolhível.
+    $this->get('/local/'.$secretaria->chave)
+        ->assertOk()
+        ->assertSee('contatos da unidade')
+        ->assertSee('aria-controls="contatos-lista"', false);
+
+    $sede = Local::factory()->sede()->create(['nome' => 'Sede Administrativa']);
+    Contato::factory()->create(['local_id' => $sede->id, 'no_id' => null]);
+
+    $this->get('/local/'.$sede->chave)
+        ->assertOk()
+        ->assertSee('contatos da sede')
+        ->assertSee('aria-controls="contatos-lista"', false);
 });
 
 it('abre a unidade com cada setor como seção ancorada e o vazio declarado', function () {
