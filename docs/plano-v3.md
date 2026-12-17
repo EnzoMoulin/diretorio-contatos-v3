@@ -409,7 +409,8 @@ mesmas medições — não é "inverter as cores". Regras:
    escuro, escurece no claro). O acento escurece no claro porque o turquesa do escuro (`#2dd4bf`) não
    passa em AA como texto sobre branco; o disco do mapa escapa por usar `--mapa-disco`. O script do
    `<head>` aplica `ramal:tema` antes do primeiro quadro e o alternador `.botao-tema` (com hover no
-   acento) fica na topbar. Pares WCAG 2.1 AA medidos: texto sobre fundo 15,5:1; suave sobre fundo
+   véu neutro e tinta no acento, e dica que diz o estado em uso e a ação do
+   clique) fica na topbar. Pares WCAG 2.1 AA medidos: texto sobre fundo 15,5:1; suave sobre fundo
    6,2:1; suave sobre branco 7,0:1; acento sobre fundo 5,6:1; branco sobre acento 6,4:1; borda de
    controle 4,7:1; contorno da malha 3,9:1 no fundo e 4,5:1 no branco; preenchimento da malha 1,30:1
    no claro (1,41:1 no escuro).
