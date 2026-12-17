@@ -209,7 +209,7 @@ it('unidade da Sede volta para a Sede e não para Comarcas (14/12)', function ()
         ->assertDontSee('<li><a href="'.route('inicio').'">Comarcas</a></li>', false);
 });
 
-it('só oferece "ver todos" quando a unidade passa de oito setores', function () {
+it('esconde os setores além dos três primeiros atrás de uma linha só quando passa de oito', function () {
     $forum = Local::factory()->create(['nome' => 'Fórum de Linhares']);
     $unidade = No::factory()->create(['local_id' => $forum->id, 'nome' => 'Secretaria', 'pai_id' => null]);
 
@@ -221,16 +221,20 @@ it('só oferece "ver todos" quando a unidade passa de oito setores', function ()
 
     $this->get('/local/'.$unidade->chave)
         ->assertOk()
-        ->assertSee('ver os 9 setores')
-        // As nove seções saem no HTML: o recorte dos três primeiros é do JS.
-        ->assertSee('Setor 9');
+        ->assertSee('ver os outros 6 setores')
+        ->assertSee('mostrar os 3 primeiros')
+        ->assertSee('aria-expanded="false"', false)
+        ->assertSee('class="ver-todos-caixa" x-cloak', false)
+        // As nove seções saem antes da linha: o corte dos três primeiros é do JS.
+        ->assertSeeInOrder(['Setor 9', 'class="ver-todos-caixa"'], false);
 
     $forum2 = Local::factory()->create(['nome' => 'Fórum de Vitória']);
     $unidade2 = No::factory()->create(['local_id' => $forum2->id, 'nome' => 'Protocolo', 'pai_id' => null]);
 
     $this->get('/local/'.$unidade2->chave)
         ->assertOk()
-        ->assertDontSee('ver os');
+        ->assertDontSee('ver-todos')
+        ->assertDontSee('ver os outros');
 });
 
 it('responde 404 para chave que não existe, está arquivada ou é setor órfão', function () {

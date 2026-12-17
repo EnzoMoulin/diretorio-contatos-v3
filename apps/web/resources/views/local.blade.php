@@ -253,12 +253,6 @@
                     <span class="secao-conta">{{ count($local['setores']) }}</span>
                 </h2>
 
-                @if ($muitos)
-                    <button class="ver-todos" type="button" @click="tudo = !tudo"
-                            :aria-expanded="tudo ? 'true' : 'false'"
-                            x-text="tudo ? 'ver os três primeiros' : 'ver os {{ count($local['setores']) }} setores'">ver os {{ count($local['setores']) }} setores</button>
-                @endif
-
                 @foreach ($local['setores'] as $indice => $setor)
                     <section class="setor" id="{{ $setor['chave'] }}" @if ($muitos) x-show="visivel({{ $indice }})" @endif>
                         <h3 class="setor-titulo">
@@ -290,6 +284,23 @@
                         </div>
                     </section>
                 @endforeach
+
+                @if ($muitos)
+                    {{-- O corte (>8 setores) vira uma linha no formato das unidades,
+                         depois dos três visíveis: diz quantos ficam de fora e gira a
+                         seta. `x-cloak` esconde o controle sem JS — aí todos os
+                         setores já aparecem e o botão não teria o que fazer. --}}
+                    <div class="ver-todos-caixa" x-cloak>
+                        <button class="ver-todos" type="button"
+                                aria-expanded="false"
+                                :aria-expanded="tudo ? 'true' : 'false'"
+                                @click="tudo = !tudo">
+                            <span class="ver-todos-texto"
+                                  x-text="tudo ? 'mostrar os 3 primeiros' : 'ver os outros {{ count($local['setores']) - 3 }} setores'">ver os outros {{ count($local['setores']) - 3 }} setores</span>
+                            <span class="ver-todos-seta" aria-hidden="true"><x-icone nome="chevron" /></span>
+                        </button>
+                    </div>
+                @endif
             </section>
         @endif
 
