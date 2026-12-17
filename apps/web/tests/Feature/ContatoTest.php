@@ -223,6 +223,14 @@ it('lista os outros contatos do mesmo dono, sem o próprio, na ordem do catálog
     $this->get('/contato/'.$proprio->chave)
         ->assertOk()
         ->assertSee('outros contatos do setor')
+        ->assertSeeInOrder([
+            'aria-expanded="true"',
+            'aria-controls="irmaos-lista"',
+            'outros contatos do setor',
+            'id="irmaos-lista"',
+        ], false)
+        ->assertSee('<span class="secao-seta" aria-hidden="true">', false)
+        ->assertSee('class="bloco-contatos bloco-recolhivel"', false)
         ->assertSee('(27) 3333-0009')
         ->assertDontSee('(27) 3333-0099');
 });

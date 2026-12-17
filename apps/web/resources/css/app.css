@@ -351,13 +351,36 @@ body.app {
     border-radius: 9px;
     background: var(--surface);
     color: var(--text);
-    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease,
+        box-shadow 0.18s ease, transform 0.12s ease;
 }
 
+.botao-tema svg {
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Hover: a tinta do acento lava o fundo (não só o véu neutro), a borda e o
+   glifo acendem juntos e o glifo gira na direção do tema para onde vai — o sol
+   roda 45° (os oito raios caem no mesmo desenho, o giro aparece no movimento)
+   e a lua inclina ao pedir escuro. Sem anel externo: o anel é do
+   `:focus-visible`, para ponteiro e teclado não se confundirem. O texto
+   continua em --accent sobre a mistura, acima de 4,5:1 nos dois temas. */
 .botao-tema:hover {
     border-color: var(--accent);
-    background: var(--hover-bg);
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
     color: var(--accent);
+}
+
+.botao-tema:hover .glifo-sol {
+    transform: rotate(45deg);
+}
+
+[data-theme="light"] .botao-tema:hover .glifo-lua {
+    transform: rotate(-20deg);
+}
+
+.botao-tema:active {
+    transform: translateY(1px) scale(0.96);
 }
 
 /* Dica do alternador: aparece no hover e no foco de teclado, dizendo a ação
