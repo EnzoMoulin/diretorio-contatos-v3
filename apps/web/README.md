@@ -5,7 +5,7 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
 
 ## O que já funciona
 
-- `GET /` — o mapa municipal do IBGE (78 municípios; 70 dos 73 locais geocodificados) com os pinos
+- `GET /` — o mapa municipal do IBGE (78 municípios; 73 locais geocodificados — os 72 fóruns e a Sede em nível de endereço) com os pinos
   de fórum e o pino da Sede, o brasão sobre o disco de Vitória, o inset e a legenda da Grande
   Vitória; a lista de comarcas na capa traz as 69 comarcas ativas (a Sede fica na sidebar e no
   mapa). A moldura da Direção A vale para todas as telas: topbar de 56 px, rail de 64 px com seis

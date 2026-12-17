@@ -29,16 +29,17 @@
                 : 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. A estrutura central não tem polígono: o mapa fica no estado inteiro. A ficha do contato está no painel.' }}" />
 
     {{-- Ficha do contato (fatia 3, passo 2 da #75): a última tela da navegação.
-         O título é o dono — unidade, fórum ou estrutura central — porque o valor
-         é o que se copia, não quem é. O "voltar" é link, nunca `history.back()`:
-         link direto e favorito chegam sem histórico. --}}
+         O título é o dono mais específico — o setor, a unidade ou o fórum/Sede —
+         porque o valor é o que se copia, não quem é; a unidade do setor fica no
+         fio da trilha. O "voltar" é link, nunca `history.back()`: link direto e
+         favorito chegam sem histórico. --}}
     <aside class="painel-mapa painel-local painel-contato" id="painel-mapa" aria-labelledby="painel-titulo">
         <x-voltar :href="$contato['dono']['url']" :para="$contato['dono']['rotuloVoltar'].' · '.$contato['dono']['nome']" />
 
         {{-- A Sede não pertence a Comarcas: o elo "Comarcas" só entra quando o
-             dono tem comarca. Contato da Sede (ou de unidade da Sede) não
-             ganha o elo; contato da Sede em si não tem trilha. --}}
-        @if ($contato['trilha']['comarca'] || $contato['trilha']['forum'])
+             local tem comarca. O contato da Sede em si não tem trilha; o de uma
+             unidade ou setor da Sede mostra a Sede e a unidade acima do título. --}}
+        @if ($contato['trilha']['comarca'] || $contato['trilha']['forum'] || $contato['trilha']['unidade'])
             <nav class="trilha" aria-label="Você está em">
                 <ol>
                     @if ($contato['trilha']['comarca'])
@@ -55,30 +56,27 @@
                     @if ($contato['trilha']['forum'])
                         <li><a href="{{ route('local', $contato['trilha']['forum']['chave']) }}">{{ $contato['trilha']['forum']['nome'] }}</a></li>
                     @endif
+
+                    @if ($contato['trilha']['unidade'])
+                        <li><a href="{{ route('local', $contato['trilha']['unidade']['chave']) }}">{{ $contato['trilha']['unidade']['nome'] }}</a></li>
+                    @endif
                 </ol>
             </nav>
         @endif
 
         <header class="cabeca-contato">
             <div class="cabeca-dono">
+                {{-- O título é o nó mais específico (setor, unidade ou o próprio
+                     local) e leva à âncora dele; a unidade do setor está no fio. --}}
                 <h1 id="painel-titulo" class="contato-dono">
-                    <a href="{{ $contato['dono']['url'] }}">{{ $contato['dono']['nome'] }}</a>
+                    <a href="{{ $contato['foco']['url'] }}">{{ $contato['foco']['nome'] }}</a>
                 </h1>
 
-                {{-- O dono do contato é o nó favoritável; no setor o dono é a
-                     unidade, como no caminho de volta. --}}
-                <x-favorito :chave="$contato['dono']['chave']" :nome="$contato['dono']['nome']" />
+                {{-- A estrela guarda o mesmo dono do título: o setor, quando o
+                     contato é de setor — favoritar a ficha é favoritar o lugar
+                     que ela mostra. --}}
+                <x-favorito :chave="$contato['foco']['chave']" :nome="$contato['foco']['nome']" />
             </div>
-
-            {{-- O contato de setor tem a unidade no título; esta linha diz o
-                 setor e leva à âncora dele na página da unidade. --}}
-            @if ($contato['setor'])
-                <p class="contato-setor">
-                    setor
-                    <span aria-hidden="true">·</span>
-                    <a href="{{ $contato['setor']['url'] }}">{{ $contato['setor']['nome'] }}</a>
-                </p>
-            @endif
 
             <p class="contato-rotulo">
                 {{ $contato['tipo'] }}@if ($contato['descricao'] !== '') · {{ $contato['descricao'] }}@endif
@@ -126,7 +124,7 @@
             <button class="acao-local" type="button"
                     data-compartilhar
                     data-url="{{ route('contato', $contato['chave']) }}"
-                    data-titulo="{{ $contato['dono']['nome'] }} · {{ $contato['valor'] }}">
+                    data-titulo="{{ $contato['foco']['nome'] }} · {{ $contato['valor'] }}">
                 <x-icone nome="compartilhar" />
                 compartilhar
             </button>
@@ -155,7 +153,7 @@
 
                     <button class="botao-copiar" type="button"
                             data-copiar="{{ trim($contato['endereco'].' '.$contato['cep']) }}"
-                            aria-label="Copiar endereço de {{ $contato['dono']['nome'] }}">
+                            aria-label="Copiar endereço de {{ $contato['foco']['nome'] }}">
                         <span class="rotulo-copiar">copiar</span>
                     </button>
                 </div>
@@ -174,17 +172,30 @@
         @endif
 
         @if ($contato['irmaos'])
-            <section class="bloco-contatos" aria-labelledby="titulo-irmaos">
+            {{-- Mesmo cabeçalho recolhível dos contatos do local e dos setores:
+                 o botão esconde só as linhas; rótulo e contagem ficam. Sem JS a
+                 lista aparece aberta (`x-show` é leitura, não regra). --}}
+            <section class="bloco-contatos bloco-recolhivel" aria-labelledby="titulo-irmaos"
+                     x-data="{ aberto: true }">
                 <h2 class="secao-titulo" id="titulo-irmaos">
-                    outros contatos
-                    <span class="secao-conta">{{ count($contato['irmaos']) }}</span>
+                    <button class="secao-botao" type="button"
+                            aria-expanded="true"
+                            :aria-expanded="aberto ? 'true' : 'false'"
+                            aria-controls="irmaos-lista"
+                            @click="aberto = !aberto">
+                        <span class="secao-nome">{{ $contato['irmaosRotulo'] }}</span>
+                        <span class="secao-conta">{{ count($contato['irmaos']) }}</span>
+                        <span class="secao-seta" aria-hidden="true"><x-icone nome="chevron" /></span>
+                    </button>
                 </h2>
 
-                <ul class="lista-contatos">
-                    @foreach ($contato['irmaos'] as $irmao)
-                        <x-linha-contato :contato="$irmao" />
-                    @endforeach
-                </ul>
+                <div class="secao-corpo" id="irmaos-lista" x-show="aberto">
+                    <ul class="lista-contatos">
+                        @foreach ($contato['irmaos'] as $irmao)
+                            <x-linha-contato :contato="$irmao" />
+                        @endforeach
+                    </ul>
+                </div>
             </section>
         @endif
 

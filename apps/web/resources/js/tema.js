@@ -23,6 +23,12 @@ export function ligarTema() {
     const aplicar = (tema, gravar) => {
         document.documentElement.dataset.theme = tema;
         botao.setAttribute('aria-pressed', tema === 'light' ? 'true' : 'false');
+        // A dica diz o tema em uso e o que o clique faz (o glifo sozinho é
+        // convenção, não rótulo); o `aria-pressed` continua dizendo qual tema
+        // está ligado. A quebra de linha separa as duas frases no `::after`.
+        botao.dataset.dica = tema === 'light'
+            ? 'Tema claro\nClique para mudar para o tema escuro'
+            : 'Tema escuro\nClique para mudar para o tema claro';
 
         if (meta) {
             meta.setAttribute('content', CORES[tema]);

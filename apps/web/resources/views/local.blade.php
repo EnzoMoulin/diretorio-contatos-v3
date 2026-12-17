@@ -166,17 +166,37 @@
         @endif
 
         @if ($local['contatos'])
-            <section class="bloco-contatos" id="contatos" aria-labelledby="titulo-contatos">
+            {{-- Os contatos do próprio local recolhem como um setor: o cabeçalho
+                 inteiro é o botão (44 px), a seta gira e a contagem fica à vista
+                 (recolher esconde as linhas, nunca a seção nem a contagem). Sem
+                 JS o bloco aparece aberto: o `x-show` é leitura, não regra. --}}
+            <section class="bloco-contatos bloco-recolhivel" id="contatos" aria-labelledby="titulo-contatos"
+                     x-data="{ aberto: true }">
                 <h2 class="secao-titulo" id="titulo-contatos">
-                    {{ $local['tipo'] === 'unidade' ? 'contatos da unidade' : 'contatos do local' }}
-                    <span class="secao-conta">{{ count($local['contatos']) }}</span>
+                    <button class="secao-botao" type="button"
+                            aria-expanded="true"
+                            :aria-expanded="aberto ? 'true' : 'false'"
+                            aria-controls="contatos-lista"
+                            @click="aberto = !aberto">
+                        <span class="secao-nome">
+                            {{ $local['tipo'] === 'unidade'
+                                ? 'contatos da unidade'
+                                : ($local['rotulo'] === 'fórum'
+                                    ? 'contatos do fórum'
+                                    : ($local['rotulo'] === 'estrutura central' ? 'contatos da sede' : 'contatos do local')) }}
+                        </span>
+                        <span class="secao-conta">{{ count($local['contatos']) }}</span>
+                        <span class="secao-seta" aria-hidden="true"><x-icone nome="chevron" /></span>
+                    </button>
                 </h2>
 
-                <ul class="lista-contatos">
-                    @foreach ($local['contatos'] as $contato)
-                        <x-linha-contato :contato="$contato" />
-                    @endforeach
-                </ul>
+                <div class="secao-corpo" id="contatos-lista" x-show="aberto">
+                    <ul class="lista-contatos">
+                        @foreach ($local['contatos'] as $contato)
+                            <x-linha-contato :contato="$contato" />
+                        @endforeach
+                    </ul>
+                </div>
             </section>
         @endif
 
@@ -233,12 +253,6 @@
                     <span class="secao-conta">{{ count($local['setores']) }}</span>
                 </h2>
 
-                @if ($muitos)
-                    <button class="ver-todos" type="button" @click="tudo = !tudo"
-                            :aria-expanded="tudo ? 'true' : 'false'"
-                            x-text="tudo ? 'ver os três primeiros' : 'ver os {{ count($local['setores']) }} setores'">ver os {{ count($local['setores']) }} setores</button>
-                @endif
-
                 @foreach ($local['setores'] as $indice => $setor)
                     <section class="setor" id="{{ $setor['chave'] }}" @if ($muitos) x-show="visivel({{ $indice }})" @endif>
                         <h3 class="setor-titulo">
@@ -257,7 +271,7 @@
                             <x-favorito :chave="$setor['chave']" :nome="$setor['nome']" />
                         </h3>
 
-                        <div class="setor-corpo" id="setor-{{ $setor['chave'] }}">
+                        <div class="setor-corpo" id="setor-{{ $setor['chave'] }}" x-show="aberto('{{ $setor['chave'] }}')">
                             @if ($setor['contatos'])
                                 <ul class="lista-contatos">
                                     @foreach ($setor['contatos'] as $contato)
@@ -270,6 +284,23 @@
                         </div>
                     </section>
                 @endforeach
+
+                @if ($muitos)
+                    {{-- O corte (>8 setores) vira uma linha no formato das unidades,
+                         depois dos três visíveis: diz quantos ficam de fora e gira a
+                         seta. `x-cloak` esconde o controle sem JS — aí todos os
+                         setores já aparecem e o botão não teria o que fazer. --}}
+                    <div class="ver-todos-caixa" x-cloak>
+                        <button class="ver-todos" type="button"
+                                aria-expanded="false"
+                                :aria-expanded="tudo ? 'true' : 'false'"
+                                @click="tudo = !tudo">
+                            <span class="ver-todos-texto"
+                                  x-text="tudo ? 'mostrar os 3 primeiros' : 'ver os outros {{ count($local['setores']) - 3 }} setores'">ver os outros {{ count($local['setores']) - 3 }} setores</span>
+                            <span class="ver-todos-seta" aria-hidden="true"><x-icone nome="chevron" /></span>
+                        </button>
+                    </div>
+                @endif
             </section>
         @endif
 

@@ -85,6 +85,9 @@ it('abre o fórum com o Geral primeiro, as unidades em ordem e os números da r�
     $this->get('/local/'.$forum->chave)
         ->assertOk()
         ->assertSee('Fórum de Linhares')
+        ->assertSee('contatos do fórum')
+        ->assertSee('class="bloco-contatos bloco-recolhivel"', false)
+        ->assertSee('aria-controls="contatos-lista"', false)
         ->assertSee('Copiar link de Fórum de Linhares')
         // Ordem do cabeçalho (15/12, noite): título → rótulo → ações.
         ->assertSeeInOrder(['id="painel-titulo"', 'class="local-meta"', 'class="cabeca-acoes"'], false)
@@ -107,6 +110,35 @@ it('abre o fórum com o Geral primeiro, as unidades em ordem e os números da r�
         ->assertSee('linhares@exemplo.jus.br');
 });
 
+it('recolhe os contatos do local no cabeçalho, como um setor', function () {
+    ['forum' => $forum, 'secretaria' => $secretaria] = local_fixture();
+    Contato::factory()->create(['local_id' => $forum->id, 'no_id' => $secretaria->id]);
+
+    $this->get('/local/'.$forum->chave)
+        ->assertOk()
+        ->assertSeeInOrder([
+            'aria-expanded="true"',
+            'aria-controls="contatos-lista"',
+            'contatos do fórum',
+            'id="contatos-lista"',
+        ], false)
+        ->assertSee('<span class="secao-seta" aria-hidden="true">', false);
+
+    // A unidade com contato próprio tem o mesmo cabeçalho recolhível.
+    $this->get('/local/'.$secretaria->chave)
+        ->assertOk()
+        ->assertSee('contatos da unidade')
+        ->assertSee('aria-controls="contatos-lista"', false);
+
+    $sede = Local::factory()->sede()->create(['nome' => 'Sede Administrativa']);
+    Contato::factory()->create(['local_id' => $sede->id, 'no_id' => null]);
+
+    $this->get('/local/'.$sede->chave)
+        ->assertOk()
+        ->assertSee('contatos da sede')
+        ->assertSee('aria-controls="contatos-lista"', false);
+});
+
 it('abre a unidade com cada setor como seção ancorada e o vazio declarado', function () {
     ['secretaria' => $secretaria, 'balcao' => $balcao, 'arquivo' => $arquivo] = local_fixture();
 
@@ -116,6 +148,9 @@ it('abre a unidade com cada setor como seção ancorada e o vazio declarado', fu
         // O setor é seção com âncora: id da chave e cabeçalho que recolhe.
         ->assertSee('id="'.$balcao->chave.'"', false)
         ->assertSee('aria-controls="setor-'.$balcao->chave.'"', false)
+        // O clique recolhe o corpo: o x-show lê o mesmo estado do aria-expanded.
+        ->assertSee('x-show="aberto(\''.$balcao->chave.'\')"', false)
+        ->assertSee('@click="alternar(\''.$balcao->chave.'\')"', false)
         ->assertSeeInOrder(['Balcão', 'Arquivo'], false)
         // Setor sem contato não desaparece: diz que não há canal.
         ->assertSee('sem canal cadastrado')
@@ -152,6 +187,7 @@ it('abre a estrutura central como local, com as unidades dela', function () {
     $this->get('/local/'.$sede->chave)
         ->assertOk()
         ->assertSee('estrutura central')
+        ->assertSee('contatos da sede')
         ->assertSee('Presidência')
         // A Sede é órgão próprio, não comarca: não ganha trilha com "Comarcas"
         // nem botão de voltar (não há painel anterior).
@@ -173,7 +209,7 @@ it('unidade da Sede volta para a Sede e não para Comarcas (14/12)', function ()
         ->assertDontSee('<li><a href="'.route('inicio').'">Comarcas</a></li>', false);
 });
 
-it('só oferece "ver todos" quando a unidade passa de oito setores', function () {
+it('esconde os setores além dos três primeiros atrás de uma linha só quando passa de oito', function () {
     $forum = Local::factory()->create(['nome' => 'Fórum de Linhares']);
     $unidade = No::factory()->create(['local_id' => $forum->id, 'nome' => 'Secretaria', 'pai_id' => null]);
 
@@ -185,16 +221,20 @@ it('só oferece "ver todos" quando a unidade passa de oito setores', function ()
 
     $this->get('/local/'.$unidade->chave)
         ->assertOk()
-        ->assertSee('ver os 9 setores')
-        // As nove seções saem no HTML: o recorte dos três primeiros é do JS.
-        ->assertSee('Setor 9');
+        ->assertSee('ver os outros 6 setores')
+        ->assertSee('mostrar os 3 primeiros')
+        ->assertSee('aria-expanded="false"', false)
+        ->assertSee('class="ver-todos-caixa" x-cloak', false)
+        // As nove seções saem antes da linha: o corte dos três primeiros é do JS.
+        ->assertSeeInOrder(['Setor 9', 'class="ver-todos-caixa"'], false);
 
     $forum2 = Local::factory()->create(['nome' => 'Fórum de Vitória']);
     $unidade2 = No::factory()->create(['local_id' => $forum2->id, 'nome' => 'Protocolo', 'pai_id' => null]);
 
     $this->get('/local/'.$unidade2->chave)
         ->assertOk()
-        ->assertDontSee('ver os');
+        ->assertDontSee('ver-todos')
+        ->assertDontSee('ver os outros');
 });
 
 it('responde 404 para chave que não existe, está arquivada ou é setor órfão', function () {

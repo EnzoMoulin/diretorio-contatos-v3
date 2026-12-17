@@ -36,6 +36,7 @@ autoriza código agora.
 | 18 | Imprimir fórum e comarca, além da unidade | v3, impressão | ficha da unidade fechada | **fazer** |
 | 19 | Produto open-source: uma instância por organização | pós-v3 | v3 no ar e fila de candidaturas em dia | **fazer**, pós-v3 |
 | 20 | "Perto de mim" por fórum: cinco fóruns, pinos numerados, espelho lista ↔ mapa | v3, mapa | mapa por CEP entregue (ideia 01, 11/12/2026) | **feito** em 14/12/2026 (fatia registrada no README) |
+| 21 | Aba Configurações: preferências locais, dados do navegador e "sobre" | v3, polimento | v3 no ar e uso real que mostre quais preferências valem | condicional (anotada em 17/12/2026, pedido do Enzo) |
 
 ## Detalhe das ideias novas (12/11/2026)
 
@@ -65,9 +66,13 @@ rotular como "aproximado" quando o resultado vier do centroide do CEP.
 - A BrasilAPI devolve **centro do município**, não centroide do CEP (medido: três CEPs de Vitória →
   mesmo ponto). A tabela ganhou `precisao` com quatro valores (`endereco`, `cep`, `municipio`,
   `manual`) e a tela diz "a partir do centro de <cidade>", em vez de prometer distância de rua.
-- Geocodificação real: **70 de 73** locais (21 em nível de rua pelo Nominatim, 49 no centro do
-  município pelo BrasilAPI); 3 pendentes — 1 endereço mascarado no seed e 2 sem match nas duas
-  fontes. Comarca sem coordenada aparece no fim da lista, com traço.
+- Geocodificação real: **73 de 73** locais, todos em nível de endereço (17/12/2026; 72 fóruns e a
+  Sede) — `FOR0068` (Águia Branca) reancorado pela rua em `photon/rua` e `FOR0002` (Vitória) na
+  Avenida Fernando Ferrari, 1000; a cascata Photon/Nominatim por endereço (antes do nome), rua sem
+  número e rua simples, validando dentro do polígono do município. Disco de comarca no centroide
+  de área do maior anel, com ponto interior quando o centroide cai fora (Iúna); Nova Venécia
+  passou a nascer dentro do município — a geocodificação por endereço, validada dentro do
+  município, substituiu os 49 pontos de centro de município do BrasilAPI. Ver `docs/medicao-do-mapa.md`.
 - A ordem por distância é **em linha reta** (haversine), não rota; a nota do painel diz isso.
 
 ### 02 — Índice de confiança do contato + "Saúde da base"
@@ -300,7 +305,7 @@ preferiu o do protótipo ("acho que o Perto de mim do wireframe está melhor").
    outras comarcas" —, mais a nota "ordem do catálogo" como hoje.
 3. O mapa **numera** os cinco no lugar do losango (1..5); pino fora da lista continua sem número.
 4. **Espelho** lista ↔ mapa: hover/foco na linha abre a dica do pino e acende o losango; hover no pino
-   acende a linha e rola o painel até ela (o mecanismo já existe por comarca e passa a aceitar fórum).
+   acende a linha — sem rolar o painel desde 17/12/2026 — (o mecanismo já existe por comarca e passa a aceitar fórum).
 5. Enquadramento com o **ponto de partida + os cinco**, e o ponto desenhado como no protótipo (círculo
    de precisão tracejado).
 6. Estados: município sem comarca → "sem comarca própria" com os mais próximos; fora do ES → aviso, sem
@@ -326,6 +331,43 @@ pontos e o hover da linha abre a dica com o mesmo nome. Sem `?cep=`, nada muda.
 
 **Custo estimado:** ~1 dia (ação, painel, JS do mapa, régua). O caro é o espelho, que existe por comarca
 e precisa aprender fórum.
+
+### 21. Aba Configurações: preferências locais e "sobre" (17/12/2026)
+
+**O problema:** tema, favoritos, última busca e "consultados hoje" ficam no `localStorage` sem uma
+tela para ver, limpar ou exportar; quem usa a máquina compartilhada não consegue apagar os dados
+locais, quem prefere menos movimento ou texto maior não tem onde escolher, e os créditos (IBGE, OSM,
+Leaflet) e a data da base ficam espalhados pelos documentos em vez de visíveis no app.
+
+**Ideia (para depois, sem autorização agora):** uma aba/tela `Configurações` (posição no rail ou no
+rodapé fica para a decisão de design) com quatro blocos, só com preferências que o cliente consiga
+honrar:
+
+1. **Aparência e leitura:** tema claro/escuro — o mesmo estado do botão do topo, com a opção "seguir
+   o sistema" se o detector de `prefers-color-scheme` entrar —, reduzir movimento, tamanho do texto
+   ou densidade das listas e sublinhar links.
+2. **Início e busca:** comarca ou CEP padrão para abrir em vez do mapa inteiro, manter a última busca
+   e uma lista de atalhos de teclado (quando a ideia 10 existir).
+3. **Meus dados locais:** mostrar o que este navegador guarda (favoritos, tema, última busca,
+   "consultados hoje") com um botão para limpar tudo; exportar e importar favoritos em JSON para
+   levar de um navegador a outro sem conta.
+4. **Sobre e qualidade:** versão/commit, data das contagens do seed, créditos (IBGE, OSM, Leaflet) e
+   um caminho para relatar contato ou endereço errado (só quando houver canal real; não inventar
+   formulário sem destino).
+
+**Fora de escopo:** painel administrativo, guardar segredo/token, editar o catálogo ou sincronizar
+preferências sem conta. Uma opção que a tela não consegue aplicar não entra.
+
+**Critérios de aceite (quando a vez chegar):** tema e preferências sobrevivem a recarregar e a voltar
+para a home; "limpar dados locais" não deixa favorito nem tema órfão; exportar e importar favoritos
+é idempotente; a tela passa no gate de acessibilidade (alvos de 44 px, foco visível, contraste AA);
+teste de feature garante que cada opção mostrada tem efeito.
+
+**Custo estimado:** ~1 dia (rota, view, JS de preferências, exportar/importar e testes); não exige
+backend.
+
+**Decisão (17/12/2026):** anotada a pedido do Enzo; **não autoriza código agora**. Gatilho: depois do
+deploy do v3 e de uso real que mostre quais preferências valem a pena.
 
 ## Não fazer (registrado com motivo)
 

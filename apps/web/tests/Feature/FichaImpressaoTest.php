@@ -150,6 +150,11 @@ it('imprime a ficha da estrutura central com as unidades e os contatos', functio
     ]);
 
     Contato::factory()->create([
+        'local_id' => $sede->id, 'no_id' => null, 'tipo' => 'Ramal',
+        'valor' => 'XXXX', 'descricao' => 'Protocolo',
+    ]);
+
+    Contato::factory()->create([
         'local_id' => $sede->id, 'no_id' => $presidencia->id, 'tipo' => 'Ramal',
         'valor' => 'XXXX', 'descricao' => 'Gabinete',
     ]);
@@ -163,6 +168,7 @@ it('imprime a ficha da estrutura central com as unidades e os contatos', functio
 
     expect($ficha)
         ->toContain('Ramal · ficha da estrutura central')
+        ->toContain('Contatos da sede')
         ->toContain('Sede Administrativa')
         ->toContain('unidades')
         ->toContain('Presidência')

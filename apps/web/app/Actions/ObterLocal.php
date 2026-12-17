@@ -234,7 +234,7 @@ final class ObterLocal
 
         if ($contatosLocais !== []) {
             $blocos[] = [
-                'titulo' => $local->tipo === 'SEDE' ? 'Contatos da estrutura central' : 'Contatos do fórum',
+                'titulo' => $local->tipo === 'SEDE' ? 'Contatos da sede' : 'Contatos do fórum',
                 'contatos' => $contatosLocais,
             ];
         }

@@ -307,7 +307,8 @@ desktop.
 | Migalha | chip removível (Comarca › Local); remover volta um nível sem recarregar a tela. Setor não é nível |
 | Selo de procedência | `fonte · desde mês/ano`, só quando declarado; ausência de data não vira "atual" |
 | Seção de setor | cabeçalho clicável (nome, tipo e contagem) que recolhe e reabre as linhas de canal na própria página da unidade; âncora `#UNI0027`. Sem tela própria (5.9) |
-| Voltar do contato | a tela de contato é a última: chip "voltar" no topo, com o destino no `title` e no `aria-label`. O destino segue **quem é o dono do contato**: unidade (`/local/{unidade}#{setor}`, quando é setor), fórum (`/local/{fórum}`) ou comarca (`/comarca/{chave}`; a Sede vira "estrutura central"). Link, não `history.back()`: precisa funcionar em link direto, favorito e histórico vazio. No celular, 44 px |
+| Contatos do local | o bloco que abre o painel de fórum, sede e unidade tem o mesmo cabeçalho recolhível dos setores — contagem e seta à vista, `aria-expanded` + `aria-controls`, recolher esconde só as linhas (17/12/2026); o mesmo cabeçalho vale para os "outros contatos" da ficha do contato e para os setores da unidade, cujo corpo agora recolhe de fato (`x-show` no `.setor-corpo`) |
+| Voltar do contato | a tela de contato é a última: chip "voltar" no topo, com o destino no `title` e no `aria-label`. O destino segue **quem é o dono do contato**: unidade (`/local/{unidade}#{setor}`, quando é setor), fórum (`/local/{fórum}`) ou comarca (`/comarca/{chave}`; a Sede vira "estrutura central"). Link, não `history.back()`: precisa funcionar em link direto, favorito e histórico vazio. No celular, 44 px. O **título e a estrela** são do nó mais específico — o setor, quando há — e a unidade dele sobe para o fio da trilha (17/12/2026) |
 | Toast | "Copiado" após cópia, 2 s, `aria-live="polite"` |
 | Navegação no celular | o rail (64 px de ícones) não cabe em 390 px e desaparece; no lugar entra um botão de menu de 44 px no topo que abre uma gaveta com os mesmos seis destinos, **com rótulo escrito** e 44 px por item. Fixa no desktop, sob demanda no celular |
 | Ação de canal | **copiar sempre**. Telefone/ramal: `tel:` no **celular apenas** — no desktop não há aparelho que disque, e um botão que não faz nada é ruído. WhatsApp: `wa.me`, que abre o app no celular e o WhatsApp Web no desktop, **só com número completo** (no demo o número vem mascarado e o botão aparece desabilitado). E-mail: `mailto:` |
@@ -321,9 +322,9 @@ desktop.
 | Lista de comarcas | ordem do catálogo com grupos declarados ("Grande Vitória · 7 comarcas", "Interior · 62 comarcas") e a Sede numa seção própria acima ("Estrutura central · 1 local"); **cabeçalho de coluna "contatos"** desde 13/12/2026 (noite), `aria-hidden` porque cada linha já anuncia a contagem ao leitor de tela. O rótulo tinha saído em 24/11; voltou porque o número sozinho não dizia do que era. A palavra "comarcas" nos grupos deixou de ser redundante quando a seção da Sede entrou na mesma coluna: "· 7" ao lado de "· 1 local" lê como duas unidades diferentes |
 | Cartão de fórum | nome, endereço, **linha de métricas** ("15 unidades · 81 contatos"), e-mail e ações. A contagem não flutua no canto: na linha, ela compara entre cards e não disputa com o nome (24/11) |
 | Favorito de setor | mesmo mecanismo do nó (código, índice do servidor, `localStorage`), com a estrela **ao lado** do cabeçalho recolhível, nunca dentro dele — o toque na estrela não recolhe a seção; o destino é a unidade, na âncora do setor (24/11) |
-| Fórum no mapa | losango de 13 px num **alvo de 44 px**, a partir do zoom de comarca, vazado quando a posição é aproximada. **Fórum e losango são o mesmo objeto visto duas vezes**: hover (ou foco de teclado) no cartão acende o losango e abre a dica dele; hover no losango acende o cartão — estado de interface derivado da mesma `chave`, sem dado nem rota novos (24/11) |
+| Fórum no mapa | losango de 13 px num **alvo de 44 px**, a partir do zoom de comarca, vazado quando a posição é aproximada. **Fórum e losango são o mesmo objeto visto duas vezes**: hover (ou foco de teclado) no cartão acende o losango e abre a dica dele; hover no losango acende o cartão — sem rolar o painel desde 17/12/2026 — estado de interface derivado da mesma `chave`, sem dado nem rota novos (24/11) |
 | Sede no mapa | a Sede não é comarca nem tem polígono, então não cabe no losango: **brasão de 18 px** (canto de 5 px, fundo cheio, glifo de colunas) no mesmo alvo de 44 px, com `tipo` viajando no pino para o navegador escolher o desenho. Com coordenada em `locais_geo`, o mapa abre no **ponto** dela (`ZOOM_SEDE = 11.25`, zoom de bairro) em vez do estado; sem coordenada, nada de ponto e a busca cai na faixa `.aviso-sede` (13/12/2026, #104) |
-| Espelho do painel | toda linha de comarca carrega `data-ibge`; hover **ou foco** acende de uma vez o polígono no mapa, o município no recorte e a linha (`.espelho`), e o caminho de volta vale igual. A linha da Sede fica fora: sem polígono, não há o que acender (13/12/2026, #104) |
+| Espelho do painel | toda linha de comarca carrega `data-ibge`; hover **ou foco** acende de uma vez o polígono no mapa, o município no recorte e a linha (`.espelho`), e o caminho de volta vale igual, sem rolar o painel desde 17/12/2026. A linha da Sede fica fora: sem polígono, não há o que acender (13/12/2026, #104) |
 | Alternador de tema | escuro é o padrão; o controle está na topbar desde a fatia 4 (12/12/2026, ver 5.8) |
 | Favorito | `localStorage` no demo; a tabela `favoritos` entra com a sincronização, depois do `v3.0` |
 | Estado vazio | diz o que falta e por quê, com o código IBGE à vista quando for o caso |
@@ -400,13 +401,19 @@ mesmas medições — não é "inverter as cores". Regras:
 3. O controle só existe se o tema claro existir. Botão que não faz nada é pior que botão ausente.
 4. O claro entra no `v3.0` (item 5) porque a topbar já nasce com o controle; medir os pares claros é
    parte do trabalho do componente, não um projeto à parte.
-5. **Estado em 12/12/2026 (fatia 4):** cumprido no `apps/web`. Os tokens claros estão no bloco
-   `[data-theme="light"]` do `app.css` (`--bg #f6f8fa`, `--surface #fff`, `--text #101a24`,
-   `--accent #0b6b62`); o acento escurece no claro porque o turquesa do escuro (`#2dd4bf`) não passa em
-   AA como texto sobre branco, e o disco do mapa escapa disso por usar `--mapa-disco`, que é cor de
-   figura. O script do `<head>` aplica `ramal:tema` antes do primeiro quadro (sem piscar) e o
-   alternador `.botao-tema` fica na topbar, ao lado do selo. Pares medidos: texto 16,5:1, suave 6,0:1,
-   acento 6,0:1, branco sobre acento 6,4:1, borda de controle 3,9:1, contorno da malha 3,1:1.
+5. **Estado em 17/12/2026:** cumprido no `apps/web`, com o bloco `[data-theme="light"]` refeito depois
+   de medir a tela (a paleta de 12/12 lavava a malha e o branco do painel sumia no fundo). Tokens:
+   `--bg #edf1f5`, `--surface #fff`, `--text #101a24`, `--text-muted #455b70`, `--accent #0b6b62`,
+   `--border #5e7690`, contorno da malha `#5f7a94` e preenchimento `#7d97b1` a 30% (→ `#cbd6e1`);
+   `--hover-bg: color-mix(in srgb, var(--text) 8%, transparent)` é o véu único de hover (clareia no
+   escuro, escurece no claro). O acento escurece no claro porque o turquesa do escuro (`#2dd4bf`) não
+   passa em AA como texto sobre branco; o disco do mapa escapa por usar `--mapa-disco`. O script do
+   `<head>` aplica `ramal:tema` antes do primeiro quadro e o alternador `.botao-tema` (com hover no
+   véu neutro e tinta no acento, e dica que diz o estado em uso e a ação do
+   clique) fica na topbar. Pares WCAG 2.1 AA medidos: texto sobre fundo 15,5:1; suave sobre fundo
+   6,2:1; suave sobre branco 7,0:1; acento sobre fundo 5,6:1; branco sobre acento 6,4:1; borda de
+   controle 4,7:1; contorno da malha 3,9:1 no fundo e 4,5:1 no branco; preenchimento da malha 1,30:1
+   no claro (1,41:1 no escuro).
    **Dívida declarada:** o axe continua medindo só a tela escura — a coluna `light` do relatório aponta
    para o mesmo DOM. A prova de AA no claro é a conta dos pares, não o harness; rodar o axe com o tema
    trocado fica como pendência datada.
@@ -439,9 +446,11 @@ tela com uma linha.
    setores na ordem `ordem`, cada um como **seção com âncora** (`#UNI0027`).
 2. Setor sem contato continua visível, com "sem canal cadastrado": ausência é informação e mostra onde
    falta levantar dado.
-3. Unidade com mais de 8 seções abre com os **três primeiros** grupos e **um** controle "ver todos" —
-   nunca um clique por setor. O caso extremo é "Desembargadores", com 30 gabinetes (23 unidades passam
-   de 6 seções).
+3. Unidade com mais de 8 seções abre com os **três primeiros** grupos e **uma** linha ao fim deles —
+   "ver os outros N setores", no formato das linhas de unidades, com seta que gira e "mostrar os 3
+   primeiros" quando aberta — nunca um clique por setor. Sem JS a linha não aparece (`x-cloak`) e os
+   setores saem todos. O caso extremo é "Desembargadores", com 30 gabinetes (23 unidades passam de 6
+   seções).
 4. Busca, favorito e link direto apontam para `/local/{unidade}#{setor}`; a seção chega destacada e a
    página rola até ela. O payload da busca leva o `pai` do nó (já no protótipo, para o subtítulo).
 5. A rota `/local/{setor}` não serve tela: responde **302** para `/local/{unidade}#{setor}`, então link antigo, favorito e resultado de busca antigo continuam caindo no lugar certo. Na migalha, o setor é texto, não nível.
@@ -449,6 +458,10 @@ tela com uma linha.
    quer ler não clica; o clique serve para compactar uma unidade grande, não como porta de entrada.
    O cabeçalho é alvo de toque inteiro (44 px, medido no celular), com `aria-expanded` e seta que gira.
    Recolher não esconde o setor nem a contagem — esconde só as linhas de contato.
+   Desde 17/12/2026 os contatos do próprio local (fórum, sede, unidade) seguem a mesma regra no bloco
+   que abre o painel: o cabeçalho recolhe as linhas, nunca a seção nem a contagem.
+   Os "outros contatos" da ficha seguem a mesma regra, e o `.setor-corpo` da unidade lê o mesmo estado
+   do botão para recolher de fato (17/12/2026).
 7. Endereço e "copiar" são do local: só 18 dos 856 nós têm endereço próprio.
 
 **No `apps/web` (fatia 3, passo 1, 10/12/2026):** `ObterLocal` + `LocalController` + `local.blade.php`
@@ -554,9 +567,13 @@ por HTTP (item 6) e 3 exigem `motivo_recusa`; a tabela de paridade dos 36 casos 
 
 Fora dos sete itens, a **ideia 01 do backlog** (mapa por CEP, #5, PR #90) entrou em 11/12/2026: `/?cep=`
 ordena as comarcas pela distância em linha reta até o fórum, desenha o ponto de partida no mapa e
-declara a precisão (`endereco`/`cep`/`municipio`). `locais_geo` virou a 9ª tabela do baseline, com 6
-invariantes novas (76 PASS no host) e 70 de 73 locais geocodificados — os 49 vindos do centro do
-município são a razão de a tela não prometer distância de rua.
+declara a precisão (`endereco`/`cep`/`municipio`/`manual`). `locais_geo` virou a 9ª tabela do baseline,
+com 6 invariantes novas (76 PASS no host). Em 17/12/2026 a cascata do `db/geocodificar.py --melhorar`
+(Photon pelo nome, Photon/Nominatim pelo endereço, BrasilAPI pelo CEP, só dentro do município) deixou
+**73 de 73 locais com coordenada**, todos em nível de endereço (72 fóruns e a Sede; desde a
+rodada 2 de 17/12/2026, o fórum de Águia Branca saiu de `manual` para `photon/rua`, e o de Vitória
+foi reancorado na Avenida Fernando Ferrari, 1000, com o CEP corrigido para 29066-380); a tela
+continua sem prometer distância de rua.
 
 Depois do `v3.0`: exportação CSV (fila `sync`), favoritos com conta (sincronização do `localStorage`),
 notificações.
@@ -993,3 +1010,17 @@ em `docs/medicao-do-mapa.md`, seção "Décima rodada". **179 testes / 1.226 ass
 Pint `passed`, PHPStan 0 erros, `varrer_privacidade.py` 0, `npm run build` OK.
 
 **Refinamento de 16/12/2026 (busca, métrica do celular, rail e Favoritos):** a tela de busca deixou de cortar em 20 sem saída. `BuscaController` consulta o conjunto inteiro (`Buscar::executar($termo, 0)`) e a tela conta por tipo (`array_count_values`), filtra por `?tipo=` (lista fechada `TIPOS`, valor inválido vale como "todos" — a busca não vira mais lista vazia) e pagina de 20 em 20 (`?pagina=`), com "Mostrando 1–20 de 154 resultados", "Página 1 de 8" e Anterior/Próxima. Com "cartorio" (154 = 86 unidades/setores + 68 contatos) os chips mostram todos + cada grupo com a contagem do conjunto, não do recorte; antes os 20 primeiros eram todos unidades e os 68 contatos eram inalcançáveis. O destaque do mapa continua no recorte exibido. `docs/v3-interface.md` §Navegação, item 14, traz as regras; a tela de busca levou `busca-tipos` (pílulas de 36 px, 44 px no celular), `busca-conta`, `busca-limpar`, `busca-paginas`; `--accent-soft` (usado em 4 pontos mas nunca definido) virou `--accent`/`--accent-hover`. A comarca no celular ganhou `.numeros-mapa.numeros-tres` (três colunas de 117,3 px em 390 px; dd 19 px, dt 9 px) — a grade 2×2 com três filhos deixava uma célula vazia. O botão "Ver telefones úteis" entrou em `/favoritos` ao lado de "Ver sede", tanto no estado vazio (`.favoritos-acoes`) quanto no rodapé da lista (`.favoritos-atalhos`). O ícone de Úteis no rail encolheu para `scale(0.81)` em torno do centro com `vector-effect="non-scaling-stroke"` — tinta 16,2 × 16,2, igual à de Telefones. **181 testes / 1.254 asserções** verdes, Pint `passed`, PHPStan 0 erros, `npm run build` OK. Fica em aberto para decisão do usuário o item 4 da revisão (duas línguas visuais: app slate/turquesa/Space Grotesk vs. "folha" creme/Georgia em `/telefones` e `/ramais`) — nada alterado nas listagens.
+
+**Rodada de 17/12/2026 (tema claro, hover, pinos e ficha do contato):** o tema claro foi refeito com
+paleta medida em WCAG 2.1 AA (fundo `#edf1f5`, tinta `#101a24`, suave `#455b70`, acento `#0b6b62`,
+borda `#5e7690`, malha `#5f7a94` com preenchimento `#7d97b1` a 30%, véu `--hover-bg` de 8% da tinta) e
+o hover ganhou estados em todos os alvos (`.botao-tema`/`.botao-menu` no acento; os neutros no véu).
+O hover do mapa e do pino deixou de rolar o painel: saíram `scrollIntoView` e `espelharDisco` do
+`mapa.js`, ficando o realce de `.espelho`; o `fillOpacity` do hover subiu para 0,40. A geocodificação em
+cascata (Photon pelo nome, Photon/Nominatim pelo endereço, BrasilAPI pelo CEP, validando dentro do
+polígono do município) levou `locais_geo` a **73 de 73** — 72 em nível de endereço (71 fóruns e a
+Sede) e 1 na praça (`FOR0068`, `manual`, vazado). Na ficha do contato, título e estrela são do nó mais
+específico — o setor — e a unidade do setor sobe para o fio da trilha, com o "voltar" em
+`/local/{unidade}#{setor}`; a linha `.contato-setor` saiu. Medido em `docs/medicao-do-mapa.md`, seção
+"17/12/2026". **190 testes / 1.322 asserções** verdes, Pint `passed`, PHPStan 0, privacidade 0, `npm
+run build` OK.

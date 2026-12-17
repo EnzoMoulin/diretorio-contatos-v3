@@ -22,6 +22,9 @@
     --chip-bg: #16314a;
     --danger: #ff8a80;
     --scrim: rgb(11 18 32 / 0.72);
+    /* Véu de hover: a tinta do tema a 8% — clareia no escuro, escurece no
+       claro, sem um par de valores por tema. */
+    --hover-bg: color-mix(in srgb, var(--text) 8%, transparent);
 
     /* Malha municipal: as mesmas cores que resources/js/mapa.js lê, para a
        amostra da legenda não divergir do desenho. */
@@ -49,34 +52,40 @@
     color-scheme: dark;
 }
 
-/* Tema claro — fatia 4 da #75 (12/12/2026). O escuro continua sendo o padrão
-   mesmo com `prefers-color-scheme: light`: o claro só entra quando há escolha
-   gravada no navegador (`ramal:tema`), e o alternador da topbar é a única porta.
+/* Tema claro — fatia 4 da #75 (12/12/2026); refeito em 17/12/2026 depois de
+   medir a tela: o fundo, a borda e a malha ficavam lavados e o branco do painel
+   sumia no fundo. O escuro continua sendo o padrão mesmo com
+   `prefers-color-scheme: light`: o claro só entra quando há escolha gravada no
+   navegador (`ramal:tema`), e o alternador da topbar é a única porta.
    Pares medidos em WCAG 2.1 AA, com os valores abaixo:
-     texto sobre fundo        16,5:1      texto suave sobre fundo   6,0:1
-     acento sobre fundo        6,0:1      branco sobre o acento     6,4:1
-     borda de controle         3,9:1      contorno da malha         3,1:1
-   O acento escurece no claro: o turquesa do tema escuro (#2dd4bf) não passa em
-   AA como texto sobre branco — o disco do mapa usa `--mapa-disco`, que é a cor
-   de figura, e por isso não herda o escurecimento. */
+     texto sobre fundo        15,5:1     texto suave sobre fundo   6,2:1
+     texto suave sobre branco  7,0:1     acento sobre fundo        5,6:1
+     branco sobre o acento     6,4:1     borda de controle         4,7:1
+     contorno da malha         3,9:1 (no fundo) · 4,5:1 (no branco)
+   O preenchimento da malha é #7d97b1 a 30% sobre o fundo → #cbd6e1, um degrau
+   acima do fundo (antes #c2d1de a 30% dava #e6ecf2, quase invisível); o do
+   escuro fica em 1,41:1, o claro em 1,30:1. O acento escurece no claro: o
+   turquesa do tema escuro (#2dd4bf) não passa em AA como texto sobre branco —
+   o disco do mapa usa `--mapa-disco`, que é a cor de figura, e por isso não
+   herda o escurecimento. */
 [data-theme="light"] {
     color-scheme: light;
 
-    --bg: #f6f8fa;
+    --bg: #edf1f5;
     --surface: #ffffff;
     --text: #101a24;
     --accent: #0b6b62;
     --accent-hover: #0a5a52;
     --on-accent: #ffffff;
-    --text-muted: #4c6175;
-    --control-border: #6d8399;
-    --rule: #d7e0e8;
-    --chip-bg: #e3f1ee;
+    --text-muted: #455b70;
+    --control-border: #5e7690;
+    --rule: #c9d5e1;
+    --chip-bg: #d2e9e4;
     --danger: #b3261e;
     --scrim: rgb(16 26 36 / 0.55);
 
-    --malha-contorno: #7a90a6;
-    --malha-fill: #c2d1de;
+    --malha-contorno: #5f7a94;
+    --malha-fill: #7d97b1;
     --mapa-disco: #0b6b62;
     --mapa-disco-contorno: rgb(11 107 98 / 0.65);
     /* Tinta do pino de fórum: no escuro é clara (losango branco sobre o mapa),
@@ -116,7 +125,9 @@ body.app {
     position: absolute;
     left: -9999px;
     top: 0;
-    z-index: 100;
+    /* Acima da topbar (550): o atalho é o primeiro foco do teclado e não pode
+       nascer atrás da barra. */
+    z-index: 560;
     background: var(--accent);
     color: var(--on-accent);
     padding: 10px 16px;
@@ -132,7 +143,10 @@ body.app {
 .topbar {
     position: sticky;
     top: 0;
-    z-index: 50;
+    /* Acima do painel do mapa (500): a dica do botão de tema pende abaixo da
+       barra (top: 100% + 8px) e, com a topbar em 50, o painel cobria a segunda
+       linha da dica. A gaveta (600) continua vencendo a barra. */
+    z-index: 550;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -173,6 +187,11 @@ body.app {
     font-size: 17px;
     font-weight: 600;
     letter-spacing: -0.01em;
+    transition: color 0.15s ease;
+}
+
+.marca-topo:hover b {
+    color: var(--accent);
 }
 
 .marca-topo small {
@@ -252,6 +271,11 @@ body.app {
     color: var(--text);
     font: inherit;
     font-size: 14px;
+    transition: border-color 0.15s ease;
+}
+
+.busca-topo input:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--control-border));
 }
 
 .busca-topo input::placeholder {
@@ -309,12 +333,19 @@ body.app {
     border-radius: 9px;
     background: var(--surface);
     color: var(--text);
+    transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.botao-menu:hover {
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
 /* Alternador de tema (fatia 4). Um dos dois glifos aparece por vez: no escuro
    o sol (vai para o claro), no claro a lua (volta para o escuro). O alvo é de
    44 px como todo controle da moldura. */
 .botao-tema {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -325,11 +356,54 @@ body.app {
     border-radius: 9px;
     background: var(--surface);
     color: var(--text);
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
 
 .botao-tema:hover {
     border-color: var(--accent);
+    background: var(--hover-bg);
     color: var(--accent);
+}
+
+/* Dica do alternador: aparece no hover e no foco de teclado, dizendo em duas
+   linhas o tema em uso e o que o clique faz ("Tema escuro" /
+   "Clique para mudar para o tema claro") — o sol/lua só sugere o estado e não
+   diz a direção. O `data-dica` é trocado pelo `tema.js` junto com o estado. */
+.botao-tema::after {
+    content: attr(data-dica);
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 70;
+    padding: 6px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.28);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-align: left;
+    white-space: pre;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-3px);
+    transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s;
+}
+
+[data-theme="light"] .botao-tema::after {
+    box-shadow: 0 6px 18px rgb(15 23 42 / 0.14);
+}
+
+.botao-tema:hover::after,
+.botao-tema:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
 }
 
 .botao-tema .glifo-lua {
@@ -389,6 +463,7 @@ body.app {
     text-align: center;
     text-decoration: none;
     line-height: 1.15;
+    transition: background 0.15s ease, color 0.15s ease;
 }
 
 .rail-item svg {
@@ -398,7 +473,7 @@ body.app {
 }
 
 .rail-item:hover {
-    background: var(--surface);
+    background: var(--hover-bg);
     color: var(--text);
 }
 
@@ -1068,6 +1143,7 @@ body.app {
 
 .aviso-sede:hover {
     border-color: var(--accent);
+    background: var(--hover-bg);
     color: var(--accent);
 }
 
@@ -1969,6 +2045,65 @@ a.linha-comarca.espelho .linha-contagem {
     color: var(--text-muted);
 }
 
+/* Cabeçalho recolhível dos contatos do local: mesma gramática do setor
+   (alvo de 44 px, contagem à vista, seta que gira), na tipografia da seção.
+   A caixa do botão sangra 6 px de cada lado para o rótulo continuar alinhado
+   com os outros títulos de seção; o hover acompanha a área inteira. */
+.bloco-recolhivel .secao-titulo {
+    display: block;
+}
+
+.secao-botao {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: calc(100% + 12px);
+    min-height: 44px;
+    margin: 0 -6px;
+    padding: 8px 6px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.secao-botao:hover {
+    background: var(--hover-bg);
+}
+
+.secao-botao:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.secao-nome {
+    flex: 1;
+    min-width: 0;
+}
+
+.secao-seta {
+    display: inline-flex;
+    flex: none;
+    color: color-mix(in srgb, var(--text-muted) 55%, transparent);
+    transform: rotate(90deg);
+    transition: transform 0.18s ease;
+}
+
+.secao-seta svg {
+    width: 13px;
+    height: 13px;
+}
+
+.secao-botao[aria-expanded="false"] .secao-seta {
+    transform: rotate(0deg);
+}
+
 .lista-foruns {
     display: flex;
     flex-direction: column;
@@ -2198,6 +2333,7 @@ a.linha-comarca.espelho .linha-contagem {
 
 .acao-local:hover {
     border-color: var(--control-border);
+    background: var(--hover-bg);
     color: var(--text);
 }
 
@@ -2243,6 +2379,7 @@ a.linha-comarca.espelho .linha-contagem {
 
 .botao-copiar:hover {
     border-color: var(--accent);
+    background: var(--hover-bg);
     color: var(--accent);
 }
 
@@ -2284,6 +2421,14 @@ a.linha-comarca.espelho .linha-contagem {
 
 .linha-contato + .linha-contato {
     border-top: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
+}
+
+/* A linha inteira responde ao ponteiro: antes só o valor mudava de cor e o
+   botão de copiar (que vive fora do link) não dava retorno nenhum. */
+.linha-contato:hover,
+.linha-contato:focus-within {
+    border-radius: 8px;
+    background: var(--hover-bg);
 }
 
 .contato-icone {
@@ -2358,6 +2503,7 @@ a.linha-comarca.espelho .linha-contagem {
 
 .botao-voltar:hover {
     border-color: var(--accent);
+    background: var(--hover-bg);
     color: var(--accent);
 }
 
@@ -2398,6 +2544,7 @@ a.linha-comarca.espelho .linha-contagem {
 
 .voltar-topo:hover {
     border-color: var(--accent);
+    background: var(--hover-bg);
     color: var(--accent);
 }
 
@@ -2450,30 +2597,6 @@ a.linha-comarca.espelho .linha-contagem {
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-muted);
-}
-
-/* O setor do contato (quando o dono é a unidade) fica entre o título e o
-   rótulo do tipo, como o endereço da comarca no bloco "onde fica". */
-/* Em fluxo normal (15/12): como item flex, o link virava bloco e descia
-   inteiro para a linha de baixo mesmo sobrando espaço ao lado de "setor ·".
-   Agora os nós correm na mesma linha e a quebra só acontece onde a linha
-   acaba, como em qualquer texto. */
-.contato-setor {
-    margin: 0;
-    font-size: 11px;
-    line-height: 1.4;
-    color: var(--text-muted);
-}
-
-.contato-setor a {
-    color: var(--accent);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 2px;
-}
-
-.contato-setor a:hover {
-    text-decoration-thickness: 2px;
 }
 
 .contato-grande {
@@ -2613,27 +2736,64 @@ a.linha-comarca.espelho .linha-contagem {
     gap: 2px;
 }
 
+/* O corte de >8 setores (plano §5.9) é uma linha só, no formato das linhas de
+   "unidades": vem depois dos três visíveis, diz quantos ficam de fora e usa a
+   mesma seta que gira. O alvo tem 44 px em qualquer largura. */
+.ver-todos-caixa {
+    border-top: 1px solid var(--rule);
+}
+
 .ver-todos {
-    display: inline-flex;
-    align-self: flex-start;
+    display: flex;
     align-items: center;
-    min-height: 30px;
-    margin-left: -2px;
-    padding: 0 9px;
-    border: 1px dashed var(--rule);
-    border-radius: 999px;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 6px;
+    border: 0;
+    border-radius: 9px;
     background: transparent;
     color: var(--text-muted);
-    font-family: var(--fonte-mono);
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
     cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
 }
 
 .ver-todos:hover {
-    border-color: var(--accent);
-    color: var(--accent);
+    background: color-mix(in srgb, var(--mapa-disco) 13%, transparent);
+    color: var(--text);
+}
+
+.ver-todos:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.ver-todos-texto {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Seta para baixo quando há mais setores por mostrar; para cima quando todos
+   já estão à vista (o próximo clique recolhe de volta aos três). */
+.ver-todos-seta {
+    display: inline-flex;
+    flex: none;
+    color: color-mix(in srgb, var(--text-muted) 55%, transparent);
+    transform: rotate(90deg);
+    transition: transform 0.18s ease;
+}
+
+.ver-todos-seta svg {
+    width: 13px;
+    height: 13px;
+}
+
+.ver-todos[aria-expanded="true"] .ver-todos-seta {
+    transform: rotate(-90deg);
 }
 
 .setor {
@@ -2673,10 +2833,11 @@ a.linha-comarca.espelho .linha-contagem {
     font: inherit;
     text-align: left;
     cursor: pointer;
+    transition: background 0.15s ease;
 }
 
 .setor-botao:hover {
-    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    background: var(--hover-bg);
 }
 
 .setor-botao:focus-visible {
@@ -2883,11 +3044,12 @@ a.cartao-forum.espelho {
     color: var(--text);
     font-size: 12.5px;
     text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .busca-sugestoes a:hover {
     border-color: var(--control-border);
-    background: var(--surface);
+    background: var(--hover-bg);
 }
 
 .busca-nota {
@@ -2927,6 +3089,7 @@ a.cartao-forum.espelho {
 
 .busca-tipo:hover {
     border-color: var(--control-border);
+    background: var(--hover-bg);
     color: var(--text);
 }
 
@@ -2978,6 +3141,7 @@ a.cartao-forum.espelho {
 
 .busca-pagina:hover {
     border-color: var(--accent);
+    background: var(--hover-bg);
     color: var(--accent);
 }
 
@@ -3066,11 +3230,11 @@ a.cartao-forum.espelho {
 }
 
 a.linha-busca:hover {
-    background: color-mix(in srgb, var(--surface) 85%, transparent);
+    background: var(--hover-bg);
 }
 
 a.linha-busca:focus-visible {
-    background: color-mix(in srgb, var(--surface) 85%, transparent);
+    background: var(--hover-bg);
     outline-offset: -2px;
 }
 
@@ -3124,7 +3288,6 @@ a.linha-busca:focus-visible {
 
     .trilha a,
     .acao-local,
-    .ver-todos,
     .botao-copiar,
     .botao-voltar,
     .voltar-topo,
@@ -3193,7 +3356,7 @@ a.linha-busca:focus-visible {
 .favorito-botao:hover,
 .botao-ficha:hover {
     border-color: var(--rule);
-    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    background: var(--hover-bg);
     color: var(--accent);
 }
 
@@ -3397,7 +3560,8 @@ a.linha-busca:focus-visible {
 }
 
 .favorito-remover:hover {
-    border-color: var(--rule);
+    border-color: var(--control-border);
+    background: var(--hover-bg);
     color: var(--text);
 }
 
@@ -3428,6 +3592,7 @@ a.linha-busca:focus-visible {
 
 .favoritos-acao:hover {
     border-color: var(--accent);
+    background: var(--hover-bg);
     color: var(--accent);
 }
 
