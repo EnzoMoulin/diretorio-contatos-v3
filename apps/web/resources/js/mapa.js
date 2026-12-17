@@ -737,17 +737,142 @@ function criarHachura(mapa) {
     svg.prepend(defs);
 }
 
-/** Centro do maior anel de cada município — a âncora do disco. */
+/** Área assinada (shoelace) e centroide de um anel — [x, y] em lng/lat. */
+function medirAnel(anel) {
+    let dobro = 0;
+    let x = 0;
+    let y = 0;
+
+    for (let i = 0, j = anel.length - 1; i < anel.length; j = i++) {
+        const [x1, y1] = anel[j];
+        const [x2, y2] = anel[i];
+        const cruz = x1 * y2 - x2 * y1;
+        dobro += cruz;
+        x += (x1 + x2) * cruz;
+        y += (y1 + y2) * cruz;
+    }
+
+    if (Math.abs(dobro) < 1e-12) {
+        const soma = anel.reduce((acc, [lng, lat]) => [acc[0] + lng, acc[1] + lat], [0, 0]);
+        return { area: 0, x: soma[0] / anel.length, y: soma[1] / anel.length };
+    }
+
+    return { area: Math.abs(dobro / 2), x: x / (3 * dobro), y: y / (3 * dobro) };
+}
+
+function dentroDoAnel(x, y, anel) {
+    let dentro = false;
+
+    for (let i = 0, j = anel.length - 1; i < anel.length; j = i++) {
+        const [xi, yi] = anel[i];
+        const [xj, yj] = anel[j];
+
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) {
+            dentro = !dentro;
+        }
+    }
+
+    return dentro;
+}
+
+function distanciaAoAnel(x, y, anel, escalaX) {
+    let menor = Infinity;
+
+    for (let i = 0, j = anel.length - 1; i < anel.length; j = i++) {
+        const ax = anel[j][0] * escalaX;
+        const ay = anel[j][1];
+        const bx = anel[i][0] * escalaX;
+        const by = anel[i][1];
+        const px = x * escalaX;
+        const dx = bx - ax;
+        const dy = by - ay;
+        const t = dx === 0 && dy === 0
+            ? 0
+            : Math.max(0, Math.min(1, ((px - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
+
+        menor = Math.min(menor, Math.hypot(px - (ax + t * dx), y - (ay + t * dy)));
+    }
+
+    return menor;
+}
+
+/**
+ * Ponto mais folgado dentro do anel, para quando o centroide cai fora de um
+ * município côncavo (Iúna, Nova Venécia): o disco não pode nascer no vizinho.
+ */
+function pontoInterior(anel) {
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+
+    for (const [x, y] of anel) {
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
+    }
+
+    const escalaX = Math.cos((((minY + maxY) / 2) * Math.PI) / 180);
+    const passos = 40;
+    let melhor = null;
+    let folga = -1;
+
+    for (let i = 0; i <= passos; i++) {
+        for (let j = 0; j <= passos; j++) {
+            const x = minX + ((maxX - minX) * i) / passos;
+            const y = minY + ((maxY - minY) * j) / passos;
+
+            if (!dentroDoAnel(x, y, anel)) {
+                continue;
+            }
+
+            const d = distanciaAoAnel(x, y, anel, escalaX);
+
+            if (d > folga) {
+                folga = d;
+                melhor = [x, y];
+            }
+        }
+    }
+
+    if (melhor) {
+        return melhor;
+    }
+
+    const soma = anel.reduce((acc, [lng, lat]) => [acc[0] + lng, acc[1] + lat], [0, 0]);
+    return [soma[0] / anel.length, soma[1] / anel.length];
+}
+
+/**
+ * Centro do maior anel de cada município — a âncora do disco. É o centroide de
+ * área (o do polígono, não a média dos vértices, que puxa para o lado denso);
+ * quando côncavo o centroide cai fora, usa o ponto interior mais folgado.
+ */
 function centroidesDe(geo) {
     const centros = new Map();
 
     for (const f of geo.features) {
         const g = f.geometry;
         const aneis = g.type === 'Polygon' ? [g.coordinates[0]] : g.coordinates.map((parte) => parte[0]);
-        const anel = aneis.reduce((a, b) => (b.length > a.length ? b : a));
-        const soma = anel.reduce((acc, [lng, lat]) => [acc[0] + lng, acc[1] + lat], [0, 0]);
+        let anel = aneis[0];
+        let maior = -1;
 
-        centros.set(String(f.properties.codarea), [soma[1] / anel.length, soma[0] / anel.length]);
+        for (const candidato of aneis) {
+            const { area } = medirAnel(candidato);
+
+            if (area > maior) {
+                maior = area;
+                anel = candidato;
+            }
+        }
+
+        const centro = medirAnel(anel);
+        const [x, y] = dentroDoAnel(centro.x, centro.y, anel)
+            ? [centro.x, centro.y]
+            : pontoInterior(anel);
+
+        centros.set(String(f.properties.codarea), [y, x]);
     }
 
     return centros;

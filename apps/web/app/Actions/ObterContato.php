@@ -55,7 +55,8 @@ final class ObterContato
      *     endereco: string,
      *     cep: string,
      *     comarca: array{chave: string, nome: string, ibge: string|null, foruns: int}|null,
-     *     irmaos: list<array{chave: string, tipo: string, valor: string, descricao: string}>
+     *     irmaos: list<array{chave: string, tipo: string, valor: string, descricao: string}>,
+     *     irmaosRotulo: string
      * }|null
      */
     public function executar(string $chave): ?array
@@ -146,6 +147,11 @@ final class ObterContato
                 'foruns' => $foruns,
             ],
             'irmaos' => $this->irmaos($contato),
+            // O contexto do bloco dos outros contatos: o mesmo dono do contato,
+            // que pode ser o fórum, a Sede, a unidade ou o setor.
+            'irmaosRotulo' => $no === null
+                ? ($local->tipo === 'SEDE' ? 'outros contatos da sede' : 'outros contatos do fórum')
+                : ($pai !== null ? 'outros contatos do setor' : 'outros contatos da unidade'),
         ];
     }
 

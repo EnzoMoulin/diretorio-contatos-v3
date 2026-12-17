@@ -213,7 +213,7 @@ que os testes provam — e o que eles deliberadamente não provam:
 
 **O que não é provado:** a geocodificação em si (rede, Nominatim/BrasilAPI) e a precisão da coordenada
 — o CSV é dado derivado, fora do git, e a tela declara o grau (`endereco`, `cep`, `municipio`) em vez
-de prometer rua. Medido à mão em 17/12/2026: 73 de 73 locais com coordenada, 72 em nível de endereço e 1 na praça (manual).
+de prometer rua. Remedido em 17/12/2026 (rodada 2): 73 de 73 locais com coordenada, os 73 em nível de endereço (72 fóruns + Sede), nenhum pino vazado.
 
 ### 8. Deploy e imagem
 

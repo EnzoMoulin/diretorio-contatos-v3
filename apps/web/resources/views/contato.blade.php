@@ -174,7 +174,7 @@
         @if ($contato['irmaos'])
             <section class="bloco-contatos" aria-labelledby="titulo-irmaos">
                 <h2 class="secao-titulo" id="titulo-irmaos">
-                    outros contatos
+                    {{ $contato['irmaosRotulo'] }}
                     <span class="secao-conta">{{ count($contato['irmaos']) }}</span>
                 </h2>
 

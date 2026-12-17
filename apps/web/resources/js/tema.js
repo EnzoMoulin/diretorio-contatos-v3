@@ -23,6 +23,9 @@ export function ligarTema() {
     const aplicar = (tema, gravar) => {
         document.documentElement.dataset.theme = tema;
         botao.setAttribute('aria-pressed', tema === 'light' ? 'true' : 'false');
+        // A dica diz o que o clique faz (o glifo sozinho é convenção, não rótulo);
+        // o `aria-pressed` continua dizendo qual tema está ligado.
+        botao.dataset.dica = tema === 'light' ? 'Mudar para o tema escuro' : 'Mudar para o tema claro';
 
         if (meta) {
             meta.setAttribute('content', CORES[tema]);

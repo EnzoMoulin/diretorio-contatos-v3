@@ -168,7 +168,11 @@
         @if ($local['contatos'])
             <section class="bloco-contatos" id="contatos" aria-labelledby="titulo-contatos">
                 <h2 class="secao-titulo" id="titulo-contatos">
-                    {{ $local['tipo'] === 'unidade' ? 'contatos da unidade' : 'contatos do local' }}
+                    {{ $local['tipo'] === 'unidade'
+                        ? 'contatos da unidade'
+                        : ($local['rotulo'] === 'fórum'
+                            ? 'contatos do fórum'
+                            : ($local['rotulo'] === 'estrutura central' ? 'contatos da sede' : 'contatos do local')) }}
                     <span class="secao-conta">{{ count($local['contatos']) }}</span>
                 </h2>
 
