@@ -148,6 +148,9 @@ it('abre a unidade com cada setor como seção ancorada e o vazio declarado', fu
         // O setor é seção com âncora: id da chave e cabeçalho que recolhe.
         ->assertSee('id="'.$balcao->chave.'"', false)
         ->assertSee('aria-controls="setor-'.$balcao->chave.'"', false)
+        // O clique recolhe o corpo: o x-show lê o mesmo estado do aria-expanded.
+        ->assertSee('x-show="aberto(\''.$balcao->chave.'\')"', false)
+        ->assertSee('@click="alternar(\''.$balcao->chave.'\')"', false)
         ->assertSeeInOrder(['Balcão', 'Arquivo'], false)
         // Setor sem contato não desaparece: diz que não há canal.
         ->assertSee('sem canal cadastrado')

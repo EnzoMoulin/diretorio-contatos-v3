@@ -798,3 +798,12 @@ banco local (`locais_geo` e `localStorage`) e o app em `127.0.0.1:8000` com Play
 | Abrir/fechar | Em `FOR0002` (25 contatos): `aria-expanded` `true → false → true`, `#contatos-lista` `block → none → block`, seta `rotate(90deg)` (para baixo) → `rotate(0)` (para a direita) → `rotate(90deg)`. Com a lista recolhida, o rótulo e a contagem **25** continuam visíveis; as 25 linhas somem |
 | Sem JS | O `x-show` só esconde com Alpine: o HTML sai com a lista inteira e `aria-expanded="true"`, então a página sem JS continua aberta |
 | Prova | `LocalTest` ganhou um caso para fórum, unidade e sede, mais asserções no caso do fórum; suíte **192 testes / 1.344 asserções** verdes; Pint `passed`, PHPStan 0, privacidade 0, acessibilidade OK (25 regras), `npm run build` OK |
+
+## 17/12/2026 — outros contatos, setores e hover do tema
+
+| Item | Medição |
+| --- | --- |
+| Outros contatos da ficha | `contato.blade.php` ganhou o mesmo cabeçalho de `#contatos`: `bloco-recolhivel` com `x-data`, `button.secao-botao` dentro do `h2#titulo-irmaos` (`aria-expanded`, `aria-controls="irmaos-lista"`), contagem e `secao-seta`, e a lista num `div.secao-corpo#irmaos-lista` com `x-show`. Em `C000012` ("outros contatos da unidade", 1 linha): `aria-expanded` true→false, lista block→none, contagem visível; sem JS fica aberta |
+| Setores da unidade | O `.setor-corpo` não tinha `x-show`: o botão alternava `aria-expanded` e a seta, mas as linhas ficavam. Agora `x-show="aberto('<chave>')"` lê o mesmo `fechados` do `alternar`. Em `UNI0046` (11 setores): clique no 2º setor → `aria-expanded` true→false, corpo block→none, seta rotate(90deg)→rotate(0); reabre no segundo clique. "ver os 11 setores" alterna 3↔11 seções visíveis |
+| Hover do tema | `.botao-tema:hover`: fundo `color-mix(in srgb, var(--accent) 12%, var(--surface))` (escuro ≈ rgb(20,50,63), claro ≈ rgb(226,237,236)), borda e glifo em `--accent`; o sol roda 45° e a lua inclina −20° na transição de 0,35 s; `:active` desce 1 px e reduz para 0,96. Sem `box-shadow` externo: o anel fica só no `:focus-visible`. Contraste do glifo sobre o hover: 7,2:1 no escuro e 5,3:1 no claro (AA) |
+| Prova | Suíte **192 testes / 1.349 asserções** verdes (2 asserções novas em `LocalTest`, 3 em `ContatoTest`); Pint `passed`, PHPStan 0, acessibilidade OK, privacidade 0, `npm run build` OK |

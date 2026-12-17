@@ -172,17 +172,30 @@
         @endif
 
         @if ($contato['irmaos'])
-            <section class="bloco-contatos" aria-labelledby="titulo-irmaos">
+            {{-- Mesmo cabeçalho recolhível dos contatos do local e dos setores:
+                 o botão esconde só as linhas; rótulo e contagem ficam. Sem JS a
+                 lista aparece aberta (`x-show` é leitura, não regra). --}}
+            <section class="bloco-contatos bloco-recolhivel" aria-labelledby="titulo-irmaos"
+                     x-data="{ aberto: true }">
                 <h2 class="secao-titulo" id="titulo-irmaos">
-                    {{ $contato['irmaosRotulo'] }}
-                    <span class="secao-conta">{{ count($contato['irmaos']) }}</span>
+                    <button class="secao-botao" type="button"
+                            aria-expanded="true"
+                            :aria-expanded="aberto ? 'true' : 'false'"
+                            aria-controls="irmaos-lista"
+                            @click="aberto = !aberto">
+                        <span class="secao-nome">{{ $contato['irmaosRotulo'] }}</span>
+                        <span class="secao-conta">{{ count($contato['irmaos']) }}</span>
+                        <span class="secao-seta" aria-hidden="true"><x-icone nome="chevron" /></span>
+                    </button>
                 </h2>
 
-                <ul class="lista-contatos">
-                    @foreach ($contato['irmaos'] as $irmao)
-                        <x-linha-contato :contato="$irmao" />
-                    @endforeach
-                </ul>
+                <div class="secao-corpo" id="irmaos-lista" x-show="aberto">
+                    <ul class="lista-contatos">
+                        @foreach ($contato['irmaos'] as $irmao)
+                            <x-linha-contato :contato="$irmao" />
+                        @endforeach
+                    </ul>
+                </div>
             </section>
         @endif
 
