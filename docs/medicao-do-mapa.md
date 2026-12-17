@@ -789,3 +789,12 @@ banco local (`locais_geo` e `localStorage`) e o app em `127.0.0.1:8000` com Play
 | Rótulos de contatos | Página do fórum (`FOR0001`): `#titulo-contatos` = **CONTATOS DO FÓRUM 9**; Sede (`MUN0000`): **CONTATOS DA SEDE 5**. Ficha do contato (`#titulo-irmaos`): `C000003` = **OUTROS CONTATOS DO FÓRUM 6**; `C000045` = **OUTROS CONTATOS DA UNIDADE 1**; `C001267` = **OUTROS CONTATOS DO SETOR 2**; `C001803` = **OUTROS CONTATOS DA SEDE 4** (a Sede deixou de usar "estrutura central"). Ficha impressa da Sede contém **Contatos da sede** (título do bloco na `ObterLocal`) |
 | Playwright | `tests/acessibilidade/node_modules` instalado via `npm ci` (Playwright já declarado no `package.json`/`package-lock.json`, versão `1.65.0`); `node acessibilidade.mjs http://127.0.0.1:8000 relatorio` passou; o `node_modules` fica fora do git |
 | Suíte | `php artisan test`: **191 testes / 1.333 asserções** verdes (novos casos/asserções de rótulo em `LocalTest`, `ContatoTest` e `FichaImpressaoTest`); `npm run build` OK; Pint `passed`, PHPStan 0, privacidade 0 |
+
+## 17/12/2026 — contatos do local recolhem como um setor
+
+| Item | Medição |
+| --- | --- |
+| Cabeçalho | `#contatos` (fórum, sede e unidade) ganhou `<button class="secao-botao">` dentro do `h2.secao-titulo`, com `aria-expanded`, `aria-controls="contatos-lista"` e a lista num `div.secao-corpo` com `x-show`. O botão tem **44 px** de altura e sangra 6 px de cada lado (`width: calc(100% + 12px); margin: 0 -6px`): em 1440×900 vai de x 1005 a 1380 e o rótulo fica em x **1011**, o mesmo do título "unidades" logo abaixo; em 390×844, 368 px de largura (11–379), sem overflow |
+| Abrir/fechar | Em `FOR0002` (25 contatos): `aria-expanded` `true → false → true`, `#contatos-lista` `block → none → block`, seta `rotate(90deg)` (para baixo) → `rotate(0)` (para a direita) → `rotate(90deg)`. Com a lista recolhida, o rótulo e a contagem **25** continuam visíveis; as 25 linhas somem |
+| Sem JS | O `x-show` só esconde com Alpine: o HTML sai com a lista inteira e `aria-expanded="true"`, então a página sem JS continua aberta |
+| Prova | `LocalTest` ganhou um caso para fórum, unidade e sede, mais asserções no caso do fórum; suíte **192 testes / 1.344 asserções** verdes; Pint `passed`, PHPStan 0, privacidade 0, acessibilidade OK (25 regras), `npm run build` OK |
