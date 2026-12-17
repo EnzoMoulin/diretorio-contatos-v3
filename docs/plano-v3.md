@@ -562,8 +562,10 @@ ordena as comarcas pela distância em linha reta até o fórum, desenha o ponto 
 declara a precisão (`endereco`/`cep`/`municipio`/`manual`). `locais_geo` virou a 9ª tabela do baseline,
 com 6 invariantes novas (76 PASS no host). Em 17/12/2026 a cascata do `db/geocodificar.py --melhorar`
 (Photon pelo nome, Photon/Nominatim pelo endereço, BrasilAPI pelo CEP, só dentro do município) deixou
-**73 de 73 locais com coordenada** — 72 em nível de endereço (71 fóruns e a Sede) e 1 na praça
-(`FOR0068`, `manual`, pino vazado); a tela continua sem prometer distância de rua.
+**73 de 73 locais com coordenada**, todos em nível de endereço (72 fóruns e a Sede; desde a
+rodada 2 de 17/12/2026, o fórum de Águia Branca saiu de `manual` para `photon/rua`, e o de Vitória
+foi reancorado na Avenida Fernando Ferrari, 1000, com o CEP corrigido para 29066-380); a tela
+continua sem prometer distância de rua.
 
 Depois do `v3.0`: exportação CSV (fila `sync`), favoritos com conta (sincronização do `localStorage`),
 notificações.
