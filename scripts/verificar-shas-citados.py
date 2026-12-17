@@ -8,8 +8,9 @@ citavel e nao era. Esta checagem poe isso no PR, no dia em que o texto foi
 escrito, em vez de numa sessao de revisao semanas depois.
 
 O que e conferido: cada token `` `abc1234` `` em arquivo `.md` versionado, com
-7 a 40 hex e nada mais dentro das crases (sha256 truncado, cor `#a1b2c3d` e
-codigo do IBGE ficam de fora de proposito). Ancestralidade, nao existencia:
+7 a 40 hex, com pelo menos uma letra `a-f` e nada mais dentro das crases
+(sha256 truncado, cor `#a1b2c3d` e codigo numerico do IBGE ficam de fora de
+proposito). Ancestralidade, nao existencia:
 `git merge-base --is-ancestor` — SHA que resolve mas nao esta na historia da
 `main` e o caso que causou o problema, e `git cat-file` sozinho nao pega.
 
@@ -37,7 +38,7 @@ import sys
 
 ARQUIVO_ALLOWLIST = ".shas-citados"
 ESTE_ARQUIVO = os.path.abspath(__file__)
-SHA = re.compile(r"`([0-9a-f]{7,40})`")
+SHA = re.compile(r"`(?=[0-9a-f]*[a-f])([0-9a-f]{7,40})`")
 
 
 def git(*args, repo=None):
