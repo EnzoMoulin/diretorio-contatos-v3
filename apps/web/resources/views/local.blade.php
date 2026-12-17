@@ -277,7 +277,7 @@
                             <x-favorito :chave="$setor['chave']" :nome="$setor['nome']" />
                         </h3>
 
-                        <div class="setor-corpo" id="setor-{{ $setor['chave'] }}">
+                        <div class="setor-corpo" id="setor-{{ $setor['chave'] }}" x-show="aberto('{{ $setor['chave'] }}')">
                             @if ($setor['contatos'])
                                 <ul class="lista-contatos">
                                     @foreach ($setor['contatos'] as $contato)
