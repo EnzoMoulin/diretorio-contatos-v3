@@ -445,9 +445,11 @@ tela com uma linha.
    setores na ordem `ordem`, cada um como **seção com âncora** (`#UNI0027`).
 2. Setor sem contato continua visível, com "sem canal cadastrado": ausência é informação e mostra onde
    falta levantar dado.
-3. Unidade com mais de 8 seções abre com os **três primeiros** grupos e **um** controle "ver todos" —
-   nunca um clique por setor. O caso extremo é "Desembargadores", com 30 gabinetes (23 unidades passam
-   de 6 seções).
+3. Unidade com mais de 8 seções abre com os **três primeiros** grupos e **uma** linha ao fim deles —
+   "ver os outros N setores", no formato das linhas de unidades, com seta que gira e "mostrar os 3
+   primeiros" quando aberta — nunca um clique por setor. Sem JS a linha não aparece (`x-cloak`) e os
+   setores saem todos. O caso extremo é "Desembargadores", com 30 gabinetes (23 unidades passam de 6
+   seções).
 4. Busca, favorito e link direto apontam para `/local/{unidade}#{setor}`; a seção chega destacada e a
    página rola até ela. O payload da busca leva o `pai` do nó (já no protótipo, para o subtítulo).
 5. A rota `/local/{setor}` não serve tela: responde **302** para `/local/{unidade}#{setor}`, então link antigo, favorito e resultado de busca antigo continuam caindo no lugar certo. Na migalha, o setor é texto, não nível.
