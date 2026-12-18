@@ -166,9 +166,23 @@ python3 scripts/reconciliar-catalogo.py \
   --comarcas ../dados/catalogo-2026/ramais-comarcas-junho-2026.pdf \
   --sede ../dados/catalogo-2026/ramais-sede-agosto-2026.pdf \
   --oficio ../dados/catalogo-2026/oficio-432-2024.pdf \
+  --seed ../diretorio-contatos-v2/seed_mascarado.json \
   --saida ../dados/catalogo-2026/reconciliacao.json \
   --manifesto ../dados/catalogo-2026/base-verificada.json
 ```
 
 Requer `poppler-utils`. O JSON de saída é o laudo em forma de dado; ele contém nomes de
 unidades e contagens, não telefone, e-mail nem nome de pessoa.
+
+## Correção posterior — e-mail do Fórum Cível (18/12/2026)
+
+A conferência acima comparou os contatos (`CONTATOS.csv`) e as chaves e nomes dos fóruns;
+o campo `EMAIL` de `FORUM.csv` ficou fora do confronto. O dono viu no cartão do Fórum
+Cível o endereço do Fórum Criminal (`vitoria@exemplo.jus.br`) e o cabeçalho da página 7
+do catálogo de comarcas traz o do Fórum Cível, `editais-civel-vitoria@exemplo.jus.br`
+(que já constava no contato `C000003`). Corrigido `FOR0001` em
+`dados/mascarados-oficial/FORUM.csv` e no `seed_mascarado.json`; o banco SQLite da v2 e
+o Postgres local da v3 foram alinhados. Os 1.807 contatos, 297 e-mails de contato e 296
+confirmados não mudaram; o manifesto foi regerado em 18/12/2026 com os hashes novos
+(`conferido_em` mudou de 19/11 para 18/12) e o comando de reprodução passou a incluir
+`--seed`, como o manifesto já trazia.
