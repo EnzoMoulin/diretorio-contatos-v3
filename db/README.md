@@ -17,7 +17,7 @@ saíram do baseline em 25/11/2026.
 | `carregar-seed.py` | Emite o SQL de carga do `seed_mascarado.json` do v2. Andaime de teste, não o ingestão oficial. |
 | `geocodificar.py` | Resolve os 73 locais do seed para lat/lon (Nominatim por endereço, BrasilAPI pelo centro do município) e grava CSV **fora do git**, em `~/Emprego/Projetos/dados/locais-geo.csv`. Retomável: só consulta o que falta. |
 | `carregar-geo.py` | Leva o CSV a `locais_geo`, idempotente em `local_id` (roda duas vezes, atualiza as mesmas linhas). |
-| `verificar-carga.sql` | 20 invariantes sobre a base carregada (volumes, vínculos, profundidade, procedência, busca). |
+| `verificar-carga.sql` | 21 invariantes sobre a base carregada (volumes, vínculos, profundidade, procedência, busca e endereço oficial da Sede). |
 | `verificar-plano.sql` | 5 invariantes de **plano**: prova que o índice GIN serve a `busca_texto ILIKE norm_texto(...)` e que `lower(unaccent(valor))` não usa índice nenhum. |
 | `medir-limiar.sql` | Mede `similarity`/`word_similarity` no vocabulário real e mostra de onde sai o `similarity_threshold` do motor. Não é invariante: é medição, com tabela na tela. |
 | `testar-schema.sh` | Cria `<base>_teste`, aplica o DDL duas vezes, roda tudo e apaga o banco. |
@@ -64,6 +64,10 @@ O SQL emitido abre e fecha a própria transação e **não trunca**: rodar duas 
 falha por chave duplicada. O destino é banco vazio — teste ou Neon recém-criado. É andaime de
 teste, não a ingestão oficial.
 
+Na Sede (`MUN0000`), o loader grava o endereço oficial do Palácio da Justiça — Rua Desembargador
+Homero Mafra, 60 - Enseada do Suá, Vitória/ES, CEP 29050-906 — e não o placeholder `Av. Exemplo,
+1000` do seed congelado da v2, igual ao `DiretorioSeeder`; `verificar-carga.sql` confere esse par.
+
 ## Coordenadas dos locais (ideia 01, #5)
 
 `locais_geo` guarda uma coordenada por local, com `precisao`, `fonte` e `obtido_em`. É dado
@@ -74,10 +78,10 @@ python3 db/geocodificar.py            # consulta e grava ~/Emprego/Projetos/dado
 python3 db/carregar-geo.py | psql "$DATABASE_URL" -v ON_ERROR_STOP=1
 ```
 
-Medido em 11/12/2026: **70 de 73** locais — 21 com `precisao = 'endereco'` (Nominatim achou a rua),
-49 com `'municipio'` (só o centro da cidade; é o que a BrasilAPI devolve) e 3 sem coordenada (1
-endereço mascarado no seed, 2 sem match nas duas fontes). A tela trata ausência: comarca sem
-coordenada vai para o fim da lista e aparece com traço.
+Medido em 18/12/2026: **73 de 73** locais com coordenada, os 73 em nível de endereço (72 fóruns e a
+Sede; a Sede sai do endereço oficial do Palácio da Justiça, não do placeholder do seed, e o CSV tem
+73 linhas). Nenhum local sem coordenada. A tela trata ausência: comarca sem coordenada vai para o
+fim da lista e aparece com traço.
 
 A carga do seed **trunca `locais` em cascata** e leva `locais_geo` junto: depois de recarregar o
 seed, rode `db/carregar-geo.py` de novo. O `geocodificar.py` é retomável e não gasta consulta com

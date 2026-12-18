@@ -190,9 +190,9 @@ coluna que importa: **a aplicação não escreve**, então quase tudo é guardad
 | 49 | coordenada sem fonte é recusada | DDL | carga de coordenada |
 | 50 | apagar local leva a coordenada junto | DDL (cascata) | excluir local |
 
-As 20 invariantes de **carga** e as 5 de **plano** também rodam em `db/testar-schema.sh`, mas só com
+As 21 invariantes de **carga** e as 5 de **plano** também rodam em `db/testar-schema.sh`, mas só com
 `SEED_JSON` — o job do CI roda sem seed, de propósito (não pendurar o CI de push na disponibilidade do
-repositório irmão). Medida de hoje no host: **76 PASS** (50 estruturais + idempotência + 20 de carga +
+repositório irmão). Medida de hoje no host: **77 PASS** (50 estruturais + idempotência + 21 de carga +
 5 de plano).
 
 ### 7b. Capa por CEP (ideia 01, #5)
@@ -213,7 +213,8 @@ que os testes provam — e o que eles deliberadamente não provam:
 
 **O que não é provado:** a geocodificação em si (rede, Nominatim/BrasilAPI) e a precisão da coordenada
 — o CSV é dado derivado, fora do git, e a tela declara o grau (`endereco`, `cep`, `municipio`) em vez
-de prometer rua. Remedido em 17/12/2026 (rodada 2): 73 de 73 locais com coordenada, os 73 em nível de endereço (72 fóruns + Sede), nenhum pino vazado.
+de prometer rua. Remedido em 18/12/2026: 73 de 73 locais com coordenada, os 73 em nível de endereço
+(72 fóruns + Sede, esta pelo endereço oficial do Palácio da Justiça), nenhum pino vazado.
 
 ### 8. Deploy e imagem
 

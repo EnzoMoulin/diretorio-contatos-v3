@@ -34,6 +34,13 @@ BEGIN
   PERFORM _confere('contatos',                           (SELECT count(*) FROM contatos), 1802);
   PERFORM _confere('telefones úteis',                    (SELECT count(*) FROM telefones_uteis), 11);
 
+  -- Sede: endereço oficial do Palácio da Justiça, não o placeholder do seed v2
+  PERFORM _confere('Sede com endereço oficial',
+                   (SELECT count(*) FROM locais
+                     WHERE chave = 'MUN0000' AND tipo = 'SEDE'
+                       AND endereco = 'Rua Desembargador Homero Mafra, 60 - Enseada do Suá, Vitória/ES'
+                       AND cep = '29050-906'), 1);
+
   -- 2. vínculo: 567 blocos de local dos fóruns + 5 da Sede = 572 sem nó
   PERFORM _confere('contatos do local (no_id IS NULL)',  (SELECT count(*) FROM contatos WHERE no_id IS NULL), 572);
   PERFORM _confere('contatos ligados a nó',              (SELECT count(*) FROM contatos WHERE no_id IS NOT NULL), 1230);
