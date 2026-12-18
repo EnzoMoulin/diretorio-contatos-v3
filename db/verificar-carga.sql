@@ -4,7 +4,8 @@
 --  Uso: db/testar-schema.sh (com SEED_JSON=... ) ou
 --       psql "$URL" -v ON_ERROR_STOP=1 -f db/verificar-carga.sql
 --  Os números abaixo são os medidos no seed do v2 (sha256
---  fd9a3ee8…32f397, após a conferência de e-mails e a ordem do catálogo em 18/12/2026) e
+--  8bcec8ec…584c78, após a conferência de e-mails, a ordem do catálogo e a
+--  correção de três CEPs do Edifício Greenwich em 18/12/2026) e
 --  conferidos contra os dois volumes do catálogo e o ofício de março/2024.
 --  Mudou o seed? Recolha as contagens antes de tocar na lista: o oráculo
 --  segue o dado, nunca o contrário.

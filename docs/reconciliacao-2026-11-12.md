@@ -260,3 +260,40 @@ script `scripts/verificar-emails-foruns.py`, executado no job `test` de
 `.github/workflows/testes.yml` (v2). Qualquer edição futura do seed que troque, apague ou crie
 e-mail de fórum sem refletir o catálogo falha o CI. O reconciliador da v3 continua conferindo os
 292 e-mails de contato; os dois controles são complementares.
+
+## Quarta correção — CEPs do Edifício Greenwich e catálogo da Sede conferido (18/12/2026)
+
+**Três CEPs.** As unidades `UNI0001` (Protocolo • Distribuição), `UNI0006` (5ª Secretaria
+Unificada) e `UNI0007` (6ª Secretaria Unificada), do Fórum Cível (`FOR0001`), estavam com
+`29000-000` no seed da v2 e no Postgres local da v3; o catálogo de comarcas (junho/2026) e o
+`UNIDADES_ORGANIZACIONAIS.csv` trazem `29050-275` para as três — Edifício Greenwich, Rua
+Desembargador Homero Mafra, 89, 11º andar. O endereço já estava certo; só o CEP divergia.
+Corrigido em `seed_mascarado.json` (diretorio-contatos-v2#105) e o Postgres local recarregado pelo
+`db/carregar-seed.py` + `db/carregar-geo.py`; as 21 invariantes de `db/verificar-carga.sql`
+passam. Nenhum nó do seed resta com `29000-000`; todos os CEPs batem com o catálogo, exceto as
+duas divergências deliberadas já documentadas — `FOR0002` com `29066-380` (Av. Fernando Ferrari,
+1000, Mata da Praia; endereço atual do Fórum Criminal) e a Sede com `29050-906` no loader da v3
+(o volume de ramais da Sede não traz CEP). Manifesto `base-verificada.json` e
+`reconciliacao.json` regerados; `estado.sh` fecha com base e seed intactos.
+
+**Catálogo da Sede (agosto/2026), conferido contra o PDF.** A base tem 179 nós e 286 contatos na
+Sede (`FORUM_ID` vazio). Contra o volume de ramais da Sede:
+
+- **Nomes — 179 de 179.** 177 aparecem literalmente no PDF; os outros dois são grafia:
+  `Subsecretaria Geral` está como "Sub Secretaria Geral" (duas palavras) e `Unidade de Coordenação
+  de Programas (UCP)` aparece pela sigla "UCP". No seed, 31 desses nomes estão mascarados (os 30
+  gabinetes de desembargador, pelo número, e a Presidência, sem o nome do desembargador); o CSV
+  traz os nomes que o PDF confirma.
+- **Contatos — 286 = 223 ramais + 63 telefones**, e a contagem independente dos números do PDF
+  fecha: 63 números completos (62 no formato `DDDD-DDDD` + o `0800-970-2442` da Ouvidoria) e 223
+  ramais (222 de quatro dígitos + o ramal `9` da Telefonista); ficam de fora o `2026` do rodapé e
+  o segundo `2126` de "2164•2126•2126" em Cíveis Reunidas, que a base modela em dois contatos
+  (`C001522` e `C001523`).
+- **Descrições — 286 de 286 iguais às do CSV**: 246 aparecem literalmente no PDF, 38 são os
+  gabinetes mascarados (`Gabinete de Desembargador 01…30`, em 30 gabinetes), uma é a sigla UCP e
+  uma é a Subsecretaria pela grafia do PDF.
+- **Endereço, CEP e e-mails:** o PDF da Sede não traz nenhum dos três (0 "Rua", 0 CEP, 0 "@"); o
+  endereço oficial do Palácio da Justiça segue vindo do loader/`DiretorioSeeder` (#141).
+- **Ordem:** a Sede é o último bloco do seed — nós em `idx` 659…837 e contatos em `idx`
+  1516…1801, depois dos 72 fóruns — e o bloco direto (Geral, Telefonista ×3, Recepção) vem antes
+  das unidades, como em #104; o `ObterLocal` real devolve essa ordem sem divergência.
