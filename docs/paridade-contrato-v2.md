@@ -22,7 +22,7 @@ mascarados como `NN` no seed.
 ## Baseline vigente (v2, seed de 18/12/2026; captura inicial em 12/11/2026)
 
 Contagens conferidas depois da auditoria de e-mails de 18/12/2026 (`seed_mascarado.json`,
-`sha256 9b6f73b6…7765cfd3e7`).
+`sha256 fd9a3ee8…32f397`).
 
 | Medida | Valor |
 | :--- | --: |

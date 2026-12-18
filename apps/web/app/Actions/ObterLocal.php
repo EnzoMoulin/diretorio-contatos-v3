@@ -19,11 +19,11 @@ use Illuminate\Support\Facades\DB;
  *     chave dele responde 302 para a unidade com a âncora `#UNI…`, e a seção
  *     chega destacada. 302, não 301: o pai pode mudar sem a chave do setor
  *     mudar, e o navegador não deve guardar o destino.
- *   - **O "Geral" abre o bloco de contatos**, como no catálogo do PJES — é a
- *     linha sem título que o v2 publicava como unidade virtual. A ordem do seed
- *     não põe o Geral em primeiro (medido: 70 dos 73 locais), então a consulta
- *     força `descricao = 'Geral'` para o começo e só depois aplica a ordem do
- *     catálogo (`ordem_num`, `ordem_idx`, `chave`).
+ *   - **Os contatos seguem a ordem impressa no catálogo, sem forçar o "Geral".**
+ *     O seed grava `ordem` 1…n por bloco (fórum/Sede, depois cada unidade),
+ *     agrupa cada rótulo onde a página o imprime e guarda `idx` da linha;
+ *     `carregar-seed.py` leva esses campos para `ordem_num`/`ordem_idx` e a
+ *     consulta ordena por `ordem_num`, `ordem_idx` e chave nessa sequência.
  *   - **Contagem é a da régua da capa**: subárvore ativa. Setor arquivado deixa
  *     de contar no pai; filho de nó arquivado não entra.
  *   - **Endereço e e-mail são do local.** O nó raramente tem endereço próprio
@@ -181,7 +181,6 @@ final class ObterLocal
             FROM arvore n
             LEFT JOIN contatos ct ON ct.no_id = n.id
             ORDER BY n.id,
-                     CASE WHEN ct.descricao = 'Geral' THEN 0 ELSE 1 END,
                      ct.ordem_num NULLS LAST, ct.ordem_idx, ct.chave
             SQL;
 
@@ -414,7 +413,6 @@ final class ObterLocal
             LEFT JOIN contatos ct ON ct.no_id = a.id
             WHERE r.id IN (SELECT raiz_id FROM arvore)
             ORDER BY r.ordem_num NULLS LAST, r.ordem_idx, r.chave,
-                     CASE WHEN ct.descricao = 'Geral' THEN 0 ELSE 1 END,
                      ct.ordem_num NULLS LAST, ct.ordem_idx, ct.chave
             SQL;
 

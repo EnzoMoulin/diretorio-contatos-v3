@@ -465,9 +465,9 @@ tela com uma linha.
 7. Endereço e "copiar" são do local: só 18 dos 856 nós têm endereço próprio.
 
 **No `apps/web` (fatia 3, passo 1, 10/12/2026):** `ObterLocal` + `LocalController` + `local.blade.php`
-implementam os sete pontos — o "Geral" forçado ao topo entra no 1 (o seed o põe fora do primeiro lugar em
-70 dos 73 locais), e o 302 do 5 é o que fecha a navegação sem tela de setor. Medidas e correções em
-`docs/medicao-do-mapa.md`, seção "Fatia 3, passo 1".
+implementam os sete pontos — o 302 do 5 é o que fecha a navegação sem tela de setor. Medidas e
+correções em `docs/medicao-do-mapa.md`, seção "Fatia 3, passo 1". Desde 18/12/2026 o seed grava
+a ordem do catálogo em todos os contatos e a consulta não força mais o "Geral" ao topo.
 
 ---
 
