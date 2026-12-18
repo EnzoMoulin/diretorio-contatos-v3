@@ -269,10 +269,10 @@ Unificada) e `UNI0007` (6ª Secretaria Unificada), do Fórum Cível (`FOR0001`),
 Desembargador Homero Mafra, 89, 11º andar. O endereço já estava certo; só o CEP divergia.
 Corrigido em `seed_mascarado.json` (diretorio-contatos-v2#105) e o Postgres local recarregado pelo
 `db/carregar-seed.py` + `db/carregar-geo.py`; as 21 invariantes de `db/verificar-carga.sql`
-passam. Nenhum nó do seed resta com `29000-000`; todos os CEPs batem com o catálogo, exceto
-uma divergência deliberada já documentada — a Sede com `29050-906` no loader da v3 (o volume
-de ramais da Sede não traz CEP); o CEP do Fórum Criminal ainda estava errado no seed e foi
-corrigido na quinta correção, abaixo. Manifesto `base-verificada.json` e
+passam. Nenhum nó do seed resta com `29000-000`; todos os CEPs batem com o catálogo, exceto as
+duas divergências deliberadas já documentadas — `FOR0002` com `29066-380` (Av. Fernando Ferrari,
+1000, Mata da Praia; endereço atual do Fórum Criminal) e a Sede com `29050-906` no loader da v3
+(o volume de ramais da Sede não traz CEP). Manifesto `base-verificada.json` e
 `reconciliacao.json` regerados; `estado.sh` fecha com base e seed intactos.
 
 **Catálogo da Sede (agosto/2026), conferido contra o PDF.** A base tem 179 nós e 286 contatos na
@@ -297,15 +297,17 @@ Sede (`FORUM_ID` vazio). Contra o volume de ramais da Sede:
   1516…1801, depois dos 72 fóruns — e o bloco direto (Geral, Telefonista ×3, Recepção) vem antes
   das unidades, como em #104; o `ObterLocal` real devolve essa ordem sem divergência.
 
-## Quinta correção — CEP do Fórum Criminal e MICRORREGIAO conferida (18/12/2026)
+## Quinta correção — MICRORREGIAO conferida e CEP do Fórum Criminal mantido (18/12/2026)
 
-**CEP do Fórum Criminal (`FOR0002`).** O catálogo de comarcas de junho/2026, no verbete do
-Fórum Desembargador José Mathias de Almeida Neto — Avenida Fernando Ferrari, nº 1000, Mata da
-Praia, Vitória/ES —, traz `29015-160`, e o `FORUM.csv` já estava certo. Só o seed da v2 estava
-com `29066-380`; corrigido no seed (diretorio-contatos-v2#106) e no SQLite local da v2, e a
-linha do Postgres local da v3 foi alinhada na mesma rodada. Endereço e coordenada não mudam. O
-seed passa ao hash `4a0986a4…79f2d3`; `base-verificada.json` e `reconciliacao.json` foram
-regerados, e `.contagens`, README e paridade acompanham o hash novo.
+**CEP do Fórum Criminal (`FOR0002`).** O seed da v2 mantém `29066-380` (Avenida Fernando
+Ferrari, 1000, Mata da Praia), como antes desta rodada. O dono confirmou em 18/12/2026 que esse
+é o CEP real e que a informação anterior de `29015-160` foi engano. O catálogo de comarcas de
+junho/2026, no verbete do Fórum Desembargador José Mathias de Almeida Neto, e o `FORUM.csv`
+trazem `29015-160`; a diferença segue como divergência deliberada do seed, não como erro de
+carga. A troca para `29015-160` feita em diretorio-contatos-v2#106 foi revertida em
+diretorio-contatos-v2#107, com SQLite e Postgres locais realinhados; endereço e coordenada não
+mudam. O seed volta ao hash `8bcec8ec…584c78`; `base-verificada.json` e `reconciliacao.json`
+foram regerados, e `.contagens`, README e paridade acompanham o hash.
 
 **MICRORREGIAO — 69 de 69 comarcas.** Conferidos os 69 nomes de `COMARCAS.csv` contra os blocos
 de comarcas das barras laterais do catálogo, nas páginas físicas de abertura de cada uma das 10
