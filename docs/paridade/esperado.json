@@ -1,6 +1,51 @@
 {
  "amostra_contatos": [
   {
+   "cargo": "Telefone",
+   "descricao": "Geral",
+   "fonte": "catálogo de ramais — agosto/2026",
+   "forum": null,
+   "nome": "Geral",
+   "setor": "Contatos Gerais",
+   "unidade": "Atendimento geral"
+  },
+  {
+   "cargo": "Ramal",
+   "descricao": "Telefonista",
+   "fonte": "catálogo de ramais — agosto/2026",
+   "forum": null,
+   "nome": "Telefonista",
+   "setor": "Contatos Gerais",
+   "unidade": "Atendimento geral"
+  },
+  {
+   "cargo": "Ramal",
+   "descricao": "Telefonista",
+   "fonte": "catálogo de ramais — agosto/2026",
+   "forum": null,
+   "nome": "Telefonista",
+   "setor": "Contatos Gerais",
+   "unidade": "Atendimento geral"
+  },
+  {
+   "cargo": "Ramal",
+   "descricao": "Telefonista",
+   "fonte": "catálogo de ramais — agosto/2026",
+   "forum": null,
+   "nome": "Telefonista",
+   "setor": "Contatos Gerais",
+   "unidade": "Atendimento geral"
+  },
+  {
+   "cargo": "Ramal",
+   "descricao": "Recepção",
+   "fonte": "catálogo de ramais — agosto/2026",
+   "forum": null,
+   "nome": "Recepção",
+   "setor": "Contatos Gerais",
+   "unidade": "Atendimento geral"
+  },
+  {
    "cargo": "Ramal",
    "descricao": "Chefia de Gabinete",
    "fonte": "catálogo de ramais — agosto/2026",
@@ -11,84 +56,39 @@
   },
   {
    "cargo": "Ramal",
+   "descricao": "Gabinete da Presidência (Apoio)",
+   "fonte": "catálogo de ramais — agosto/2026",
+   "forum": null,
+   "nome": "Gabinete da Presidência (Apoio)",
+   "setor": "Gabinete da Presidência (Apoio)",
+   "unidade": "Presidência"
+  },
+  {
+   "cargo": "Ramal",
+   "descricao": "Recepção",
+   "fonte": "catálogo de ramais — agosto/2026",
+   "forum": null,
+   "nome": "Recepção",
+   "setor": "Recepção",
+   "unidade": "Presidência"
+  },
+  {
+   "cargo": "Ramal",
+   "descricao": "Copa",
+   "fonte": "catálogo de ramais — agosto/2026",
+   "forum": null,
+   "nome": "Copa",
+   "setor": "Copa",
+   "unidade": "Presidência"
+  },
+  {
+   "cargo": "Ramal",
    "descricao": "Assessoria Especial CNJ",
    "fonte": "catálogo de ramais — agosto/2026",
    "forum": null,
    "nome": "Assessoria Especial CNJ",
    "setor": "Assessoria Especial CNJ",
    "unidade": "Assessorias da Presidência"
-  },
-  {
-   "cargo": "Ramal",
-   "descricao": "Chefia de Gabinete",
-   "fonte": "catálogo de ramais — agosto/2026",
-   "forum": null,
-   "nome": "Chefia de Gabinete",
-   "setor": "Chefia de Gabinete",
-   "unidade": "Vice-Presidência"
-  },
-  {
-   "cargo": "Telefone",
-   "descricao": "Geral",
-   "fonte": "catálogo de ramais — agosto/2026",
-   "forum": null,
-   "nome": "Geral",
-   "setor": "Contatos Gerais",
-   "unidade": "Corregedoria-Geral de Justiça"
-  },
-  {
-   "cargo": "Telefone",
-   "descricao": "Geral",
-   "fonte": "catálogo de ramais — agosto/2026",
-   "forum": null,
-   "nome": "Geral",
-   "setor": "Contatos Gerais",
-   "unidade": "Escola da Magistratura"
-  },
-  {
-   "cargo": "Telefone",
-   "descricao": "Geral",
-   "fonte": "catálogo de ramais — agosto/2026",
-   "forum": null,
-   "nome": "Geral",
-   "setor": "Contatos Gerais",
-   "unidade": "Ouvidoria"
-  },
-  {
-   "cargo": "Ramal",
-   "descricao": "Criminal e Execução Penal",
-   "fonte": "catálogo de ramais — agosto/2026",
-   "forum": null,
-   "nome": "Criminal e Execução Penal",
-   "setor": "Criminal e Execução Penal",
-   "unidade": "Coordenadorias"
-  },
-  {
-   "cargo": "Ramal",
-   "descricao": "Gabinete de Desembargador 01",
-   "fonte": "catálogo de ramais — agosto/2026",
-   "forum": null,
-   "nome": "Gabinete de Desembargador 01",
-   "setor": "Gabinete de Desembargador 01",
-   "unidade": "Desembargadores"
-  },
-  {
-   "cargo": "Ramal",
-   "descricao": "Geral",
-   "fonte": "catálogo de ramais — agosto/2026",
-   "forum": null,
-   "nome": "Geral",
-   "setor": "Contatos Gerais",
-   "unidade": "Tribunal do Pleno"
-  },
-  {
-   "cargo": "Ramal",
-   "descricao": "Geral",
-   "fonte": "catálogo de ramais — agosto/2026",
-   "forum": null,
-   "nome": "Geral",
-   "setor": "Contatos Gerais",
-   "unidade": "Conselho Superior da Magistratura"
   }
  ],
  "fonte": "http://127.0.0.1:8124",

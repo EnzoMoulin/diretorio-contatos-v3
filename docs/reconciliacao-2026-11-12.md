@@ -237,3 +237,26 @@ Nenhum contato exibe e-mail divergente do catálogo.
 topo do cartão deixa de repeti-lo quando o mesmo valor já está na lista de contatos; a página do
 fórum mostra uma vez, na lista. A página de unidade não herda mais o e-mail do fórum no topo —
 mostra apenas os contatos da própria unidade. Os testes novos em `LocalTest` cobrem os dois casos.
+
+## Terceira correção — ordem do catálogo e e-mails de fórum versionados (18/12/2026)
+
+**Ordem.** `scripts/ordenar-catalogo.py` passou a resolver o fórum efetivo do contato pelo nó da
+unidade quando `contatos[*].forum` está vazio (848 dos 1.134 contatos nessa condição; os outros
+286 são da Sede) e a gravar os nós em pré-ordem (unidade, setores, próxima unidade). Com isso os
+1.802 contatos foram gravados na ordem de leitura do catálogo: fórum/Sede (bloco direto) antes
+das unidades; cada unidade seguida dos seus setores em pré-ordem; dentro de cada bloco, todos os
+números do mesmo rótulo juntos, no primeiro lugar em que o rótulo aparece; `ordem` reescrita de
+1…n por bloco e `idx` regravado como a posição global 0…1.801 (a ordem de leitura), de modo que
+`/api/contatos` da v2 (agora ordenado por `ordem_idx`) e `/telefones` da v3 também saem na ordem
+do catálogo. A Sede fica no fim, depois dos 72 fóruns. O SQLite da v2 (1.802 contatos) e o
+Postgres local da v3 foram recarregados a partir do seed. Na v3, `Contato::naOrdemDoCatalogo` e
+as duas consultas da ficha em `ObterLocal` deixaram de forçar `descricao = 'Geral'` ao topo e
+passaram a ordenar só por `ordem_num, ordem_idx, chave`; `LocalTest` foi ajustado para a ordem
+real (e-mail institucional antes de Telefone · Geral).
+
+**E-mails de fórum no CI.** A conferência manual dos 72 cabeçalhos de fórum virou fixture
+versionada na v2 (`docs/catalogo-emails-foruns.json`, com os endereços de exemplo mascarados) e
+script `scripts/verificar-emails-foruns.py`, executado no job `test` de
+`.github/workflows/testes.yml` (v2). Qualquer edição futura do seed que troque, apague ou crie
+e-mail de fórum sem refletir o catálogo falha o CI. O reconciliador da v3 continua conferindo os
+292 e-mails de contato; os dois controles são complementares.
