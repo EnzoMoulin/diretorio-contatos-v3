@@ -17,8 +17,14 @@ fórum (sem unidade) seguido de cada unidade:
    posição em que o rótulo aparece primeiro (comparação sem caixa nem acento);
 3. dentro do rótulo vale o `idx`, a ordem de leitura da página.
 
-`idx` não muda — é a linha do catálogo. `ordem` passa a ser 1…n dentro do bloco, e o array
-é gravado na ordem de leitura: comarca → fórum → bloco → contato.
+`forum` vazio no contato não quer dizer Sede: em 848 contatos de unidade o CSV traz
+`FORUM_ID` vazio e o vínculo vem de `uo` → nó → fórum. O passe resolve o fórum pelo nó
+antes de agrupar; só quem não tem fórum nem unidade (ou tem unidade da Sede) vai para o
+bloco da Sede, depois dos 72 fóruns, com as unidades dela na ordem dos nós.
+
+`idx` passa a ser a posição global 0…n−1 na leitura do catálogo e `ordem` 1…n dentro do bloco. O
+array fica gravado na ordem de leitura: comarca → fórum → bloco → contato; os nós saem em
+pré-ordem (unidade, setores, próxima unidade).
 
 Uso: python3 scripts/ordenar-catalogo.py [--aplicar]
 """
@@ -34,7 +40,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 V2 = Path("/home/enzo/Emprego/Projetos/diretorio-contatos-v2/seed_mascarado.json")
 V3 = RAIZ / "IDEIAS PARA O V3" / "wireframe" / "data" / "seed.json"
 
-GUARDA = {"nos": 856, "contatos": 1807, "comarcas": 70, "foruns": 72}
+GUARDA = {"nos": 856, "contatos": 1802, "comarcas": 70, "foruns": 72}
+SEDE = "__SEDE__"
 
 
 def chave(rotulo: str) -> str:
@@ -45,11 +52,13 @@ def chave(rotulo: str) -> str:
 
 
 def ordenar_nos(seed: dict, pos_forum: dict) -> list[dict]:
-    """Nós na ordem da página, com `ordem` 1…n por pai.
+    """Nós na ordem da página, em pré-ordem, com `ordem` 1…n por pai.
 
     A coluna `ORDEM` do CSV dá 1 ao setor de atendimento e 1 à primeira vara do mesmo pai — empate
-    que qualquer ordenação futura desfaz. `idx` é a leitura da página, então ele manda; os filhos
-    vêm logo depois do pai para a árvore poder ser renderizada em sequência.
+    que qualquer ordenação futura desfaz. `idx` é a leitura da página, então ele manda dentro do
+    bloco; cada contato recebe ainda um `idx` novo, 0…n−1, com a posição global na leitura. A
+    lista sai em pré-ordem (o filho logo depois do pai), como a página imprime a unidade e, em
+    seguida, os seus setores.
     """
     grupos: dict[tuple, list[dict]] = {}
     for n in seed["nos"]:
@@ -60,11 +69,30 @@ def ordenar_nos(seed: dict, pos_forum: dict) -> list[dict]:
         for ordem, n in enumerate(itens, start=1):
             n["ordem"] = float(ordem)
 
-    def posicao(n: dict) -> tuple:
-        # profundidade primeiro só para o pai abrir o bloco; dentro do pai vale o idx
-        return (pos_forum.get(n.get("forum", ""), 10**6), bool(n.get("pai")), n.get("idx") or 0)
+    filhos: dict[str, list[dict]] = {}
+    for n in seed["nos"]:
+        if n.get("pai"):
+            filhos.setdefault(n["pai"], []).append(n)
 
-    return sorted(seed["nos"], key=posicao)
+    raizes = [n for n in seed["nos"] if not n.get("pai") or n["pai"] not in {x["id"] for x in seed["nos"]}]
+    raizes.sort(key=lambda n: (pos_forum.get(n.get("forum", ""), 10**6), n.get("idx") or 0))
+
+    ordenados: list[dict] = []
+    vistos: set[str] = set()
+
+    def visitar(n: dict) -> None:
+        if n["id"] in vistos:
+            return
+        vistos.add(n["id"])
+        ordenados.append(n)
+        for filho in sorted(filhos.get(n["id"], []), key=lambda x: x.get("ordem") or 0):
+            visitar(filho)
+
+    for raiz in raizes:
+        visitar(raiz)
+    if len(ordenados) != len(seed["nos"]):
+        raise SystemExit("nós com pai fora da árvore ou ciclo: ordenação interrompida")
+    return ordenados
 
 
 def ordenar(seed: dict) -> tuple[list[dict], list[dict]]:
@@ -72,23 +100,27 @@ def ordenar(seed: dict) -> tuple[list[dict], list[dict]]:
     pos_forum = {f["id"]: i for i, f in enumerate(foruns)}
     nos = ordenar_nos(seed, pos_forum)
 
-    # unidade → (posição do fórum, idx do nó), para os blocos saírem na ordem da página
-    pos_no = {n["id"]: (pos_forum.get(n.get("forum", ""), 10**6), n.get("idx") or 0)
-              for n in seed["nos"]}
+    # unidade → posição em pré-ordem na árvore, para os blocos saírem na ordem da página:
+    # unidade, seus setores, próxima unidade. O fórum do contato de unidade vem do nó
+    # quando o contato não o repete.
+    rank_no = {n["id"]: i for i, n in enumerate(nos)}
+    no_por_id = {n["id"]: n for n in seed["nos"]}
+
+    def forum_efetivo(c: dict) -> str:
+        if c.get("forum"):
+            return c["forum"]
+        no = no_por_id.get(c.get("uo") or "")
+        return (no.get("forum") if no else "") or SEDE
 
     blocos: dict[tuple, list[dict]] = {}
-    soltos: list[dict] = []
     for c in seed["contatos"]:
-        if not c.get("forum"):
-            soltos.append(c)
-            continue
-        blocos.setdefault((c["forum"], c.get("uo") or ""), []).append(c)
+        blocos.setdefault((forum_efetivo(c), c.get("uo") or ""), []).append(c)
 
     saida: list[dict] = []
-    for f in foruns:
-        # bloco do fórum primeiro (uo vazio), depois as unidades na ordem dos nós
-        chaves = [k for k in blocos if k[0] == f["id"]]
-        chaves.sort(key=lambda k: (k[1] != "", pos_no.get(k[1], (10**6, 10**6))[1]))
+    for fid in [f["id"] for f in foruns] + [SEDE]:
+        # bloco do fórum/Sede primeiro (uo vazio), depois as unidades na ordem dos nós
+        chaves = [k for k in blocos if k[0] == fid]
+        chaves.sort(key=lambda k: (k[1] != "", rank_no.get(k[1], len(rank_no))))
 
         for k in chaves:
             linhas = sorted(blocos[k], key=lambda c: c.get("idx") or 0)
@@ -104,8 +136,13 @@ def ordenar(seed: dict) -> tuple[list[dict], list[dict]]:
                 c["ordem"] = float(ordem)
             saida.extend(bloco)
 
-    # contato sem fórum (Sede) fica no fim, na ordem em que estava
-    return nos, saida + soltos
+    return nos, saida
+
+
+def reindexar(contatos: list[dict]) -> None:
+    """`idx` passa a ser a posição global 0…n−1 na leitura do catálogo."""
+    for i, c in enumerate(contatos):
+        c["idx"] = i
 
 
 def conferir(seed: dict, contatos: list[dict]) -> list[str]:
@@ -117,6 +154,8 @@ def conferir(seed: dict, contatos: list[dict]) -> list[str]:
         erros.append(f"contatos: {len(contatos)} != {GUARDA['contatos']}")
     if len({c["id"] for c in contatos}) != len(contatos):
         erros.append("contatos com id repetido")
+    if [c.get("idx") for c in contatos] != list(range(len(contatos))):
+        erros.append("idx fora da sequência 0…n−1 da leitura")
     return erros
 
 
@@ -132,6 +171,7 @@ def main() -> None:
     aplicar = "--aplicar" in sys.argv
     base = json.loads(V2.read_text(encoding="utf-8"))
     nos, contatos = ordenar(base)
+    reindexar(contatos)
     erros = conferir(base, contatos)
     if erros:
         print("GUARDA FALHOU:", *erros, sep="\n  ")

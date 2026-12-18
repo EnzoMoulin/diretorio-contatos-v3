@@ -3,7 +3,7 @@
 
 Não é o ingestão oficial do motor (esse é do FastAPI, com normalização e `fonte`
 granular). É o teste de carga que prova o DDL contra os dados reais medidos:
-69 comarcas, 72 fóruns + 1 Sede, 856 nós, 1.807 contatos.
+69 comarcas, 72 fóruns + 1 Sede, 856 nós, 1.802 contatos.
 
 Uso:
     python3 db/carregar-seed.py ../diretorio-contatos-v2/seed_mascarado.json | psql "$URL" -v ON_ERROR_STOP=1
@@ -26,6 +26,12 @@ FONTE_OFICIO = "oficio-2024-03.pdf"
 DATA_OFICIO = "2024-03-01"
 FONTE_BASE = "seed (base mascarada do v2)"
 DATA_BASE = "NULL"
+
+# Endereço oficial do Palácio da Justiça (CNJ/TJES). O seed do v2 traz o
+# placeholder `Av. Exemplo, 1000`; a carga SQL de teste precisa aplicar a mesma
+# correção do DiretorioSeeder para não expor o endereço falso.
+SEDE_ENDERECO = "Rua Desembargador Homero Mafra, 60 - Enseada do Suá, Vitória/ES"
+SEDE_CEP = "29050-906"
 
 
 def q(txt: Any) -> str:
@@ -78,8 +84,8 @@ def main() -> int:
         for f in seed["foruns"]]
     s = sede[0]
     linhas.append(
-        f"( {q(s['id'])}, 'SEDE', NULL, {q(s['nome'])}, {q(s.get('end', ''))}, "
-        f"{q(s.get('cep', ''))}, {q(s.get('email', ''))}, {q(s.get('obs', ''))}, "
+        f"( {q(s['id'])}, 'SEDE', NULL, {q(s['nome'])}, {q(SEDE_ENDERECO)}, "
+        f"{q(SEDE_CEP)}, {q(s.get('email', ''))}, {q(s.get('obs', ''))}, "
         f"{s.get('ordem') if s.get('ordem') is not None else 'NULL'}, {s.get('idx', 0)})")
     add(",\n".join(linhas) + ";")
 
