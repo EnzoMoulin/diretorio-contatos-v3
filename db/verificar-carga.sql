@@ -3,10 +3,12 @@
 --  Rodar DEPOIS de db/carregar-seed.py, no mesmo banco.
 --  Uso: db/testar-schema.sh (com SEED_JSON=... ) ou
 --       psql "$URL" -v ON_ERROR_STOP=1 -f db/verificar-carga.sql
---  Os números abaixo são os medidos no seed do v2 (HEAD bb9b62b — o `fcdb719`
---  morreu na limpeza de 26/11 —, sha256 7ccf1a9c…3a308c) e conferidos contra os
---  dois volumes do catálogo e o ofício de março/2024. Mudou o seed? Recolha as
---  contagens antes de tocar na lista: o oráculo segue o dado, nunca o contrário.
+--  Os números abaixo são os medidos no seed do v2 (sha256
+--  8bcec8ec…584c78, após a conferência de e-mails, a ordem do catálogo e a
+--  correção de três CEPs do Edifício Greenwich em 18/12/2026) e
+--  conferidos contra os dois volumes do catálogo e o ofício de março/2024.
+--  Mudou o seed? Recolha as contagens antes de tocar na lista: o oráculo
+--  segue o dado, nunca o contrário.
 --  (838/226/631/1.176 são de antes dos passes de 19/11 que criaram 18 nós e
 --  moveram 59 contatos para dentro de unidades — não voltar a esses números.)
 -- =============================================================================
@@ -30,12 +32,19 @@ BEGIN
   PERFORM _confere('locais do tipo FORUM',               (SELECT count(*) FROM locais WHERE tipo = 'FORUM'), 72);
   PERFORM _confere('nós em lista única',                 (SELECT count(*) FROM nos), 856);
   PERFORM _confere('nós de primeiro nível',              (SELECT count(*) FROM nos WHERE pai_id IS NULL), 244);
-  PERFORM _confere('contatos',                           (SELECT count(*) FROM contatos), 1807);
+  PERFORM _confere('contatos',                           (SELECT count(*) FROM contatos), 1802);
   PERFORM _confere('telefones úteis',                    (SELECT count(*) FROM telefones_uteis), 11);
+
+  -- Sede: endereço oficial do Palácio da Justiça, não o placeholder do seed v2
+  PERFORM _confere('Sede com endereço oficial',
+                   (SELECT count(*) FROM locais
+                     WHERE chave = 'MUN0000' AND tipo = 'SEDE'
+                       AND endereco = 'Rua Desembargador Homero Mafra, 60 - Enseada do Suá, Vitória/ES'
+                       AND cep = '29050-906'), 1);
 
   -- 2. vínculo: 567 blocos de local dos fóruns + 5 da Sede = 572 sem nó
   PERFORM _confere('contatos do local (no_id IS NULL)',  (SELECT count(*) FROM contatos WHERE no_id IS NULL), 572);
-  PERFORM _confere('contatos ligados a nó',              (SELECT count(*) FROM contatos WHERE no_id IS NOT NULL), 1235);
+  PERFORM _confere('contatos ligados a nó',              (SELECT count(*) FROM contatos WHERE no_id IS NOT NULL), 1230);
   PERFORM _confere('contatos da Sede',                   (SELECT count(*) FROM contatos c
                                                             JOIN locais o ON o.id = c.local_id
                                                            WHERE o.tipo = 'SEDE'), 286);
@@ -54,7 +63,7 @@ BEGIN
   PERFORM _confere('contatos do ofício de março/2024',   (SELECT count(*) FROM contatos WHERE fonte LIKE 'oficio-2024-03%'), 43);
   PERFORM _confere('contatos do volume da Sede',         (SELECT count(*) FROM contatos WHERE fonte LIKE 'catalogo-sede-%'), 286);
   PERFORM _confere('contatos da base sem documento declarado',
-                   (SELECT count(*) FROM contatos WHERE fonte LIKE 'seed%'), 1478);
+                   (SELECT count(*) FROM contatos WHERE fonte LIKE 'seed%'), 1473);
   PERFORM _confere('contatos sem procedência',           (SELECT count(*) FROM contatos WHERE fonte = ''), 0);
   PERFORM _confere('ofício da fonte com data de março/2024',
                    (SELECT count(*) FROM contatos WHERE fonte LIKE 'oficio-2024-03%' AND vigente_desde = DATE '2024-03-01'), 43);

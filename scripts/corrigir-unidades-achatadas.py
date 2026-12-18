@@ -72,7 +72,7 @@ def main(aplicar: bool) -> int:
     if "UNI0839" in nos:
         print("já aplicado: UNI0839 existe; nada a fazer")
         return 0
-    assert len(contatos) == 1807, len(contatos)
+    assert len(contatos) == 1802, len(contatos)
 
     # 1. nós novos
     proximo = max(int(n["id"][3:]) for n in s2["nos"]) + 1

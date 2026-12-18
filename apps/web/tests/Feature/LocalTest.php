@@ -11,7 +11,7 @@ uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
  * Página do local — fatia 3, passo 1 da #75.
  *
  * A mesma rota resolve os três níveis com tela: fórum, estrutura central e
- * unidade. O que estes testes provam é a regra (ordem, Geral primeiro, seção
+ * unidade. O que estes testes provam é a regra (ordem do catálogo, seção
  * por setor, 302 do setor e 404 do que não existe); os totais do seed são
  * medidos pela comparação com o banco cheio, como no resto da suíte.
  *
@@ -53,7 +53,8 @@ function local_fixture(): array
         'local_id' => $forum->id, 'nome' => 'Arquivo', 'pai_id' => $secretaria->id, 'ordem_num' => 2,
     ]);
 
-    // O Geral entra por último na ordem do catálogo: a página o puxa para cima.
+    // O e-mail do cabeçalho do catálogo vem antes do Geral: a página não puxa
+    // nenhum rótulo para o topo, só segue `ordem_num` e `ordem_idx`.
     Contato::factory()->create([
         'local_id' => $forum->id, 'no_id' => null, 'tipo' => 'E-mail',
         'valor' => 'forum@exemplo.jus.br', 'descricao' => 'Institucional',
@@ -79,7 +80,7 @@ function local_fixture(): array
     return compact('comarca', 'forum', 'protocolo', 'secretaria', 'balcao', 'arquivo');
 }
 
-it('abre o fórum com o Geral primeiro, as unidades em ordem e os números da régua', function () {
+it('abre o fórum com os contatos na ordem do catálogo, as unidades em ordem e os números da régua', function () {
     ['comarca' => $comarca, 'forum' => $forum, 'protocolo' => $protocolo] = local_fixture();
 
     $this->get('/local/'.$forum->chave)
@@ -96,9 +97,9 @@ it('abre o fórum com o Geral primeiro, as unidades em ordem e os números da r�
         ->assertSee('aria-label="Voltar para as comarcas"', false)
         ->assertSee('<span class="trilha-texto">Linhares</span>', false)
         ->assertDontSee('href="'.route('comarca', $comarca->chave).'"', false)
-        // O contato do próprio local vem antes das unidades, e o Geral abre o
-        // bloco mesmo tendo ordem maior que o e-mail.
-        ->assertSeeInOrder(['Telefone · Geral', 'E-mail · Institucional'], false)
+        // O contato do próprio local vem antes das unidades, na ordem gravada:
+        // o e-mail do cabeçalho abre o bloco e o Geral vem em seguida.
+        ->assertSeeInOrder(['E-mail · Institucional', 'Telefone · Geral'], false)
         ->assertSeeInOrder(['<span class="linha-nome">Protocolo</span>', '<span class="linha-nome">Secretaria</span>'], false)
         // A unidade é link: é o último nível da navegação.
         ->assertSee('href="'.route('local', $protocolo->chave).'"', false)
@@ -235,6 +236,29 @@ it('esconde os setores além dos três primeiros atrás de uma linha só quando 
         ->assertOk()
         ->assertDontSee('ver-todos')
         ->assertDontSee('ver os outros');
+});
+
+it('mostra o e-mail institucional uma vez só, na lista de contatos', function () {
+    ['forum' => $forum] = local_fixture();
+    Contato::factory()->create([
+        'local_id' => $forum->id, 'no_id' => null, 'tipo' => 'E-mail',
+        'valor' => 'linhares@exemplo.jus.br', 'descricao' => 'Institucional',
+        'ordem_num' => 2, 'ordem_idx' => 3,
+    ]);
+
+    $this->get('/local/'.$forum->chave)
+        ->assertOk()
+        ->assertDontSee('class="local-email"', false)
+        ->assertSee('linhares@exemplo.jus.br');
+});
+
+it('unidade própria não herda o e-mail do fórum no cabeçalho', function () {
+    ['forum' => $forum, 'protocolo' => $protocolo] = local_fixture();
+
+    $this->get('/local/'.$protocolo->chave)
+        ->assertOk()
+        ->assertDontSee('class="local-email"', false)
+        ->assertDontSee('linhares@exemplo.jus.br');
 });
 
 it('responde 404 para chave que não existe, está arquivada ou é setor órfão', function () {

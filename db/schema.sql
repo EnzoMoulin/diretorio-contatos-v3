@@ -252,7 +252,7 @@ CREATE TABLE IF NOT EXISTS contatos (
 );
 
 COMMENT ON TABLE contatos IS
-  '1.807 contatos do seed. O local é obrigatório; o nó é opcional (contato do local = bloco de abertura do catálogo). Não existe setor virtual: "contato do local" é no_id NULL.';
+  '1.802 contatos do seed. O local é obrigatório; o nó é opcional (contato do local = bloco de abertura do catálogo). Não existe setor virtual: "contato do local" é no_id NULL.';
 COMMENT ON COLUMN contatos.descricao IS
   'Sempre preenchida em e-mail: Institucional | Gabinete | Cartório. É o que permite dois e-mails no mesmo nó (2º e 3º Juizado Especial Criminal de Vitória).';
 COMMENT ON COLUMN contatos.fonte IS

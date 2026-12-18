@@ -139,7 +139,7 @@ def extrai_comarcas(pdf):
                     continue
                 registro = comarcas[atual]
                 registro["texto"] += " " + norm(limpo)
-                registro["emails"] += re.findall(r"[\w.\-]+@[\w.\-]+", limpo)
+                registro["emails"] += re.findall(r"[A-Za-z0-9][\w.\-]*@[\w.\-]+", limpo)
                 if re.match(r"^(Fórum|Forum)\b", limpo):
                     registro["locais"].append(re.sub(r"^(Fórum|Forum)\s+", "", limpo).strip())
             if atual:
@@ -235,7 +235,7 @@ def reconcilia(pasta, pdf_comarcas, pdf_sede, pdf_oficio):
     for registro in oficial.values():
         do_catalogo |= {e.split("@")[0].lower() for e in registro["emails"]}
     for texto in (texto_oficio, texto_sede):
-        do_catalogo |= {e.split("@")[0].lower() for e in re.findall(r"[\w.\-]+@[\w.\-]+", texto)}
+        do_catalogo |= {e.split("@")[0].lower() for e in re.findall(r"[A-Za-z0-9][\w.\-]*@[\w.\-]+", texto)}
     na_base = {local for _, local, _ in emails}
     rel["emails"] = {
         "na_base": len(emails),
@@ -260,7 +260,7 @@ def reconcilia(pasta, pdf_comarcas, pdf_sede, pdf_oficio):
 
     # F. ofício de março/2024
     citados = sorted({e.split("@")[0].lower()
-                      for e in re.findall(r"[\w.\-]+@[\w.\-]+", texto_oficio)})
+                      for e in re.findall(r"[A-Za-z0-9][\w.\-]*@[\w.\-]+", texto_oficio)})
     rel["oficio"] = {"emails_citados": len(citados),
                      "fora_da_base": [e for e in citados if e not in na_base],
                      "contatos_com_obs": sum(1 for c in contatos if "oficio 432" in norm(c["OBSERVACAO"]))}
@@ -331,7 +331,7 @@ def escreve_manifesto(rel, caminho, pasta_base, pdfs, seed=None):
             "sede_contatos": rel["sede"]["contatos"],
             "oficio_contatos": rel["oficio"]["contatos_com_obs"],
         },
-        "papel": "base final de demonstração do diretório de contatos (v3 e v4 leem daqui)",
+        "papel": "base final de demonstração do diretório de contatos (a v3 lê daqui via seed da v2)",
     }
 
     # O seed é o que o app realmente serve: ele mora no repositório da v2 e não é

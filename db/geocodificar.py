@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Geocodifica os 72 fóruns do seed em cascata e grava CSV fora do git.
+"""Geocodifica os 73 locais do seed (72 fóruns e a Sede) e grava CSV fora do git.
 
 A coordenada é dado derivado de endereço público de prédio público: publicável,
 mas não versionada. Este script é o que a produz; `db/carregar-geo.py` é o que a
 leva ao banco. O CSV fica em `~/Emprego/Projetos/dados/locais-geo.csv`
 (gitignored pelo workspace, como todo dado derivado).
 
-A Sede (MUN0000) fica de fora: no seed mascarado o endereço dela é sintético
-(`Av. Exemplo…`), então o que for consultado com ele vira chute. A linha dela no
-banco, quando existe, foi inserida à parte.
+A Sede (MUN0000) entra com o endereço oficial do Palácio da Justiça — Rua
+Desembargador Homero Mafra, 60, Enseada do Suá, Vitória/ES, CEP 29050-906 —, e
+não com o placeholder `Av. Exemplo…` do seed congelado do v2. O mesmo par
+endereço/CEP está em `db/carregar-seed.py` e em `DiretorioSeeder`.
 
 Método, em cascata — o primeiro candidato **dentro do município da comarca** vence:
 
@@ -45,7 +46,7 @@ descartado, com 0,012° (~1,3 km) de tolerância para a simplificação da malha
 Uso:
     python3 db/geocodificar.py                     # completa o que falta
     python3 db/geocodificar.py --melhorar          # reconsulta o que não é endereco
-    python3 db/geocodificar.py --refazer           # refaz os 72
+    python3 db/geocodificar.py --refazer           # refaz os 73
     python3 db/geocodificar.py --chaves FOR0002,FOR0068   # refaz só essas linhas
     python3 db/geocodificar.py --limite 5          # ensaio
     python3 db/geocodificar.py --saida /tmp/x.csv
@@ -71,6 +72,10 @@ from datetime import date
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SEED_PADRAO = os.path.join(RAIZ, '..', 'diretorio-contatos-v2', 'seed_mascarado.json')
 MALHA_PADRAO = os.path.join(RAIZ, 'apps', 'web', 'resources', 'malha', 'uf32-municipios.geojson')
+SEDE_CHAVE = 'MUN0000'
+SEDE_ENDERECO = 'Rua Desembargador Homero Mafra, 60 - Enseada do Suá, Vitória/ES'
+SEDE_CEP = '29050-906'
+SEDE_IBGE = '3205309'  # Vitória, para validar o ponto dentro do município
 SAIDA_PADRAO = os.path.expanduser('~/Emprego/Projetos/dados/locais-geo.csv')
 
 CABECALHO = ['chave', 'nome', 'comarca', 'cep', 'lat', 'lon', 'precisao', 'fonte', 'obtido_em']
@@ -342,7 +347,7 @@ def photon_rua(q: str, ibge: str, malha: Malha) -> tuple[float, float, str, str,
 
 # ------------------------------------------------------------------ catálogo
 def locais_do_seed(seed: dict) -> list[dict]:
-    """Os 72 fóruns, com a comarca e o código IBGE do município da comarca."""
+    """Os 73 locais: os 72 fóruns e a Sede, com a comarca e o IBGE do município."""
     comarcas = {c['id']: c for c in seed.get('comarcas', [])}
     out = []
     for f in seed.get('foruns', []):
@@ -351,6 +356,12 @@ def locais_do_seed(seed: dict) -> list[dict]:
             'chave': f['id'], 'nome': f['nome'], 'comarca': c.get('nome', ''),
             'ibge': str(c.get('ibge') or ''),
             'cep': f.get('cep', ''), 'endereco': f.get('end', ''),
+        })
+    sede = next((c for c in seed.get('comarcas', []) if c.get('id') == SEDE_CHAVE), None)
+    if sede:
+        out.append({
+            'chave': SEDE_CHAVE, 'nome': sede['nome'], 'comarca': 'Vitória',
+            'ibge': SEDE_IBGE, 'cep': SEDE_CEP, 'endereco': SEDE_ENDERECO,
         })
     return sorted(out, key=lambda x: x['chave'])
 
@@ -464,7 +475,7 @@ def main() -> int:
     p.add_argument('--malha', default=MALHA_PADRAO)
     p.add_argument('--saida', default=SAIDA_PADRAO)
     p.add_argument('--limite', type=int, default=0, help='consulta no máximo N locais (ensaio)')
-    p.add_argument('--refazer', action='store_true', help='ignora o CSV e refaz os 72')
+    p.add_argument('--refazer', action='store_true', help='ignora o CSV e refaz os 73')
     p.add_argument('--melhorar', action='store_true', help='reconsulta o que ainda não é endereco')
     p.add_argument('--chaves', default='', help='refaz só estas chaves (separadas por vírgula), mesmo endereco/manual')
     args = p.parse_args()
@@ -531,7 +542,7 @@ def main() -> int:
         por_fonte[linha['fonte']] = por_fonte.get(linha['fonte'], 0) + 1
 
     print(f'\nCSV: {args.saida}')
-    print(f'  {len(feitos)} de {len(locais)} fóruns com coordenada'
+    print(f'  {len(feitos)} de {len(locais)} locais com coordenada'
           f' ({novos} nova(s), {melhorados} melhorada(s) nesta rodada)')
     for k in sorted(por_precisao):
         print(f'  precisão {k}: {por_precisao[k]}')
