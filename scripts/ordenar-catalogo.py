@@ -34,7 +34,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 V2 = Path("/home/enzo/Emprego/Projetos/diretorio-contatos-v2/seed_mascarado.json")
 V3 = RAIZ / "IDEIAS PARA O V3" / "wireframe" / "data" / "seed.json"
 
-GUARDA = {"nos": 856, "contatos": 1807, "comarcas": 70, "foruns": 72}
+GUARDA = {"nos": 856, "contatos": 1802, "comarcas": 70, "foruns": 72}
 
 
 def chave(rotulo: str) -> str:

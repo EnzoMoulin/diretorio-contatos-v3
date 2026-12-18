@@ -37,7 +37,7 @@
 | Peça | Estado | Onde |
 |---|---|---|
 | Contrato de rotas, modelo e testes do v2 | Pronto, congelado | `~/Emprego/Projetos/diretorio-contatos-v2` (HEAD `bb9b62b`; `a93aeb1` e `fcdb719` morreram nas limpezas de 20/11 e 26/11) |
-| Seed mascarado | 1.807 contatos, 70 comarcas (69 com IBGE + Sede), 72 fóruns, 856 nós, 11 úteis | `seed_mascarado.json` |
+| Seed mascarado | 1.802 contatos, 70 comarcas (69 com IBGE + Sede), 72 fóruns, 856 nós, 11 úteis | `seed_mascarado.json` |
 | DDL PostgreSQL | 7 tabelas, extensões, funções e invariantes já escritas | `db/schema.sql` |
 | Wireframe navegável | 7 estados, desktop e celular, dado real | `IDEIAS PARA O V3/wireframe/` (Laravel/TALL, descartável) |
 | Mockups de referência | 1 direção visual + 3 telas | `IDEIAS PARA O V3/*.jpg, *.png` |
@@ -67,7 +67,7 @@ Regras:
 
 **Por que sem FastAPI** (evidência, não preferência): não existe candidato de extração medido — as três
 funções previstas (limpeza de texto, deduplicação, busca fonética) rodam em PostgreSQL (`unaccent`,
-`pg_trgm`, `similarity`) sobre 1.807 linhas; duplicar regra de escopo e serialização em duas linguagens
+`pg_trgm`, `similarity`) sobre 1.802 linhas; duplicar regra de escopo e serialização em duas linguagens
 criaria dois conjuntos de teste; e cada serviço extra no plano free do Render é outra partida a frio.
 
 ### 3.2 Versões (verificadas no Packagist em 14/11/2026)
@@ -125,7 +125,7 @@ listado neste plano que a bloqueie (porque os plugins que a bloqueariam saíram 
   quando existir; nunca inventa rótulo.**
 - **Endereço**: 72/72 fóruns têm; 1/70 comarcas (a Sede); 18/856 nós. Logo "Copiar endereço" é um
   recurso **do local**, não de cada setor, com fallback para a comarca quando o local não tiver.
-- **Contagens de canal**: 1.019 telefones, 444 ramais, 297 e-mails, 47 WhatsApp.
+- **Contagens de canal**: 1.019 telefones, 444 ramais, 292 e-mails, 47 WhatsApp.
 - **O que não portar**: FK declarada e não aplicada, `PUT` que não atualiza `atualizado_em`, estado de
   sessão em memória, HTML embutido no resultado de busca (devolver trechos/offsets).
 
@@ -479,7 +479,7 @@ implementam os sete pontos — o "Geral" forçado ao topo entra no 1 (o seed o p
 |---|---|---|
 | Modelo de navegação | mapa + lista + drill-down no mesmo painel | mesma ideia, mas com 3 blocos competindo (rail, sidebar, painel) |
 | Mapa como sistema | legenda, disco de densidade, dica com nome e contagem, estado de falha | mapa como fundo decorativo; sem chave, sem dica e sem zoom |
-| Densidade real do dado | 1.807 contatos, Vitória 166, Cariacica 137 | contagens inventadas e exemplos plausíveis |
+| Densidade real do dado | 1.802 contatos, Vitória 166, Cariacica 135 | contagens inventadas e exemplos plausíveis |
 | Celular | folha de três alturas, alvos de 44 px | previsto no texto, não desenhado |
 | Estados | 7, incluindo mapa fora do ar e município sem comarca | só o estado "selecionado" |
 | Acabamento de produto | cru: sem topbar, sem marca | topbar, marca, busca, tema, "Gestão", toast |
@@ -532,7 +532,7 @@ implementa.
 | Contato sem data de vigência | sem selo; nunca "atualizado hoje" |
 | Endereço ausente | linha não aparece (não vira "—") |
 | `desc` preenchida | mostrada como descrição do canal; sem inventar "Balcão" |
-| Contagem total | "69 comarcas e a estrutura central · 1.807 contatos" (nunca somar 70) |
+| Contagem total | "69 comarcas e a estrutura central · 1.802 contatos" (nunca somar 70) |
 
 ---
 
@@ -663,7 +663,7 @@ deploy do v2.
 |---|---|---|---|
 | D-1 | **Login do admin (Filament)**: e-mail/senha, OAuth ou usuário semeado; e o que o visitante vê ao clicar em "Gestão" | trava o item 6, não os itens 1–2 | e-mail/senha do Filament com dois papéis: `demo` (vê tudo, não escreve; credenciais no README) e `admin` (senha só no painel do Render) |
 | D-2 | **Gate de marca institucional**: teste que falhe ao achar domínio, sigla do tribunal ou nome de pessoa | é execução, não decisão de arquitetura | Pest (ou `ramal:auditar`) varrendo seed, `resources/views`, `README` e `docs/` |
-| D-3 | **Contrato do seed**: script versionado que exporta do `contatos.db` do v2 e confere números | depende do v2 estar congelado depois do deploy | 1.807 contatos · 69 comarcas + estrutura central · 444 ramais · 329 com procedência (43 + 286) · 78 municípios · 9 sem comarca |
+| D-3 | **Contrato do seed**: script versionado que exporta do `contatos.db` do v2 e confere números | depende do v2 estar congelado depois do deploy | 1.802 contatos · 69 comarcas + estrutura central · 444 ramais · 329 com procedência (43 + 286) · 78 municípios · 9 sem comarca |
 | D-4 | **Neon free**: conexão *pooled* e suspensão por inatividade | só morde no item 7 | usar a pooled no `DB_URL`; o estado "carregando" cobre o cold start duplo |
 | D-5 | **Seed × edição**: no Neon o banco persiste, ao contrário do Render free do v2 | só morde depois do primeiro deploy | seed roda só com base vazia; o que for editado no admin sobrevive ao deploy |
 
@@ -691,7 +691,7 @@ de execução sugerida, não a de valor.
 | F-12 | **Conferir no seed um e-mail em dois níveis** | a revisão de 16/11 apontou o mesmo endereço como contato direto da comarca (pág. 3) e dentro do 3º Juizado (pág. 5): “uma das duas mente”. Se for o mesmo registro contado em dois níveis, é erro de dado — e a consulta pública herda | baixo, e é conferência de dado |
 
 **Status em 20/11/2026:** F-7 e F-11 foram aplicados na rodada 6 (19/11), F-9 foi descartado por
-medição (valor-primeiro vence: 843 de 1.807 contatos não têm `desc`) e **F-5 foi decidido: o painel
+medição (valor-primeiro vence: 838 de 1.802 contatos não têm `desc`) e **F-5 foi decidido: o painel
 fica em 424 px**. **Em 25/11/2026 a F-1 foi aplicada** (issue #7: `/ramais`, 444 ramais, busca por
 prefixo e folha A4). Nenhuma decisão de interface da §13 segue aberta; F-6, F-8 e F-12 entram com a v3
 e F-10 pertence ao Filament. F-2…F-4 continuam na fila de retomada, depois do deploy do v2.

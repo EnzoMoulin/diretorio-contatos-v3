@@ -237,6 +237,29 @@ it('esconde os setores além dos três primeiros atrás de uma linha só quando 
         ->assertDontSee('ver os outros');
 });
 
+it('mostra o e-mail institucional uma vez só, na lista de contatos', function () {
+    ['forum' => $forum] = local_fixture();
+    Contato::factory()->create([
+        'local_id' => $forum->id, 'no_id' => null, 'tipo' => 'E-mail',
+        'valor' => 'linhares@exemplo.jus.br', 'descricao' => 'Institucional',
+        'ordem_num' => 2, 'ordem_idx' => 3,
+    ]);
+
+    $this->get('/local/'.$forum->chave)
+        ->assertOk()
+        ->assertDontSee('class="local-email"', false)
+        ->assertSee('linhares@exemplo.jus.br');
+});
+
+it('unidade própria não herda o e-mail do fórum no cabeçalho', function () {
+    ['forum' => $forum, 'protocolo' => $protocolo] = local_fixture();
+
+    $this->get('/local/'.$protocolo->chave)
+        ->assertOk()
+        ->assertDontSee('class="local-email"', false)
+        ->assertDontSee('linhares@exemplo.jus.br');
+});
+
 it('responde 404 para chave que não existe, está arquivada ou é setor órfão', function () {
     ['forum' => $forum, 'secretaria' => $secretaria, 'balcao' => $balcao] = local_fixture();
 

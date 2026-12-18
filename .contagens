@@ -6,7 +6,7 @@
 # cita o total antigo. Nao serve para carimbar todo numero de doc: `N contatos`
 # tambem aparece como 286 (Sede), 166 (Vitoria) e valores de fixture.
 
-contatos 1807         # total de `contatos` no seed
+contatos 1802         # total de `contatos` no seed
 nos 856               # `nos` (unidades da arvore)
 locais 73             # `foruns` (72) + a Sede como local proprio
 comarcas 69           # com `ibge` preenchido; a Sede nao e comarca
@@ -15,4 +15,4 @@ uteis 11              # `uteis` (telefones uteis)
 
 # sha256 do seed_mascarado.json (v2) em que as contagens foram medidas.
 # Se o seed mudar, este hash muda e o script avisa antes de qualquer contagem.
-seed_sha256 7ccf1a9cc41813288f6a406e4a066558fc71ee3dc075420f96712599db3a308c
+seed_sha256 9b6f73b6fca7c7b06e3cca4b6ad28624a0c1ee235588ab68f0fa1b7765cfd3e7

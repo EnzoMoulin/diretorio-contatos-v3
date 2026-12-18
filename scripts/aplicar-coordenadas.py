@@ -63,7 +63,7 @@ def main():
 
     # contagens que não podem mudar neste passe
     antes = (len(seed["nos"]), len(seed["contatos"]), len(seed["comarcas"]))
-    assert antes == (856, 1807, 70), f"base fora do esperado: {antes}"
+    assert antes == (856, 1802, 70), f"base fora do esperado: {antes}"
 
     if not aplicar:
         print("\n(dry-run) nada escrito; use --aplicar")

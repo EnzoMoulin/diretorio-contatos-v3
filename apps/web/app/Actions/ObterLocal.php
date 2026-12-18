@@ -114,6 +114,18 @@ final class ObterLocal
         $contatos = $this->contatosDoLocal($local->id);
         $contatos_total = count($contatos);
 
+        // O e-mail institucional do fórum tem uma linha própria em `contatos`
+        // (Institucional). Exibi-lo também no cabeçalho repetiria o mesmo
+        // endereço na mesma página; a lista é o lugar dele.
+        $email = (string) $local->email;
+
+        foreach ($contatos as $contato) {
+            if ($contato['tipo'] === 'E-mail' && $contato['valor'] === $email) {
+                $email = '';
+                break;
+            }
+        }
+
         foreach ($detalhe['nos'] as $no) {
             $contatos_total += $no['contatos'];
         }
@@ -127,7 +139,7 @@ final class ObterLocal
             'forum' => null,
             'endereco' => (string) $local->endereco,
             'cep' => (string) $local->cep,
-            'email' => (string) $local->email,
+            'email' => $email,
             'contatos' => $contatos,
             'unidades' => $detalhe['nos'],
             'setores' => [],
@@ -291,7 +303,9 @@ final class ObterLocal
             'forum' => ['chave' => $local->chave, 'nome' => $local->nome],
             'endereco' => $endereco,
             'cep' => $cep,
-            'email' => (string) $local->email,
+            // Unidade não herda o e-mail do fórum: o endereço dela, quando
+            // existe, é um contato da própria unidade no bloco abaixo.
+            'email' => '',
             'contatos' => $contatos,
             'unidades' => [],
             'setores' => $setores,

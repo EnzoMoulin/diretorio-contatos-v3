@@ -9,7 +9,7 @@
 -- Aqui o plano é lido e conferido. Roda depois de carregar o seed:
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/verificar-plano.sql
 --
--- Nota honesta, medida no seed (1.807 contatos): com as configurações de
+-- Nota honesta, medida no seed (1.802 contatos): com as configurações de
 -- fábrica o planejador alterna — `cartorio` sai por Bitmap Index Scan (68
 -- linhas), `vara` (65) e `de` (291) saem por Seq Scan. Nos dois casos o
 -- resultado está certo e o tempo é o mesmo nesta escala. O que os testes abaixo
@@ -109,7 +109,7 @@ BEGIN
     LOOP
         plano := plano || r."QUERY PLAN" || E'\n';
     END LOOP;
-    RAISE NOTICE 'INFO  plano com as configurações de fábrica (1.807 linhas):%', E'\n' || plano;
+    RAISE NOTICE 'INFO  plano com as configurações de fábrica (1.802 linhas):%', E'\n' || plano;
 
     IF falhas > 0 THEN
         RAISE EXCEPTION '% invariante(s) de plano falharam', falhas;
