@@ -104,10 +104,9 @@ Comparação direta CSV ↔ `seed_mascarado.json` (o que o app carrega):
 - **Conteúdo dos telefones.** Estão mascarados na base; a conferência prova que o contato
   existe e a que unidade pertence, não que o número está discado certo. Provar exigiria a
   base sem máscara.
-- **Microregião.** O parser identifica a microrregião pelo rodapé da página, e o rodapé
-  lista comarcas de transição; 19 atribuições saíram trocadas. Verifiquei duas à mão contra
-  o índice (Rio Novo do Sul → Litoral Sul, Ecoporanga → Noroeste) e a base está correta nas
-  duas. Para o resto, a coluna `MICRORREGIAO` não foi conferida por máquina.
+- **Microregião.** A coluna `MICRORREGIAO` foi conferida inteira em 18/12/2026 contra o
+  agrupamento do catálogo (ver "Quinta correção"): 69 de 69 comarcas caem no bloco da sua
+  microrregião. O que o método não prova é a divisão em si — ela é a declaração do catálogo.
 - **45 linhas do PDF sem atribuição de comarca** (cabeçalhos de página, mapa, índice). Não
   afetam nenhuma contagem acima, mas explicam por que a extração tem 45 "órfãos".
 - **Completude da fonte.** Se o catálogo de junho não listar uma unidade que existe, esta
@@ -270,10 +269,10 @@ Unificada) e `UNI0007` (6ª Secretaria Unificada), do Fórum Cível (`FOR0001`),
 Desembargador Homero Mafra, 89, 11º andar. O endereço já estava certo; só o CEP divergia.
 Corrigido em `seed_mascarado.json` (diretorio-contatos-v2#105) e o Postgres local recarregado pelo
 `db/carregar-seed.py` + `db/carregar-geo.py`; as 21 invariantes de `db/verificar-carga.sql`
-passam. Nenhum nó do seed resta com `29000-000`; todos os CEPs batem com o catálogo, exceto as
-duas divergências deliberadas já documentadas — `FOR0002` com `29066-380` (Av. Fernando Ferrari,
-1000, Mata da Praia; endereço atual do Fórum Criminal) e a Sede com `29050-906` no loader da v3
-(o volume de ramais da Sede não traz CEP). Manifesto `base-verificada.json` e
+passam. Nenhum nó do seed resta com `29000-000`; todos os CEPs batem com o catálogo, exceto
+uma divergência deliberada já documentada — a Sede com `29050-906` no loader da v3 (o volume
+de ramais da Sede não traz CEP); o CEP do Fórum Criminal ainda estava errado no seed e foi
+corrigido na quinta correção, abaixo. Manifesto `base-verificada.json` e
 `reconciliacao.json` regerados; `estado.sh` fecha com base e seed intactos.
 
 **Catálogo da Sede (agosto/2026), conferido contra o PDF.** A base tem 179 nós e 286 contatos na
@@ -297,3 +296,27 @@ Sede (`FORUM_ID` vazio). Contra o volume de ramais da Sede:
 - **Ordem:** a Sede é o último bloco do seed — nós em `idx` 659…837 e contatos em `idx`
   1516…1801, depois dos 72 fóruns — e o bloco direto (Geral, Telefonista ×3, Recepção) vem antes
   das unidades, como em #104; o `ObterLocal` real devolve essa ordem sem divergência.
+
+## Quinta correção — CEP do Fórum Criminal e MICRORREGIAO conferida (18/12/2026)
+
+**CEP do Fórum Criminal (`FOR0002`).** O catálogo de comarcas de junho/2026, no verbete do
+Fórum Desembargador José Mathias de Almeida Neto — Avenida Fernando Ferrari, nº 1000, Mata da
+Praia, Vitória/ES —, traz `29015-160`, e o `FORUM.csv` já estava certo. Só o seed da v2 estava
+com `29066-380`; corrigido no seed (diretorio-contatos-v2#106) e no SQLite local da v2, e a
+linha do Postgres local da v3 foi alinhada na mesma rodada. Endereço e coordenada não mudam. O
+seed passa ao hash `4a0986a4…79f2d3`; `base-verificada.json` e `reconciliacao.json` foram
+regerados, e `.contagens`, README e paridade acompanham o hash novo.
+
+**MICRORREGIAO — 69 de 69 comarcas.** Conferidos os 69 nomes de `COMARCAS.csv` contra os blocos
+de comarcas das barras laterais do catálogo, nas páginas físicas de abertura de cada uma das 10
+microrregiões (4 Metropolitana, 15 Central Serrana, 16 Sudoeste Serrana, 18 Litoral Sul, 22
+Central Sul, 25 Caparaó, 28 Rio Doce, 31 Centro-Oeste, 34 Nordeste e 37 Noroeste): todas as 69
+comarcas caem no bloco da microrregião que o CSV declara; a Sede fica fora das 10 por ser
+`Órgão Estadual`. Duas ressalvas de extração, sem efeito na base: a barra de Central Sul omite o
+nome "Apiacá" ao lado do `PÁG. 42` (a comarca abre a página, e o rodapé lista Apiacá • Atílio
+Vivacqua • Cachoeiro de Itapemirim), e a barra grafa "Atílo Vivacqua" sem o segundo `i` (a
+grafia do CSV, `Atílio Vivacqua`, foi mantida). O índice geral (p. 3) lista as páginas de início
+uma a menos que as barras laterais a partir de Central Serrana (27 vs. 28; 30 vs. 31; …; 72 vs.
+73; Metropolitana coincide em 07); a conferência usou os blocos nominais das barras, não o
+número do índice. A divisão em microrregiões é declaração do catálogo; o que se conferiu foi a
+aderência da coluna a ela.
