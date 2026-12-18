@@ -21,8 +21,8 @@ mascarados como `NN` no seed.
 
 ## Baseline vigente (v2, seed de 18/12/2026; captura inicial em 12/11/2026)
 
-Contagens conferidas depois da auditoria de e-mails de 18/12/2026 (`seed_mascarado.json`,
-`sha256 fd9a3ee8…32f397`).
+Contagens conferidas depois da auditoria de e-mails e da correção dos CEPs do Edifício Greenwich
+em 18/12/2026 (`seed_mascarado.json`, `sha256 8bcec8ec…584c78`).
 
 | Medida | Valor |
 | :--- | --: |
