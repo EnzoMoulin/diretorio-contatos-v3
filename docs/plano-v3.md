@@ -156,7 +156,7 @@ Leitura pública; escrita só autenticada.
 
 **Coordenadas no deploy (ideia 01):** o passo manual já está no runbook, em `README.md` § Deploy —
 `python3 db/carregar-geo.py --csv <caminho-do-csv> | psql "$DB_URL"` depois do seed, com a conferência
-de `locais_geo` (70 linhas). O CSV é dado derivado e não entra na imagem nem no git; sem o passo, o
+de `locais_geo` (73 linhas). O CSV é dado derivado e não entra na imagem nem no git; sem o passo, o
 mapa sobe na ordem do catálogo, sem distância e sem ponto de partida — degrada calado, não quebra.
 Continua em aberto para o item 7 só a automação: se o passo vira `entrypoint.sh`/tarefa do Render ou se
 um CSV mínimo (`chave` + coordenada, como a malha do IBGE) é versionado para a subida ser

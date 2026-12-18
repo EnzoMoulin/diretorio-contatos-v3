@@ -134,6 +134,7 @@ está em `tests/e2e/` e serviu de régua para a implementação das telas da con
 | **Sede: endereço oficial e pino no mapa** (18/12/2026): a carga SQL de teste (`db/carregar-seed.py`) aplicava o placeholder `Av. Exemplo, 1000` do seed congelado da v2 no lugar do endereço oficial do Palácio da Justiça (Rua Desembargador Homero Mafra, 60 - Enseada do Suá, Vitória/ES, CEP 29050-906), que o `DiretorioSeeder` já injetava; o loader passou a aplicar o mesmo endereço/CEP e `verificar-carga.sql` ganhou a invariante (21 no total). A Sede também ficava fora do CSV de geocodificação (`db/geocodificar.py` a excluía), então `locais_geo` tinha 72 de 73 locais e o mapa caía no aviso sem o ponto; o script passou a incluí-la pelo endereço oficial, o CSV foi de 72 para 73 linhas e `carregar-geo.py` gravou `MUN0000` (`-20.313999, -40.292297`, `endereco`, `nominatim/endereco`, 18/12/2026). Medido: `/local/MUN0000` mostra o endereço oficial e o CEP 29050-906, o payload traz 73 pinos (Sede `tipo=SEDE`) e o mapa abre em zoom 11,25 no ponto da Sede; `tests/medicoes/sede.mjs` voltou a passar (régua do brasão acertada para o CSS vigente, 22×22 e raio 7 px). 195 testes / 1.365 asserções verdes; DDL e carga com 21 invariantes | `db/carregar-seed.py`, `db/geocodificar.py`, `db/verificar-carga.sql`, `tests/medicoes/sede.mjs`, `db/README.md`, `docs/medicao-do-mapa.md` |
 | **CEPs do Edifício Greenwich e catálogo da Sede conferido** (18/12/2026): as unidades `UNI0001` (Protocolo • Distribuição), `UNI0006` e `UNI0007` (5ª e 6ª Secretarias Unificadas), do Fórum Cível, estavam com `29000-000` no seed; o catálogo de comarcas (junho/2026) e o CSV da base trazem `29050-275` (Edifício Greenwich, Rua Desembargador Homero Mafra, 89, 11º andar) — corrigido no `seed_mascarado.json` (diretorio-contatos-v2#105) e no Postgres local, com as 21 invariantes de `verificar-carga.sql` passando. A Sede foi conferida de novo contra o volume de agosto/2026: 179 nós (177 nomes literais, "Sub Secretaria Geral" e "UCP" por grafia), 286 contatos (223 ramais + 63 telefones) com a contagem independente dos números do PDF fechando, e as 286 descrições iguais às do CSV (246 literais, 38 gabinetes mascarados em 30 gabinetes, UCP e Subsecretaria). Manifesto e `reconciliacao.json` regerados; `estado.sh` verde | `docs/reconciliacao-2026-11-12.md`, `README.md`, `.contagens`, `db/verificar-carga.sql`, `docs/paridade-contrato-v2.md` |
 | **`MICRORREGIAO` conferida e CEP do Fórum Criminal mantido** (18/12/2026): a coluna `MICRORREGIAO` do CSV foi conferida contra o bloco de cada microrregião nas barras laterais do catálogo: 69 de 69 comarcas nos 10 blocos (em Central Sul a barra deixa em branco o nome de Apiacá ao lado do PÁG. 42 e grafa Atílo Vivacqua sem o segundo i; a comarca aparece no rodapé e a grafia do CSV foi mantida). O índice geral (p. 3) está uma página atrás das barras laterais a partir de Central Serrana. O CEP do Fórum Criminal (`FOR0002`, Avenida Fernando Ferrari, 1000, Mata da Praia) foi mantido em `29066-380`, confirmado pelo dono como o CEP real: o catálogo e o `FORUM.csv` trazem `29015-160`, divergência deliberada; a troca para `29015-160` em diretorio-contatos-v2#106 foi revertida em diretorio-contatos-v2#107, com SQLite e Postgres locais realinhados. Seed de volta ao hash `8bcec8ec…584c78`; manifesto e `reconciliacao.json` regerados | `docs/reconciliacao-2026-11-12.md`, `docs/plano-v3.md`, `docs/medicao-do-mapa.md`, `.contagens`, `README.md`, `db/verificar-carga.sql`, `docs/paridade-contrato-v2.md` |
+| **Runbook com a contagem real de `locais_geo`** (18/12/2026): o passo 4 dizia 70 locais e o passo 5 esperava 69 · 73 · 856 · 1802 · 70 — números de 13/12/2026, anteriores à Sede no CSV e aos fóruns em nível de endereço; com o CSV em 73 linhas e `locais_geo` em 73, os dois passam a dizer 73 e o §3.7 do plano também (`73 linhas`). A issue #92 alinhou as contagens (1.802 contatos, 73 coordenadas) e o aceite do `/?cep=`, que desde 14/12/2026 devolve os cinco fóruns do "Perto de mim" | `README.md`, `docs/plano-v3.md` |
 | Direção visual escolhida: **A — mapa protagonista**, paleta slate + turquesa | `docs/identidade-visual.md` |
 | Blueprint de deploy e imagem Docker (nginx + php-fpm, migrations no entrypoint) | `render.yaml`, `apps/web/Dockerfile`, `apps/web/docker/producao/` |
 | CI: varredura de privacidade + DDL em Postgres 16 real | `.github/workflows/testes.yml` |
@@ -452,7 +453,7 @@ todo PR e push — a imagem não é construída localmente (não há Docker aqui
    sintéticos e a demo parece defeito.
 
    As coordenadas são dado derivado e também não entram na imagem; carregue o CSV
-   produzido por `db/geocodificar.py` (idempotente por `local_id`, 70 locais):
+   produzido por `db/geocodificar.py` (idempotente por `local_id`, 73 locais):
 
    ```bash
    python3 db/carregar-geo.py --csv <caminho-do-csv> | psql "$DB_URL" -v ON_ERROR_STOP=1
@@ -463,9 +464,9 @@ todo PR e push — a imagem não é construída localmente (não há Docker aqui
 5. **Conferir**: `psql "$DB_URL" -tAc "select (select count(*) from comarcas),
    (select count(*) from locais), (select count(*) from nos),
    (select count(*) from contatos), (select count(*) from locais_geo)"` →
-   `69|73|856|1802|70`.
+   `69|73|856|1802|73`.
 
-**Ainda não deployado (16/12/2026); issue #92 aberta.**
+**Ainda não deployado (18/12/2026); issue #92 aberta.**
 
 ## Documentos
 
