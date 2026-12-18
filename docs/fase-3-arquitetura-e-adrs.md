@@ -1194,7 +1194,7 @@ que roda. Nada aqui foi escrito de cabeça — cada número abaixo saiu de execu
 | `db/schema.sql` | DDL completo: extensões, `norm_texto`/`so_digitos`, 9 tabelas, índices, `CHECK`s, triggers. Idempotente (`CREATE … IF NOT EXISTS`, `DROP TRIGGER IF EXISTS`). |
 | `db/verificar-schema.sql` | 41 invariantes em `DO`/`plpgsql`: cada `CHECK` que deve recusar, cada um que deve aceitar, as colunas geradas, a busca e a ausência de cascata. |
 | `db/carregar-seed.py` | Emite o SQL de carga do `seed_mascarado.json` (só stdlib). Não é o ingestão oficial do motor: é a prova de que o schema aguenta os dados medidos. |
-| `db/verificar-carga.sql` | 20 invariantes sobre a base carregada: volumes, vínculos, profundidade, procedência e busca. |
+| `db/verificar-carga.sql` | 21 invariantes sobre a base carregada: volumes, vínculos, profundidade, procedência e busca (mais o endereço oficial da Sede). |
 | `db/verificar-plano.sql` | 5 invariantes de **plano**: o índice GIN serve a `busca_texto ILIKE norm_texto(…)`; a forma ingênua `lower(unaccent(valor))` não usa índice nenhum; `busca_digitos LIKE '273134%'` usa o `text_pattern_ops`. |
 | `db/medir-limiar.sql` | Medição, não invariante: `similarity`/`word_similarity` contra o vocabulário real, para o limiar de sugestão sair de número medido. |
 | `db/expurgar-historico.sql` | Retenção: agrega em `historico_mensal` e apaga as linhas com mais de 180 dias, na mesma transação; idempotente. |

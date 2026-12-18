@@ -8,14 +8,12 @@
  * `locais_geo` tem a coordenada; a busca que cai só na Sede acende esse pino em
  * vez de mostrar a faixa "sem posição no mapa".
  *
- * A régua exige o banco de medição com a coordenada da Sede. Sem ela, falha
- * dizendo o que falta — é o único dado que o seed mascarado não traz. O ponto é
- * o do Palácio da Justiça (Rua Desembargador Homero Mafra, 60 — Enseada do Suá,
- * CEP 29050-906), o endereço oficial do cabeçalho dos atos do tribunal:
+ * A coordenada vem do endereço oficial do Palácio da Justiça (Rua Desembargador
+ * Homero Mafra, 60 — Enseada do Suá, CEP 29050-906), geocodificado por
+ * `db/geocodificar.py` e gravado em `locais_geo` por `db/carregar-geo.py`:
  *
- *   insert into locais_geo (local_id, lat, lon, precisao, fonte, obtido_em)
- *   select id, -20.3139988, -40.2922971, 'endereco', 'nominatim', current_date
- *     from locais where chave = 'MUN0000';
+ *   python3 db/geocodificar.py --chaves MUN0000
+ *   python3 db/carregar-geo.py --csv ../dados/locais-geo.csv | psql "$DATABASE_URL"
  *
  * Uso:
  *   node tests/medicoes/sede.mjs http://127.0.0.1:8000
@@ -120,14 +118,14 @@ if (naSede.zoom !== 11.25) {
 if (!naSede.sede) {
     falha('a Sede não desenhou pino — sem coordenada ou sem o marcador próprio');
 } else {
-    if (naSede.sede.marca?.w !== 18 || naSede.sede.marca?.h !== 18) {
-        falha(`o brasão mede ${naSede.sede.marca?.w}×${naSede.sede.marca?.h}, não 18×18`);
+    if (naSede.sede.marca?.w !== 22 || naSede.sede.marca?.h !== 22) {
+        falha(`o brasão mede ${naSede.sede.marca?.w}×${naSede.sede.marca?.h}, não 22×22`);
     } else {
-        ok('brasão de 18×18 (o losango do fórum é 13×13)');
+        ok('brasão de 22×22 (o losango do fórum é 13×13)');
     }
 
-    if (naSede.sede.raio !== '5px') {
-        falha(`o brasão tem raio ${naSede.sede.raio}, não 5 px — o losango é girado`);
+    if (naSede.sede.raio !== '7px') {
+        falha(`o brasão tem raio ${naSede.sede.raio}, não 7 px — o losango é girado`);
     } else {
         ok('canto arredondado, sem a rotação do losango');
     }

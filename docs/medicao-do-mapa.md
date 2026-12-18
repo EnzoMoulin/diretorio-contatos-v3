@@ -826,3 +826,13 @@ banco local (`locais_geo` e `localStorage`) e o app em `127.0.0.1:8000` com Play
 | Docs e régua | `verificar-shas-citados.py`: o token de 7–40 hex agora precisa de ao menos uma letra `a-f` (código numérico do IBGE, como `3203908`, deixa de ser lido como SHA), e a declaração órfã de um SHA do v2 saiu de `.shas-citados`; `--estrito` sai 0 |
 | Prova | `TemaTest` novo (6 asserções); suíte **193 testes / 1.359 asserções** verdes; Pint `passed`, PHPStan 0, privacidade 0, `npm run build` OK |
 
+## 18/12/2026 — Sede: endereço oficial e pino no mapa
+
+| Item | Medição |
+| --- | --- |
+| Causa | O servidor local é recarregado por `db/carregar-seed.py`, que gravava o placeholder do seed congelado da v2 — `Av. Exemplo, 1000`, CEP `29000-000` — em `MUN0000`, enquanto o `DiretorioSeeder` já trocava pelo endereço oficial. E `db/geocodificar.py` excluía a Sede do catálogo de 73 locais, então `locais_geo` ficava com 72 linhas, sem o ponto, e o mapa caía no aviso de "sem posição". |
+| Endereço | Carga local e seeder agora gravam `Rua Desembargador Homero Mafra, 60 - Enseada do Suá, Vitória/ES`, CEP `29050-906`; `verificar-carga.sql` ganhou a 21ª invariante e a base passou a 77 PASS (50 estruturais + idempotência + 21 de carga + 5 de plano). |
+| Pino | `db/geocodificar.py` passou a incluir `MUN0000` pelo endereço oficial; `locais-geo.csv` foi de 72 para 73 linhas (todas em `endereco`). `carregar-geo.py` gravou `MUN0000` em `-20.313999, -40.292297`, com `precisao='endereco'`, `fonte='nominatim/endereco'`, `obtido_em='2026-12-18'`; `locais_geo` local tem 73 linhas e 0 locais sem coordenada. |
+| Tela e régua | `/local/MUN0000` mostra o endereço oficial e o CEP; o payload traz 73 pinos com `tipo=SEDE` e `focoPonto` em `-20.313999, -40.292297`; `tests/medicoes/sede.mjs` abre no zoom 11,25, desenha o brasão, acende no hover/clique e passa inteiro; a régua do brasão foi acertada do CSS antigo (18×18, raio 5) para o vigente (22×22, raio 7). |
+| Prova | `php artisan test --compact`: **195 testes / 1.365 asserções** verdes; `db/testar-schema.sh` com `SEED_JSON`: 77 PASS e `CARGA OK`; `sede.mjs`: 16 verificações, "tudo medido, nada regrediu". |
+
