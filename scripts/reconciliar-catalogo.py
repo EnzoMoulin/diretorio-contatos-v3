@@ -331,7 +331,7 @@ def escreve_manifesto(rel, caminho, pasta_base, pdfs, seed=None):
             "sede_contatos": rel["sede"]["contatos"],
             "oficio_contatos": rel["oficio"]["contatos_com_obs"],
         },
-        "papel": "base final de demonstração do diretório de contatos (v3 e v4 leem daqui)",
+        "papel": "base final de demonstração do diretório de contatos (a v3 lê daqui via seed da v2)",
     }
 
     # O seed é o que o app realmente serve: ele mora no repositório da v2 e não é
