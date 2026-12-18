@@ -133,6 +133,7 @@ está em `tests/e2e/` e serviu de régua para a implementação das telas da con
 | **Contatos na ordem do catálogo** (18/12/2026): `scripts/ordenar-catalogo.py` passou a resolver o fórum pelo nó quando `contatos[*].forum` vem vazio (848 contatos de unidade), gravou os nós em pré-ordem (unidade, setores, próxima unidade) e ordenou os 1.802 contatos em blocos (fórum/Sede antes das unidades, cada unidade seguida dos seus setores, rótulo agrupado no primeiro lugar, `ordem` 1…n por bloco, `idx` regravado como posição global 0…1.801 da leitura), reproduzindo a leitura do catálogo no seed da v2 e no wireframe; `/api/contatos` da v2 passou a ordenar por `ordem_idx`, `Contato::naOrdemDoCatalogo` deixou de forçar `Geral` ao topo e segue só `ordem_num, ordem_idx, chave`. SQLite da v2 e Postgres local alinhados; `LocalTest`, contrato de paridade e docs corrigidos | `scripts/ordenar-catalogo.py`, `app.py` (v2), `apps/web/app/Models/Contato.php`, `apps/web/app/Actions/ObterLocal.php`, `apps/web/tests/Feature/LocalTest.php`, `docs/{plano-v3,medicao-do-mapa,paridade-contrato-v2}.md`, `docs/paridade/esperado.json`, `README.md` |
 | **Sede: endereço oficial e pino no mapa** (18/12/2026): a carga SQL de teste (`db/carregar-seed.py`) aplicava o placeholder `Av. Exemplo, 1000` do seed congelado da v2 no lugar do endereço oficial do Palácio da Justiça (Rua Desembargador Homero Mafra, 60 - Enseada do Suá, Vitória/ES, CEP 29050-906), que o `DiretorioSeeder` já injetava; o loader passou a aplicar o mesmo endereço/CEP e `verificar-carga.sql` ganhou a invariante (21 no total). A Sede também ficava fora do CSV de geocodificação (`db/geocodificar.py` a excluía), então `locais_geo` tinha 72 de 73 locais e o mapa caía no aviso sem o ponto; o script passou a incluí-la pelo endereço oficial, o CSV foi de 72 para 73 linhas e `carregar-geo.py` gravou `MUN0000` (`-20.313999, -40.292297`, `endereco`, `nominatim/endereco`, 18/12/2026). Medido: `/local/MUN0000` mostra o endereço oficial e o CEP 29050-906, o payload traz 73 pinos (Sede `tipo=SEDE`) e o mapa abre em zoom 11,25 no ponto da Sede; `tests/medicoes/sede.mjs` voltou a passar (régua do brasão acertada para o CSS vigente, 22×22 e raio 7 px). 195 testes / 1.365 asserções verdes; DDL e carga com 21 invariantes | `db/carregar-seed.py`, `db/geocodificar.py`, `db/verificar-carga.sql`, `tests/medicoes/sede.mjs`, `db/README.md`, `docs/medicao-do-mapa.md` |
 | **CEPs do Edifício Greenwich e catálogo da Sede conferido** (18/12/2026): as unidades `UNI0001` (Protocolo • Distribuição), `UNI0006` e `UNI0007` (5ª e 6ª Secretarias Unificadas), do Fórum Cível, estavam com `29000-000` no seed; o catálogo de comarcas (junho/2026) e o CSV da base trazem `29050-275` (Edifício Greenwich, Rua Desembargador Homero Mafra, 89, 11º andar) — corrigido no `seed_mascarado.json` (diretorio-contatos-v2#105) e no Postgres local, com as 21 invariantes de `verificar-carga.sql` passando. A Sede foi conferida de novo contra o volume de agosto/2026: 179 nós (177 nomes literais, "Sub Secretaria Geral" e "UCP" por grafia), 286 contatos (223 ramais + 63 telefones) com a contagem independente dos números do PDF fechando, e as 286 descrições iguais às do CSV (246 literais, 38 gabinetes mascarados em 30 gabinetes, UCP e Subsecretaria). Manifesto e `reconciliacao.json` regerados; `estado.sh` verde | `docs/reconciliacao-2026-11-12.md`, `README.md`, `.contagens`, `db/verificar-carga.sql`, `docs/paridade-contrato-v2.md` |
+| **CEP do Fórum Criminal e `MICRORREGIAO` conferida** (18/12/2026): o CEP do Fórum Criminal (`FOR0002`, Avenida Fernando Ferrari, 1000, Mata da Praia) estava `29066-380` no seed da v2 e passou a `29015-160`, como no catálogo de comarcas (junho/2026) e no `FORUM.csv`; corrigido no seed (diretorio-contatos-v2#106) e no SQLite local, e alinhado no Postgres local da v3. A coluna `MICRORREGIAO` do CSV foi conferida contra o bloco de cada microrregião nas barras laterais do catálogo: 69 de 69 comarcas nos 10 blocos (em Central Sul a barra omite o nome de Apiacá ao lado do PÁG. 42 e grafa Atílo Vivacqua sem o segundo i; a comarca aparece no rodapé e a grafia do CSV foi mantida). O índice geral (p. 3) está uma página atrás das barras laterais a partir de Central Serrana. Seed no hash `4a0986a4…79f2d3`, manifesto e `reconciliacao.json` regerados | `docs/reconciliacao-2026-11-12.md`, `docs/plano-v3.md`, `docs/medicao-do-mapa.md`, `.contagens`, `README.md`, `db/verificar-carga.sql`, `docs/paridade-contrato-v2.md` |
 | Direção visual escolhida: **A — mapa protagonista**, paleta slate + turquesa | `docs/identidade-visual.md` |
 | Blueprint de deploy e imagem Docker (nginx + php-fpm, migrations no entrypoint) | `render.yaml`, `apps/web/Dockerfile`, `apps/web/docker/producao/` |
 | CI: varredura de privacidade + DDL em Postgres 16 real | `.github/workflows/testes.yml` |
@@ -148,8 +149,9 @@ está em `tests/e2e/` e serviu de régua para a implementação das telas da con
 
 > **Números verificados.** As contagens que este repositório cita — 1.802 contatos, 856 nós,
 > 69 comarcas, 73 locais (72 fóruns + a Sede) e 11 úteis — foram medidas no
-> `diretorio-contatos-v2` em 24/11/2026, atualizadas em 18/12/2026 pela conferência de e-mails
-> e pela correção dos CEPs do Edifício Greenwich, e conferidas no seed (`sha256 8bcec8ec…584c78`).
+> `diretorio-contatos-v2` em 24/11/2026, atualizadas em 18/12/2026 pela conferência de e-mails,
+> pela correção dos CEPs do Edifício Greenwich e do Fórum Criminal e pela conferência da
+> `MICRORREGIAO`, e conferidas no seed (`sha256 4a0986a4…79f2d3`).
 > No seed, há 70 entradas em `comarcas` (69 com IBGE + a Sede);
 > na v3, a Sede vira o local `MUN0000` e a tabela `comarcas` fica com 69. A suíte da v2 não é
 > contagem deste repositório: o número dela — 102 casos em 07/12/2026 — fica em
@@ -492,13 +494,15 @@ todo PR e push — a imagem não é construída localmente (não há Docker aqui
 A base da v3 foi conferida em 18/12/2026 contra os três catálogos oficiais:
 **69 comarcas + Sede · 72 fóruns · 856 nós · 1.802 contatos · 11 telefones úteis**, com 292
 e-mails de contato, todos conferidos contra o catálogo ou o Ofício (292 de 292, sem falso
-positivo). A conferência de 12/11/2026 somou duas rodadas de correção em 18/12/2026: o campo
+positivo). A conferência de 12/11/2026 recebeu correções em 18/12/2026: o campo
 `email` do `FOR0001` passou de `vitoria@exemplo.jus.br` (do Fórum Criminal) para
 `editais-civel-vitoria@exemplo.jus.br`; `FORUM.csv`/seed corrigidos em Prainha (`FOR0004`),
 Serra (`FOR0005`), Apiacá (`FOR0030`) e Cachoeiro (`FOR0032`); `C001474` foi movido de
 `UNI0094` para `UNI0159`, `C001808` criado em `UNI0401` e seis duplicatas sem segunda
 ocorrência no catálogo foram removidas. O manifesto foi regerado com os hashes e contagens
-finais; `docs/reconciliacao-2026-11-12.md` traz a tabela completa.
+finais; `docs/reconciliacao-2026-11-12.md` traz a tabela completa. Em 18/12/2026 o CEP do
+Fórum Criminal foi corrigido de `29066-380` para `29015-160` e a coluna `MICRORREGIAO` foi
+conferida inteira (69 de 69 comarcas).
 
 Três garantias baratas acompanham isso:
 

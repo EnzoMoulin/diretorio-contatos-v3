@@ -15,4 +15,4 @@ uteis 11              # `uteis` (telefones uteis)
 
 # sha256 do seed_mascarado.json (v2) em que as contagens foram medidas.
 # Se o seed mudar, este hash muda e o script avisa antes de qualquer contagem.
-seed_sha256 8bcec8ecd00e378ae7d4946da90f52eb564ee647d373212bafc515515c584c78
+seed_sha256 4a0986a45a1a529e6144b7536adb98b7985e29a27529fc90500406401c79f2d3
