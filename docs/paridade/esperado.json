@@ -91,7 +91,7 @@
    "unidade": "Conselho Superior da Magistratura"
   }
  ],
- "fonte": "http://127.0.0.1:8011",
+ "fonte": "http://127.0.0.1:8124",
  "notas": {
   "setores": "v2 tem unidades + setores; a v3 tem uma árvore única de nos. Contagem de setores não é comparável — compare contatos e locais."
  },
@@ -294,15 +294,15 @@
     },
     "Cachoeiro de Itapemirim": {
      "n_foruns": 1,
-     "n_setores": 60,
+     "n_setores": 61,
      "n_unidades": 16,
-     "total": 91
+     "total": 92
     },
     "Cariacica": {
      "n_foruns": 1,
-     "n_setores": 81,
+     "n_setores": 80,
      "n_unidades": 19,
-     "total": 137
+     "total": 135
     },
     "Castelo": {
      "n_foruns": 1,
@@ -378,9 +378,9 @@
     },
     "Ibitirama": {
      "n_foruns": 1,
-     "n_setores": 6,
+     "n_setores": 5,
      "n_unidades": 3,
-     "total": 6
+     "total": 5
     },
     "Iconha": {
      "n_foruns": 1,
@@ -462,9 +462,9 @@
     },
     "Marilândia": {
      "n_foruns": 1,
-     "n_setores": 6,
+     "n_setores": 5,
      "n_unidades": 3,
-     "total": 6
+     "total": 5
     },
     "Mimoso do Sul": {
      "n_foruns": 1,
@@ -488,13 +488,13 @@
      "n_foruns": 1,
      "n_setores": 3,
      "n_unidades": 2,
-     "total": 4
+     "total": 3
     },
     "Muqui": {
      "n_foruns": 1,
      "n_setores": 3,
      "n_unidades": 2,
-     "total": 5
+     "total": 4
     },
     "Nova Venécia": {
      "n_foruns": 1,
@@ -570,9 +570,9 @@
     },
     "Serra": {
      "n_foruns": 1,
-     "n_setores": 52,
+     "n_setores": 53,
      "n_unidades": 11,
-     "total": 59
+     "total": 60
     },
     "São Domingos do Norte": {
      "n_foruns": 1,
@@ -620,7 +620,7 @@
      "n_foruns": 2,
      "n_setores": 73,
      "n_unidades": 20,
-     "total": 92
+     "total": 91
     },
     "Vitória": {
      "n_foruns": 2,
@@ -648,7 +648,7 @@
     "total": 286
    },
    "comarca_id=Vila Velha": {
-    "total": 92
+    "total": 91
    },
    "comarca_id=Vitória": {
     "total": 166
@@ -668,16 +668,16 @@
   },
   "contatos_q": {
    "": {
-    "total": 1807
+    "total": 1802
    },
    "  ": {
-    "total": 1807
+    "total": 1802
    },
    "273134": {
     "total": 0
    },
    "a": {
-    "total": 1807
+    "total": 1802
    },
    "atendimento": {
     "total": 722
@@ -731,7 +731,7 @@
      "Fórum Doutor Américo Ribeiro Coelho"
     ],
     "totais": {
-     "Fórum Doutor Américo Ribeiro Coelho": 137
+     "Fórum Doutor Américo Ribeiro Coelho": 135
     }
    },
    "Sede Administrativa": {
@@ -747,7 +747,7 @@
      "Fórum Desembargador Antônio José Miguel Feu Rosa"
     ],
     "totais": {
-     "Fórum Desembargador Antônio José Miguel Feu Rosa": 59
+     "Fórum Desembargador Antônio José Miguel Feu Rosa": 60
     }
    },
    "Viana": {
@@ -774,7 +774,7 @@
      "Fórum da Prainha"
     ],
     "totais": {
-     "Fórum Desembargador Annibal de Athayde Lima": 82,
+     "Fórum Desembargador Annibal de Athayde Lima": 81,
      "Fórum da Prainha": 10
     }
    },
@@ -1015,7 +1015,7 @@
      "1ª Vara da Infância e da Juventude": 5,
      "1ª Vara de Órfãos e Sucessões e 2ª Vara de Órfãos e Sucessões": 3,
      "2ª Secretaria Inteligente": 10,
-     "3ª Secretaria Inteligente": 11,
+     "3ª Secretaria Inteligente": 10,
      "4ª Secretaria Inteligente": 9,
      "5ª Secretaria Inteligente": 4,
      "6ª Secretaria Inteligente": 6,
@@ -1048,7 +1048,7 @@
      "1ª Vara da Infância e da Juventude": 9,
      "2ª Secretaria Inteligente": 6,
      "2ª Vara da Infância e da Juventude": 5,
-     "3ª Secretaria Inteligente": 8,
+     "3ª Secretaria Inteligente": 9,
      "4ª Secretaria Inteligente": 8,
      "5ª Secretaria Inteligente": 4,
      "6ª Secretaria Inteligente": 4,
@@ -1081,7 +1081,7 @@
     ],
     "totais": {
      "1ª Secretaria Inteligente": 13,
-     "1ª Vara da Infância e da Juventude": 12,
+     "1ª Vara da Infância e da Juventude": 11,
      "2ª Secretaria Inteligente": 11,
      "2ª Vara da Infância e da Juventude": 14,
      "3ª Secretaria Inteligente": 7,
@@ -1096,7 +1096,7 @@
      "Central de Abertura de Processos do Juizado Especial Cível": 7,
      "Central de Mandados": 2,
      "Núcleo de Audiência de Custódia": 7,
-     "Portaria": 2,
+     "Portaria": 1,
      "Protocolo • Distribuição": 2,
      "Vara da Fazenda Pública Estadual, de Registros Públicos e do Meio Ambiente": 2
     }

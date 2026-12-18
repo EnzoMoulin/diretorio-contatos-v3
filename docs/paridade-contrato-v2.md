@@ -19,7 +19,10 @@ O fixture **não guarda telefone, e-mail nem nome de pessoa**. Nomes de comarca,
 unidade são públicos (`dados/README.md`); a amostra de contatos usa só `nome`/`cargo` já
 mascarados como `NN` no seed.
 
-## Baseline medido (v2 em 12/11/2026, seed mascarado)
+## Baseline vigente (v2, seed de 18/12/2026; captura inicial em 12/11/2026)
+
+Contagens conferidas depois da auditoria de e-mails de 18/12/2026 (`seed_mascarado.json`,
+`sha256 9b6f73b6…7765cfd3e7`).
 
 | Medida | Valor |
 | :--- | --: |
@@ -27,10 +30,10 @@ mascarados como `NN` no seed.
 | Fóruns | 72 |
 | Nós na árvore exposta | 856 |
 | Úteis | 11 |
-| Contatos | 1.807 |
+| Contatos | 1.802 |
 | Sede | 286 contatos · 22 unidades · 166 setores |
 | Vitória | 166 contatos · 2 fóruns |
-| Vila Velha | 92 contatos |
+| Vila Velha | 91 contatos |
 
 O `nos_total` de 856 é o número que o v3 usa no README. Bate — e é a primeira coisa que a
 comparação confirma.
@@ -82,7 +85,7 @@ para isso; a diferença também é classe *resultado*.
 
 | Termo | contatos | busca |
 | :--- | --: | --: |
-| *(vazio)* | 1.807 | — |
+| *(vazio)* | 1.802 | — |
 | `cartório` | 209 | 20 |
 | `cartorio` | 0 | 20 |
 | `vitória` | 166 | 20 |
@@ -171,7 +174,7 @@ Administrativa" vira `local=MUN0000`, porque na v3 a Sede é local), `forum_id` 
 
 | Consulta | v2 | v3 | Leitura |
 | :--- | --: | --: | :--- |
-| sem filtro | 1.807 | 1.807 | igual |
+| sem filtro | 1.802 | 1.802 | igual |
 | Sede | 286 | 286 | igual |
 | Vitória (comarca) | 166 | 166 | igual |
 | `q=cartório` | 209 | 215 | +6: a árvore de nós do v3 nomeia unidades que as tabelas `unidades`/`setores` do v2 não tinham |
@@ -194,7 +197,7 @@ da lista.
 | locais | 73 | 72 `FORUM` + 1 `SEDE` (`MUN0000`) |
 | comarcas com fórum | 69 | Vitória, Vila Velha e Viana têm dois |
 | nós | 856 | 244 de primeiro nível — é o `nos` da rota |
-| contatos | 1.807 | somando, por local, os do local e os dos nós |
+| contatos | 1.802 | somando, por local, os do local e os dos nós |
 | Sede | 21 / 286 | nós de primeiro nível / contatos |
 
 O comparador aplica a translação: o `n_unidades` do v2 vale `nos` + 1 **quando o fórum tem contato no
@@ -219,7 +222,7 @@ publicava por unidade) e `contatos_sem_no`, o bloco que o catálogo imprime sem 
 
 Medido contra o seed carregado: nos seis fóruns do fixture de `unidades`, nome, ordem e totais batem
 item a item — e o total por fórum fecha quando se soma `contatos_sem_no`. Nenhum contato do seed
-fica sem nó: 572 + 1.235 = 1.807.
+fica sem nó: 572 + 1.230 = 1.802.
 
 ### O comparador ligado nas três rotas, em 10/12/2026
 
@@ -238,7 +241,7 @@ compara, e o recorte que ele declara:
 
 Medido à mão antes de ligar, contra o seed: os oito fóruns de `foruns` batem em `totais` e em
 `n_unidades = nos + 1`; os seis de `unidades` batem em nome, ordem e total; os totais de comarca
-batem (Vitória 166, Vila Velha 92, Sede 286) e os de fórum também (85 e 81).
+batem (Vitória 166, Vila Velha 91, Sede 286) e os de fórum também (85 e 81).
 
 ### Recall da busca, medido em 25/11/2026
 
@@ -267,7 +270,7 @@ Quando o `limite` alto for comparado por conjunto de chaves — e não por total
 
 ### Prova do critério de aceite
 
-Com a v3 local (seed real, 1.807 contatos):
+Com a v3 local (seed real, 1.802 contatos):
 
 ```text
 $ python3 scripts/comparar-contrato.py --v3 http://127.0.0.1:8013
@@ -303,5 +306,5 @@ ligadas, o `--exigir-completo` vira o padrão e o job entra no push/PR.
   incluir em `/api/contatos` por decisão registrada (opção C, `939311e`); o catálogo de
   ramais da Sede de 28/08/2026 tem exatamente **286 contatos em 179 nós**, e a
   reconciliação de 12/11/2026 confirmou 177 deles por documento (1 ausente, 1 parcial, por
-  diferença de rótulo). Ou seja: 1.521 das comarcas + 286 da Sede = 1.807, conforme a fonte
+  diferença de rótulo). Ou seja: 1.516 das comarcas + 286 da Sede = 1.802, conforme a fonte
   oficial, não conforme o v1. Ver `docs/reconciliacao-2026-11-12.md`.

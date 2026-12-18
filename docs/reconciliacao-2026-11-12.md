@@ -186,3 +186,54 @@ o Postgres local da v3 foram alinhados. Os 1.807 contatos, 297 e-mails de contat
 confirmados não mudaram; o manifesto foi regerado em 18/12/2026 com os hashes novos
 (`conferido_em` mudou de 19/11 para 18/12) e o comando de reprodução passou a incluir
 `--seed`, como o manifesto já trazia.
+
+## Segunda correção — conferência de todos os e-mails (18/12/2026)
+
+Depois do reparo do `FOR0001`, o dono pediu a conferência de cada **Comarca**, **Fórum/Órgão (Sede)** e **Unidade** contra o catálogo, com atenção a Prainha e Serra (que não têm e-mail de
+fórum no catálogo). O confronto foi feito bloco a bloco: os 72 cabeçalhos de fórum de
+`ramais-comarcas-junho-2026.pdf` contra `FORUM.csv`, e cada ocorrência de `@tjes.jus.br` dos
+catálogos contra os contatos `E-mail` de `CONTATOS.csv`; o `ramais-sede-agosto-2026.pdf` não tem
+e-mails, e `COMARCAS.csv` não tem coluna de e-mail.
+
+**Fóruns corrigidos** (18/12/2026):
+
+| Fórum | Antes | Catálogo / depois |
+| :--- | :--- | :--- |
+| `FOR0004` Fórum da Prainha (Vila Velha) | `vvelha@exemplo.jus.br` | sem e-mail no cabeçalho (`''`) |
+| `FOR0005` Fórum de Serra | `serra@exemplo.jus.br` | sem e-mail no cabeçalho (`''`) |
+| `FOR0030` Fórum de Apiacá | `apiaca@exemplo.jus.br` | `varaunica-apiaca@exemplo.jus.br` |
+| `FOR0032` Fórum de Cachoeiro de Itapemirim | `cachoeiro@exemplo.jus.br` | sem e-mail no cabeçalho (`''`) |
+
+Os quatro valores antigos vinham de linhas de unidade do catálogo (o e-mail de outra unidade ou
+do gabinete), não do cabeçalho do fórum. `FOR0001` continua com
+`editais-civel-vitoria@exemplo.jus.br`. Os 69 fóruns que o catálogo traz com e-mail de cabeçalho
+batem com `FORUM.csv`; os três sem e-mail de cabeçalho (`FOR0004`, `FOR0005`, `FOR0032`) ficam
+com campo vazio. O catálogo repete o e-mail do cabeçalho em quatro unidades que a base não
+modela como nó (`Diretoria do Foro` de Aracruz, `Secretaria de Gestão do Foro` de Ibiraçu,
+Colatina e Nova Venécia); o e-mail já está no fórum e não é duplicado como contato.
+
+**Contatos corrigidos** (na base oficial e no seed da v2):
+
+- `C001474` (`3secunificada-serra@exemplo.jus.br`) saiu de `UNI0094` (`3ª Secretaria Inteligente`
+  do Fórum Annibal de Athayde Lima, Vila Velha) e foi para `UNI0159` (`3ª Secretaria Inteligente`
+  do Fórum de Serra, página 14 do catálogo de comarcas).
+- `C001808` (`1secunificada-cachoeiro@exemplo.jus.br`) criado em `UNI0401` (`1º Secretaria
+  Inteligente (Vara Cível)`, Cachoeiro), que estava sem o e-mail que o catálogo lista.
+- Removidas seis linhas que repetiam um e-mail sem segunda ocorrência no catálogo, todas em
+  unidade errada: `C000677` (`cariacica@`, Portaria), `C001593` (`4secunificada-cariacica@`,
+  1ª Vara da Infância e da Juventude), `C000702` (`muqui@`, Vara Única), `C000685` (`ibitirama@`,
+  Secretaria de Gestão do Foro • Portaria), `C000698` (`mfreire@`, Vara Única) e `C000691`
+  (`marilandia@`, Portaria).
+
+**Contagens finais:** 1.802 contatos (eram 1.807), 292 e-mails de contato (eram 297), 856 nós,
+11 telefones úteis, 69 comarcas + Sede, 72 fóruns e 73 locais. Dos 292 e-mails de contato, 273
+estão no catálogo de comarcas e 19 no Ofício 432/2024 — **292 de 292 localizados**, sem falso
+positivo. A extração precisou exigir início alfanumérico (`[A-Za-z0-9]`) depois do separador
+` - ` do ofício, que antes capturava `-10criminal-vitoria` como se fosse outro endereço; com a
+correção, o confronto também fecha em `fora_do_catalogo = 0` e `no_catalogo_e_nao_na_base = 0`.
+Nenhum contato exibe e-mail divergente do catálogo.
+
+**Interface:** com o e-mail do fórum também presente em `contatos` (linha `Institucional`), o
+topo do cartão deixa de repeti-lo quando o mesmo valor já está na lista de contatos; a página do
+fórum mostra uma vez, na lista. A página de unidade não herda mais o e-mail do fórum no topo —
+mostra apenas os contatos da própria unidade. Os testes novos em `LocalTest` cobrem os dois casos.

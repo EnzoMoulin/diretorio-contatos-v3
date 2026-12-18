@@ -27,7 +27,7 @@ saíram do baseline em 25/11/2026.
 
 ```bash
 db/testar-schema.sh                                                  # só estrutura
-SEED_JSON=../diretorio-contatos-v2/seed_mascarado.json db/testar-schema.sh   # + 1.807 contatos
+SEED_JSON=../diretorio-contatos-v2/seed_mascarado.json db/testar-schema.sh   # + 1.802 contatos
 DATABASE_URL='postgresql://…' db/testar-schema.sh                    # contra o Neon
 ```
 
@@ -105,7 +105,7 @@ projeto, é texto antigo.
 
 ## O que a medição de limiar mostrou
 
-`medir-limiar.sql` roda contra a base carregada. Resultado no seed (1.807 contatos, 467 palavras no
+`medir-limiar.sql` roda contra a base carregada. Resultado no seed (1.802 contatos, 467 palavras no
 vocabulário de nomes):
 
 | consulta | vizinho mais próximo entre **nomes inteiros** | entre **palavras** | `similarity` |
