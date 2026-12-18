@@ -18,7 +18,7 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
 - `GET /busca` — busca global agrupada por tipo, com contagem, filtro `?tipo=` e paginação de 20
   em 20 na tela (`?pagina=`) — a API segue no teto de 20 —, com destaque do recorte no mapa;
   `GET /favoritos` lê os favoritos guardados no `localStorage`.
-- `GET /telefones`, `GET /emails` e `GET /whatsapp` — listagens por canal (1.019 / 297 / 47) com
+- `GET /telefones`, `GET /emails` e `GET /whatsapp` — listagens por canal (1.019 / 292 / 47) com
   filtro por comarca, local, unidade ou setor e folha A4 do recorte; `GET /ramais?q=` indexa os
   444 ramais em ordem reversa, com busca por prefixo e folha A4; `GET /municipio/{ibge}` responde
   302 para a comarca ativa, mostra o estado vazio com o município destacado nos 9 sem comarca e

@@ -68,7 +68,7 @@ VALUES ('MUN0001', 'Vitória', '3205309', 1, 0),
        ('MUN0002', 'Vila Velha', '3205200', 2, 1);
 
 INSERT INTO locais (chave, tipo, comarca_id, nome, email)
-VALUES ('FOR0001', 'FORUM', (SELECT id FROM comarcas WHERE chave = 'MUN0001'), 'Fórum Cível', 'vitoria@exemplo.jus.br'),
+VALUES ('FOR0001', 'FORUM', (SELECT id FROM comarcas WHERE chave = 'MUN0001'), 'Fórum Cível', 'editais-civel-vitoria@exemplo.jus.br'),
        ('FOR0002', 'FORUM', (SELECT id FROM comarcas WHERE chave = 'MUN0001'), 'Fórum Criminal', ''),
        ('MUN0000', 'SEDE',  NULL, 'Sede Administrativa', '');
 
