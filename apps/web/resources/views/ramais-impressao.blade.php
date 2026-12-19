@@ -344,11 +344,12 @@
         $data = now()->timezone('America/Sao_Paulo')->format('d/m/Y');
         $totalFormatado = number_format($total_geral, 0, ',', '.');
         $mascaradosFormatado = number_format($mascarados, 0, ',', '.');
+        $textoRecorte = $recorte === [] ? 'Todo o diretório' : implode(' · ', $recorte);
     @endphp
 
     <div class="barra">
-        <a class="voltar" href="{{ route('listas') }}">← Voltar</a>
-        <p class="dica">Esta é a folha do índice inteiro — {{ $totalFormatado }} ramais em ordem do catálogo, sem os controles da tela.</p>
+        <a class="voltar" href="{{ $voltar }}">← Voltar</a>
+        <p class="dica">Esta é a folha do recorte inteiro — {{ $totalFormatado }} ramais em ordem do catálogo, sem os controles da tela.</p>
         <div class="acoes">
             <button class="botao-imprimir" type="button" onclick="window.print()">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -373,12 +374,12 @@
             </div>
             <p class="contagem">
                 <strong>{{ $totalFormatado }}</strong>
-                ramais
+                {{ $total_geral === 1 ? 'ramal' : 'ramais' }} no recorte
             </p>
         </div>
 
         <p class="folha-recorte">
-            <b>Ordem</b> do catálogo — o lugar à esquerda (unidade · setor, com a comarca e o local embaixo quando não repetem) e o ramal à direita, como nas folhas de telefones, WhatsApp e e-mails.
+            <b>Recorte</b> {{ $textoRecorte }} · <b>Ordem</b> do catálogo — o lugar à esquerda (unidade · setor, com a comarca e o local embaixo quando não repetem) e o ramal à direita, como nas folhas de telefones, WhatsApp e e-mails.
         </p>
 
         @if ($mascarados > 0)
@@ -390,8 +391,13 @@
 
         @if ($total_geral === 0)
             <div class="estado-vazio">
-                <strong>Nenhum ramal na base</strong>
-                <p>O índice sai vazio enquanto não houver contato do tipo Ramal.</p>
+                @if ($recorte === [])
+                    <strong>Nenhum ramal na base</strong>
+                    <p>O índice sai vazio enquanto não houver contato do tipo Ramal.</p>
+                @else
+                    <strong>Nada neste recorte</strong>
+                    <p>Volte à lista e limpe o filtro para gerar a folha.</p>
+                @endif
             </div>
         @else
             <table class="tabela">
@@ -405,6 +411,7 @@
                         <th colspan="2" scope="colgroup">
                             <span class="corrente-rotulo">Índice de ramais</span>
                             · ordem do catálogo
+                            · {{ $textoRecorte }}
                             <span class="corrente-conta">{{ $totalFormatado }} ramais</span>
                         </th>
                     </tr>

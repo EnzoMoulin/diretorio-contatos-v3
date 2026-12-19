@@ -149,3 +149,60 @@ it('não avisa máscara quando todos os ramais têm número', function () {
         ->assertDontSee('XXXX')
         ->assertSee('dados do catálogo');
 });
+
+it('aceita o recorte por URL e imprime o recorte no cabeçalho', function () {
+    ['forum' => $forum, 'cartorio' => $cartorio] = ramais_fixture();
+
+    // Por local: só os três ramais do fórum; o aviso de demonstração some (o
+    // mascarado está na Sede) e o "← Voltar" leva ao próprio fórum.
+    $local = $this->get('/ramais/impressao?local='.$forum->chave)->assertOk();
+    $html = $local->getContent();
+
+    $local->assertSee('Fórum Cível')
+        ->assertSee('<b>Recorte</b> Fórum Cível', false)
+        ->assertSee('<strong>3</strong>', false)
+        ->assertSee('ramais no recorte')
+        ->assertSee('href="'.route('local', $forum->chave).'"', false)
+        ->assertDontSee('Sede Administrativa')
+        ->assertDontSee('Presidência')
+        ->assertDontSee('Base de demonstração');
+
+    expect(substr_count($html, 'class="valor"'))->toBe(3);
+    expect(preg_match('/<th colspan="2" scope="colgroup">.*?Índice de ramais.*?· ordem do catálogo.*?Fórum Cível.*?3 ramais.*?<\/th>/s', $html))->toBe(1);
+
+    // Por comarca: o fórum dela; o "← Voltar" leva à comarca.
+    $this->get('/ramais/impressao?comarca='.$forum->comarca->chave)
+        ->assertOk()
+        ->assertSee('<b>Recorte</b> Vitória', false)
+        ->assertSee('href="'.route('comarca', $forum->comarca->chave).'"', false)
+        ->assertDontSee('Sede Administrativa');
+
+    // Pelo setor (nó filho): só o cartório, com o nome no recorte.
+    $this->get('/ramais/impressao?no='.$cartorio->chave)
+        ->assertOk()
+        ->assertSee('<b>Recorte</b> Vara Cível › Cartório', false)
+        ->assertSee('(27) 3333-0045')
+        ->assertDontSee('(27) 3333-0011')
+        ->assertSee('href="'.route('local', $cartorio->chave).'"', false);
+
+    // A busca textual segue o filtro normalizado das folhas de contato.
+    $busca = $this->get('/ramais/impressao?q=cartorio')->assertOk();
+
+    $busca->assertSee('<b>Recorte</b> busca “cartorio”', false)
+        ->assertSee('href="'.route('listas').'"', false)
+        ->assertDontSee('(27) 3333-0011');
+
+    expect(substr_count($busca->getContent(), 'class="valor"'))->toBe(2);
+
+    // Recorte sem ramal declara o vazio do recorte, não o da base.
+    $vazio = Local::factory()->create([
+        'nome' => 'Fórum sem ramais',
+        'comarca_id' => $forum->comarca_id,
+        'ordem_num' => 9,
+    ]);
+
+    $this->get('/ramais/impressao?local='.$vazio->chave)
+        ->assertOk()
+        ->assertSee('Nada neste recorte')
+        ->assertDontSee('Nenhum ramal na base');
+});

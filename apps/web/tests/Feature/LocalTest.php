@@ -288,3 +288,23 @@ it('responde 404 para chave que não existe, está arquivada ou é setor órfão
     $this->get('/local/'.$secretaria->chave)->assertOk();
     $this->get('/local/'.$balcao->chave)->assertRedirect();
 });
+
+it('liga as folhas A4 do recorte do local e da unidade', function () {
+    ['forum' => $forum, 'secretaria' => $secretaria] = local_fixture();
+
+    $this->get('/local/'.$forum->chave)
+        ->assertOk()
+        ->assertSee('aria-labelledby="titulo-folhas-recorte"', false)
+        ->assertSee('href="'.route('canal.telefones.impressao', ['local' => $forum->chave]).'"', false)
+        ->assertSee('href="'.route('canal.whatsapp.impressao', ['local' => $forum->chave]).'"', false)
+        ->assertSee('href="'.route('canal.emails.impressao', ['local' => $forum->chave]).'"', false)
+        ->assertSee('href="'.route('ramais.impressao', ['local' => $forum->chave]).'"', false);
+
+    $this->get('/local/'.$secretaria->chave)
+        ->assertOk()
+        ->assertSee('aria-labelledby="titulo-folhas-recorte"', false)
+        ->assertSee('href="'.route('canal.telefones.impressao', ['no' => $secretaria->chave]).'"', false)
+        ->assertSee('href="'.route('canal.whatsapp.impressao', ['no' => $secretaria->chave]).'"', false)
+        ->assertSee('href="'.route('canal.emails.impressao', ['no' => $secretaria->chave]).'"', false)
+        ->assertSee('href="'.route('ramais.impressao', ['no' => $secretaria->chave]).'"', false);
+});
