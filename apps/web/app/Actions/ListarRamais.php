@@ -11,11 +11,13 @@ use Illuminate\Support\Facades\DB;
  * lugar. Esta ação lê os contatos de tipo `Ramal` e devolve, para cada um, o
  * contexto em que ele aparece na árvore: comarca (ou Sede), unidade e setor.
  *
- * A ordem é numérica quando há número (`so_digitos(valor)` ordena pelo número,
- * não pela string); os mascarados (`XXXX`) vão para o fim, na ordem do catálogo
- * (`locais.ordem_num`/`nos.ordem_num`), e a folha avisa que a base é de
- * demonstração. A busca por prefixo saiu com a tela (18/12/2026): o papel
- * sempre mostrou o índice inteiro.
+ * Desde 19/12/2026 a ordem é a do catálogo, a mesma das folhas de telefones,
+ * WhatsApp e e-mails (`locais.ordem_num`, `locais.ordem_idx`,
+ * `contatos.ordem_idx`, `chave`); antes era numérica por `so_digitos(valor)`,
+ * com os mascarados (`XXXX`) no fim. A folha põe o lugar à esquerda e o ramal
+ * à direita, e avisa que a base é de demonstração quando há mascarados. A
+ * busca por prefixo saiu com a tela (18/12/2026): o papel sempre mostrou o
+ * índice inteiro.
  */
 final class ListarRamais
 {
@@ -43,13 +45,8 @@ final class ListarRamais
               LEFT JOIN nos n ON n.id = ct.no_id
               LEFT JOIN nos pai ON pai.id = n.pai_id
              WHERE ct.tipo = 'Ramal'
-             ORDER BY CASE WHEN so_digitos(ct.valor) = '' THEN 1 ELSE 0 END,
-                      so_digitos(ct.valor),
-                      l.ordem_num NULLS LAST,
+             ORDER BY l.ordem_num NULLS LAST,
                       l.ordem_idx,
-                      n.ordem_num NULLS LAST,
-                      n.ordem_idx,
-                      ct.ordem_num NULLS LAST,
                       ct.ordem_idx,
                       ct.chave
             SQL;

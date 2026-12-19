@@ -683,7 +683,7 @@ de execução sugerida, não a de valor.
 
 | # | Ideia | Por que | Custo |
 |---|---|---|---|
-| F-1 | **Índice reverso de ramais** (`/ramais`) | o produto é organizado por lugar, mas a pergunta do balcão é "quem é o ramal 1234?". Lista dos 444 ramais em ordem numérica, com comarca · unidade · setor ao lado, imprimível. **Tela nova**: entra na §5.5 e no escopo do v3, não é acabamento | baixo: uma rota, uma view, item no índice — **aplicado em 25/11/2026** (issue #7): `ListarRamais`, view própria, 6 testes de feature, 17 páginas A4; **tela e busca por prefixo saíram em 18/12/2026** — ficou a folha A4 em `/ramais/impressao` (21 páginas) |
+| F-1 | **Índice reverso de ramais** (`/ramais`) | o produto é organizado por lugar, mas a pergunta do balcão é "quem é o ramal 1234?". Lista dos 444 ramais, imprimível; desde 19/12/2026 a folha sai em ordem do catálogo, em duas colunas (lugar à esquerda, ramal à direita). **Tela nova**: entra na §5.5 e no escopo do v3, não é acabamento | baixo: uma rota, uma view, item no índice — **aplicado em 25/11/2026** (issue #7): `ListarRamais`, view própria, 6 testes de feature, 17 páginas A4; **tela e busca por prefixo saíram em 18/12/2026** — ficou a folha A4 em `/ramais/impressao` (21 páginas) |
 | F-2 | **Selo de procedência no contato** | "ofício de março/2024 · desde 03/2024" ao lado do canal: o diferencial do v2 que o wireframe perdeu, porque o `seed_mascarado.json` não tem `fonte`/`vigente_desde`. Depende do **export do seed** (D-3) | baixo depois do seed |
 | F-3 | **`Ctrl K` como paleta de verdade** | hoje o atalho só foca o campo. Paleta com resultados agrupados (comarcas, unidades, setores, contatos), ↑↓ e Enter, destino já com âncora | médio (~150 linhas de JS) |
 | F-4 | **Página "v1 → v2 → v3"** | uma captura por versão, os números de cada uma e a decisão que a definiu. Serve à candidatura: mostra arco, não três repositórios soltos | baixo, e vive nos docs |
@@ -1042,7 +1042,42 @@ blocos (não vira tabela) e `/uteis` ganhou peça própria `.ficha-impressao.fic
 por serviço, uma linha por número, a fonte à direita quando existe — com o painel da tela fora do
 print (`.painel-uteis > .cabeca-uteis, .painel-uteis > section:not(.ficha-impressao)`). A ficha do
 local passou a esconder `.mapa-chip` (o chip "Grande Vitória" vazava no papel) e o rótulo da Sede
-virou `sede` na tela e na ficha (os `aria-label` e o "voltar" herdados ainda dizem "estrutura
-central" — limpeza anotada). O título de bloco em caixa alta foi testado e descartado: levava a Sede
+virou `sede` na tela e na ficha. O título de bloco em caixa alta foi testado e descartado: levava a Sede
 de 9 para 10 páginas. Medido em `docs/medicao-do-mapa.md`, seção "19/12/2026 — moldura de papel".
-**196 testes / 1.394 asserções** verdes, Pint `passed`, PHPStan 0, `npm run build` OK.
+
+**Limpeza de 19/12/2026 (a Sede fala "sede", nunca "estrutura central"):** fechada a pendência
+anotada na rodada anterior. `ObterLocal::ROTULOS['SEDE']` virou `sede`; o `rotuloVoltar` de
+`ObterContato` (voltar do contato ao dono Sede) virou `sede`; o `tipo` do favorito em
+`ResolverFavoritos` virou `sede`; a dica do pino da Sede em `mapa.js` diz `sede`; o
+`aria-label`/`descricao` do mapa em `local.blade.php` e `contato.blade.php` dizem "a sede"; o
+"voltar" da unidade da Sede fica `Voltar para sede · Sede Administrativa`. Nenhuma ocorrência
+visível de "estrutura central" na tela (o `assertDontSee` cobre local e contato). `LocalTest` e
+`ContatoTest` atualizados, `FavoritosTest` ganhou o caso `tipo: sede`, e `tests/medicoes/sede.mjs`
+confere a dica `Sede Administrativa · sede`. **197 testes / 1.399 asserções** verdes, Pint
+`passed`, PHPStan 0, `npm run build` OK.
+
+**Folhas de listagem com o lugar primeiro; tudo na ordem do catálogo (19/12/2026, #151 e #152):**
+as três folhas de contato (`/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao`)
+passaram de quatro colunas (`valor · unidade · setor · comarca · local`) para duas: o lugar à
+esquerda (`unidade · setor`, com a origem em 7,5 pt embaixo só quando difere — "Vitória", "Sede
+Administrativa", nunca "Fórum Cível · Fórum Cível") e o contato à direita (mono 9 pt/600). Linha
+sem lugar ocupa a linha inteira e o contato fica à esquerda (`.so-contato`, `colspan="2"`); a
+folha de e-mails dá 46% à coluna do contato para o endereço (até 53 caracteres) caber em uma
+linha. O papel do contato ("Geral", "Institucional", "Provisório") saiu de baixo do número e
+entrou na linha do lugar depois do setor (`.lugar-descricao`; quando repete o setor — 59 linhas do
+catálogo — sai uma vez só), de modo que a coluna da direita tem só números. O **Índice de ramais**
+(`/ramais/impressao`) passou para a ordem do catálogo — `l.ordem_num NULLS LAST, l.ordem_idx,
+ct.ordem_idx, ct.chave`, o mesmo `ORDER BY` de `ListarContatos`, no lugar de `so_digitos(valor)`
+com os mascarados no fim — e ganhou as mesmas duas colunas: lugar à esquerda (unidade · setor;
+origem `comarca · local`, na Sede "Sede Administrativa") e ramal à direita. A ficha do local e
+`/uteis` ficam como estão: o lugar já é o título do bloco. `ListagemContatosTest` ganhou o caso
+"abre cada linha pelo lugar e fecha o contato à direita" (8 casos) e `RamaisTest` reescreveu os
+casos de ordem (4 casos). **198 testes / 1.422 asserções** verdes, Pint `passed`, PHPStan 0;
+medido em `Page.printToPDF`: telefones 55 → 47 páginas, e-mails 14, WhatsApp 3, ramais 21.
+
+**Acabamento das folhas (19/12/2026, #153):** as três folhas de contato passam a dizer "ordem do
+catálogo" também no cabeçalho corrente (como o Índice de ramais); na tela estreita (≤ 720 px) o
+`.valor` sobe para 13 pt e o e-mail fica em 9,5 pt (até 53 caracteres quebrariam em três linhas),
+sem tocar na regra de papel; os cartões de `/listas` passaram a descrever a leitura nova ("com o
+lugar à esquerda e o número à direita"). **198 testes / 1.423 asserções** verdes, Pint `passed`,
+PHPStan 0; telefones segue com 47 páginas A4.

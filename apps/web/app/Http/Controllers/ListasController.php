@@ -35,28 +35,28 @@ class ListasController extends Controller
             'folhas' => [
                 [
                     'nome' => 'Telefones',
-                    'descricao' => 'Os telefones do diretório, por unidade, setor e comarca.',
+                    'descricao' => 'Os telefones do diretório, com o lugar à esquerda e o número à direita.',
                     'icone' => 'telefone',
                     'rota' => 'canal.telefones.impressao',
                     'total' => $total('Telefone'),
                 ],
                 [
                     'nome' => 'WhatsApp',
-                    'descricao' => 'Os números de WhatsApp, por unidade, setor e comarca.',
+                    'descricao' => 'Os números de WhatsApp, com o lugar à esquerda e o número à direita.',
                     'icone' => 'whatsapp',
                     'rota' => 'canal.whatsapp.impressao',
                     'total' => $total('WhatsApp'),
                 ],
                 [
                     'nome' => 'E-mails',
-                    'descricao' => 'Os e-mails de contato, por unidade, setor e comarca.',
+                    'descricao' => 'Os e-mails de contato, com o lugar à esquerda e o endereço à direita.',
                     'icone' => 'email',
                     'rota' => 'canal.emails.impressao',
                     'total' => $total('E-mail'),
                 ],
                 [
                     'nome' => 'Índice de ramais',
-                    'descricao' => 'Os ramais em ordem numérica, por comarca, unidade e setor.',
+                    'descricao' => 'Os ramais em ordem do catálogo, com o lugar à esquerda e o ramal à direita.',
                     'icone' => 'ramais',
                     'rota' => 'ramais.impressao',
                     'total' => $total('Ramal'),

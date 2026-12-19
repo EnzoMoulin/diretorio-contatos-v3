@@ -867,3 +867,80 @@ banco local (`locais_geo` e `localStorage`) e o app em `127.0.0.1:8000` com Play
 | Texto/conteúdo | `pdftotext`: Sede abre com `Ramal · CONTATOS … 19/12/2026`, `FICHA A4 · SEDE`, 21 unidades / 286 contatos, `sede`; Desembargadores 30/38, `FICHA A4 · UNIDADE`; Fórum Cível 15/81, `FICHA A4 · FÓRUM`; Úteis `FOLHA A4 · TELEFONES ÚTEIS`, 11 números, 8 blocos, rodapé `Ramal · Contatos do Judiciário do Espírito Santo · Demonstração — dados fictícios · impresso em 19/12/2026 09:57`; 0 ocorrências de "Grande Vitória", "Voltar ao topo", "Copiar", "Buscar" ou "Ver no mapa". |
 | Prova | `FichaImpressaoTest` (3 casos; olho novo, `.ficha-topo`, Sede sem "estrutura central"), `UteisTest` (10 casos; novo caso da folha impressa e vazio com `.ficha-vazio`); suíte **196 testes / 1.394 asserções** verdes; Pint `passed`; PHPStan 0 erros; `npm run build` OK. |
 
+## 19/12/2026 — a Sede fala "sede" também nos rótulos
+
+Fechada a pendência anotada na seção anterior: some a última ocorrência visível de "estrutura
+central".
+
+| Ponto | Antes | Depois |
+| --- | --- | --- |
+| Olho/painel do local (`ObterLocal::ROTULOS`) | `SEDE` → `estrutura central` | `SEDE` → `sede` (o `$meta` da Sede continua `sede`; `contatos da sede` casa por `rotulo === 'sede'`) |
+| Voltar do contato ao dono Sede (`ObterContato`) | `rotuloVoltar: estrutura central` | `sede` — `Voltar para sede · Sede Administrativa` |
+| Voltar da unidade da Sede (`local.blade.php`) | `para: estrutura central · Sede Administrativa` | `para: sede · Sede Administrativa` |
+| Favorito da Sede (`ResolverFavoritos`) | `tipo: estrutura central` | `tipo: sede` (`contexto` segue `Espírito Santo`) |
+| Dica do pino da Sede (`mapa.js`) | `Sede Administrativa · estrutura central` | `Sede Administrativa · sede` |
+| `aria-label`/`descricao` do mapa em `/local` e `/contato` (Sede) | "a estrutura central", "A estrutura central não tem polígono…" | "a sede", "A sede não tem polígono…" |
+| Testes | — | `LocalTest` (nome do caso, `Mapa do Espírito Santo com a sede`, `assertDontSee('estrutura central')`, `Voltar para sede · Sede Administrativa`), `ContatoTest` (`Voltar para sede · Sede Administrativa` + `assertDontSee`), `FavoritosTest` (novo caso `tipo: sede`, 8 casos), `tests/medicoes/sede.mjs` (dica `Administrativa\s*sede`) |
+| Prova | — | suíte **197 testes / 1.399 asserções** verdes; Pint `passed`; PHPStan 0 erros; `npm run build` OK. Nenhuma ocorrência de "estrutura central" na página da Sede, no contato e na dica; sobra só em comentários internos. |
+
+## 19/12/2026 — folhas de listagem: lugar à esquerda, contato à direita
+
+Decisão do dono: em cada linha impressa o nome do lugar vem primeiro (à esquerda) e o
+número/contato depois, alinhado à direita; quando a linha tiver só o contato, ele fica à esquerda.
+Vale para as três folhas de contato — ficha do local e `/uteis` já têm o lugar como título do
+bloco e ficaram intocadas.
+
+| Ponto | Antes | Depois |
+| --- | --- | --- |
+| Colunas de `/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao` | `Telefone · Unidade · Setor · Comarca · local` (26/29/19/26%) | `Lugar` (unidade · setor; origem em 7,5 pt embaixo quando difere) · contato à direita (74/26%; e-mails 54/46% para caber endereço de até 53 caracteres) |
+| Linha sem lugar | — | uma célula só (`colspan="2"`), contato à esquerda (`.so-contato`) — guarda: o `coalesce` de `ListarContatos` sempre dá uma unidade, então hoje não ocorre |
+| Cabeçalho da tabela | `Telefone / Unidade / Setor / Comarca · local` | `Lugar / Telefone` (`.tabela th.th-valor` à direita; o `th.valor` sozinho perdia para `.tabela th` por especificidade) |
+| `thead` (corrente) | `colspan="4"` | `colspan="2"`; segue repetindo em cada página (`display: table-header-group`) |
+| Tela estreita (≤ 720 px) | prefixos `data-rotulo` em cada célula | sem prefixo em lugar e contato; contato volta a alinhar à esquerda |
+| Índice de ramais | número à esquerda, ordem numérica | invertido na rodada seguinte (#152) — ver a seção "19/12/2026 (2)" abaixo |
+| Ficha do local e `/uteis` | lugar no título do bloco | **sem mudança** |
+
+Medido em `Page.printToPDF` (A4, `preferCSSPageSize`, sem background): telefones **55 → 47
+páginas** (1.019 linhas), e-mails **14**, WhatsApp **3**, ramais **21** (na rodada seguinte). Prova em teste:
+`ListagemContatosTest` novo caso "abre cada linha pelo lugar e fecha o contato à direita"
+(`<th scope="col">Lugar</th>`, `<th scope="col" class="th-valor">Telefone</th>`, regex de
+`cel-lugar … </td><td class="cel-valor">` com `Vitória · Fórum Cível` e com `Sede Administrativa`,
+sem `cel-unidade`/`cel-setor` no HTML). Suíte **198 testes / 1.406 asserções**; Pint `passed`,
+PHPStan 0.
+
+## 19/12/2026 (2) — tudo na ordem do catálogo; o papel do contato vai para a linha do lugar
+
+Pedido do dono: "Ordene tudo pela ordem do catálogo"; a descrição pendurada à direita sob o número
+("Geral", "Sala ADM") incomodava. Duas mudanças na mesma rodada (#152):
+
+| Ponto | Antes | Depois |
+| --- | --- | --- |
+| Ordem do Índice de ramais (`ListarRamais`) | `so_digitos(valor)` (numérica), mascarados no fim | ordem do catálogo — `l.ordem_num NULLS LAST, l.ordem_idx, ct.ordem_idx, ct.chave`, o mesmo `ORDER BY` de `ListarContatos`; o mascarado fica onde o catálogo o põe |
+| Colunas de `/ramais/impressao` | `Ramal · Comarca · Unidade · Setor` (17/23/31/29%) | `Lugar` (74%) · `Ramal` (26%, à direita): unidade · setor, origem `comarca · local` embaixo (na Sede, "Sede Administrativa") |
+| Descrição do contato nas três folhas de contato | 7,5 pt cinza embaixo do número, à direita | na linha do lugar, depois do setor: `.lugar-descricao` ("· Geral", "· Atendimento", "· Provisório"); repetida do setor → uma vez só (59 linhas do catálogo) |
+| Coluna da direita | número + descrição | só o número (mono, alinhado à direita) |
+| Textos | "ordem numérica"; nota "Enquanto o número não existe…" | sempre "ordem do catálogo"; a nota diz que os mascarados seguem a ordem do catálogo |
+
+Medido em `Page.printToPDF` A4: telefones **47**, WhatsApp **3**, e-mails **14**, ramais **21**
+páginas — nenhuma contagem mudou. `RamaisTest` reescreve os dois casos de ordem (ordem do catálogo;
+mascarado na ordem do catálogo) e prende as duas colunas (`Lugar`/`th-valor`, `lugar-origem`,
+regex `cel-lugar … cel-valor`); `ListagemContatosTest` prende o papel no lugar
+(`<span class="lugar">1ª Vara Cível <span class="lugar-descricao">· Gabinete</span></span>`) e a
+deduplicação do e-mail do cartório (`· Cartório` só no setor). Suíte **198 testes / 1.422
+asserções**; Pint `passed`, PHPStan 0.
+
+## 19/12/2026 (3) — acabamento das folhas (#153)
+
+1. **"ordem do catálogo" no cabeçalho corrente** das três folhas de contato, como no Índice de
+   ramais: `TELEFONES · ordem do catálogo · Todo o diretório · 1.019 telefones` (a linha do
+   `tr.corrente` ganhou `· ordem do catálogo` depois do título; `ListagemContatosTest` prende).
+2. **Número legível no celular:** no `@media screen and (max-width: 720px)` o `.valor` volta a
+   **13 pt** (como o `.numero` de antes das duas colunas) nas folhas de contato e no Índice de
+   ramais; o e-mail fica em **9,5 pt** (`.tabela-emails .valor`), porque 53 caracteres a 13 pt
+   quebrariam em três linhas. A regra de papel não mudou: `Page.printToPDF` de telefones segue com
+   **47 páginas**; captura de 390 px confirma o número maior sem estouro.
+3. **Cartões de `/listas`** alinhados à leitura nova: "Os telefones do diretório, com o lugar à
+   esquerda e o número à direita.", "Os números de WhatsApp, com o lugar à esquerda e o número à
+   direita.", "Os e-mails de contato, com o lugar à esquerda e o endereço à direita." (o de ramais
+   já dizia). Suíte **198 testes / 1.423 asserções**; Pint `passed`, PHPStan 0.
+

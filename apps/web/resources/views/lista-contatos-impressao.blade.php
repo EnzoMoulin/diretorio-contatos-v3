@@ -200,10 +200,23 @@
 
         .tabela tr:last-child td { border-bottom: 0; }
 
-        .cel-valor { width: 26%; }
-        .cel-unidade { width: 29%; }
-        .cel-setor { width: 19%; color: var(--suave); }
-        .cel-local { width: 26%; color: var(--suave); }
+        .cel-lugar { width: 74%; }
+        .cel-valor { width: 26%; text-align: right; }
+
+        /* E-mail é longo (até 53 caracteres no catálogo): a coluna do contato
+           cresce para o endereço caber numa linha só. */
+        .tabela-emails .cel-lugar { width: 54%; }
+        .tabela-emails .cel-valor { width: 46%; }
+
+        /* Cada linha abre pelo lugar (unidade › setor) e fecha no contato, alinhado
+           à direita — lugar primeiro, como se lê um catálogo (19/12/2026). */
+        .lugar { display: block; }
+
+        .lugar-setor, .lugar-descricao { color: var(--suave); }
+
+        .lugar-origem { display: block; margin-top: 1px; font-size: 7.5pt; color: var(--suave); }
+
+        .tabela th.th-valor { text-align: right; }
 
         .valor {
             font-family: var(--mono);
@@ -215,11 +228,12 @@
 
         .mascarado .valor { color: var(--suave); font-weight: 500; }
 
-        .descricao { display: block; margin-top: 1px; font-size: 7.5pt; color: var(--suave); }
+        /* O papel do contato (descrição: "Geral", "Institucional", "Provisório")
+           entra na linha do lugar, depois do setor — a coluna da direita fica só
+           com números, um atrás do outro (19/12/2026). */
 
-        .local { display: block; margin-top: 1px; font-size: 7.5pt; }
-
-        .vazio { color: #a3ada6; }
+        /* Linha sem lugar: o contato ocupa a linha inteira e volta para a esquerda. */
+        .so-contato .cel-valor { text-align: left; }
 
         .estado-vazio {
             padding: 30mm 10mm;
@@ -269,7 +283,13 @@
                 text-transform: uppercase;
                 color: var(--suave);
             }
-            .tabela td.cel-valor::before { content: none; }
+            .tabela td.cel-valor::before, .tabela td.cel-lugar::before { content: none; }
+            .tabela td.cel-valor { text-align: left; }
+            /* Na tela do celular o número recupera o corpo que tinha antes de as
+               folhas virarem duas colunas (19/12/2026); o e-mail segue menor
+               porque tem até 53 caracteres e quebraria em três linhas. */
+            .valor { font-size: 13pt; }
+            .tabela-emails .valor { font-size: 9.5pt; }
         }
 
         @media print {
@@ -316,7 +336,7 @@
             .tabela th { border-bottom-color: #000; color: #000; }
             .tabela td { border-bottom: .4pt solid #bbb; }
             .tabela tbody tr:nth-child(even) { background: #f7f7f7; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .cel-setor, .cel-local, .descricao, .local, .mascarado .valor { color: #333; }
+            .lugar-setor, .lugar-descricao, .lugar-origem, .mascarado .valor { color: #333; }
             .valor { color: #000; }
 
             .folha-rodape {
@@ -383,49 +403,58 @@
                 <p>Volte à lista e limpe o filtro para gerar a folha.</p>
             </div>
         @else
-            <table class="tabela">
-                <caption class="sr-apenas">{{ $titulo }} do recorte, com unidade, setor e comarca · local</caption>
+            <table @class(['tabela', 'tabela-emails' => $rotulo['tipo'] === 'E-mail'])>
+                <caption class="sr-apenas">{{ $titulo }} do recorte, com o lugar e o contato</caption>
                 <colgroup>
+                    <col class="cel-lugar">
                     <col class="cel-valor">
-                    <col class="cel-unidade">
-                    <col class="cel-setor">
-                    <col class="cel-local">
                 </colgroup>
                 <thead>
                     <tr class="corrente">
-                        <th colspan="4" scope="colgroup">
+                        <th colspan="2" scope="colgroup">
                             <span class="corrente-rotulo">{{ $titulo }}</span>
+                            · ordem do catálogo
                             · {{ $textoRecorte }}
                             <span class="corrente-conta">{{ number_format($lista['total'], 0, ',', '.') }} {{ $plural }}</span>
                         </th>
                     </tr>
                     <tr>
-                        <th scope="col">{{ $plural === 'WhatsApp' ? 'WhatsApp' : ucfirst($rotulo['singular']) }}</th>
-                        <th scope="col">Unidade</th>
-                        <th scope="col">Setor</th>
-                        <th scope="col">Comarca · local</th>
+                        <th scope="col">Lugar</th>
+                        <th scope="col" class="th-valor">{{ $plural === 'WhatsApp' ? 'WhatsApp' : ucfirst($rotulo['singular']) }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($lista['itens'] as $item)
-                        <tr @class(['mascarado' => str_contains($item['valor'], 'X')])>
-                            <td class="cel-valor" data-rotulo="{{ ucfirst($rotulo['singular']) }}">
+                        @php
+                            $unidade = trim($item['unidade']);
+                            $setor = $item['setor'] === null ? null : trim($item['setor']);
+                            // O papel do contato ("Geral", "Institucional", "Provisório")
+                            // é a descrição e anda na linha do lugar; quando repete o
+                            // setor (59 linhas no catálogo), sai uma vez só.
+                            $descricao = trim($item['descricao']);
+                            $papel = $descricao !== '' && mb_strtolower($descricao) !== mb_strtolower((string) $setor) ? $descricao : null;
+                            $temLugar = $unidade !== '' || $setor !== null || $papel !== null;
+
+                            // A origem só repete o que já está na linha quando difere:
+                            // "Vitória" para contato do próprio local, "Sede
+                            // Administrativa" para a Sede; nunca "Fórum Cível · Fórum Cível".
+                            if ($item['comarca'] === null) {
+                                $origem = $item['local'] === $unidade ? null : $item['local'];
+                            } else {
+                                $origem = $item['local'] === $unidade ? $item['comarca'] : $item['comarca'].' · '.$item['local'];
+                            }
+                        @endphp
+                        <tr @class(['mascarado' => str_contains($item['valor'], 'X'), 'so-contato' => ! $temLugar])>
+                            @if ($temLugar)
+                                <td class="cel-lugar" data-rotulo="Lugar">
+                                    <span class="lugar">{{ $unidade }}@if ($setor !== null)<span class="lugar-setor"> · {{ $setor }}</span>@endif @if ($papel !== null)<span class="lugar-descricao">· {{ $papel }}</span>@endif</span>
+                                    @if ($origem !== null)
+                                        <span class="lugar-origem">{{ $origem }}</span>
+                                    @endif
+                                </td>
+                            @endif
+                            <td class="cel-valor" data-rotulo="{{ ucfirst($rotulo['singular']) }}"@if (! $temLugar) colspan="2" @endif>
                                 <span class="valor">{{ $item['valor'] }}</span>
-                                @if ($item['descricao'] !== '')
-                                    <span class="descricao">{{ $item['descricao'] }}</span>
-                                @endif
-                            </td>
-                            <td class="cel-unidade" data-rotulo="Unidade">{{ $item['unidade'] }}</td>
-                            <td class="cel-setor" data-rotulo="Setor">
-                                @if ($item['setor'] === null)
-                                    <span class="vazio" aria-hidden="true">—</span><span class="sr-apenas">sem setor</span>
-                                @else
-                                    {{ $item['setor'] }}
-                                @endif
-                            </td>
-                            <td class="cel-local" data-rotulo="Comarca · local">
-                                {{ $item['comarca'] ?? 'Sede' }}
-                                <span class="local">{{ $item['local'] }}</span>
                             </td>
                         </tr>
                     @endforeach

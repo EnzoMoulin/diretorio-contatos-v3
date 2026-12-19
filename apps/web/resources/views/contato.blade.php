@@ -23,10 +23,10 @@
             :pinos="$pinos"
             :legenda="$legenda"
             :foco="$focoIbge"
-            rotulo="Mapa do Espírito Santo com {{ $contato['comarca'] ? 'a comarca de '.$contato['comarca']['nome'] : 'a estrutura central' }}"
+            rotulo="Mapa do Espírito Santo com {{ $contato['comarca'] ? 'a comarca de '.$contato['comarca']['nome'] : 'a sede' }}"
             descricao="{{ $contato['comarca']
                 ? 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE, com a comarca de '.$contato['comarca']['nome'].' em foco. A ficha do contato está no painel.'
-                : 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. A estrutura central não tem polígono: o mapa fica no estado inteiro. A ficha do contato está no painel.' }}" />
+                : 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. A sede não tem polígono: o mapa fica no estado inteiro. A ficha do contato está no painel.' }}" />
 
     {{-- Ficha do contato (fatia 3, passo 2 da #75): a última tela da navegação.
          O título é o dono mais específico — o setor, a unidade ou o fórum/Sede —

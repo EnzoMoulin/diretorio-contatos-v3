@@ -22,11 +22,17 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
 - `GET /listas` — índice das quatro folhas A4 no rail (entre Úteis e Favoritos), cada uma com a
   contagem do recorte inteiro: 1.019 telefones, 47 WhatsApp, 292 e-mails e 444 ramais.
 - `GET /telefones/impressao`, `GET /whatsapp/impressao`, `GET /emails/impressao` e
-  `GET /ramais/impressao` — as folhas A4 das listagens (1.019 / 47 / 292 contatos e 444 ramais em
-  21 páginas), no recorte inteiro; aceitam `comarca`, `local`, `no` e `q` na URL e voltam para
-  `/listas`. As telas `/telefones`, `/whatsapp`, `/emails` e `/ramais` saíram do rail e do código
-  em 18/12/2026. `GET /municipio/{ibge}` responde 302 para a comarca ativa, mostra o estado vazio
-  com o município destacado nos 9 sem comarca e 404 fora dos 78.
+  `GET /ramais/impressao` — as folhas A4 das listagens (1.019 / 47 / 292 contatos e 444 ramais;
+  47, 3, 14 e 21 páginas medidas em A4), no recorte inteiro; aceitam `comarca`, `local`, `no` e `q`
+  na URL e voltam para `/listas`. As quatro folhas têm duas colunas — o lugar à esquerda (unidade ·
+  setor; nas de contato também a descrição como papel, "Geral", "Institucional"; origem embaixo
+  quando difere) e o contato/ramal à direita (26% da largura; 46% na de e-mails), com o cabeçalho
+  corrente repetido pelo `thead` em cada página. Todas seguem a ordem do catálogo local
+  (`ordem_num`, `ordem_idx`), contato (`ordem_idx`) e `chave`; o Índice de ramais deixou o
+  `so_digitos(valor)` em 19/12/2026 e os mascarados (`XXXX`) ficam onde o catálogo os põe. As telas
+  `/telefones`, `/whatsapp`, `/emails` e `/ramais` saíram do rail e do código em 18/12/2026. `GET /municipio/{ibge}` responde
+  302 para a comarca ativa, mostra o estado vazio com o município destacado nos 9 sem comarca e
+  404 fora dos 78.
 - `GET /uteis` — os 11 telefones úteis em 8 serviços, uma linha por número no formato da lista de
   contatos do local: ícone de telefone, número real como `tel:`, mascarado como botão de copiar;
   o painel tem copiar link, Imprimir/Salvar PDF e favorito por serviço (`UTEIS-<slug>`) além da

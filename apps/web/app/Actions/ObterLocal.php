@@ -35,7 +35,7 @@ use Illuminate\Support\Facades\DB;
 final class ObterLocal
 {
     /** Rótulo do "olho" do painel. `tipo` é do banco; o texto é de tela. */
-    private const ROTULOS = ['FORUM' => 'fórum', 'SEDE' => 'estrutura central'];
+    private const ROTULOS = ['FORUM' => 'fórum', 'SEDE' => 'sede'];
 
     public function __construct(private readonly ListarNosDoLocal $nosDoLocal)
     {
