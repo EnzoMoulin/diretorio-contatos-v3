@@ -897,14 +897,35 @@ bloco e ficaram intocadas.
 | Cabeçalho da tabela | `Telefone / Unidade / Setor / Comarca · local` | `Lugar / Telefone` (`.tabela th.th-valor` à direita; o `th.valor` sozinho perdia para `.tabela th` por especificidade) |
 | `thead` (corrente) | `colspan="4"` | `colspan="2"`; segue repetindo em cada página (`display: table-header-group`) |
 | Tela estreita (≤ 720 px) | prefixos `data-rotulo` em cada célula | sem prefixo em lugar e contato; contato volta a alinhar à esquerda |
-| Índice de ramais | número à esquerda, ordem numérica | **sem mudança** — é índice ordenado por `so_digitos(valor)` |
+| Índice de ramais | número à esquerda, ordem numérica | invertido na rodada seguinte (#152) — ver a seção "19/12/2026 (2)" abaixo |
 | Ficha do local e `/uteis` | lugar no título do bloco | **sem mudança** |
 
 Medido em `Page.printToPDF` (A4, `preferCSSPageSize`, sem background): telefones **55 → 47
-páginas** (1.019 linhas), e-mails **14**, WhatsApp **3**, ramais **21** (intocado). Prova em teste:
+páginas** (1.019 linhas), e-mails **14**, WhatsApp **3**, ramais **21** (na rodada seguinte). Prova em teste:
 `ListagemContatosTest` novo caso "abre cada linha pelo lugar e fecha o contato à direita"
 (`<th scope="col">Lugar</th>`, `<th scope="col" class="th-valor">Telefone</th>`, regex de
 `cel-lugar … </td><td class="cel-valor">` com `Vitória · Fórum Cível` e com `Sede Administrativa`,
 sem `cel-unidade`/`cel-setor` no HTML). Suíte **198 testes / 1.406 asserções**; Pint `passed`,
 PHPStan 0.
+
+## 19/12/2026 (2) — tudo na ordem do catálogo; o papel do contato vai para a linha do lugar
+
+Pedido do dono: "Ordene tudo pela ordem do catálogo"; a descrição pendurada à direita sob o número
+("Geral", "Sala ADM") incomodava. Duas mudanças na mesma rodada (#152):
+
+| Ponto | Antes | Depois |
+| --- | --- | --- |
+| Ordem do Índice de ramais (`ListarRamais`) | `so_digitos(valor)` (numérica), mascarados no fim | ordem do catálogo — `l.ordem_num NULLS LAST, l.ordem_idx, ct.ordem_idx, ct.chave`, o mesmo `ORDER BY` de `ListarContatos`; o mascarado fica onde o catálogo o põe |
+| Colunas de `/ramais/impressao` | `Ramal · Comarca · Unidade · Setor` (17/23/31/29%) | `Lugar` (74%) · `Ramal` (26%, à direita): unidade · setor, origem `comarca · local` embaixo (na Sede, "Sede Administrativa") |
+| Descrição do contato nas três folhas de contato | 7,5 pt cinza embaixo do número, à direita | na linha do lugar, depois do setor: `.lugar-descricao` ("· Geral", "· Atendimento", "· Provisório"); repetida do setor → uma vez só (59 linhas do catálogo) |
+| Coluna da direita | número + descrição | só o número (mono, alinhado à direita) |
+| Textos | "ordem numérica"; nota "Enquanto o número não existe…" | sempre "ordem do catálogo"; a nota diz que os mascarados seguem a ordem do catálogo |
+
+Medido em `Page.printToPDF` A4: telefones **47**, WhatsApp **3**, e-mails **14**, ramais **21**
+páginas — nenhuma contagem mudou. `RamaisTest` reescreve os dois casos de ordem (ordem do catálogo;
+mascarado na ordem do catálogo) e prende as duas colunas (`Lugar`/`th-valor`, `lugar-origem`,
+regex `cel-lugar … cel-valor`); `ListagemContatosTest` prende o papel no lugar
+(`<span class="lugar">1ª Vara Cível <span class="lugar-descricao">· Gabinete</span></span>`) e a
+deduplicação do e-mail do cartório (`· Cartório` só no setor). Suíte **198 testes / 1.422
+asserções**; Pint `passed`, PHPStan 0.
 

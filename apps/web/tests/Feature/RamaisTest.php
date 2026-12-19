@@ -65,36 +65,54 @@ function ramais_fixture(): array
             'tipo' => 'Ramal',
             'valor' => $ramal['valor'],
             'ordem_num' => $ramal['ordem'],
+            'ordem_idx' => $i + 1,
         ]);
     }
 
     return compact('forum', 'vara', 'cartorio', 'sede', 'presidencia');
 }
 
-it('imprime o índice de ramais em ordem numérica com comarca, unidade e setor', function () {
+it('imprime o índice de ramais em ordem do catálogo, com o lugar à esquerda e o ramal à direita', function () {
     ramais_fixture();
 
     $resposta = $this->get('/ramais/impressao')->assertOk();
+    $html = $resposta->getContent();
 
+    // Ordem do catálogo (19/12/2026), a mesma das folhas de contato: a Sede
+    // (ordem_num 1) abre, e cada local segue por ordem_idx — não pelo número.
     $resposta->assertSee('size: A4 portrait', false)
         ->assertSee('Índice de ramais')
+        ->assertSee('ordem do catálogo')
         ->assertSeeInOrder([
-            'class="numero">(27) 3333-0011',
-            'class="numero">(27) 3333-0012',
-            'class="numero">(27) 3333-0045',
-            'class="numero">XXXX',
+            'class="valor">XXXX',
+            'class="valor">(27) 3333-0045',
+            'class="valor">(27) 3333-0012',
+            'class="valor">(27) 3333-0011',
         ], false)
         ->assertSee('Vitória')
         ->assertSee('Fórum Cível')
         ->assertSee('Vara Cível')
         ->assertSee('Cartório')
-        ->assertSee('Sede')
+        ->assertSee('Sede Administrativa')
         ->assertSee('Presidência')
         ->assertSee('href="'.route('listas').'"', false)
-        ->assertDontSee('<form', false);
+        ->assertDontSee('<form', false)
+        ->assertDontSee('sem setor');
+
+    // Duas colunas: lugar à esquerda (unidade · setor, origem embaixo quando
+    // difere) e ramal à direita; a linha segue a ordem de leitura no HTML.
+    expect($html)
+        ->toContain('<th scope="col">Lugar</th>')
+        ->toContain('<th scope="col" class="th-valor">Ramal</th>')
+        ->toContain('<span class="lugar">Vara Cível<span class="lugar-setor"> · Cartório</span></span>')
+        ->toContain('<span class="lugar">Presidência</span>')
+        ->toContain('<span class="lugar-origem">Vitória · Fórum Cível</span>')
+        ->toContain('<span class="lugar-origem">Sede Administrativa</span>');
+
+    expect(preg_match('#<td class="cel-lugar"[^>]*>.*?Presidência.*?</td>\s*<td class="cel-valor"[^>]*>.*?class="valor">XXXX#s', $html))->toBe(1);
 
     // Uma linha por ramal, sem duplicar as linhas da tabela.
-    expect(substr_count($resposta->getContent(), 'class="numero"'))->toBe(4);
+    expect(substr_count($html, 'class="valor"'))->toBe(4);
 });
 
 it('tira a tela de busca dos ramais da navegação', function () {
@@ -104,18 +122,19 @@ it('tira a tela de busca dos ramais da navegação', function () {
     $this->get('/ramais?q=001')->assertNotFound();
 });
 
-it('manda o mascarado para o fim e avisa que a base é de demonstração', function () {
+it('põe o mascarado na ordem do catálogo e avisa que a base é de demonstração', function () {
     ramais_fixture();
 
     $this->get('/ramais/impressao')
         ->assertOk()
         ->assertSeeInOrder([
-            'class="numero">(27) 3333-0045',
-            'class="numero">XXXX',
+            'class="valor">XXXX',
+            'class="valor">(27) 3333-0045',
         ], false)
         ->assertSee('Base de demonstração')
         ->assertSee('1 de 4')
-        ->assertSee('ordem numérica');
+        ->assertSee('ordem do catálogo')
+        ->assertDontSee('ordem numérica');
 });
 
 it('não avisa máscara quando todos os ramais têm número', function () {

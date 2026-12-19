@@ -212,7 +212,7 @@
            à direita — lugar primeiro, como se lê um catálogo (19/12/2026). */
         .lugar { display: block; }
 
-        .lugar-setor { color: var(--suave); }
+        .lugar-setor, .lugar-descricao { color: var(--suave); }
 
         .lugar-origem { display: block; margin-top: 1px; font-size: 7.5pt; color: var(--suave); }
 
@@ -228,7 +228,9 @@
 
         .mascarado .valor { color: var(--suave); font-weight: 500; }
 
-        .descricao { display: block; margin-top: 1px; font-size: 7.5pt; color: var(--suave); }
+        /* O papel do contato (descrição: "Geral", "Institucional", "Provisório")
+           entra na linha do lugar, depois do setor — a coluna da direita fica só
+           com números, um atrás do outro (19/12/2026). */
 
         /* Linha sem lugar: o contato ocupa a linha inteira e volta para a esquerda. */
         .so-contato .cel-valor { text-align: left; }
@@ -329,7 +331,7 @@
             .tabela th { border-bottom-color: #000; color: #000; }
             .tabela td { border-bottom: .4pt solid #bbb; }
             .tabela tbody tr:nth-child(even) { background: #f7f7f7; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .lugar-setor, .lugar-origem, .descricao, .mascarado .valor { color: #333; }
+            .lugar-setor, .lugar-descricao, .lugar-origem, .mascarado .valor { color: #333; }
             .valor { color: #000; }
 
             .folha-rodape {
@@ -419,7 +421,13 @@
                     @foreach ($lista['itens'] as $item)
                         @php
                             $unidade = trim($item['unidade']);
-                            $temLugar = $unidade !== '' || $item['setor'] !== null;
+                            $setor = $item['setor'] === null ? null : trim($item['setor']);
+                            // O papel do contato ("Geral", "Institucional", "Provisório")
+                            // é a descrição e anda na linha do lugar; quando repete o
+                            // setor (59 linhas no catálogo), sai uma vez só.
+                            $descricao = trim($item['descricao']);
+                            $papel = $descricao !== '' && mb_strtolower($descricao) !== mb_strtolower((string) $setor) ? $descricao : null;
+                            $temLugar = $unidade !== '' || $setor !== null || $papel !== null;
 
                             // A origem só repete o que já está na linha quando difere:
                             // "Vitória" para contato do próprio local, "Sede
@@ -433,7 +441,7 @@
                         <tr @class(['mascarado' => str_contains($item['valor'], 'X'), 'so-contato' => ! $temLugar])>
                             @if ($temLugar)
                                 <td class="cel-lugar" data-rotulo="Lugar">
-                                    <span class="lugar">{{ $unidade }}@if ($item['setor'] !== null)<span class="lugar-setor"> · {{ $item['setor'] }}</span>@endif</span>
+                                    <span class="lugar">{{ $unidade }}@if ($setor !== null)<span class="lugar-setor"> · {{ $setor }}</span>@endif @if ($papel !== null)<span class="lugar-descricao">· {{ $papel }}</span>@endif</span>
                                     @if ($origem !== null)
                                         <span class="lugar-origem">{{ $origem }}</span>
                                     @endif
@@ -441,9 +449,6 @@
                             @endif
                             <td class="cel-valor" data-rotulo="{{ ucfirst($rotulo['singular']) }}"@if (! $temLugar) colspan="2" @endif>
                                 <span class="valor">{{ $item['valor'] }}</span>
-                                @if ($item['descricao'] !== '')
-                                    <span class="descricao">{{ $item['descricao'] }}</span>
-                                @endif
                             </td>
                         </tr>
                     @endforeach
