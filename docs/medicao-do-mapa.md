@@ -883,3 +883,28 @@ central".
 | Testes | — | `LocalTest` (nome do caso, `Mapa do Espírito Santo com a sede`, `assertDontSee('estrutura central')`, `Voltar para sede · Sede Administrativa`), `ContatoTest` (`Voltar para sede · Sede Administrativa` + `assertDontSee`), `FavoritosTest` (novo caso `tipo: sede`, 8 casos), `tests/medicoes/sede.mjs` (dica `Administrativa\s*sede`) |
 | Prova | — | suíte **197 testes / 1.399 asserções** verdes; Pint `passed`; PHPStan 0 erros; `npm run build` OK. Nenhuma ocorrência de "estrutura central" na página da Sede, no contato e na dica; sobra só em comentários internos. |
 
+## 19/12/2026 — folhas de listagem: lugar à esquerda, contato à direita
+
+Decisão do dono: em cada linha impressa o nome do lugar vem primeiro (à esquerda) e o
+número/contato depois, alinhado à direita; quando a linha tiver só o contato, ele fica à esquerda.
+Vale para as três folhas de contato — ficha do local e `/uteis` já têm o lugar como título do
+bloco e ficaram intocadas.
+
+| Ponto | Antes | Depois |
+| --- | --- | --- |
+| Colunas de `/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao` | `Telefone · Unidade · Setor · Comarca · local` (26/29/19/26%) | `Lugar` (unidade · setor; origem em 7,5 pt embaixo quando difere) · contato à direita (74/26%; e-mails 54/46% para caber endereço de até 53 caracteres) |
+| Linha sem lugar | — | uma célula só (`colspan="2"`), contato à esquerda (`.so-contato`) — guarda: o `coalesce` de `ListarContatos` sempre dá uma unidade, então hoje não ocorre |
+| Cabeçalho da tabela | `Telefone / Unidade / Setor / Comarca · local` | `Lugar / Telefone` (`.tabela th.th-valor` à direita; o `th.valor` sozinho perdia para `.tabela th` por especificidade) |
+| `thead` (corrente) | `colspan="4"` | `colspan="2"`; segue repetindo em cada página (`display: table-header-group`) |
+| Tela estreita (≤ 720 px) | prefixos `data-rotulo` em cada célula | sem prefixo em lugar e contato; contato volta a alinhar à esquerda |
+| Índice de ramais | número à esquerda, ordem numérica | **sem mudança** — é índice ordenado por `so_digitos(valor)` |
+| Ficha do local e `/uteis` | lugar no título do bloco | **sem mudança** |
+
+Medido em `Page.printToPDF` (A4, `preferCSSPageSize`, sem background): telefones **55 → 47
+páginas** (1.019 linhas), e-mails **14**, WhatsApp **3**, ramais **21** (intocado). Prova em teste:
+`ListagemContatosTest` novo caso "abre cada linha pelo lugar e fecha o contato à direita"
+(`<th scope="col">Lugar</th>`, `<th scope="col" class="th-valor">Telefone</th>`, regex de
+`cel-lugar … </td><td class="cel-valor">` com `Vitória · Fórum Cível` e com `Sede Administrativa`,
+sem `cel-unidade`/`cel-setor` no HTML). Suíte **198 testes / 1.406 asserções**; Pint `passed`,
+PHPStan 0.
+
