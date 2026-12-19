@@ -22,11 +22,15 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
 - `GET /listas` — índice das quatro folhas A4 no rail (entre Úteis e Favoritos), cada uma com a
   contagem do recorte inteiro: 1.019 telefones, 47 WhatsApp, 292 e-mails e 444 ramais.
 - `GET /telefones/impressao`, `GET /whatsapp/impressao`, `GET /emails/impressao` e
-  `GET /ramais/impressao` — as folhas A4 das listagens (1.019 / 47 / 292 contatos e 444 ramais em
-  21 páginas), no recorte inteiro; aceitam `comarca`, `local`, `no` e `q` na URL e voltam para
-  `/listas`. As telas `/telefones`, `/whatsapp`, `/emails` e `/ramais` saíram do rail e do código
-  em 18/12/2026. `GET /municipio/{ibge}` responde 302 para a comarca ativa, mostra o estado vazio
-  com o município destacado nos 9 sem comarca e 404 fora dos 78.
+  `GET /ramais/impressao` — as folhas A4 das listagens (1.019 / 47 / 292 contatos e 444 ramais;
+  47, 3, 14 e 21 páginas medidas em A4), no recorte inteiro; aceitam `comarca`, `local`, `no` e `q`
+  na URL e voltam para `/listas`. As três folhas de contato têm duas colunas — o lugar (unidade ·
+  setor, origem embaixo quando difere) à esquerda e o contato à direita (26% da largura; 46% na
+  de e-mails), com o cabeçalho corrente repetido pelo `thead` em cada página; o Índice de ramais
+  mantém o número à esquerda, porque é ordenado por ele. As telas `/telefones`, `/whatsapp`,
+  `/emails` e `/ramais` saíram do rail e do código em 18/12/2026. `GET /municipio/{ibge}` responde
+  302 para a comarca ativa, mostra o estado vazio com o município destacado nos 9 sem comarca e
+  404 fora dos 78.
 - `GET /uteis` — os 11 telefones úteis em 8 serviços, uma linha por número no formato da lista de
   contatos do local: ícone de telefone, número real como `tel:`, mascarado como botão de copiar;
   o painel tem copiar link, Imprimir/Salvar PDF e favorito por serviço (`UTEIS-<slug>`) além da

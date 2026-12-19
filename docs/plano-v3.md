@@ -1055,3 +1055,16 @@ visível de "estrutura central" na tela (o `assertDontSee` cobre local e contato
 `ContatoTest` atualizados, `FavoritosTest` ganhou o caso `tipo: sede`, e `tests/medicoes/sede.mjs`
 confere a dica `Sede Administrativa · sede`. **197 testes / 1.399 asserções** verdes, Pint
 `passed`, PHPStan 0, `npm run build` OK.
+
+**Folhas de listagem com o lugar primeiro (19/12/2026):** as três folhas de contato
+(`/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao`) passaram de quatro colunas
+(`valor · unidade · setor · comarca · local`) para duas: o lugar à esquerda (`unidade · setor`,
+com a origem em 7,5 pt embaixo só quando difere — "Vitória", "Sede Administrativa", nunca
+"Fórum Cível · Fórum Cível") e o contato à direita (mono 9 pt/600, descrição embaixo). Linha sem
+lugar ocupa a linha inteira e o contato fica à esquerda (`.so-contato`, `colspan="2"`). A folha
+de e-mails dá 46% à coluna do contato para o endereço (até 53 caracteres) caber em uma linha; o
+**Índice de ramais** não mudou — é ordenado pelo número (`so_digitos`, mascarados no fim) e o
+número segue à esquerda. A ficha do local e `/uteis` também ficam como estão: o lugar já é o
+título do bloco. `ListagemContatosTest` ganhou o caso "abre cada linha pelo lugar e fecha o
+contato à direita" (8 casos). **198 testes / 1.406 asserções** verdes, Pint `passed`, PHPStan 0;
+medido em `Page.printToPDF`: telefones 55 → 47 páginas, e-mails 14, WhatsApp 3, ramais 21.

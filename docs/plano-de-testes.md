@@ -75,7 +75,7 @@ Nenhuma rota de escrita existe: `/api/v1` é de leitura por decisão (ADR-010 + 
 | `/listas` | as quatro folhas A4 na ordem em que se imprimem, cada uma com a contagem do recorte inteiro; `Listas` aceso no rail; sem imprimir, voltar nem favorito | `ListasTest` — 3 casos |
 | `/ramais`, `/telefones`, `/whatsapp`, `/emails` | fora do rail e do código desde 18/12/2026: as quatro rotas respondem 404 | `ListagemContatosTest`, `RamaisTest` |
 | `/ramais/impressao` | folha A4 do índice inteiro em ordem numérica, mascarado (`XXXX`) no fim, aviso de demonstração, rodapé em `tfoot` e volta para `/listas` | `RamaisTest` — 4 casos |
-| `/telefones`, `/whatsapp`, `/emails` + `*/impressao` | folha A4 do recorte inteiro (`comarca`, `local`, `no`, `q`), sem controles de tela, WhatsApp mascarado em recorte e no catálogo | `ListagemContatosTest` — 7 casos |
+| `/telefones`, `/whatsapp`, `/emails` + `*/impressao` | folha A4 do recorte inteiro (`comarca`, `local`, `no`, `q`), sem controles de tela, WhatsApp mascarado em recorte e no catálogo; nas três folhas de contato o lugar abre a linha à esquerda e o contato fecha à direita (duas colunas), e a linha sem lugar ocupa a linha inteira com o contato à esquerda | `ListagemContatosTest` — 8 casos |
 | — | Direção A (moldura, rail, painel de 424 px) | medida por `tests/medicoes/enquadramento.mjs`, não por Pest |
 
 ### 3. Busca e léxico

@@ -33,6 +33,23 @@ it('imprime a folha de telefones com o recorte inteiro', function () {
         ->assertDontSee('<form', false);
 });
 
+it('abre cada linha pelo lugar e fecha o contato à direita', function () {
+    contatos_fixture();
+
+    $html = $this->get('/telefones/impressao')->assertOk()->getContent();
+
+    // Duas colunas (19/12/2026): o lugar à esquerda (unidade · setor, origem
+    // embaixo quando difere) e o contato à direita; no HTML a ordem é a de leitura.
+    expect($html)
+        ->toContain('<th scope="col">Lugar</th>')
+        ->toContain('<th scope="col" class="th-valor">Telefone</th>')
+        ->not->toContain('cel-unidade')
+        ->not->toContain('cel-setor');
+
+    expect(preg_match('#<td class="cel-lugar"[^>]*>.*?1ª Vara Cível.*?<span class="lugar-origem">Vitória · Fórum Cível</span>.*?</td>\s*<td class="cel-valor"[^>]*>.*?\(27\) 3333-0002#s', $html))->toBe(1);
+    expect(preg_match('#<td class="cel-lugar"[^>]*>.*?Sede Administrativa.*?</td>\s*<td class="cel-valor"[^>]*>.*?\(27\) 3333-0003#s', $html))->toBe(1);
+});
+
 it('folha A4 obedece ao recorte por comarca, por nó e pela busca', function () {
     $f = contatos_fixture();
 
