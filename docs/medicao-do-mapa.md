@@ -855,3 +855,15 @@ banco local (`locais_geo` e `localStorage`) e o app em `127.0.0.1:8000` com Play
 | Mapa | O mapa de `/listas` segue o de `/uteis`: estado inteiro, 147 `path`s depois do carregamento, legenda "Contatos por comarca · 2 · 12 · 166 · sem comarca · 78 municípios · 9 sem comarca". |
 | Prova | `ListasTest` — 3 casos; suíte **195 testes / 1.370 asserções** verdes; Pint `passed`; PHPStan 0; `npm run build` OK; gate `acessibilidade.mjs` — `ACESSIBILIDADE OK`, `/listas` com 0 violações axe em claro e escuro (27 regras aprovadas), 8 controles ≥ 44 px. |
 
+## 19/12/2026 — moldura de papel única na ficha e em Úteis
+
+| Item | Medição |
+| --- | --- |
+| Decisão | Direção A aprovada pelo dono (19/12/2026) na pergunta das duas linguagens: a ficha de `/local/{chave}` e a folha de `/uteis` passam a falar a língua de papel das folhas de `/listas`; papel branco, zero cor; a ficha continua em blocos e não vira tabela. |
+| Moldura | `.ficha-topo` com `Ramal · Contatos do Judiciário do Espírito Santo` (Georgia 12 pt no wordmark, resto 8 pt em caixa alta) e data local `d/m/Y` à direita, fio 1,4 pt; olho mono 7,5 pt (`Ficha A4 · Unidade/Fórum/Sede`, `Folha A4 · Telefones úteis`); título Georgia 18 pt/400; contagem Georgia 20 pt no `dd`; bloco com fio 0,8 pt preto, 8,5 pt/600; valor mono 9 pt/600; linha pontilhada 0,4 pt `#bbb`; rodapé único à direita 7,5 pt `#444` com fio 0,4 pt. |
+| `/uteis` | Peça `.ficha-impressao.ficha-uteis`: 8 blocos (um por serviço), 11 números em 2 colunas, fonte à direita quando existe (`Portal do Detran · desde 03/2026`); no print o painel sai (`.painel-uteis > .cabeca-uteis, .painel-uteis > section:not(.ficha-impressao)`) e a base vazia declara `.ficha-vazio`. |
+| Ficha do local | Passou a esconder `.mapa-chip` — antes o chip "Grande Vitória" vazava no papel; `$meta` da Sede virou `sede` (o olho já é `Ficha A4 · Sede`), com **0** ocorrência de "estrutura central" no PDF da Sede; `aria-label` e "voltar" herdados ainda dizem "estrutura central". |
+| PDF (A4, 594,96 × 841,92 pt) | `Page.printToPDF` (`printBackground=False`, `preferCSSPageSize=True`): MUN0000 **9** páginas (antes 9), UNI0667 **2** (2), FOR0001 **3** (3), `uteis` **1** (antes 1, pelo painel). Título de bloco em caixa alta foi testado e descartado: a Sede ia a **10** páginas (bloco "Mensageria" sozinho na última). |
+| Texto/conteúdo | `pdftotext`: Sede abre com `Ramal · CONTATOS … 19/12/2026`, `FICHA A4 · SEDE`, 21 unidades / 286 contatos, `sede`; Desembargadores 30/38, `FICHA A4 · UNIDADE`; Fórum Cível 15/81, `FICHA A4 · FÓRUM`; Úteis `FOLHA A4 · TELEFONES ÚTEIS`, 11 números, 8 blocos, rodapé `Ramal · Contatos do Judiciário do Espírito Santo · Demonstração — dados fictícios · impresso em 19/12/2026 09:57`; 0 ocorrências de "Grande Vitória", "Voltar ao topo", "Copiar", "Buscar" ou "Ver no mapa". |
+| Prova | `FichaImpressaoTest` (3 casos; olho novo, `.ficha-topo`, Sede sem "estrutura central"), `UteisTest` (10 casos; novo caso da folha impressa e vazio com `.ficha-vazio`); suíte **196 testes / 1.394 asserções** verdes; Pint `passed`; PHPStan 0 erros; `npm run build` OK. |
+

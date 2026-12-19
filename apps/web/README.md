@@ -12,9 +12,10 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
   destinos (Comarcas · Sede · Úteis · Listas · Favoritos), gaveta no celular, tema
   escuro padrão e claro em `ramal:tema`.
 - `GET /comarca/{chave}`, `GET /local/{chave}` e `GET /contato/{chave}` — página da comarca, do
-  local (fórum, estrutura central ou unidade, com os setores ancorados) e ficha do contato
+  local (fórum, Sede ou unidade, com os setores ancorados) e ficha do contato
   (`tel:` só no número real, `wa.me` só com o número completo); cada recorte imprime a ficha A4
-  própria.
+  própria, na mesma moldura de papel das folhas de `/listas` (marca + data, olho em mono, título e
+  contagem em Georgia, fios pretos e rodapé com a nota — papel branco, zero cor).
 - `GET /busca` — busca global agrupada por tipo, com contagem, filtro `?tipo=` e paginação de 20
   em 20 na tela (`?pagina=`) — a API segue no teto de 20 —, com destaque do recorte no mapa;
   `GET /favoritos` lê os favoritos guardados no `localStorage`.
@@ -29,7 +30,8 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
 - `GET /uteis` — os 11 telefones úteis em 8 serviços, uma linha por número no formato da lista de
   contatos do local: ícone de telefone, número real como `tel:`, mascarado como botão de copiar;
   o painel tem copiar link, Imprimir/Salvar PDF e favorito por serviço (`UTEIS-<slug>`) além da
-  página (`UTEIS`).
+  página (`UTEIS`). A folha impressa é peça própria (`.ficha-impressao.ficha-uteis`), um bloco por
+  serviço na moldura das listas — o painel da tela sai de cena no print.
 - `GET /up` — health check do Laravel (usado pelo Render).
 - `GET /api/v1/hierarquia`, `GET /api/v1/busca?q=&limite=`, `GET /api/v1/locais?comarca=&tipo=`,
   `GET /api/v1/locais/{chave}/nos` e `GET /api/v1/contatos` — API de leitura no contrato do v2;

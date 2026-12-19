@@ -71,7 +71,7 @@ Nenhuma rota de escrita existe: `/api/v1` é de leitura por decisão (ADR-010 + 
 | `/contato/{chave}` | dono mais específico no título (setor, unidade ou fórum/Sede), unidade no fio da trilha, `tipo · descrição`, valor, dono no Maps, 404 para arquivado | `ContatoTest` — 11 casos |
 | `/favoritos` e `/favoritos/dados` | chaves de nó em `localStorage`, ordem do navegador, chave morta sai calada; `UTEIS` como favorita de lugar, sem contagem | `FavoritosTest` — 7 casos |
 | `/municipio/{ibge}` | comarca ativa → 302, arquivada não conta, 9 sem comarca → estado vazio, fora dos 78 → 404 | `MunicipioTest` — 6 casos + dataset de códigos |
-| `/uteis` | 11 números na ordem do seed, `tel:` só para número real e no próprio valor, cabeçalho com ações e sem "voltar", `Úteis` aceso no rail, sem o bloco de folhas (o índice mora em `/listas`) | `UteisTest` — 9 casos |
+| `/uteis` | 11 números na ordem do seed, `tel:` só para número real e no próprio valor, cabeçalho com ações e sem "voltar", `Úteis` aceso no rail, sem o bloco de folhas (o índice mora em `/listas`), folha impressa própria `.ficha-uteis` na moldura das listas | `UteisTest` — 10 casos |
 | `/listas` | as quatro folhas A4 na ordem em que se imprimem, cada uma com a contagem do recorte inteiro; `Listas` aceso no rail; sem imprimir, voltar nem favorito | `ListasTest` — 3 casos |
 | `/ramais`, `/telefones`, `/whatsapp`, `/emails` | fora do rail e do código desde 18/12/2026: as quatro rotas respondem 404 | `ListagemContatosTest`, `RamaisTest` |
 | `/ramais/impressao` | folha A4 do índice inteiro em ordem numérica, mascarado (`XXXX`) no fim, aviso de demonstração, rodapé em `tfoot` e volta para `/listas` | `RamaisTest` — 4 casos |
@@ -110,7 +110,8 @@ com `withoutVite()` — por desenho, o HTML sai sem CSS.
 | Requisito | Prova |
 | :--- | :--- |
 | ficha da unidade inteira, setores abertos, A4 retrato em duas colunas | `FichaImpressaoTest` |
-| fórum não tem ficha (a unidade é a unidade de impressão) | `FichaImpressaoTest` |
+| fórum e Sede também têm ficha, descendo a árvore de unidades e setores; olho `Ficha A4 · Unidade/Fórum/Sede` e moldura de papel das listas (marca + data, Georgia, fio, rodapé) | `FichaImpressaoTest` (3 casos) |
+| folha própria de `/uteis` com um bloco por serviço e o painel fora do print | `UteisTest` (caso da folha impressa) |
 | folha A4 por canal obedece ao recorte e traz o recorte inteiro, com volta única para `/listas` | `ListagemContatosTest` — 2 casos |
 | folha de ramais inteira (444 ramais, 21 páginas), `XXXX` no fim, `tfoot` repetido no pé de cada página e sem corte | `RamaisTest` (feature) + medido por `Page.printToPDF` (manual; receita em `docs/plano-v3.md` e na skill do projeto) |
 
