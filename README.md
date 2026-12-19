@@ -145,7 +145,6 @@ está em `tests/e2e/` e serviu de régua para a implementação das telas da con
 | **Folhas de listagem com o lugar primeiro** (19/12/2026): as três folhas de contato (`/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao`) passam de quatro colunas para duas — lugar à esquerda (unidade · setor, origem em 7,5 pt embaixo só quando difere) e contato à direita (mono 9 pt/600, descrição embaixo); linha sem lugar é linha única com o contato à esquerda (`.so-contato`, `colspan="2"`); a folha de e-mails dá 46% à coluna do contato (endereço de até 53 caracteres em uma linha); as fichas e `/uteis` ficam como estão (o lugar já é o título do bloco) e o **Índice de ramais** espera a rodada seguinte. Medido em `Page.printToPDF`: telefones 55 → 47 páginas, e-mails 14, WhatsApp 3, ramais 21; `ListagemContatosTest` ganhou o caso da ordem (8 casos) — **198 testes / 1.406 asserções** verdes | `apps/web/resources/views/lista-contatos-impressao.blade.php`, `tests/Feature/ListagemContatosTest.php` |
 | **Tudo na ordem do catálogo; o papel do contato vai para a linha do lugar** (19/12/2026): o **Índice de ramais** (`/ramais/impressao`) passa a ordenar pela ordem do catálogo (`l.ordem_num NULLS LAST, l.ordem_idx, ct.ordem_idx, ct.chave`, o mesmo `ORDER BY` de `ListarContatos`) em vez de por `so_digitos(valor)` com os mascarados no fim, e ganha as duas colunas das demais folhas: lugar à esquerda (unidade · setor, origem `comarca · local` embaixo quando não repete; na Sede, "Sede Administrativa") e ramal à direita (mono 9 pt/600); a nota de demonstração diz que os mascarados seguem a ordem do catálogo. Nas três folhas de contato a descrição ("Geral", "Atendimento", "Provisório") sai de baixo do número e entra na linha do lugar depois do setor (`.lugar-descricao`, 59 linhas do catálogo em que repete o setor saem uma vez só), então a coluna da direita fica só com números. `ListagemContatosTest` (54 asserções no filtro) prende o papel no lugar e a deduplicação; `RamaisTest` nomeia os casos de ordem e prende as duas colunas — **198 testes / 1.422 asserções** verdes | `apps/web/app/Actions/ListarRamais.php`, `apps/web/resources/views/{ramais-impressao,lista-contatos-impressao}.blade.php`, `apps/web/app/Http/Controllers/ListasController.php`, `apps/web/tests/Feature/{RamaisTest,ListagemContatosTest}.php` |
 | **Acabamento das folhas: "ordem do catálogo" no cabeçalho de todas e número legível no celular** (19/12/2026, PR #153): as três folhas de contato passam a dizer "ordem do catálogo" no cabeçalho corrente, como o Índice de ramais; na tela estreita (≤ 720 px) o `.valor` sobe para 13 pt (o e-mail fica em 9,5 pt, porque tem até 53 caracteres), recuperando o corpo do número sem tocar no papel; os cartões de `/listas` descrevem a leitura nova ("com o lugar à esquerda e o número à direita") — **198 testes / 1.423 asserções** verdes; telefones segue com 47 páginas A4 | `apps/web/resources/views/{lista-contatos-impressao,ramais-impressao}.blade.php`, `apps/web/app/Http/Controllers/ListasController.php`, `apps/web/tests/Feature/ListagemContatosTest.php` |
-| **O recorte das folhas chega pela URL e o "Voltar" leva à origem** (19/12/2026, PR #154): `ListarRamais`/`RamaisController` passam a aceitar `comarca`, `local`, `no` e `q` como as folhas de contato — a condição de texto saiu de `ListarContatos` para `App\Support\FiltroTexto` e a leitura do recorte e o destino do "Voltar" foram para `LerRecorte`; nas quatro folhas o `← Voltar` leva ao local, unidade/setor ou comarca que a URL nomeia e, sem recorte, a `/listas`. O componente `x-folhas` põe "folhas A4: Telefones · WhatsApp · E-mails · Ramais" na comarca (`?comarca=`), no fórum/Sede (`?local=`) e na unidade (`?no=`), na forma das pílulas de ação — sem tela, seletor, estado ou JavaScript novos; o recorte é só filtro e a máscara (`XXXX`) não muda, e o aviso de demonstração e a contagem do Índice de ramais somam o recorte. A ficha do local continua sendo o retrato do lugar com todos os canais (o recorte novo é por canal e por comarca). **201 testes / 1.472 asserções** verdes, Pint `passed`, PHPStan 0 | `apps/web/app/Actions/{LerRecorte,ListarRamais,ListarContatos}.php`, `apps/web/app/Support/FiltroTexto.php`, `apps/web/resources/views/components/folhas.blade.php`, `apps/web/resources/views/{comarca,local,lista-contatos-impressao,ramais-impressao}.blade.php`, `apps/web/tests/Feature/{RamaisTest,ListagemContatosTest,ComarcasTest,LocalTest}.php` |
 | Direção visual escolhida: **A — mapa protagonista**, paleta slate + turquesa | `docs/identidade-visual.md` |
 | Blueprint de deploy e imagem Docker (nginx + php-fpm, migrations no entrypoint) | `render.yaml`, `apps/web/Dockerfile`, `apps/web/docker/producao/` |
 | CI: varredura de privacidade + DDL em Postgres 16 real | `.github/workflows/testes.yml` |
@@ -288,26 +287,19 @@ canal (`tel:`, `mailto:`, `wa.me/55`); valor mascarado (`XXXX`) aparecia como te
 rail e do código porque eram tabela densa fora do wireframe e, no seed de demonstração, só mostravam
 `XXXX`. O que ficou — o formato em que esse conteúdo sempre serviu — são as **folhas A4 do recorte** em
 rota própria (`/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao`, `/ramais/impressao`),
-alcançadas pela aba **Listas** (`/listas`), que reúne as quatro folhas com a contagem de cada uma.
-Sem recorte, a folha volta para `/listas`; com recorte, o `← Voltar` leva à página de onde ele
-veio (o local, a unidade/setor ou a comarca). A comarca, o fórum/Sede e a unidade ligam as quatro
-folhas do próprio recorte pela URL — "folhas A4: Telefones · WhatsApp · E-mails · Ramais" —, na
-forma das pílulas de ação e sem seletor nem estado novo na folha (19/12/2026).
+alcançadas pela aba **Listas** (`/listas`), que reúne as quatro folhas com a contagem de cada uma;
+a folha volta para `/listas`.
 
-As quatro folhas aceitam `comarca`, `local`, `no` e `q` na URL (o Índice de ramais recebeu os
-mesmos filtros em 19/12/2026, pela mesma condição de texto extraída para `App\Support\FiltroTexto`
-e com `LerRecorte` lendo os parâmetros e o destino do "Voltar"), não repetem os controles e
-imprimem o recorte inteiro — `ListarContatos` com `$porPagina = null` tira o `LIMIT`. O papel
-pagina sozinho e o `<thead>` corrente
-(canal · recorte · total) se repete em cada página; no seed, a folha de telefones tem 47 páginas. O
+A folha aceita `comarca`, `local`, `no` e `q` na URL, não repete os controles e imprime o recorte inteiro
+— `ListarContatos` com `$porPagina = null` tira o `LIMIT`. O papel pagina sozinho e o `<thead>` corrente
+(canal · recorte · total) se repete em cada página; no seed, a folha de telefones tem 55 páginas. O
 `@media print` das telas de consulta continua imprimindo só a página; a peça completa é a folha.
 
 O `/ramais/impressao` (444 ramais, 21 páginas) é irmão dela: em ordem do catálogo (o mesmo
 `ORDER BY` por local e `ordem_idx` das outras folhas, desde 19/12/2026 — antes era pelo número,
 `so_digitos(valor)`, com os mascarados no fim), lugar à esquerda e ramal à direita, com o aviso
-de base de demonstração no topo (contada no recorte) e o rodapé em `tfoot` (o Chrome repete o pé do grupo em cada
-página sem sobrepor a última linha); a busca por prefixo saiu junto com a tela, e o recorte
-`comarca`/`local`/`no`/`q` segue o das folhas de contato. O
+de base de demonstração no topo e o rodapé em `tfoot` (o Chrome repete o pé do grupo em cada
+página sem sobrepor a última linha); a busca por prefixo saiu junto com a tela. O
 `GET /api/v1/contatos` continua no ar com o mesmo contrato — a paridade com a v2 é da API, não da
 tela.
 

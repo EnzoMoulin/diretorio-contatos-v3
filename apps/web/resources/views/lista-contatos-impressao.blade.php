@@ -356,6 +356,7 @@
 </head>
 <body>
     @php
+        $filtros = $lista['filtros'];
         $temMascara = collect($lista['itens'])->contains(fn (array $i): bool => str_contains($i['valor'], 'X'));
         $plural = $rotulo['plural'];
         $titulo = $plural === 'WhatsApp' ? 'WhatsApp' : ucfirst($plural);
@@ -364,7 +365,7 @@
     @endphp
 
     <div class="barra">
-        <a class="voltar" href="{{ $voltar }}">← Voltar</a>
+        <a class="voltar" href="{{ route('listas') }}">← Voltar</a>
         <p class="dica">Esta é a folha do recorte inteiro — {{ number_format($lista['total'], 0, ',', '.') }} {{ $plural }}.</p>
         <div class="acoes">
             <button class="botao-imprimir" type="button" onclick="window.print()">

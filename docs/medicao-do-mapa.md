@@ -944,24 +944,3 @@ asserções**; Pint `passed`, PHPStan 0.
    direita.", "Os e-mails de contato, com o lugar à esquerda e o endereço à direita." (o de ramais
    já dizia). Suíte **198 testes / 1.423 asserções**; Pint `passed`, PHPStan 0.
 
-## 19/12/2026 (4) — recorte das folhas pela URL e links de origem (#154)
-
-O bloco `.folhas-recorte` (componente `x-folhas`) entra depois do conteúdo e antes do "Voltar ao
-topo" na comarca (`?comarca=`), no fórum/Sede (`?local=`) e na unidade (`?no=`), com as quatro
-pílulas `.acao-local` na ordem Telefones · WhatsApp · E-mails · Ramais. Medido em Chromium via CDP
-(servidor local, seed):
-
-| Página · janela | Pílulas | Bloco | Altura da pílula | Linhas | Overflow |
-| --- | --- | --- | --- | --- | --- |
-| comarca `MUN0001` · 1440×950 | 4 | 52 px de altura, abaixo dos cartões de fórum | 30 px | 1 | não |
-| comarca `MUN0001` · 390×844 | 4 | 356 px de largura | 44 px (alvo de toque do `@media`) | 1 | não (`scrollWidth` 390) |
-| unidade `UNI0001` · 390×844 | 4 | 356 px de largura | 44 px | 1 | não (`scrollWidth` 390) |
-
-O bloco morre no `@media print` (`.folhas-recorte` na lista que esconde painel e ações). As quatro
-folhas passam a aceitar o recorte por URL — `ListarRamais`/`RamaisController` receberam `comarca`,
-`local`, `no` e `q` — e o `← Voltar` leva à origem (local, unidade/setor, comarca) ou a `/listas`.
-`Page.printToPDF`: `/telefones/impressao?local=FOR0001` → **3 páginas**; `/ramais/impressao?local=FOR0001`
-→ **1 página**, com "ÍNDICE DE RAMAIS · ordem do catálogo · Fórum Cível" e "4 ramais" no
-`tr.corrente`. Capturas em `~/Emprego/Projetos/dados/impressao-19-12-2026/`. Suíte **201 testes /
-1.472 asserções**; Pint `passed`, PHPStan 0.
-

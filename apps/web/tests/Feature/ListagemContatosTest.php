@@ -66,21 +66,18 @@ it('folha A4 obedece ao recorte por comarca, por nó e pela busca', function () 
         ->assertOk()
         ->assertSee('(27) 3333-0001')
         ->assertDontSee('(27) 3333-0003')
-        ->assertSee('Vitória')
-        ->assertSee('href="'.route('comarca', $f['vitoria']->chave).'"', false);
+        ->assertSee('Vitória');
 
     $this->get('/telefones/impressao?no='.$f['vara']->chave)
         ->assertOk()
         ->assertSee('(27) 3333-0002')
         ->assertDontSee('(27) 3333-0001')
-        ->assertSee('1ª Vara Cível')
-        ->assertSee('href="'.route('local', $f['vara']->chave).'"', false);
+        ->assertSee('1ª Vara Cível');
 
     $this->get('/telefones/impressao?q=gabinete')
         ->assertOk()
         ->assertSee('(27) 3333-0002')
-        ->assertDontSee('(27) 3333-0003')
-        ->assertSee('href="'.route('listas').'"', false);
+        ->assertDontSee('(27) 3333-0003');
 });
 
 it('imprime a folha de e-mails com o endereço do recorte', function () {

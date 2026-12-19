@@ -683,7 +683,7 @@ de execução sugerida, não a de valor.
 
 | # | Ideia | Por que | Custo |
 |---|---|---|---|
-| F-1 | **Índice reverso de ramais** (`/ramais`) | o produto é organizado por lugar, mas a pergunta do balcão é "quem é o ramal 1234?". Lista dos 444 ramais, imprimível; desde 19/12/2026 a folha sai em ordem do catálogo, em duas colunas (lugar à esquerda, ramal à direita), e aceita o recorte por `comarca`, `local`, `no` e `q` na URL, como as folhas de contato. **Tela nova**: entra na §5.5 e no escopo do v3, não é acabamento | baixo: uma rota, uma view, item no índice — **aplicado em 25/11/2026** (issue #7): `ListarRamais`, view própria, 6 testes de feature, 17 páginas A4; **tela e busca por prefixo saíram em 18/12/2026** — ficou a folha A4 em `/ramais/impressao` (21 páginas) |
+| F-1 | **Índice reverso de ramais** (`/ramais`) | o produto é organizado por lugar, mas a pergunta do balcão é "quem é o ramal 1234?". Lista dos 444 ramais, imprimível; desde 19/12/2026 a folha sai em ordem do catálogo, em duas colunas (lugar à esquerda, ramal à direita). **Tela nova**: entra na §5.5 e no escopo do v3, não é acabamento | baixo: uma rota, uma view, item no índice — **aplicado em 25/11/2026** (issue #7): `ListarRamais`, view própria, 6 testes de feature, 17 páginas A4; **tela e busca por prefixo saíram em 18/12/2026** — ficou a folha A4 em `/ramais/impressao` (21 páginas) |
 | F-2 | **Selo de procedência no contato** | "ofício de março/2024 · desde 03/2024" ao lado do canal: o diferencial do v2 que o wireframe perdeu, porque o `seed_mascarado.json` não tem `fonte`/`vigente_desde`. Depende do **export do seed** (D-3) | baixo depois do seed |
 | F-3 | **`Ctrl K` como paleta de verdade** | hoje o atalho só foca o campo. Paleta com resultados agrupados (comarcas, unidades, setores, contatos), ↑↓ e Enter, destino já com âncora | médio (~150 linhas de JS) |
 | F-4 | **Página "v1 → v2 → v3"** | uma captura por versão, os números de cada uma e a decisão que a definiu. Serve à candidatura: mostra arco, não três repositórios soltos | baixo, e vive nos docs |
@@ -1081,15 +1081,3 @@ catálogo" também no cabeçalho corrente (como o Índice de ramais); na tela es
 sem tocar na regra de papel; os cartões de `/listas` passaram a descrever a leitura nova ("com o
 lugar à esquerda e o número à direita"). **198 testes / 1.423 asserções** verdes, Pint `passed`,
 PHPStan 0; telefones segue com 47 páginas A4.
-
-**O recorte das folhas por URL e os links de origem (19/12/2026, #154):** `ListarRamais` e
-`RamaisController` passam a aceitar `comarca`, `local`, `no` e `q` como as folhas de contato — a
-condição de texto saiu de `ListarContatos` para `App\Support\FiltroTexto` e a leitura do recorte e o
-destino do "Voltar" foram para `LerRecorte` —, e nas quatro folhas o `← Voltar` leva ao
-local/unidade/comarca nomeados (sem recorte, `/listas`). O componente `x-folhas` liga as quatro
-folhas do próprio recorte na comarca (`?comarca=`), no fórum/Sede (`?local=`) e na unidade (`?no=`),
-na forma das pílulas de ação, sem tela, seletor ou JS. `FiltroTexto` atende os dois actions sem
-trigrama; a contagem e o aviso de demonstração do Índice somam o recorte. Medido em
-`Page.printToPDF`: `/telefones/impressao?local=FOR0001` → 3 páginas e
-`/ramais/impressao?local=FOR0001` → 1 página, ambos com o recorte no `tr.corrente` em cada página.
-**201 testes / 1.472 asserções** verdes, Pint `passed`, PHPStan 0.
