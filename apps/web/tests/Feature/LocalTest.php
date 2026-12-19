@@ -10,8 +10,8 @@ uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
 /**
  * Página do local — fatia 3, passo 1 da #75.
  *
- * A mesma rota resolve os três níveis com tela: fórum, estrutura central e
- * unidade. O que estes testes provam é a regra (ordem do catálogo, seção
+ * A mesma rota resolve os três níveis com tela: fórum, sede e unidade.
+ * O que estes testes provam é a regra (ordem do catálogo, seção
  * por setor, 302 do setor e 404 do que não existe); os totais do seed são
  * medidos pela comparação com o banco cheio, como no resto da suíte.
  *
@@ -178,7 +178,7 @@ it('redireciona o setor para a unidade com a âncora dele', function () {
         ->assertRedirect(route('local', $secretaria->chave).'#'.$balcao->chave);
 });
 
-it('abre a estrutura central como local, com as unidades dela', function () {
+it('abre a sede como local, com as unidades dela', function () {
     $sede = Local::factory()->sede()->create(['nome' => 'Sede Administrativa']);
 
     $unidade = No::factory()->create(['local_id' => $sede->id, 'nome' => 'Presidência', 'pai_id' => null]);
@@ -187,7 +187,9 @@ it('abre a estrutura central como local, com as unidades dela', function () {
 
     $this->get('/local/'.$sede->chave)
         ->assertOk()
-        ->assertSee('estrutura central')
+        ->assertSee('Mapa do Espírito Santo com a sede')
+        // A Sede fala "sede", nunca "estrutura central" (19/12/2026).
+        ->assertDontSee('estrutura central')
         ->assertSee('contatos da sede')
         ->assertSee('Presidência')
         // A Sede é órgão próprio, não comarca: não ganha trilha com "Comarcas"
@@ -205,7 +207,7 @@ it('unidade da Sede volta para a Sede e não para Comarcas (14/12)', function ()
         ->assertOk()
         ->assertSee('Você está em')
         ->assertSee('href="'.route('local', $sede->chave).'"', false)
-        ->assertSee('aria-label="Voltar para estrutura central · Sede Administrativa"', false)
+        ->assertSee('aria-label="Voltar para sede · Sede Administrativa"', false)
         // Sem o primeiro elo "Comarcas" — a Sede não pertence a essa lista.
         ->assertDontSee('<li><a href="'.route('inicio').'">Comarcas</a></li>', false);
 });

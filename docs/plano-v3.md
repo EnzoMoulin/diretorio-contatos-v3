@@ -1042,7 +1042,16 @@ blocos (não vira tabela) e `/uteis` ganhou peça própria `.ficha-impressao.fic
 por serviço, uma linha por número, a fonte à direita quando existe — com o painel da tela fora do
 print (`.painel-uteis > .cabeca-uteis, .painel-uteis > section:not(.ficha-impressao)`). A ficha do
 local passou a esconder `.mapa-chip` (o chip "Grande Vitória" vazava no papel) e o rótulo da Sede
-virou `sede` na tela e na ficha (os `aria-label` e o "voltar" herdados ainda dizem "estrutura
-central" — limpeza anotada). O título de bloco em caixa alta foi testado e descartado: levava a Sede
+virou `sede` na tela e na ficha. O título de bloco em caixa alta foi testado e descartado: levava a Sede
 de 9 para 10 páginas. Medido em `docs/medicao-do-mapa.md`, seção "19/12/2026 — moldura de papel".
-**196 testes / 1.394 asserções** verdes, Pint `passed`, PHPStan 0, `npm run build` OK.
+
+**Limpeza de 19/12/2026 (a Sede fala "sede", nunca "estrutura central"):** fechada a pendência
+anotada na rodada anterior. `ObterLocal::ROTULOS['SEDE']` virou `sede`; o `rotuloVoltar` de
+`ObterContato` (voltar do contato ao dono Sede) virou `sede`; o `tipo` do favorito em
+`ResolverFavoritos` virou `sede`; a dica do pino da Sede em `mapa.js` diz `sede`; o
+`aria-label`/`descricao` do mapa em `local.blade.php` e `contato.blade.php` dizem "a sede"; o
+"voltar" da unidade da Sede fica `Voltar para sede · Sede Administrativa`. Nenhuma ocorrência
+visível de "estrutura central" na tela (o `assertDontSee` cobre local e contato). `LocalTest` e
+`ContatoTest` atualizados, `FavoritosTest` ganhou o caso `tipo: sede`, e `tests/medicoes/sede.mjs`
+confere a dica `Sede Administrativa · sede`. **197 testes / 1.399 asserções** verdes, Pint
+`passed`, PHPStan 0, `npm run build` OK.

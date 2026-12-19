@@ -867,3 +867,19 @@ banco local (`locais_geo` e `localStorage`) e o app em `127.0.0.1:8000` com Play
 | Texto/conteúdo | `pdftotext`: Sede abre com `Ramal · CONTATOS … 19/12/2026`, `FICHA A4 · SEDE`, 21 unidades / 286 contatos, `sede`; Desembargadores 30/38, `FICHA A4 · UNIDADE`; Fórum Cível 15/81, `FICHA A4 · FÓRUM`; Úteis `FOLHA A4 · TELEFONES ÚTEIS`, 11 números, 8 blocos, rodapé `Ramal · Contatos do Judiciário do Espírito Santo · Demonstração — dados fictícios · impresso em 19/12/2026 09:57`; 0 ocorrências de "Grande Vitória", "Voltar ao topo", "Copiar", "Buscar" ou "Ver no mapa". |
 | Prova | `FichaImpressaoTest` (3 casos; olho novo, `.ficha-topo`, Sede sem "estrutura central"), `UteisTest` (10 casos; novo caso da folha impressa e vazio com `.ficha-vazio`); suíte **196 testes / 1.394 asserções** verdes; Pint `passed`; PHPStan 0 erros; `npm run build` OK. |
 
+## 19/12/2026 — a Sede fala "sede" também nos rótulos
+
+Fechada a pendência anotada na seção anterior: some a última ocorrência visível de "estrutura
+central".
+
+| Ponto | Antes | Depois |
+| --- | --- | --- |
+| Olho/painel do local (`ObterLocal::ROTULOS`) | `SEDE` → `estrutura central` | `SEDE` → `sede` (o `$meta` da Sede continua `sede`; `contatos da sede` casa por `rotulo === 'sede'`) |
+| Voltar do contato ao dono Sede (`ObterContato`) | `rotuloVoltar: estrutura central` | `sede` — `Voltar para sede · Sede Administrativa` |
+| Voltar da unidade da Sede (`local.blade.php`) | `para: estrutura central · Sede Administrativa` | `para: sede · Sede Administrativa` |
+| Favorito da Sede (`ResolverFavoritos`) | `tipo: estrutura central` | `tipo: sede` (`contexto` segue `Espírito Santo`) |
+| Dica do pino da Sede (`mapa.js`) | `Sede Administrativa · estrutura central` | `Sede Administrativa · sede` |
+| `aria-label`/`descricao` do mapa em `/local` e `/contato` (Sede) | "a estrutura central", "A estrutura central não tem polígono…" | "a sede", "A sede não tem polígono…" |
+| Testes | — | `LocalTest` (nome do caso, `Mapa do Espírito Santo com a sede`, `assertDontSee('estrutura central')`, `Voltar para sede · Sede Administrativa`), `ContatoTest` (`Voltar para sede · Sede Administrativa` + `assertDontSee`), `FavoritosTest` (novo caso `tipo: sede`, 8 casos), `tests/medicoes/sede.mjs` (dica `Administrativa\s*sede`) |
+| Prova | — | suíte **197 testes / 1.399 asserções** verdes; Pint `passed`; PHPStan 0 erros; `npm run build` OK. Nenhuma ocorrência de "estrutura central" na página da Sede, no contato e na dica; sobra só em comentários internos. |
+
