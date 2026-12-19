@@ -12,7 +12,9 @@ uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
  * em 14/12). A ficha é peça própria: oculta na tela e impressa inteira, com
  * todos os setores abertos — inclusive os recolhidos e os sem canal. No fórum
  * e na Sede ela desce a árvore: contatos diretos, unidades e setores na ordem
- * do catálogo.
+ * do catálogo. Desde 19/12/2026 o botão "Imprimir/Salvar PDF" da página abre
+ * um menu curto — "Todos os canais" ou um canal existente no local — e a
+ * mesma ficha sai filtrada por canal, sem blocos vazios.
  *
  * @return array{forum: Local, unidade: No, setor: No, vazio: No}
  */
@@ -93,7 +95,7 @@ it('imprime a ficha da unidade inteira, com os setores abertos', function () {
 
     expect($ficha)
         ->toContain('Ficha A4 · Unidade')
-        // Cabeçalho de marca com a data, como nas folhas de /listas (19/12/2026).
+        // Cabeçalho de marca com a data, na moldura do papel (19/12/2026).
         ->toContain('class="ficha-topo"')
         ->toContain('Contatos do Judiciário do Espírito Santo')
         ->toContain('aria-hidden="true"')
@@ -179,4 +181,178 @@ it('imprime a ficha da Sede com as unidades e os contatos', function () {
         ->toContain('Presidência')
         ->toContain('Gabinete')
         ->not->toContain('Ficha A4 · Fórum');
+});
+
+/**
+ * Só o trecho da ficha A4 e só o menu do botão de imprimir, para as
+ * asserções não dependerem do resto da página.
+ */
+function ficha_impressa(string $html): string
+{
+    $inicio = (int) strpos($html, 'class="ficha-impressao"');
+    $trecho = substr($html, $inicio);
+
+    return substr($trecho, 0, (int) strpos($trecho, '</footer>') + 9);
+}
+
+function menu_impressao(string $html): string
+{
+    $inicio = (int) strpos($html, '<details class="menu-impressao"');
+    $trecho = substr($html, $inicio);
+
+    return substr($trecho, 0, (int) strpos($trecho, '</details>') + 10);
+}
+
+it('abre no botão de imprimir um menu só com os canais que existem no local', function () {
+    ['forum' => $forum] = ficha_fixture();
+
+    $html = $this->get('/local/'.$forum->chave)
+        ->assertOk()
+        ->getContent();
+
+    $menu = menu_impressao($html);
+
+    expect($menu)
+        ->toContain('aria-label="Escolher canal para imprimir de Fórum de Linhares"')
+        ->toContain('Imprimir/Salvar PDF')
+        ->toContain('?imprimir=todos')
+        ->toContain('Todos os canais')
+        ->toContain('?imprimir=telefones')
+        ->toContain('?imprimir=emails')
+        ->toContain('?imprimir=ramais')
+        ->not->toContain('?imprimir=whatsapp')
+        ->not->toContain('WhatsApp')
+        ->toContain('<span class="menu-impressao-conta">4</span>')
+        // O botão principal continua imprimindo tudo em um clique; a página
+        // sem `?imprimir=` não chama a impressão sozinha.
+        ->and($html)->toContain('onclick="window.print()"')
+        ->and($html)->toContain('aria-label="Imprimir/Salvar PDF de Fórum de Linhares"')
+        ->and($html)->not->toContain('afterprint')
+        ->and(substr_count($menu, 'class="menu-impressao-item"'))->toBe(4);
+});
+
+it('imprime só o canal pedido, na ficha do fórum, e abre a impressão', function () {
+    ['forum' => $forum] = ficha_fixture();
+
+    $html = $this->get('/local/'.$forum->chave.'?imprimir=telefones')
+        ->assertOk()
+        ->getContent();
+
+    $ficha = ficha_impressa($html);
+
+    expect($ficha)
+        ->toContain('Ficha A4 · Fórum · Telefones')
+        ->toContain('<dt>telefones</dt>')
+        ->toContain('<dd>2</dd>')
+        ->toContain('(27) 3333-0000')
+        ->toContain('(27) 3333-0002')
+        ->toContain('Contatos do fórum')
+        ->toContain('Secretaria')
+        ->toContain('Atendimento')
+        ->toContain('Geral')
+        // Só o canal: saem os blocos que ficaram sem telefone, inclusive o
+        // setor vazio, e os valores dos outros canais.
+        ->not->toContain('Balcão')
+        ->not->toContain('Arquivo')
+        ->not->toContain('sem canal cadastrado')
+        ->not->toContain('XXXX')
+        ->not->toContain('secretaria.linhares@exemplo.jus.br')
+        // A folha inteira é de um canal; o tipo não se repete em cada bloco.
+        ->not->toContain('<em>Telefone</em>')
+        ->toContain('Fórum de Linhares · Telefones · impresso em')
+        ->and($html)->toContain('window.print()')
+        ->and($html)->toContain("afterprint");
+});
+
+it('imprime só o canal pedido, na ficha da unidade', function () {
+    ['unidade' => $unidade] = ficha_fixture();
+
+    $html = $this->get('/local/'.$unidade->chave.'?imprimir=emails')
+        ->assertOk()
+        ->getContent();
+
+    $ficha = ficha_impressa($html);
+
+    expect($ficha)
+        ->toContain('Ficha A4 · Unidade · E-mails')
+        ->toContain('<dt>e-mails</dt>')
+        ->toContain('<dd>1</dd>')
+        ->toContain('Contatos da unidade')
+        ->toContain('secretaria.linhares@exemplo.jus.br')
+        ->not->toContain('(27) 3333-0002')
+        ->not->toContain('XXXX')
+        ->not->toContain('Balcão')
+        ->not->toContain('Arquivo')
+        ->toContain('Secretaria · E-mails · impresso em');
+});
+
+it('diz quando o canal pedido não existe no local, sem blocos falsos', function () {
+    ['forum' => $forum] = ficha_fixture();
+
+    $html = $this->get('/local/'.$forum->chave.'?imprimir=whatsapp')
+        ->assertOk()
+        ->getContent();
+
+    expect(ficha_impressa($html))
+        ->toContain('Ficha A4 · Fórum · WhatsApp')
+        ->toContain('<dt>WhatsApp</dt>')
+        ->toContain('<dd>0</dd>')
+        ->toContain('Nenhum WhatsApp neste local.')
+        ->not->toContain('Contatos do fórum')
+        ->not->toContain('sem canal cadastrado')
+        ->and($html)->toContain("afterprint");
+});
+
+it('imprime a ficha inteira com Todos os canais', function () {
+    ['forum' => $forum] = ficha_fixture();
+
+    $html = $this->get('/local/'.$forum->chave.'?imprimir=todos')
+        ->assertOk()
+        ->getContent();
+
+    expect(ficha_impressa($html))
+        ->toContain('Ficha A4 · Fórum')
+        ->not->toContain('Todos os canais')
+        ->toContain('<dt>contatos</dt>')
+        ->toContain('<dd>4</dd>')
+        ->toContain('(27) 3333-0000')
+        ->toContain('XXXX')
+        ->toContain('secretaria.linhares@exemplo.jus.br')
+        ->toContain('sem canal cadastrado')
+        ->toContain('<em>Ramal</em>')
+        ->toContain('Fórum de Linhares · impresso em')
+        ->and($html)->toContain("afterprint");
+});
+
+it('ignora canal desconhecido e não abre a impressão ao carregar', function () {
+    ['forum' => $forum] = ficha_fixture();
+
+    $html = $this->get('/local/'.$forum->chave.'?imprimir=fax')
+        ->assertOk()
+        ->getContent();
+
+    expect(ficha_impressa($html))
+        ->toContain('Ficha A4 · Fórum')
+        ->not->toContain('Ficha A4 · Fórum · fax')
+        ->toContain('XXXX')
+        ->toContain('sem canal cadastrado')
+        ->and($html)->not->toContain('afterprint');
+});
+
+it('não tem mais o índice /listas nem as folhas globais por canal', function () {
+    $rotas = [
+        '/listas',
+        '/telefones',
+        '/whatsapp',
+        '/emails',
+        '/ramais',
+        '/telefones/impressao',
+        '/whatsapp/impressao',
+        '/emails/impressao',
+        '/ramais/impressao',
+    ];
+
+    foreach ($rotas as $rota) {
+        $this->get($rota)->assertNotFound();
+    }
 });

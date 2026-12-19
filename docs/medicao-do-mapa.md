@@ -848,7 +848,7 @@ banco local (`locais_geo` e `localStorage`) e o app em `127.0.0.1:8000` com Play
 
 | Item | Medição |
 | --- | --- |
-| Rail | 5 itens no desktop (Comarcas, Sede, Úteis, Listas, Favoritos), 56 px cada; Listas é o 4º, em y 238–294, aceso com `aria-current="page"` em `/listas`; Comarcas apagado. No celular o rail some e os destinos vão para a gaveta. |
+| Rail | 4 itens no desktop (Comarcas, Sede, Úteis, Favoritos); Listas saiu na mesma rodada (19/12/2026) com as folhas globais e o painel, e a marcação de 5 itens é histórica. No celular o rail some e os destinos vão para a gaveta. |
 | Painel (1440×900) | 424×788 px entre y 72 e 860; `scrollHeight` 786 = `clientHeight` 786 — as quatro folhas e o "Voltar ao topo" cabem sem rolagem. Quatro `.folha-item` de 378×71 px, ícone de 28×28; contagens 1.019 (Telefones), 47 (WhatsApp), 292 (E-mails) e 444 (Índice de ramais); `docSW` 1440 = `innerWidth`. |
 | Painel (390×844) | Folha inferior de 390×473 px (56dvh); conteúdo de 601 px — rola 129 px e o 4º cartão (Índice de ramais) fica abaixo da dobra; cartões de 356×71 (alvo de toque: o cartão inteiro); `docSW` 390 = `innerWidth`, sem rolagem horizontal. |
 | Página | `/listas` com título "Listas", seção "folhas para imprimir · 4" e um cartão por folha; sem botão de imprimir, sem favorito e sem "voltar" — é destino do rail, não folha. `/uteis` não tem mais `.folha-item`, `#folhas` nem o `@push('estilos')`; fecha na lista e no "Voltar ao topo". As quatro folhas voltam para `/listas`. |
@@ -943,4 +943,17 @@ asserções**; Pint `passed`, PHPStan 0.
    esquerda e o número à direita.", "Os números de WhatsApp, com o lugar à esquerda e o número à
    direita.", "Os e-mails de contato, com o lugar à esquerda e o endereço à direita." (o de ramais
    já dizia). Suíte **198 testes / 1.423 asserções**; Pint `passed`, PHPStan 0.
+
+## 19/12/2026 (4) — Imprimir/Salvar PDF por canal no local; `/listas` sai
+
+As medições de `/listas` e das folhas globais nesta página são históricas: em 19/12/2026 a aba,
+as quatro folhas `*/impressao` e as rotas saíram do código, e o rail voltou a 4 destinos.
+
+| Item | Medição |
+| --- | --- |
+| Controle dividido (1440×950) | `.imprimir-dividido` com botão de 31×30 px (`window.print()`, ficha inteira em um clique) e seta `summary` de 23×30 px; seta e botão alinhados na linha do título; seta abre `.menu-impressao` com "Todos os canais" e os canais do local. |
+| Celular (390×844) | botão 44×44 px e seta 32×44 px; com o painel `position: fixed` preso à seta, o menu abre acima quando a gaveta (56dvh) não tem espaço abaixo, com `maxHeight` e rolagem interna se não couber; itens com alvo ≥ 44 px; sem rolagem horizontal (`docSW = 390`). |
+| Teclado e foco | clique fora e Esc fecham o `<details>`; com a aba em primeiro plano, o Esc devolve o foco ao `summary` (`.botao-ficha`). Sem JS o `<details>` ainda abre e fecha no teclado. |
+| Papel (PDF A4) | `?imprimir=ramais` em `FOR0001`: **1 página** A4 (594,96 × 841,92 pt), fundo `(255,255,255)` conferido por pixel; olho com o canal, blocos vazios omitidos, `XXXX` preservado. `?imprimir=telefones` em `FOR0001`: **2 páginas** A4 na ficha filtrada (a antiga folha global tinha 3). |
+| Provas | **190 testes / 1.397 asserções** verdes; Pint `passed`; PHPStan 0; `npm run build` OK; `FichaImpressaoTest` (10 casos), `RailAtivoTest` e `UteisTest` cobrem menu, canais, `?imprimir=`, rotas mortas e rail de 4 destinos. |
 

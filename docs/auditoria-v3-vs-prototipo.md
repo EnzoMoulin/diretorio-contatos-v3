@@ -46,22 +46,22 @@ município sem comarca, úteis e a gaveta — estão todas no v3, com o mesmo pr
 
 ## 3. O que o v3 tem e o protótipo não tem
 
-Seis rotas: as quatro folhas A4 (`/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao` e
-`/ramais/impressao`), `/listas` (o índice das folhas A4, no rail desde 19/12/2026) e `/favoritos/dados`
-(JSON dos favoritos para o JS, sem recarregar a página). As
-telas `/ramais`, `/telefones`, `/whatsapp` e `/emails` existiram até 18/12/2026 e saíram do rail (ver
-nota abaixo). Além das rotas, comportamento:
+Uma rota: `/favoritos/dados` (JSON dos favoritos para o JS, sem recarregar a página). O canal de um
+local sai pelo botão **Imprimir/Salvar PDF** de `/local/{chave}` (`?imprimir=todos|telefones|`
+`whatsapp|emails|ramais`), que recorta a mesma ficha A4 em blocos. As telas `/ramais`, `/telefones`,
+`/whatsapp` e `/emails` existiram até 18/12/2026 e as folhas globais `*/impressao` e `/listas` até
+19/12/2026 (ver notas abaixo). Além disso, comportamento:
 
 | Área | No v3 | No protótipo |
 | --- | --- | --- |
 | Fonte de dados | PostgreSQL com 69 comarcas, 73 locais, 1.802 contatos; seed mascarado versionado | `data/seed.json` lido em memória |
 | API | `routes/api.php` com contagem por comarca | não existe |
 | Busca | global com sinônimos e `unaccent`, servidor | substring em PHP sobre o array |
-| Listagens por canal | folhas A4 `/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao` (as telas saíram do rail em 18/12/2026) | não existem |
-| Ramais | folha A4 `/ramais/impressao` com os setores da estrutura central (a tela saiu do rail em 18/12/2026) | não existe |
+| Listagens por canal | recorte da ficha A4 de `/local/{chave}` via `?imprimir=<canal>` (as telas saíram do rail em 18/12/2026 e as folhas globais em 19/12/2026) | não existem |
+| Ramais | na ficha do local, menu Imprimir/Salvar PDF → Ramais; a folha global `/ramais/impressao` saiu em 19/12/2026 | não existe |
 | Favoritos | JSON + estado por `aria-pressed`, sobrevive a recarregar | estrela com `localStorage` |
-| Acessibilidade | `tests/acessibilidade/acessibilidade.mjs`: as telas públicas (capa, folhas A4, comarca, local, busca, favoritos, úteis, listas, município), axe A/AA, foco, alvo de 44 px | sem régua |
-| Testes | Pest 195 testes / 1.370 asserções; PHPStan 0 | sem suíte |
+| Acessibilidade | `tests/acessibilidade/acessibilidade.mjs`: as telas públicas (capa, comarca, local, busca, favoritos, úteis, município), axe A/AA, foco, alvo de 44 px | sem régua |
+| Testes | Pest 190 testes / 1.397 asserções; PHPStan 0 | sem suíte |
 | Ficha e impressão | `ficha-impressao` no local, com setores abertos | CSS de impressão sem ficha |
 
 **Nota de 18/12/2026:** `/telefones`, `/whatsapp`, `/emails` e `/ramais` saíram do rail e do código — as
@@ -70,9 +70,12 @@ folhas A4 (`/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao`, `
 alcançadas pelo bloco "Folhas para imprimir" em `/uteis`; o rail voltou a quatro destinos (Comarcas ·
 Sede · Úteis · Favoritos). `GET /api/v1/contatos` continua no ar com o mesmo contrato.
 
-**Nota de 19/12/2026:** o bloco "Folhas para imprimir" saiu de `/uteis`; as folhas A4 ganharam o
-destino próprio **Listas** (`/listas`) no rail, que passa a cinco destinos (Comarcas · Sede · Úteis ·
-Listas · Favoritos), cada folha com a contagem do recorte inteiro. As folhas voltam para `/listas`.
+**Nota de 19/12/2026:** o bloco "Folhas para imprimir" saiu de `/uteis` e as folhas A4 ganharam o
+destino próprio Listas (`/listas`) no rail; **no mesmo dia** `/listas` e as quatro folhas globais
+foram retiradas do rail, das rotas e do código, e o rail voltou a quatro destinos (Comarcas · Sede ·
+Úteis · Favoritos). A escolha de canal passou para o menu do botão Imprimir/Salvar PDF de cada local
+(`?imprimir=<canal>`), que recorta a ficha A4 em blocos; a pergunta inversa ("quem é o ramal 1234?")
+é respondida pela busca global.
 
 ## 4. Marcadores dos itens que ficaram abertos no protótipo
 
