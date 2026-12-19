@@ -59,7 +59,57 @@ it('não inventa discador para número mascarado e omite as notas de rodapé', f
 it('diz quando a base não tem telefone útil', function () {
     $this->get('/uteis')
         ->assertOk()
-        ->assertSee('Nenhum telefone útil cadastrado nesta base.');
+        ->assertSee('Nenhum telefone útil cadastrado nesta base.')
+        // A folha de impressão sai mesmo vazia, com a moldura e o vazio dito.
+        ->assertSee('ficha-uteis')
+        ->assertSee('class="ficha-vazio"', false);
+});
+
+it('imprime a folha de Telefones úteis na moldura das listas, não o painel', function () {
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0001',
+        'nome' => 'Detran',
+        'tipo' => 'Telefone',
+        'valor' => '(27) 3232-0000',
+        'ordem_idx' => 1,
+        'fonte' => 'Portal do Detran',
+        'vigente_desde' => '2026-03-01',
+    ]);
+
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0002',
+        'nome' => 'Detran',
+        'valor' => '(27) 3232-XXXX',
+        'ordem_idx' => 2,
+    ]);
+
+    $html = $this->get('/uteis')->assertOk()->getContent();
+    $ficha = substr($html, (int) strpos($html, 'class="ficha-impressao'));
+    $ficha = substr($ficha, 0, (int) strpos($ficha, '</footer>') + 9);
+
+    expect($ficha)
+        ->toContain('ficha-impressao ficha-uteis')
+        ->toContain('aria-hidden="true"')
+        // Mesma moldura das folhas de /listas (19/12/2026): marca + data,
+        // olho em mono, título e contagem, corpo em blocos e rodapé com a nota.
+        ->toContain('class="ficha-topo"')
+        ->toContain('Contatos do Judiciário do Espírito Santo')
+        ->toContain('Folha A4 · Telefones úteis')
+        ->toContain('<h2 class="ficha-titulo">Telefones úteis</h2>')
+        ->toContain('<dt>números</dt>')
+        ->toContain('<dd>2</dd>')
+        // Um bloco por serviço, uma linha por número, a fonte à direita.
+        ->toContain('class="ficha-bloco"')
+        ->toContain('class="ficha-bloco-nome">Detran</span>')
+        ->toContain('(27) 3232-0000')
+        ->toContain('(27) 3232-XXXX')
+        ->toContain('Portal do Detran · desde 03/2026')
+        ->toContain('class="ficha-pe"')
+        ->toContain('Demonstração — dados fictícios')
+        ->toContain('impresso em')
+        // Papel não clica: nem link tel:, nem botão de copiar dentro da folha.
+        ->not->toContain('href="tel:')
+        ->not->toContain('<button');
 });
 
 /**

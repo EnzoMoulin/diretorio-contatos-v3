@@ -27,9 +27,11 @@
             ];
         }
 
+        // Rótulo do dono (skill): a Sede fala "sede", nunca "estrutura central" —
+        // vale para a tela e para a ficha impressa (19/12/2026).
         $meta = $local['forum']
             ? $local['rotulo'].' · '.$local['forum']['nome']
-            : ($local['comarca'] ? $local['rotulo'].' · '.$local['comarca']['nome'] : $local['rotulo']);
+            : ($local['comarca'] ? $local['rotulo'].' · '.$local['comarca']['nome'] : 'sede');
     @endphp
 
     <x-mapa :comarcas="$mapa"
@@ -313,17 +315,26 @@
         {{-- Ficha A4 (fatia 3, passo 4 da #75; fórum e Sede em 14/12): peça
              própria, oculta na tela e impressa inteira — todos os setores
              abertos, inclusive os recolhidos e os sem canal. No papel o tipo
-             vai à direita do valor, como no catálogo; na tela é o contrário. --}}
+             vai à direita do valor, como no catálogo; na tela é o contrário.
+             A moldura é a das folhas de /listas (19/12/2026): cabeçalho de
+             marca com a data, olho em mono, título e contagem em Georgia, fio
+             e rodapé com a nota — papel branco, sem cor. O corpo continua em
+             blocos: a ficha não vira tabela. --}}
         <section class="ficha-impressao" aria-hidden="true">
+            <header class="ficha-topo">
+                <span><b>Ramal</b> · Contatos do Judiciário do Espírito Santo</span>
+                <span>{{ now()->timezone('America/Sao_Paulo')->format('d/m/Y') }}</span>
+            </header>
+
             <header class="ficha-cabeca">
                 <div class="ficha-identidade">
                     <p class="ficha-olho">
                         @if ($local['tipo'] === 'unidade')
-                            Ramal · ficha da unidade
+                            Ficha A4 · Unidade
                         @elseif ($local['rotulo'] === 'fórum')
-                            Ramal · ficha do fórum
+                            Ficha A4 · Fórum
                         @else
-                            Ramal · ficha da estrutura central
+                            Ficha A4 · Sede
                         @endif
                     </p>
                     <h2 class="ficha-titulo">{{ $local['nome'] }}</h2>
@@ -437,8 +448,7 @@
             </div>
 
             <footer class="ficha-pe">
-                <span>Demonstração — dados fictícios · Contatos do Judiciário do Espírito Santo · Ramal</span>
-                <span>{{ $local['nome'] }} · impresso em {{ now()->timezone('America/Sao_Paulo')->format('d/m/Y H:i') }}</span>
+                Ramal · Contatos do Judiciário do Espírito Santo · Demonstração — dados fictícios · {{ $local['nome'] }} · impresso em {{ now()->timezone('America/Sao_Paulo')->format('d/m/Y H:i') }}
             </footer>
         </section>
 

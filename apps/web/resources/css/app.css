@@ -3998,6 +3998,7 @@ a.linha-busca:focus-visible {
     .linha-util .botao-copiar,
     .util-grupo-cabeca .favorito-botao,
     .numeros-mapa,
+    .mapa-chip,
     .bloco-local,
     .bloco-contatos,
     .bloco-comarca,
@@ -4027,6 +4028,13 @@ a.linha-busca:focus-visible {
     .moldura {
         display: block;
         min-height: 0;
+    }
+
+    /* O painel de Úteis imprime a folha própria (`.ficha-uteis`), não a
+       lista da tela: cabeçalho e corpo do painel saem de cena. */
+    .painel-uteis > .cabeca-uteis,
+    .painel-uteis > section:not(.ficha-impressao) {
+        display: none !important;
     }
 
     .area,
@@ -4073,9 +4081,33 @@ a.linha-busca:focus-visible {
         border-top-color: #cbd5e1;
     }
 
+    /* A ficha do local e a folha de Úteis falam a língua das folhas de
+       /listas (19/12/2026): cabeçalho de marca com a data, olho em mono,
+       título e contagem em Georgia, fios pretos e rodapé com a nota. Papel
+       branco e zero cor — no print das folhas a cor também sai. */
     .ficha-impressao {
         display: block;
         padding-bottom: 3mm;
+    }
+
+    .ficha-topo {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 4mm;
+        padding-bottom: 2mm;
+        border-bottom: 1.4pt solid #000;
+        font-size: 8pt;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .ficha-topo b {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 12pt;
+        font-weight: 400;
+        letter-spacing: 0.01em;
+        text-transform: none;
     }
 
     .ficha-cabeca {
@@ -4083,8 +4115,7 @@ a.linha-busca:focus-visible {
         align-items: flex-start;
         justify-content: space-between;
         gap: 8mm;
-        padding-bottom: 3mm;
-        border-bottom: 1.4pt solid #111;
+        margin-top: 6mm;
     }
 
     .ficha-olho {
@@ -4093,13 +4124,16 @@ a.linha-busca:focus-visible {
         font-size: 7.5pt;
         letter-spacing: 0.12em;
         text-transform: uppercase;
+        color: #333;
     }
 
     .ficha-titulo {
-        margin: 1.5mm 0 1mm;
-        font-size: 16pt;
-        font-weight: 600;
-        line-height: 1.15;
+        margin: 1mm 0 1.5mm;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 18pt;
+        font-weight: 400;
+        line-height: 1.08;
+        color: #000;
     }
 
     .ficha-meta,
@@ -4123,9 +4157,12 @@ a.linha-busca:focus-visible {
 
     .ficha-numeros dd {
         margin: 0;
-        font-size: 16pt;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 20pt;
+        font-weight: 400;
         font-variant-numeric: tabular-nums;
         line-height: 1;
+        color: #000;
     }
 
     .ficha-numeros dt {
@@ -4134,6 +4171,7 @@ a.linha-busca:focus-visible {
         font-size: 7pt;
         letter-spacing: 0.08em;
         text-transform: uppercase;
+        color: #333;
     }
 
     .ficha-corpo {
@@ -4179,10 +4217,11 @@ a.linha-busca:focus-visible {
         justify-content: space-between;
         gap: 3mm;
         margin: 0 0 1mm;
-        padding-bottom: 0.8mm;
-        border-bottom: 0.6pt solid #999;
+        padding-bottom: 1mm;
+        border-bottom: 0.8pt solid #000;
         font-size: 8.5pt;
         font-weight: 600;
+        color: #000;
     }
 
     .ficha-bloco-nome {
@@ -4203,7 +4242,7 @@ a.linha-busca:focus-visible {
         font-weight: 400;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: #555;
+        color: #333;
     }
 
     .ficha-bloco-conta {
@@ -4211,7 +4250,7 @@ a.linha-busca:focus-visible {
         font-family: var(--fonte-mono);
         font-size: 7pt;
         font-weight: 400;
-        color: #555;
+        color: #333;
     }
 
     .ficha-lista {
@@ -4227,7 +4266,7 @@ a.linha-busca:focus-visible {
         gap: 3mm;
         padding: 0.7mm 0;
         break-inside: avoid;
-        border-bottom: 0.4pt dotted #ccc;
+        border-bottom: 0.4pt dotted #bbb;
     }
 
     /* E-mail e valor comprido: valor em cima, rótulo embaixo, linha inteira. */
@@ -4244,9 +4283,10 @@ a.linha-busca:focus-visible {
 
     .ficha-valor {
         font-family: var(--fonte-mono);
-        font-size: 8.5pt;
+        font-size: 9pt;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
-        color: #111;
+        color: #000;
     }
 
     .ficha-canal {
@@ -4255,7 +4295,7 @@ a.linha-busca:focus-visible {
         font-size: 7pt;
         line-height: 1.25;
         text-align: right;
-        color: #444;
+        color: #333;
     }
 
     .ficha-vazio {
@@ -4270,16 +4310,12 @@ a.linha-busca:focus-visible {
        por baixo dele. Em fluxo a nota de demonstração fecha a ficha sem cobrir
        contato nenhum; ela não repete a cada página. */
     .ficha-pe {
-        display: flex;
-        justify-content: space-between;
-        gap: 4mm;
         margin-top: 6mm;
-        padding-top: 2mm;
-        border-top: 0.5pt solid #999;
-        font-family: var(--fonte-mono);
-        font-size: 6.5pt;
-        letter-spacing: 0.04em;
-        color: #555;
+        padding-top: 1.2mm;
+        border-top: 0.4pt solid #000;
+        text-align: right;
+        font-size: 7.5pt;
+        color: #444;
     }
 
     .folha {
