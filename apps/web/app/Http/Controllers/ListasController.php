@@ -56,7 +56,7 @@ class ListasController extends Controller
                 ],
                 [
                     'nome' => 'Índice de ramais',
-                    'descricao' => 'Os ramais em ordem numérica, por comarca, unidade e setor.',
+                    'descricao' => 'Os ramais em ordem do catálogo, com o lugar à esquerda e o ramal à direita.',
                     'icone' => 'ramais',
                     'rota' => 'ramais.impressao',
                     'total' => $total('Ramal'),

@@ -74,8 +74,8 @@ Nenhuma rota de escrita existe: `/api/v1` é de leitura por decisão (ADR-010 + 
 | `/uteis` | 11 números na ordem do seed, `tel:` só para número real e no próprio valor, cabeçalho com ações e sem "voltar", `Úteis` aceso no rail, sem o bloco de folhas (o índice mora em `/listas`), folha impressa própria `.ficha-uteis` na moldura das listas | `UteisTest` — 10 casos |
 | `/listas` | as quatro folhas A4 na ordem em que se imprimem, cada uma com a contagem do recorte inteiro; `Listas` aceso no rail; sem imprimir, voltar nem favorito | `ListasTest` — 3 casos |
 | `/ramais`, `/telefones`, `/whatsapp`, `/emails` | fora do rail e do código desde 18/12/2026: as quatro rotas respondem 404 | `ListagemContatosTest`, `RamaisTest` |
-| `/ramais/impressao` | folha A4 do índice inteiro em ordem numérica, mascarado (`XXXX`) no fim, aviso de demonstração, rodapé em `tfoot` e volta para `/listas` | `RamaisTest` — 4 casos |
-| `/telefones`, `/whatsapp`, `/emails` + `*/impressao` | folha A4 do recorte inteiro (`comarca`, `local`, `no`, `q`), sem controles de tela, WhatsApp mascarado em recorte e no catálogo; nas três folhas de contato o lugar abre a linha à esquerda e o contato fecha à direita (duas colunas), e a linha sem lugar ocupa a linha inteira com o contato à esquerda | `ListagemContatosTest` — 8 casos |
+| `/ramais/impressao` | folha A4 do índice inteiro em ordem do catálogo (lugar à esquerda, ramal à direita), mascarado (`XXXX`) onde o catálogo o põe com aviso de demonstração, rodapé em `tfoot` e volta para `/listas` | `RamaisTest` — 4 casos |
+| `/telefones`, `/whatsapp`, `/emails` + `*/impressao` | folha A4 do recorte inteiro (`comarca`, `local`, `no`, `q`), sem controles de tela, WhatsApp mascarado em recorte e no catálogo; nas três folhas o lugar abre a linha à esquerda (unidade · setor · descrição do contato como papel, uma vez só quando repete o setor) e o contato fecha à direita (duas colunas), e a linha sem lugar ocupa a linha inteira com o contato à esquerda | `ListagemContatosTest` — 8 casos |
 | — | Direção A (moldura, rail, painel de 424 px) | medida por `tests/medicoes/enquadramento.mjs`, não por Pest |
 
 ### 3. Busca e léxico

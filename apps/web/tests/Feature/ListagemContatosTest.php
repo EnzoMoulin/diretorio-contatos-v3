@@ -48,6 +48,14 @@ it('abre cada linha pelo lugar e fecha o contato à direita', function () {
 
     expect(preg_match('#<td class="cel-lugar"[^>]*>.*?1ª Vara Cível.*?<span class="lugar-origem">Vitória · Fórum Cível</span>.*?</td>\s*<td class="cel-valor"[^>]*>.*?\(27\) 3333-0002#s', $html))->toBe(1);
     expect(preg_match('#<td class="cel-lugar"[^>]*>.*?Sede Administrativa.*?</td>\s*<td class="cel-valor"[^>]*>.*?\(27\) 3333-0003#s', $html))->toBe(1);
+
+    // O papel do contato saiu da coluna do número e anda na linha do lugar
+    // (19/12/2026); a coluna da direita fica só com os números.
+    expect($html)
+        ->toContain('<span class="lugar">1ª Vara Cível <span class="lugar-descricao">· Gabinete</span></span>')
+        ->toContain('<span class="lugar">Fórum Cível <span class="lugar-descricao">· Atendimento</span></span>')
+        ->toContain('<span class="lugar">Sede Administrativa <span class="lugar-descricao">· Atendimento</span></span>')
+        ->not->toContain('class="descricao"');
 });
 
 it('folha A4 obedece ao recorte por comarca, por nó e pela busca', function () {
@@ -77,7 +85,11 @@ it('imprime a folha de e-mails com o endereço do recorte', function () {
     $this->get('/emails/impressao')
         ->assertOk()
         ->assertSee('Folha A4 · e-mails')
-        ->assertSee('cartorio@exemplo.jus.br');
+        ->assertSee('cartorio@exemplo.jus.br')
+        // O e-mail do cartório tem descrição "Cartório" igual ao setor: o
+        // lugar mostra uma vez só, sem "Cartório · Cartório".
+        ->assertSee('<span class="lugar-setor"> · Cartório</span>', false)
+        ->assertDontSee('<span class="lugar-descricao">· Cartório</span>', false);
 });
 
 it('imprime a folha de WhatsApp com o mascarado como texto, sem discador', function () {

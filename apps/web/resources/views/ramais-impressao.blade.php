@@ -212,24 +212,32 @@
 
         .tabela tr:last-child td { border-bottom: 0; }
 
-        .cel-ramal { width: 17%; }
-        .cel-comarca { width: 23%; color: var(--suave); }
-        .cel-unidade { width: 31%; }
-        .cel-setor { width: 29%; color: var(--suave); }
+        .cel-lugar { width: 74%; }
+        .cel-valor { width: 26%; text-align: right; }
 
-        .numero {
+        /* O lugar à esquerda (unidade · setor; origem embaixo quando difere) e o
+           ramal à direita, como nas folhas de telefones, WhatsApp e e-mails
+           (19/12/2026). */
+        .lugar { display: block; }
+
+        .lugar-setor { color: var(--suave); }
+
+        .lugar-origem { display: block; margin-top: 1px; font-size: 7.5pt; color: var(--suave); }
+
+        .tabela th.th-valor { text-align: right; }
+
+        .valor {
             font-family: var(--mono);
             font-size: 9pt;
             font-weight: 600;
             font-variant-numeric: tabular-nums;
-            color: var(--tinta);
+            overflow-wrap: break-word;
         }
 
-        .mascarado .numero { color: var(--suave); font-weight: 500; letter-spacing: .06em; }
+        .mascarado .valor { color: var(--suave); font-weight: 500; }
 
-        .local { display: block; margin-top: 1px; font-size: 7.5pt; }
-
-        .vazio { color: #a3ada6; }
+        /* Linha sem lugar: o ramal ocupa a linha inteira e volta para a esquerda. */
+        .so-contato .cel-valor { text-align: left; }
 
         .tabela tfoot { display: none; }
 
@@ -261,9 +269,8 @@
                 text-transform: uppercase;
                 color: var(--suave);
             }
-            .tabela td.cel-ramal { padding-bottom: 4px; }
-            .tabela td.cel-ramal::before { content: none; }
-            .numero { font-size: 15pt; }
+            .tabela td.cel-valor::before, .tabela td.cel-lugar::before { content: none; }
+            .tabela td.cel-valor { text-align: left; }
         }
 
         @media print {
@@ -310,8 +317,8 @@
             .tabela th { border-bottom-color: #000; color: #000; }
             .tabela td { border-bottom: .4pt solid #bbb; }
             .tabela tbody tr:nth-child(even) { background: #f7f7f7; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .cel-comarca, .cel-setor, .local, .mascarado .numero { color: #333; }
-            .numero { color: #000; }
+            .lugar-setor, .lugar-origem, .mascarado .valor { color: #333; }
+            .valor { color: #000; }
 
             /* O rodapé é o `tfoot` da tabela: o Chrome repete o pé do grupo
                em cada página e reserva a altura dele, sem sobrepor a última
@@ -332,15 +339,13 @@
 <body>
     @php
         $data = now()->timezone('America/Sao_Paulo')->format('d/m/Y');
-        $ordemRotulo = $mascarados === $total_geral && $total_geral > 0 ? 'ordem do catálogo' : 'ordem numérica';
-        $ordemCurta = $mascarados === $total_geral && $total_geral > 0 ? 'do catálogo' : 'numérica';
         $totalFormatado = number_format($total_geral, 0, ',', '.');
         $mascaradosFormatado = number_format($mascarados, 0, ',', '.');
     @endphp
 
     <div class="barra">
         <a class="voltar" href="{{ route('listas') }}">← Voltar</a>
-        <p class="dica">Esta é a folha do índice inteiro — {{ $totalFormatado }} ramais em {{ $ordemRotulo }}, sem os controles da tela.</p>
+        <p class="dica">Esta é a folha do índice inteiro — {{ $totalFormatado }} ramais em ordem do catálogo, sem os controles da tela.</p>
         <div class="acoes">
             <button class="botao-imprimir" type="button" onclick="window.print()">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -370,13 +375,13 @@
         </div>
 
         <p class="folha-recorte">
-            <b>Ordem</b> {{ $ordemCurta }} — o número que está no papel ao lado do telefone, com a comarca, a unidade e o setor onde ele atende.
+            <b>Ordem</b> do catálogo — o lugar à esquerda (unidade · setor, com a comarca e o local embaixo quando não repetem) e o ramal à direita, como nas folhas de telefones, WhatsApp e e-mails.
         </p>
 
         @if ($mascarados > 0)
             <p class="nota">
                 <b>Base de demonstração.</b>
-                {{ $mascaradosFormatado }} de {{ $totalFormatado }} ramais estão mascarados (XXXX). Enquanto o número não existe, o índice segue a ordem do catálogo; no banco real, a ordem é pelo número.
+                {{ $mascaradosFormatado }} de {{ $totalFormatado }} ramais estão mascarados (XXXX) e seguem a ordem do catálogo, como os demais.
             </p>
         @endif
 
@@ -387,56 +392,57 @@
             </div>
         @else
             <table class="tabela">
-                <caption class="sr-apenas">Ramais em {{ $ordemRotulo }}, com comarca, unidade e setor</caption>
+                <caption class="sr-apenas">Ramais em ordem do catálogo, com o lugar à esquerda e o ramal à direita</caption>
                 <colgroup>
-                    <col class="cel-ramal">
-                    <col class="cel-comarca">
-                    <col class="cel-unidade">
-                    <col class="cel-setor">
+                    <col class="cel-lugar">
+                    <col class="cel-valor">
                 </colgroup>
                 <thead>
                     <tr class="corrente">
-                        <th colspan="4" scope="colgroup">
+                        <th colspan="2" scope="colgroup">
                             <span class="corrente-rotulo">Índice de ramais</span>
-                            · {{ $ordemRotulo }}
+                            · ordem do catálogo
                             <span class="corrente-conta">{{ $totalFormatado }} ramais</span>
                         </th>
                     </tr>
                     <tr>
-                        <th scope="col">Ramal</th>
-                        <th scope="col">Comarca</th>
-                        <th scope="col">Unidade</th>
-                        <th scope="col">Setor</th>
+                        <th scope="col">Lugar</th>
+                        <th scope="col" class="th-valor">Ramal</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($itens as $ramal)
-                        <tr @class(['mascarado' => $ramal['digitos'] === ''])>
-                            <td class="cel-ramal" data-rotulo="Ramal">
-                                <span class="numero">{{ $ramal['digitos'] === '' ? 'XXXX' : $ramal['valor'] }}</span>
-                            </td>
-                            <td class="cel-comarca" data-rotulo="Comarca">
-                                {{ $ramal['comarca'] }}
-                                @if ($ramal['local_tipo'] === 'FORUM')
-                                    <span class="local">{{ $ramal['local'] }}</span>
-                                @elseif ($ramal['local_tipo'] !== 'SEDE')
-                                    <span class="local">{{ $ramal['local'] }}</span>
-                                @endif
-                            </td>
-                            <td class="cel-unidade" data-rotulo="Unidade">{{ $ramal['unidade'] }}</td>
-                            <td class="cel-setor" data-rotulo="Setor">
-                                @if ($ramal['setor'] === null)
-                                    <span class="vazio" aria-hidden="true">—</span><span class="sr-apenas">sem setor</span>
-                                @else
-                                    {{ $ramal['setor'] }}
-                                @endif
+                        @php
+                            $unidade = trim($ramal['unidade']);
+                            $setor = $ramal['setor'] === null ? null : trim($ramal['setor']);
+                            $temLugar = $unidade !== '' || $setor !== null;
+
+                            // Mesma origem das folhas de contato: comarca · local, só
+                            // o que não está na linha; na Sede, o local (nunca "Sede").
+                            if ($ramal['local_tipo'] === 'SEDE') {
+                                $origem = $ramal['local'] === $unidade ? null : $ramal['local'];
+                            } else {
+                                $origem = $ramal['local'] === $unidade ? $ramal['comarca'] : $ramal['comarca'].' · '.$ramal['local'];
+                            }
+                        @endphp
+                        <tr @class(['mascarado' => $ramal['digitos'] === '', 'so-contato' => ! $temLugar])>
+                            @if ($temLugar)
+                                <td class="cel-lugar" data-rotulo="Lugar">
+                                    <span class="lugar">{{ $unidade }}@if ($setor !== null)<span class="lugar-setor"> · {{ $setor }}</span>@endif</span>
+                                    @if ($origem !== null)
+                                        <span class="lugar-origem">{{ $origem }}</span>
+                                    @endif
+                                </td>
+                            @endif
+                            <td class="cel-valor" data-rotulo="Ramal"@if (! $temLugar) colspan="2" @endif>
+                                <span class="valor">{{ $ramal['digitos'] === '' ? 'XXXX' : $ramal['valor'] }}</span>
                             </td>
                         </tr>
                     @endforeach
                 </tbody>
                 <tfoot>
                     <tr>
-                        <td colspan="4">
+                        <td colspan="2">
                             Ramal · Contatos do Judiciário do Espírito Santo · {{ $mascarados > 0 ? 'dados de demonstração mascarados' : 'dados do catálogo' }}
                         </td>
                     </tr>
