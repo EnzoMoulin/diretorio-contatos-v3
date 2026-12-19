@@ -29,6 +29,7 @@ it('imprime a folha de telefones com o recorte inteiro', function () {
         ->assertSee('Fórum Cível')
         ->assertSee('Recorte')
         ->assertSee('Todo o diretório')
+        ->assertSee('ordem do catálogo')
         ->assertSee('href="'.route('listas').'"', false)
         ->assertDontSee('<form', false);
 });

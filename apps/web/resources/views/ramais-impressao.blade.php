@@ -271,6 +271,9 @@
             }
             .tabela td.cel-valor::before, .tabela td.cel-lugar::before { content: none; }
             .tabela td.cel-valor { text-align: left; }
+            /* Na tela do celular o ramal recupera o corpo que tinha antes das duas
+               colunas (19/12/2026): 13 pt, como no .valor das folhas de contato. */
+            .valor { font-size: 13pt; }
         }
 
         @media print {

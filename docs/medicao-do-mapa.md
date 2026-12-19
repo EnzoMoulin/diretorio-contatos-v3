@@ -929,3 +929,18 @@ regex `cel-lugar … cel-valor`); `ListagemContatosTest` prende o papel no lugar
 deduplicação do e-mail do cartório (`· Cartório` só no setor). Suíte **198 testes / 1.422
 asserções**; Pint `passed`, PHPStan 0.
 
+## 19/12/2026 (3) — acabamento das folhas (#153)
+
+1. **"ordem do catálogo" no cabeçalho corrente** das três folhas de contato, como no Índice de
+   ramais: `TELEFONES · ordem do catálogo · Todo o diretório · 1.019 telefones` (a linha do
+   `tr.corrente` ganhou `· ordem do catálogo` depois do título; `ListagemContatosTest` prende).
+2. **Número legível no celular:** no `@media screen and (max-width: 720px)` o `.valor` volta a
+   **13 pt** (como o `.numero` de antes das duas colunas) nas folhas de contato e no Índice de
+   ramais; o e-mail fica em **9,5 pt** (`.tabela-emails .valor`), porque 53 caracteres a 13 pt
+   quebrariam em três linhas. A regra de papel não mudou: `Page.printToPDF` de telefones segue com
+   **47 páginas**; captura de 390 px confirma o número maior sem estouro.
+3. **Cartões de `/listas`** alinhados à leitura nova: "Os telefones do diretório, com o lugar à
+   esquerda e o número à direita.", "Os números de WhatsApp, com o lugar à esquerda e o número à
+   direita.", "Os e-mails de contato, com o lugar à esquerda e o endereço à direita." (o de ramais
+   já dizia). Suíte **198 testes / 1.423 asserções**; Pint `passed`, PHPStan 0.
+

@@ -1074,3 +1074,10 @@ origem `comarca · local`, na Sede "Sede Administrativa") e ramal à direita. A 
 "abre cada linha pelo lugar e fecha o contato à direita" (8 casos) e `RamaisTest` reescreveu os
 casos de ordem (4 casos). **198 testes / 1.422 asserções** verdes, Pint `passed`, PHPStan 0;
 medido em `Page.printToPDF`: telefones 55 → 47 páginas, e-mails 14, WhatsApp 3, ramais 21.
+
+**Acabamento das folhas (19/12/2026, #153):** as três folhas de contato passam a dizer "ordem do
+catálogo" também no cabeçalho corrente (como o Índice de ramais); na tela estreita (≤ 720 px) o
+`.valor` sobe para 13 pt e o e-mail fica em 9,5 pt (até 53 caracteres quebrariam em três linhas),
+sem tocar na regra de papel; os cartões de `/listas` passaram a descrever a leitura nova ("com o
+lugar à esquerda e o número à direita"). **198 testes / 1.423 asserções** verdes, Pint `passed`,
+PHPStan 0; telefones segue com 47 páginas A4.
