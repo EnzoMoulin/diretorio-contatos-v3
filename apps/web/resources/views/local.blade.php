@@ -16,7 +16,7 @@
         if ($local['forum']) {
             $voltar = [
                 'url' => route('local', $local['forum']['chave']),
-                'para' => ($local['comarca'] ? 'fórum' : 'estrutura central').' · '.$local['forum']['nome'],
+                'para' => ($local['comarca'] ? 'fórum' : 'sede').' · '.$local['forum']['nome'],
             ];
         } elseif ($local['comarca']) {
             $temPainel = $local['comarca']['foruns'] > 1;
@@ -27,9 +27,11 @@
             ];
         }
 
+        // Rótulo do dono (skill): a Sede fala "sede", nunca "estrutura central" —
+        // vale para a tela e para a ficha impressa (19/12/2026).
         $meta = $local['forum']
             ? $local['rotulo'].' · '.$local['forum']['nome']
-            : ($local['comarca'] ? $local['rotulo'].' · '.$local['comarca']['nome'] : $local['rotulo']);
+            : ($local['comarca'] ? $local['rotulo'].' · '.$local['comarca']['nome'] : 'sede');
     @endphp
 
     <x-mapa :comarcas="$mapa"
@@ -37,15 +39,14 @@
             :legenda="$legenda"
             :foco="$focoIbge"
             :foco-ponto="$focoPonto"
-            rotulo="Mapa do Espírito Santo com {{ $local['comarca'] ? 'a comarca de '.$local['comarca']['nome'] : 'a estrutura central' }}"
+            rotulo="Mapa do Espírito Santo com {{ $local['comarca'] ? 'a comarca de '.$local['comarca']['nome'] : 'a sede' }}"
             descricao="{{ $local['comarca']
                 ? 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE, com a comarca de '.$local['comarca']['nome'].' em foco. Os contatos de '.$local['nome'].' estão no painel.'
                 : ($focoPonto
-                    ? 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE, com a estrutura central em foco no ponto dela. Os contatos de '.$local['nome'].' estão no painel.'
-                    : 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. A estrutura central não tem polígono nem coordenada: o mapa fica no estado inteiro. Os contatos de '.$local['nome'].' estão no painel.') }}" />
+                    ? 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE, com a sede em foco no ponto dela. Os contatos de '.$local['nome'].' estão no painel.'
+                    : 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. A sede não tem polígono nem coordenada: o mapa fica no estado inteiro. Os contatos de '.$local['nome'].' estão no painel.') }}" />
 
-    {{-- Página do local (fatia 3, passo 1 da #75): fórum, estrutura central e
-         unidade na mesma rota. O setor não tem tela — a chave dele chega aqui
+    {{-- Página do local (fatia 3, passo 1 da #75): fórum, sede e unidade na mesma rota. O setor não tem tela — a chave dele chega aqui
          como 302 com âncora, e a seção abre destacada. O painel tem link dentro
          (trilha, unidades, cópia), então não precisa do `tabindex="0"` que o
          painel da comarca carrega para o teclado alcançar a rolagem. --}}
@@ -99,14 +100,46 @@
                     <span class="rotulo-copiar">copiar link</span>
                 </button>
 
-                {{-- A ficha A4 sai inteira para qualquer nível do local:
-                     unidade com todos os setores abertos; fórum e Sede com
-                     os contatos e todas as unidades e setores da árvore. --}}
-                <button type="button" class="botao-ficha" onclick="window.print()"
-                        aria-label="Imprimir/Salvar PDF de {{ $local['nome'] }}"
-                        title="Imprimir/Salvar PDF">
-                    <x-icone nome="impressora" />
-                </button>
+                {{-- A ficha A4 sai inteira ou só o canal escolhido, sempre no
+                     escopo do local em que a pessoa está. O botão continua
+                     imprimindo tudo em um clique (o caso comum, como antes);
+                     a seta ao lado abre o menu de canais existentes, recortam
+                     a mesma ficha e levam `?imprimir=` — a página abre a
+                     impressão ao carregar, sem nova tela. "Todos os canais"
+                     no menu faz o mesmo caminho do botão principal. --}}
+                <div class="imprimir-dividido">
+                    <button type="button" class="botao-ficha" onclick="window.print()"
+                            aria-label="Imprimir/Salvar PDF de {{ $local['nome'] }}"
+                            title="Imprimir/Salvar PDF (todos os canais)">
+                        <x-icone nome="impressora" />
+                    </button>
+
+                    <details class="menu-impressao" data-menu-impressao>
+                        <summary class="botao-ficha"
+                                 aria-label="Escolher canal para imprimir de {{ $local['nome'] }}"
+                                 title="Imprimir só um canal">
+                            <x-icone nome="chevron" />
+                        </summary>
+
+                        <div class="menu-impressao-painel">
+                            <p class="menu-impressao-titulo">Imprimir/Salvar PDF</p>
+
+                            <a class="menu-impressao-item" href="{{ route('local', $local['chave']) }}?imprimir=todos">
+                                <span class="menu-impressao-icone" aria-hidden="true"><x-icone nome="listas" /></span>
+                                <span class="menu-impressao-nome">Todos os canais</span>
+                                <span class="menu-impressao-conta">{{ number_format($local['numeros']['contatos'], 0, ',', '.') }}</span>
+                            </a>
+
+                            @foreach ($canaisImpressao as $slug => $canal)
+                                <a class="menu-impressao-item" href="{{ route('local', $local['chave']) }}?imprimir={{ $slug }}">
+                                    <span class="menu-impressao-icone" aria-hidden="true"><x-icone :nome="$canal['icone']" /></span>
+                                    <span class="menu-impressao-nome">{{ $canal['rotulo'] }}</span>
+                                    <span class="menu-impressao-conta">{{ number_format($canal['total'], 0, ',', '.') }}</span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </details>
+                </div>
 
                 <x-favorito :chave="$local['chave']" :nome="$local['nome']" />
             </div>
@@ -183,7 +216,7 @@
                                 ? 'contatos da unidade'
                                 : ($local['rotulo'] === 'fórum'
                                     ? 'contatos do fórum'
-                                    : ($local['rotulo'] === 'estrutura central' ? 'contatos da sede' : 'contatos do local')) }}
+                                    : ($local['rotulo'] === 'sede' ? 'contatos da sede' : 'contatos do local')) }}
                         </span>
                         <span class="secao-conta">{{ count($local['contatos']) }}</span>
                         <span class="secao-seta" aria-hidden="true"><x-icone nome="chevron" /></span>
@@ -313,47 +346,14 @@
         {{-- Ficha A4 (fatia 3, passo 4 da #75; fórum e Sede em 14/12): peça
              própria, oculta na tela e impressa inteira — todos os setores
              abertos, inclusive os recolhidos e os sem canal. No papel o tipo
-             vai à direita do valor, como no catálogo; na tela é o contrário. --}}
+             vai à direita do valor, como no catálogo; na tela é o contrário.
+             A moldura é a do papel do app (19/12/2026): cabeçalho de marca
+             com a data, olho em mono, título e contagem em Georgia, fio e
+             rodapé com a nota — papel branco, sem cor. O corpo continua em
+             blocos: a ficha não vira tabela. Com `?imprimir=canal` a mesma
+             ficha sai filtrada: só os blocos e linhas daquele canal, sem os
+             vazios e com o canal no título e no rodapé. --}}
         <section class="ficha-impressao" aria-hidden="true">
-            <header class="ficha-cabeca">
-                <div class="ficha-identidade">
-                    <p class="ficha-olho">
-                        @if ($local['tipo'] === 'unidade')
-                            Ramal · ficha da unidade
-                        @elseif ($local['rotulo'] === 'fórum')
-                            Ramal · ficha do fórum
-                        @else
-                            Ramal · ficha da estrutura central
-                        @endif
-                    </p>
-                    <h2 class="ficha-titulo">{{ $local['nome'] }}</h2>
-                    <p class="ficha-meta">{{ $meta }}</p>
-                    @if ($local['endereco'] !== '')
-                        <p class="ficha-endereco">
-                            {{ $local['endereco'] }}@if ($local['cep'] !== '') · CEP {{ $local['cep'] }}@endif
-                        </p>
-                    @endif
-                </div>
-
-                <dl class="ficha-numeros">
-                    @if ($local['tipo'] === 'unidade')
-                        <div>
-                            <dt>setores</dt>
-                            <dd>{{ $local['numeros']['setores'] }}</dd>
-                        </div>
-                    @else
-                        <div>
-                            <dt>unidades</dt>
-                            <dd>{{ $local['numeros']['unidades'] }}</dd>
-                        </div>
-                    @endif
-                    <div>
-                        <dt>contatos</dt>
-                        <dd>{{ $local['numeros']['contatos'] }}</dd>
-                    </div>
-                </dl>
-            </header>
-
             @php
                 // Setor homogêneo sobe o tipo para o título e não repete em
                 // cada linha (plano §5.5); setor misto mantém o tipo ao lado
@@ -395,15 +395,81 @@
                         ];
                     }
                 }
+
+                if ($canalImpressao !== null) {
+                    $blocos = array_values(array_filter(array_map(
+                        static function (array $bloco) use ($canalImpressao, $tipoUnico): array {
+                            $contatos = array_values(array_filter(
+                                $bloco['contatos'],
+                                static fn (array $contato): bool => $contato['tipo'] === $canalImpressao['tipo'],
+                            ));
+
+                            return [
+                                'titulo' => $bloco['titulo'],
+                                'contatos' => $contatos,
+                                'tipo' => $tipoUnico($contatos),
+                            ];
+                        },
+                        $blocos,
+                    ), static fn (array $bloco): bool => $bloco['contatos'] !== []));
+                }
+
+                $totalFicha = 0;
+
+                foreach ($blocos as $bloco) {
+                    $totalFicha += count($bloco['contatos']);
+                }
+
+                $olhoFicha = $local['tipo'] === 'unidade'
+                    ? 'Unidade'
+                    : ($local['rotulo'] === 'fórum' ? 'Fórum' : 'Sede');
             @endphp
 
+            <header class="ficha-topo">
+                <span><b>Ramal</b> · Contatos do Judiciário do Espírito Santo</span>
+                <span>{{ now()->timezone('America/Sao_Paulo')->format('d/m/Y') }}</span>
+            </header>
+
+            <header class="ficha-cabeca">
+                <div class="ficha-identidade">
+                    <p class="ficha-olho">
+                        Ficha A4 · {{ $olhoFicha }}@if ($canalImpressao !== null) · {{ $canalImpressao['rotulo'] }}@endif
+                    </p>
+                    <h2 class="ficha-titulo">{{ $local['nome'] }}</h2>
+                    <p class="ficha-meta">{{ $meta }}</p>
+                    @if ($local['endereco'] !== '')
+                        <p class="ficha-endereco">
+                            {{ $local['endereco'] }}@if ($local['cep'] !== '') · CEP {{ $local['cep'] }}@endif
+                        </p>
+                    @endif
+                </div>
+
+                <dl class="ficha-numeros">
+                    @if ($local['tipo'] === 'unidade')
+                        <div>
+                            <dt>setores</dt>
+                            <dd>{{ $local['numeros']['setores'] }}</dd>
+                        </div>
+                    @else
+                        <div>
+                            <dt>unidades</dt>
+                            <dd>{{ $local['numeros']['unidades'] }}</dd>
+                        </div>
+                    @endif
+                    <div>
+                        <dt>{{ $canalImpressao['plural'] ?? 'contatos' }}</dt>
+                        <dd>{{ $totalFicha }}</dd>
+                    </div>
+                </dl>
+            </header>
+
             <div class="ficha-corpo @if (count($blocos) <= 4) ficha-corpo--curta @endif">
-                @foreach ($blocos as $bloco)
+                @forelse ($blocos as $bloco)
                     <section class="ficha-bloco">
                         <h3 class="ficha-bloco-titulo">
                             <span class="ficha-bloco-nome">
                                 {{ $bloco['titulo'] }}
-                                @if ($bloco['tipo'] !== null)<em>{{ $bloco['tipo'] }}</em>@endif
+                                @if ($bloco['tipo'] !== null && $canalImpressao === null)<em>{{ $bloco['tipo'] }}</em>@endif
                             </span>
                             <span class="ficha-bloco-conta">{{ count($bloco['contatos']) }}</span>
                         </h3>
@@ -433,15 +499,37 @@
                             <p class="ficha-vazio">sem canal cadastrado</p>
                         @endif
                     </section>
-                @endforeach
+                @empty
+                    @if ($canalImpressao !== null)
+                        <p class="ficha-vazio">Nenhum {{ $canalImpressao['singular'] }} neste local.</p>
+                    @endif
+                @endforelse
             </div>
 
             <footer class="ficha-pe">
-                <span>Demonstração — dados fictícios · Contatos do Judiciário do Espírito Santo · Ramal</span>
-                <span>{{ $local['nome'] }} · impresso em {{ now()->timezone('America/Sao_Paulo')->format('d/m/Y H:i') }}</span>
+                Ramal · Contatos do Judiciário do Espírito Santo · Demonstração — dados fictícios · {{ $local['nome'] }}@if ($canalImpressao !== null) · {{ $canalImpressao['rotulo'] }}@endif · impresso em {{ now()->timezone('America/Sao_Paulo')->format('d/m/Y H:i') }}
             </footer>
         </section>
 
         <x-voltar-topo />
     </aside>
 @endsection
+
+@push('scripts')
+    @if ($impressao !== null)
+        <script>
+            // Pedido de impressão vindo do menu da ficha: o navegador abre o
+            // diálogo assim que a página carrega e o `?imprimir=` sai da URL
+            // depois, para recarregar ou voltar não reimprimir sozinho.
+            window.addEventListener('load', function () {
+                window.print();
+            });
+
+            window.addEventListener('afterprint', function () {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('imprimir');
+                window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+            });
+        </script>
+    @endif
+@endpush

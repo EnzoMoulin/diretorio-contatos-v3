@@ -7,6 +7,7 @@ import { ligarCompartilhar } from './compartilhar';
 import { ligarFavoritos, listaFavoritos } from './favoritos';
 import { ligarTema } from './tema';
 import { ligarFolha } from './folha';
+import { ligarMenuImpressao } from './impressao';
 import { ligarPerto } from './perto';
 import { ligarVoltarTopo } from './voltar-topo';
 
@@ -46,6 +47,7 @@ Alpine.data('navegacao', navegacao);
 // escuro, a folha é a de 56 dvh e o CEP continua no painel.
 ligarTema();
 ligarFolha();
+ligarMenuImpressao();
 ligarPerto();
 ligarVoltarTopo();
 

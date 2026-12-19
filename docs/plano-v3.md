@@ -310,15 +310,15 @@ desktop.
 | Contatos do local | o bloco que abre o painel de fórum, sede e unidade tem o mesmo cabeçalho recolhível dos setores — contagem e seta à vista, `aria-expanded` + `aria-controls`, recolher esconde só as linhas (17/12/2026); o mesmo cabeçalho vale para os "outros contatos" da ficha do contato e para os setores da unidade, cujo corpo agora recolhe de fato (`x-show` no `.setor-corpo`) |
 | Voltar do contato | a tela de contato é a última: chip "voltar" no topo, com o destino no `title` e no `aria-label`. O destino segue **quem é o dono do contato**: unidade (`/local/{unidade}#{setor}`, quando é setor), fórum (`/local/{fórum}`) ou comarca (`/comarca/{chave}`; a Sede vira "estrutura central"). Link, não `history.back()`: precisa funcionar em link direto, favorito e histórico vazio. No celular, 44 px. O **título e a estrela** são do nó mais específico — o setor, quando há — e a unidade dele sobe para o fio da trilha (17/12/2026) |
 | Toast | "Copiado" após cópia, 2 s, `aria-live="polite"` |
-| Navegação no celular | o rail (64 px de ícones) não cabe em 390 px e desaparece; no lugar entra um botão de menu de 44 px no topo que abre uma gaveta com os mesmos seis destinos, **com rótulo escrito** e 44 px por item. Fixa no desktop, sob demanda no celular |
+| Navegação no celular | o rail (64 px de ícones) não cabe em 390 px e desaparece; no lugar entra um botão de menu de 44 px no topo que abre uma gaveta com os mesmos destinos do rail, **com rótulo escrito** e 44 px por item. Fixa no desktop, sob demanda no celular |
 | Ação de canal | **copiar sempre**. Telefone/ramal: `tel:` no **celular apenas** — no desktop não há aparelho que disque, e um botão que não faz nada é ruído. WhatsApp: `wa.me`, que abre o app no celular e o WhatsApp Web no desktop, **só com número completo** (no demo o número vem mascarado e o botão aparece desabilitado). E-mail: `mailto:` |
 | Compartilhar | botão em toda ficha de contato: usa `navigator.share` onde existe e, sem ele, copia o link canônico do contato com aviso "Link do contato copiado". O que se compartilha é a **URL do contato**, não o texto da tela: quem recebe cai na ficha certa |
 | Endereço | o endereço do local (18 dos 856 nós) é link para o Google Maps: `https://www.google.com/maps/search/?api=1&query=` + endereço e CEP urlencoded, em nova aba, com sublinhado sólido discreto e ícone de saída. Vale na ficha do contato e no cartão da unidade |
-| Sidebar | ordem fixa: **Comarcas · Sede · Telefones · Úteis · Ramais · Favoritos** (F-11, 19/11; Ramais entrou em 10/12/2026 e Úteis em 15/12/2026, logo abaixo de Telefones — revisão em `docs/v3-interface.md`, "Decisões de navegação"). Sede é `MUN0000`, não é comarca e por isso tem item próprio. **Reconferir não entra na consulta pública**: é gestão interna, atrás do item `Gestão` (no v3, o painel Filament) |
-| Gestão | **fora do menu público desde 16/12/2026**: o item "Gestão · em breve" do pé do rail saiu (era o único destino que não levava a lugar nenhum e quebrava a regra 4 de `docs/v3-interface.md` — "nada de item em breve em menu de protótipo"). O rail tem **seis destinos** (Comarcas · Sede · Telefones · Úteis · Ramais · Favoritos) e rola em silêncio em janela baixa. A Gestão real é o `/admin` do Filament (item 6, adiado), com casca própria; quando entrar, volta como destino, não como placeholder |
-| Impressão | toda unidade tem **ficha imprimível** (`window.print()` no cabeçalho) e a folha é uma **peça própria**, não o painel: `.ficha-impressao` fica oculta na tela e, no print, `.painel-corpo > *:not(.ficha-impressao)` sai de cena. A4 retrato, duas colunas de setores, número em mono à esquerda e tipo à direita; quando o setor é homogêneo o tipo sobe para o título (`CARTÓRIO · TELEFONE · 7`) e não se repete em cada linha. E-mail e endereço ganham a linha inteira, a unidade pequena imprime em uma coluna com corpo maior, e a nota de dados fictícios fecha a ficha no pé — **em fluxo, não `fixed`**: medido em 11/12/2026, no Chrome o `fixed` só pinta dentro da caixa de conteúdo (`bottom` negativo sai do papel; `bottom: 0` faz a última linha passar por baixo dele), e repetir a nota a cada página exigiria fatiar a ficha à mão. Setor recolhido na tela sai impresso: a ficha lê o dado, não o `x-show`. É o modo balcão: o papel não rola nem clica |
+| Sidebar | ordem fixa: **Comarcas · Sede · Úteis · Favoritos** — quatro destinos. Histórico: Ramais entrou em 10/12/2026, Úteis em 15/12/2026, Telefones e Ramais saíram em 18/12/2026, **Listas** (/listas) entrou e saiu em 19/12/2026 junto com as quatro folhas globais; o canal virou opção do botão Imprimir/Salvar PDF de cada local, e a busca inversa é atendida pela busca global (revisão em `docs/v3-interface.md`, "Decisões de navegação"). Sede é `MUN0000`, não é comarca e por isso tem item próprio. **Reconferir não entra na consulta pública**: é gestão interna, atrás do item `Gestão` (no v3, o painel Filament) |
+| Gestão | **fora do menu público desde 16/12/2026**: o item "Gestão · em breve" do pé do rail saiu (era o único destino que não levava a lugar nenhum e quebrava a regra 4 de `docs/v3-interface.md` — "nada de item em breve em menu de protótipo"). O rail tem **quatro destinos** (Comarcas · Sede · Úteis · Favoritos) e rola em silêncio em janela baixa. A Gestão real é o `/admin` do Filament (item 6, adiado), com casca própria; quando entrar, volta como destino, não como placeholder |
+| Impressão | toda unidade tem **ficha imprimível** (`window.print()` no cabeçalho) e a folha é uma **peça própria**, não o painel: `.ficha-impressao` fica oculta na tela e, no print, `.painel-corpo > *:not(.ficha-impressao)` sai de cena. A4 retrato, duas colunas de setores, número em mono à esquerda e tipo à direita; quando o setor é homogêneo o tipo sobe para o título (`CARTÓRIO · TELEFONE · 7`) e não se repete em cada linha. E-mail e endereço ganham a linha inteira, a unidade pequena imprime em uma coluna com corpo maior, e a nota de dados fictícios fecha a ficha no pé — **em fluxo, não `fixed`**: medido em 11/12/2026, no Chrome o `fixed` só pinta dentro da caixa de conteúdo (`bottom` negativo sai do papel; `bottom: 0` faz a última linha passar por baixo dele), e repetir a nota a cada página exigiria fatiar a ficha à mão. Setor recolhido na tela sai impresso: a ficha lê o dado, não o `x-show`. É o modo balcão: o papel não rola nem clica. Desde 19/12/2026 o botão do local é um **controle dividido**: o alvo principal chama `window.print()` e imprime a ficha inteira em um clique; a seta abre um menu `<details>` com "Todos os canais" e os canais existentes no local (Telefones, WhatsApp, E-mails, Ramais) e o link leva `?imprimir=<canal>`/`todos` — a mesma ficha sai recortada, com o canal no olho e no rodapé e sem blocos vazios, abre a impressão ao carregar e `afterprint` limpa a URL; no celular o painel é `position: fixed` preso à seta, acima ou abaixo conforme o espaço. A ficha do local e a folha própria de `/uteis` usam a **moldura de papel** (cabeçalho `Ramal · Contatos do Judiciário do Espírito Santo` com a data local, olho em mono, título e contagem em Georgia 18/20 pt, fios pretos e rodapé único com a nota — papel branco, zero cor): `@media print` força `background: #fff` e `color-scheme: light` em `:root, html, body, body.app`; `/uteis` tem peça `.ficha-impressao.ficha-uteis` (um bloco por serviço) e a Sede é rotulada `sede`. As quatro folhas globais por canal (`*/impressao`) e `/listas` saíram em 19/12/2026 |
 | Zoom do mapa | à direita, alinhado com a borda esquerda do painel (`right: calc(1.25rem + 26.5rem + 1rem)`), porque a coluna esquerda é do recorte. `left: auto !important` vence o `left: 0` do Leaflet. No celular fica no canto superior direito |
-| Telefones úteis | **agrupada por serviço, uma linha por número** (15/12/2026, nona rodada): cada serviço é um grupo com cabeçalho próprio (`.util-grupo-cabeca`) — nome em `.util-nome` (13 px, peso 500, `--text`; `h3`), contagem (`.util-grupo-conta`, 10 px mono) só quando o serviço tem 2+ números e **uma** estrela de favorito à direita — e, embaixo, as linhas de número (quadrado de ícone de telefone, número em mono como título, pílula "copiar" à direita — sem a seta `›`, que na Sede abre a ficha do contato e aqui não teria destino; a âncora de cada chave fica na linha, `/uteis#UTL...`). Grupos separados por fio `var(--rule)`; linhas internas por fio de 70%. Na décima rodada a linha centralizou ícone, número e pílula no mesmo eixo (`align-items: center`, `.linha-util .contato-icone { margin-top: 0 }`) e as duas notas de rodapé (documento de origem / números mascarados) saíram do painel. Cada número real é **link `tel:` no próprio valor** (`.util-valor-link`, na régua do `link-canal`), com a pílula de copiar fora do link, e o número **mascarado é botão de copiar** no próprio valor (`.util-valor-copia`, aviso "Número copiado" no toast), com a pílula repetindo a ação; o "discar" só do celular saiu porque o link já disca. A lista não entra no mapa; a **página** é favoritável (chave `UTEIS`, tipo `lista`, sem contagem) e **cada serviço** (`nome`) é um local favoritável (`UTEIS-<slug do nome>`, tipo `setor`, contagem de números e âncora do primeiro número), com **uma estrela por grupo** no cabeçalho (8 estrelas de serviço + a da página; antes eram 11, repetidas em cada linha); cada número individual não é favoritável. O painel tem o cabeçalho das outras consultas (título, rótulo, ações: copiar link, imprimir, favoritar), 12 px entre rótulo e ações, e **não tem "voltar"**: com Úteis no rail, a página é destino, não filha de Comarcas. No fim do painel de Comarcas a lista segue **atalho** para a tela, não acordeão: a miniatura repetia nome e número sem os canais de ação; o contador fica porque informa quanto há do outro lado (24/11) |
+| Telefones úteis | **agrupada por serviço, uma linha por número** (15/12/2026, nona rodada): cada serviço é um grupo com cabeçalho próprio (`.util-grupo-cabeca`) — nome em `.util-nome` (13 px, peso 500, `--text`; `h3`), contagem (`.util-grupo-conta`, 10 px mono) só quando o serviço tem 2+ números e **uma** estrela de favorito à direita — e, embaixo, as linhas de número (quadrado de ícone de telefone, número em mono como título, pílula "copiar" à direita — sem a seta `›`, que na Sede abre a ficha do contato e aqui não teria destino; a âncora de cada chave fica na linha, `/uteis#UTL...`). Grupos separados por fio `var(--rule)`; linhas internas por fio de 70%. Na décima rodada a linha centralizou ícone, número e pílula no mesmo eixo (`align-items: center`, `.linha-util .contato-icone { margin-top: 0 }`) e as duas notas de rodapé (documento de origem / números mascarados) saíram do painel. Cada número real é **link `tel:` no próprio valor** (`.util-valor-link`, na régua do `link-canal`), com a pílula de copiar fora do link, e o número **mascarado é botão de copiar** no próprio valor (`.util-valor-copia`, aviso "Número copiado" no toast), com a pílula repetindo a ação; o "discar" só do celular saiu porque o link já disca. A lista não entra no mapa; a **página** é favoritável (chave `UTEIS`, tipo `lista`, sem contagem) e **cada serviço** (`nome`) é um local favoritável (`UTEIS-<slug do nome>`, tipo `setor`, contagem de números e âncora do primeiro número), com **uma estrela por grupo** no cabeçalho (8 estrelas de serviço + a da página; antes eram 11, repetidas em cada linha); cada número individual não é favoritável. O painel tem o cabeçalho das outras consultas (título, rótulo, ações: copiar link, imprimir, favoritar), 12 px entre rótulo e ações, e **não tem "voltar"**: com Úteis no rail, a página é destino, não filha de Comarcas. No fim do painel de Comarcas a lista seguia **atalho** para a tela, não acordeão: a miniatura repetia nome e número sem os canais de ação; o contador ficava porque informa quanto há do outro lado (24/11; **o atalho saiu em 19/12/2026 — ver `docs/v3-interface.md` item 19**) |
 | Lista de comarcas | ordem do catálogo com grupos declarados ("Grande Vitória · 7 comarcas", "Interior · 62 comarcas") e a Sede numa seção própria acima ("Estrutura central · 1 local"); **cabeçalho de coluna "contatos"** desde 13/12/2026 (noite), `aria-hidden` porque cada linha já anuncia a contagem ao leitor de tela. O rótulo tinha saído em 24/11; voltou porque o número sozinho não dizia do que era. A palavra "comarcas" nos grupos deixou de ser redundante quando a seção da Sede entrou na mesma coluna: "· 7" ao lado de "· 1 local" lê como duas unidades diferentes |
 | Cartão de fórum | nome, endereço, **linha de métricas** ("15 unidades · 81 contatos"), e-mail e ações. A contagem não flutua no canto: na linha, ela compara entre cards e não disputa com o nome (24/11) |
 | Favorito de setor | mesmo mecanismo do nó (código, índice do servidor, `localStorage`), com a estrela **ao lado** do cabeçalho recolhível, nunca dentro dele — o toque na estrela não recolhe a seção; o destino é a unidade, na âncora do setor (24/11) |
@@ -603,6 +603,15 @@ notificações.
   abaixo de Telefones: o rótulo "Telefones" não anunciava a aba Úteis, e a lista de números de apoio
   só aparecia no atalho do fim do painel de Comarcas, depois das 69 comarcas. `/uteis` passa a acender
   "Úteis" (Telefones acende só em `canal.*`).
+- (**Revisão de 18/12/2026:** as telas de Telefones/WhatsApp/E-mails e de Ramais saíram do rail e do
+  código; ficaram **quatro destinos** — Comarcas · Sede · Úteis · Favoritos — e as **folhas A4** das
+  listagens, alcançadas pelo bloco "Folhas para imprimir" em `/uteis`. `GET /api/v1/contatos` fica.)
+- (**Revisão de 19/12/2026:** o bloco "Folhas para imprimir" saiu de `/uteis` e as folhas A4 ganharam
+  o destino **Listas** (`/listas`) no rail; **no mesmo dia** `/listas`, as quatro folhas globais e as
+  rotas `*/impressao` foram retiradas, o rail voltou a **quatro destinos** — Comarcas · Sede · Úteis ·
+  Favoritos — e a escolha de canal passou para o menu do botão "Imprimir/Salvar PDF" de cada local,
+  com `?imprimir=<canal>` recortando a mesma ficha A4 e `afterprint` limpando a URL. A busca inversa
+  ("quem é o ramal 1234?") é respondida por `/busca`.)
 
 ### Decisão de 11/12/2026 (admin na demo, depois do deploy)
 
@@ -677,7 +686,7 @@ de execução sugerida, não a de valor.
 
 | # | Ideia | Por que | Custo |
 |---|---|---|---|
-| F-1 | **Índice reverso de ramais** (`/ramais`) | o produto é organizado por lugar, mas a pergunta do balcão é "quem é o ramal 1234?". Lista dos 444 ramais em ordem numérica, com comarca · unidade · setor ao lado, imprimível. **Tela nova**: entra na §5.5 e no escopo do v3, não é acabamento | baixo: uma rota, uma view, item no índice — **aplicado em 25/11/2026** (issue #7): `ListarRamais`, view própria, 6 testes de feature, 17 páginas A4 |
+| F-1 | **Índice reverso de ramais** (`/ramais`) | o produto é organizado por lugar, mas a pergunta do balcão é "quem é o ramal 1234?". Lista dos 444 ramais, imprimível; desde 19/12/2026 a folha sai em ordem do catálogo, em duas colunas (lugar à esquerda, ramal à direita). **Tela nova**: entra na §5.5 e no escopo do v3, não é acabamento | baixo: uma rota, uma view, item no índice — **aplicado em 25/11/2026** (issue #7): `ListarRamais`, view própria, 6 testes de feature, 17 páginas A4; **tela e busca por prefixo saíram em 18/12/2026** — ficou a folha A4 em `/ramais/impressao` (21 páginas); **folha global removida em 19/12/2026** com `/listas` — a pergunta inversa é respondida por `/busca` e os ramais de um local saem na ficha filtrada do botão Imprimir/Salvar PDF |
 | F-2 | **Selo de procedência no contato** | "ofício de março/2024 · desde 03/2024" ao lado do canal: o diferencial do v2 que o wireframe perdeu, porque o `seed_mascarado.json` não tem `fonte`/`vigente_desde`. Depende do **export do seed** (D-3) | baixo depois do seed |
 | F-3 | **`Ctrl K` como paleta de verdade** | hoje o atalho só foca o campo. Paleta com resultados agrupados (comarcas, unidades, setores, contatos), ↑↓ e Enter, destino já com âncora | médio (~150 linhas de JS) |
 | F-4 | **Página "v1 → v2 → v3"** | uma captura por versão, os números de cada uma e a decisão que a definiu. Serve à candidatura: mostra arco, não três repositórios soltos | baixo, e vive nos docs |
@@ -693,7 +702,8 @@ de execução sugerida, não a de valor.
 **Status em 20/11/2026:** F-7 e F-11 foram aplicados na rodada 6 (19/11), F-9 foi descartado por
 medição (valor-primeiro vence: 838 de 1.802 contatos não têm `desc`) e **F-5 foi decidido: o painel
 fica em 424 px**. **Em 25/11/2026 a F-1 foi aplicada** (issue #7: `/ramais`, 444 ramais, busca por
-prefixo e folha A4). Nenhuma decisão de interface da §13 segue aberta; F-6, F-8 e F-12 entram com a v3
+prefixo e folha A4); **em 18/12/2026 a tela e a busca saíram do rail** — ficou a folha A4 em
+`/ramais/impressao`. Nenhuma decisão de interface da §13 segue aberta; F-6, F-8 e F-12 entram com a v3
 e F-10 pertence ao Filament. F-2…F-4 continuam na fila de retomada, depois do deploy do v2.
 
 **Nota de 09/12/2026 — o card do v2 fica como está, fora desta anatomia.** O card de contato do v2
@@ -1024,3 +1034,81 @@ específico — o setor — e a unidade do setor sobe para o fio da trilha, com 
 `/local/{unidade}#{setor}`; a linha `.contato-setor` saiu. Medido em `docs/medicao-do-mapa.md`, seção
 "17/12/2026". **190 testes / 1.322 asserções** verdes, Pint `passed`, PHPStan 0, privacidade 0, `npm
 run build` OK.
+
+**Rodada de 19/12/2026 (moldura de papel única na ficha e em Úteis):** aprovada a pergunta das duas
+linguagens, a ficha de `/local/{chave}` e a impressão de `/uteis` passaram a usar a moldura das
+folhas de `/listas` — cabeçalho de marca com a data local à direita, olho em mono (`Ficha A4 ·
+Unidade/Fórum/Sede`, `Folha A4 · Telefones úteis`), título e contagem em Georgia (18/20 pt), fios
+pretos (1,4 pt no topo, 0,8 pt nos blocos, 0,4 pt no rodapé), valor em mono 9 pt/600 e rodapé único à
+direita com a nota de demonstração e o `impresso em`. Papel branco e zero cor; a ficha continua em
+blocos (não vira tabela) e `/uteis` ganhou peça própria `.ficha-impressao.ficha-uteis` — um bloco
+por serviço, uma linha por número, a fonte à direita quando existe — com o painel da tela fora do
+print (`.painel-uteis > .cabeca-uteis, .painel-uteis > section:not(.ficha-impressao)`). A ficha do
+local passou a esconder `.mapa-chip` (o chip "Grande Vitória" vazava no papel) e o rótulo da Sede
+virou `sede` na tela e na ficha. O título de bloco em caixa alta foi testado e descartado: levava a Sede
+de 9 para 10 páginas. Medido em `docs/medicao-do-mapa.md`, seção "19/12/2026 — moldura de papel".
+
+**Limpeza de 19/12/2026 (a Sede fala "sede", nunca "estrutura central"):** fechada a pendência
+anotada na rodada anterior. `ObterLocal::ROTULOS['SEDE']` virou `sede`; o `rotuloVoltar` de
+`ObterContato` (voltar do contato ao dono Sede) virou `sede`; o `tipo` do favorito em
+`ResolverFavoritos` virou `sede`; a dica do pino da Sede em `mapa.js` diz `sede`; o
+`aria-label`/`descricao` do mapa em `local.blade.php` e `contato.blade.php` dizem "a sede"; o
+"voltar" da unidade da Sede fica `Voltar para sede · Sede Administrativa`. Nenhuma ocorrência
+visível de "estrutura central" na tela (o `assertDontSee` cobre local e contato). `LocalTest` e
+`ContatoTest` atualizados, `FavoritosTest` ganhou o caso `tipo: sede`, e `tests/medicoes/sede.mjs`
+confere a dica `Sede Administrativa · sede`. **197 testes / 1.399 asserções** verdes, Pint
+`passed`, PHPStan 0, `npm run build` OK.
+
+**Folhas de listagem com o lugar primeiro; tudo na ordem do catálogo (19/12/2026, #151 e #152):**
+as três folhas de contato (`/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao`)
+passaram de quatro colunas (`valor · unidade · setor · comarca · local`) para duas: o lugar à
+esquerda (`unidade · setor`, com a origem em 7,5 pt embaixo só quando difere — "Vitória", "Sede
+Administrativa", nunca "Fórum Cível · Fórum Cível") e o contato à direita (mono 9 pt/600). Linha
+sem lugar ocupa a linha inteira e o contato fica à esquerda (`.so-contato`, `colspan="2"`); a
+folha de e-mails dá 46% à coluna do contato para o endereço (até 53 caracteres) caber em uma
+linha. O papel do contato ("Geral", "Institucional", "Provisório") saiu de baixo do número e
+entrou na linha do lugar depois do setor (`.lugar-descricao`; quando repete o setor — 59 linhas do
+catálogo — sai uma vez só), de modo que a coluna da direita tem só números. O **Índice de ramais**
+(`/ramais/impressao`) passou para a ordem do catálogo — `l.ordem_num NULLS LAST, l.ordem_idx,
+ct.ordem_idx, ct.chave`, o mesmo `ORDER BY` de `ListarContatos`, no lugar de `so_digitos(valor)`
+com os mascarados no fim — e ganhou as mesmas duas colunas: lugar à esquerda (unidade · setor;
+origem `comarca · local`, na Sede "Sede Administrativa") e ramal à direita. A ficha do local e
+`/uteis` ficam como estão: o lugar já é o título do bloco. `ListagemContatosTest` ganhou o caso
+"abre cada linha pelo lugar e fecha o contato à direita" (8 casos) e `RamaisTest` reescreveu os
+casos de ordem (4 casos). **198 testes / 1.422 asserções** verdes, Pint `passed`, PHPStan 0;
+medido em `Page.printToPDF`: telefones 55 → 47 páginas, e-mails 14, WhatsApp 3, ramais 21.
+
+**Acabamento das folhas (19/12/2026, #153):** as três folhas de contato passam a dizer "ordem do
+catálogo" também no cabeçalho corrente (como o Índice de ramais); na tela estreita (≤ 720 px) o
+`.valor` sobe para 13 pt e o e-mail fica em 9,5 pt (até 53 caracteres quebrariam em três linhas),
+sem tocar na regra de papel; os cartões de `/listas` passaram a descrever a leitura nova ("com o
+lugar à esquerda e o número à direita"). **198 testes / 1.423 asserções** verdes, Pint `passed`,
+PHPStan 0; telefones segue com 47 páginas A4.
+
+**O recorte das folhas foi retirado (19/12/2026, #155):** o PR #154 (atalhos "folhas A4" na
+comarca, no fórum/Sede e na unidade, recorte em `ListarRamais`, `LerRecorte`/`FiltroTexto` e
+`← Voltar` à origem) foi revertido inteiro; as folhas voltam a `/listas` e os ramais voltam a sair
+só inteiros. Motivo: o corte por canal de um local duplicava a ficha A4 do botão "Imprimir/Salvar
+PDF", que é o estilo de papel que o Enzo prefere; o corte por canal e por comarca que a ficha não
+entrega era nicho. Fica registrado: papel de um lugar = a ficha em blocos do botão; folhas de
+catálogo por canal ficam só em `/listas`. *(Superado no mesmo dia pela rodada seguinte.)*
+**198 testes / 1.423 asserções** verdes, Pint `passed`, PHPStan 0.
+
+**Imprimir/Salvar PDF por canal no local; `/listas` e as folhas globais saem (19/12/2026):** o botão
+do local virou um controle dividido — o botão principal segue chamando `window.print()` (ficha
+inteira em um clique) e a seta abre um menu `<details>` com "Todos os canais" e um item por canal
+existente no local (Telefones, WhatsApp, E-mails, Ramais, com contagem). O link leva
+`?imprimir=<canal>`/`todos`; `LocalController` valida o canal contra os totais do local e a
+`section.ficha-impressao` recorta a mesma ficha (canal no olho e no rodapé, sem blocos vazios,
+`XXXX` preservado), abrindo a impressão ao carregar e limpando o parâmetro em `afterprint`. O menu
+fecha com clique fora/Esc com foco de volta à seta, e no celular o painel é `position: fixed` preso
+à seta, acima ou abaixo conforme o espaço. Saíram do rail, das rotas e do código `/listas`, as
+quatro folhas globais `*/impressao`, `ListasController`, `ListagemContatosController`,
+`RamaisController`, `ListarRamais`, as views `listas`, `lista-contatos-impressao` e
+`ramais-impressao` e os testes `ListasTest`, `ListagemContatosTest` e `RamaisTest`; o rail voltou a
+quatro destinos. Motivo: um catálogo do estado inteiro por canal (1.019 telefones em 47 páginas,
+292 e-mails em 14, 47 WhatsApp em 3, 444 ramais em 21) é fraco de consulta e envelhece; a pergunta
+inversa é da busca global. `@media print` força `background: #fff` e `color-scheme: light` em
+`:root, html, body, body.app`. Medido em `Page.printToPDF`: `?imprimir=ramais` em `FOR0001` → 1
+página A4, fundo branco; **190 testes / 1.397 asserções** verdes, Pint `passed`, PHPStan 0,
+`npm run build` OK.

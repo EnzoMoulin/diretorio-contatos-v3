@@ -118,7 +118,7 @@ it('abre o contato do próprio fórum com o voltar para o fórum, sem nível de 
         ->assertSee('href="mailto:linhares@exemplo.jus.br"', false);
 });
 
-it('chama a estrutura central pelo nome e não oferece whatsapp com número mascarado', function () {
+it('chama a Sede pelo nome e não oferece whatsapp com número mascarado', function () {
     $sede = Local::factory()->sede()->create(['nome' => 'Sede Administrativa']);
     $unidade = No::factory()->create(['local_id' => $sede->id, 'nome' => 'Presidência', 'pai_id' => null]);
 
@@ -142,7 +142,8 @@ it('chama a estrutura central pelo nome e não oferece whatsapp com número masc
     $this->get('/contato/'.$completo->chave)
         ->assertOk()
         ->assertSee('https://wa.me/27991110001', false)
-        ->assertSee('Voltar para estrutura central · Sede Administrativa', false);
+        ->assertSee('Voltar para sede · Sede Administrativa', false)
+        ->assertDontSee('estrutura central');
 });
 
 it('no setor da Sede, o título é o setor e a Sede e a unidade vão para o fio', function () {

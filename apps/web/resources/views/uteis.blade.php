@@ -112,6 +112,67 @@
             </section>
         @endif
 
+        {{-- Folha A4 de Telefones úteis (19/12/2026): peça própria, oculta na
+             tela e impressa no lugar do painel — a mesma moldura das folhas
+             de /listas (cabeçalho de marca com a data, olho em mono, título e
+             contagem em Georgia, fio e rodapé com a nota), em papel branco e
+             sem cor. O corpo mantém o agrupamento por serviço: um bloco por
+             serviço, uma linha por número, a fonte à direita quando existe. --}}
+        <section class="ficha-impressao ficha-uteis" aria-hidden="true">
+            <header class="ficha-topo">
+                <span><b>Ramal</b> · Contatos do Judiciário do Espírito Santo</span>
+                <span>{{ now()->timezone('America/Sao_Paulo')->format('d/m/Y') }}</span>
+            </header>
+
+            <header class="ficha-cabeca">
+                <div class="ficha-identidade">
+                    <p class="ficha-olho">Folha A4 · Telefones úteis</p>
+                    <h2 class="ficha-titulo">Telefones úteis</h2>
+                    <p class="ficha-meta">Números de apoio ao atendimento, fora da hierarquia de comarcas.</p>
+                </div>
+
+                <dl class="ficha-numeros">
+                    <div>
+                        <dt>números</dt>
+                        <dd>{{ $total }}</dd>
+                    </div>
+                </dl>
+            </header>
+
+            @if ($total === 0)
+                <p class="ficha-vazio">Nenhum telefone útil cadastrado nesta base.</p>
+            @else
+                <div class="ficha-corpo">
+                    @foreach ($grupos as $grupo)
+                        <section class="ficha-bloco">
+                            <h3 class="ficha-bloco-titulo">
+                                <span class="ficha-bloco-nome">{{ $grupo['nome'] }}</span>
+                                <span class="ficha-bloco-conta">{{ count($grupo['itens']) }}</span>
+                            </h3>
+
+                            <ul class="ficha-lista">
+                                @foreach ($grupo['itens'] as $item)
+                                    <li class="ficha-linha">
+                                        <span class="ficha-valor">{{ $item['valor'] }}</span>
+                                        @if ($item['vigencia'])
+                                            <span class="ficha-canal">{{ $item['vigencia']['fonte'] }} · desde {{ $item['vigencia']['desde'] }}</span>
+                                        @endif
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </section>
+                    @endforeach
+                </div>
+            @endif
+
+            <footer class="ficha-pe">
+                Ramal · Contatos do Judiciário do Espírito Santo · Demonstração — dados fictícios · impresso em {{ now()->timezone('America/Sao_Paulo')->format('d/m/Y H:i') }}
+            </footer>
+        </section>
+
+        {{-- As folhas para imprimir saíram deste painel em 19/12/2026: viraram
+             o destino "Listas" no rail (`/listas`), com a contagem de cada
+             folha à vista. --}}
         <x-voltar-topo />
     </aside>
 @endsection

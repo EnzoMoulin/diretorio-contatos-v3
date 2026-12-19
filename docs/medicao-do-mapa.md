@@ -836,3 +836,124 @@ banco local (`locais_geo` e `localStorage`) e o app em `127.0.0.1:8000` com Play
 | Tela e régua | `/local/MUN0000` mostra o endereço oficial e o CEP; o payload traz 73 pinos com `tipo=SEDE` e `focoPonto` em `-20.313999, -40.292297`; `tests/medicoes/sede.mjs` abre no zoom 11,25, desenha o brasão, acende no hover/clique e passa inteiro; a régua do brasão foi acertada do CSS antigo (18×18, raio 5) para o vigente (22×22, raio 7). |
 | Prova | `php artisan test --compact`: **195 testes / 1.365 asserções** verdes; `db/testar-schema.sh` com `SEED_JSON`: 77 PASS e `CARGA OK`; `sede.mjs`: 16 verificações, "tudo medido, nada regrediu". |
 
+## 19/12/2026 — Atalho "Telefones úteis" fora do fim do painel de Comarcas
+
+| Item | Medição |
+| --- | --- |
+| Antes | Em 1440×950 (painel de 836 px): `.atalhos-mapa` em offsetTop 3.615 de uma rolagem de 3.736 px — 4,3 telas do painel, depois das 69 comarcas, invisível no primeiro quadro. Em 390×844: 3.659 de 3.780 px (painel 472 px). Só apareceria sem rolagem com lista curta (Perto de mim). |
+| Depois | 0 `.atalhos-mapa` e 0 "Consultar →" no HTML servido; o painel termina com a última comarca e o "Voltar ao topo" (último filho `.voltar-topo`); rolagem de 3.676 px em 1440×950 (60 px menor) e 3.720 px em 390×844; `docSW` 1440 e 390, sem overflow horizontal. |
+| Prova | `ComarcasTest` — "não repete o atalho de Úteis no fim do painel de Comarcas (19/12)"; suíte **192 testes / 1.354 asserções** verdes, Pint `passed`, PHPStan 0, privacidade 0, `npm run build` OK. |
+
+## 19/12/2026 — Aba Listas: as folhas A4 fora de `/uteis`
+
+| Item | Medição |
+| --- | --- |
+| Rail | 4 itens no desktop (Comarcas, Sede, Úteis, Favoritos); Listas saiu na mesma rodada (19/12/2026) com as folhas globais e o painel, e a marcação de 5 itens é histórica. No celular o rail some e os destinos vão para a gaveta. |
+| Painel (1440×900) | 424×788 px entre y 72 e 860; `scrollHeight` 786 = `clientHeight` 786 — as quatro folhas e o "Voltar ao topo" cabem sem rolagem. Quatro `.folha-item` de 378×71 px, ícone de 28×28; contagens 1.019 (Telefones), 47 (WhatsApp), 292 (E-mails) e 444 (Índice de ramais); `docSW` 1440 = `innerWidth`. |
+| Painel (390×844) | Folha inferior de 390×473 px (56dvh); conteúdo de 601 px — rola 129 px e o 4º cartão (Índice de ramais) fica abaixo da dobra; cartões de 356×71 (alvo de toque: o cartão inteiro); `docSW` 390 = `innerWidth`, sem rolagem horizontal. |
+| Página | `/listas` com título "Listas", seção "folhas para imprimir · 4" e um cartão por folha; sem botão de imprimir, sem favorito e sem "voltar" — é destino do rail, não folha. `/uteis` não tem mais `.folha-item`, `#folhas` nem o `@push('estilos')`; fecha na lista e no "Voltar ao topo". As quatro folhas voltam para `/listas`. |
+| Mapa | O mapa de `/listas` segue o de `/uteis`: estado inteiro, 147 `path`s depois do carregamento, legenda "Contatos por comarca · 2 · 12 · 166 · sem comarca · 78 municípios · 9 sem comarca". |
+| Prova | `ListasTest` — 3 casos; suíte **195 testes / 1.370 asserções** verdes; Pint `passed`; PHPStan 0; `npm run build` OK; gate `acessibilidade.mjs` — `ACESSIBILIDADE OK`, `/listas` com 0 violações axe em claro e escuro (27 regras aprovadas), 8 controles ≥ 44 px. |
+
+## 19/12/2026 — moldura de papel única na ficha e em Úteis
+
+| Item | Medição |
+| --- | --- |
+| Decisão | Direção A aprovada pelo dono (19/12/2026) na pergunta das duas linguagens: a ficha de `/local/{chave}` e a folha de `/uteis` passam a falar a língua de papel das folhas de `/listas`; papel branco, zero cor; a ficha continua em blocos e não vira tabela. |
+| Moldura | `.ficha-topo` com `Ramal · Contatos do Judiciário do Espírito Santo` (Georgia 12 pt no wordmark, resto 8 pt em caixa alta) e data local `d/m/Y` à direita, fio 1,4 pt; olho mono 7,5 pt (`Ficha A4 · Unidade/Fórum/Sede`, `Folha A4 · Telefones úteis`); título Georgia 18 pt/400; contagem Georgia 20 pt no `dd`; bloco com fio 0,8 pt preto, 8,5 pt/600; valor mono 9 pt/600; linha pontilhada 0,4 pt `#bbb`; rodapé único à direita 7,5 pt `#444` com fio 0,4 pt. |
+| `/uteis` | Peça `.ficha-impressao.ficha-uteis`: 8 blocos (um por serviço), 11 números em 2 colunas, fonte à direita quando existe (`Portal do Detran · desde 03/2026`); no print o painel sai (`.painel-uteis > .cabeca-uteis, .painel-uteis > section:not(.ficha-impressao)`) e a base vazia declara `.ficha-vazio`. |
+| Ficha do local | Passou a esconder `.mapa-chip` — antes o chip "Grande Vitória" vazava no papel; `$meta` da Sede virou `sede` (o olho já é `Ficha A4 · Sede`), com **0** ocorrência de "estrutura central" no PDF da Sede; `aria-label` e "voltar" herdados ainda dizem "estrutura central". |
+| PDF (A4, 594,96 × 841,92 pt) | `Page.printToPDF` (`printBackground=False`, `preferCSSPageSize=True`): MUN0000 **9** páginas (antes 9), UNI0667 **2** (2), FOR0001 **3** (3), `uteis` **1** (antes 1, pelo painel). Título de bloco em caixa alta foi testado e descartado: a Sede ia a **10** páginas (bloco "Mensageria" sozinho na última). |
+| Texto/conteúdo | `pdftotext`: Sede abre com `Ramal · CONTATOS … 19/12/2026`, `FICHA A4 · SEDE`, 21 unidades / 286 contatos, `sede`; Desembargadores 30/38, `FICHA A4 · UNIDADE`; Fórum Cível 15/81, `FICHA A4 · FÓRUM`; Úteis `FOLHA A4 · TELEFONES ÚTEIS`, 11 números, 8 blocos, rodapé `Ramal · Contatos do Judiciário do Espírito Santo · Demonstração — dados fictícios · impresso em 19/12/2026 09:57`; 0 ocorrências de "Grande Vitória", "Voltar ao topo", "Copiar", "Buscar" ou "Ver no mapa". |
+| Prova | `FichaImpressaoTest` (3 casos; olho novo, `.ficha-topo`, Sede sem "estrutura central"), `UteisTest` (10 casos; novo caso da folha impressa e vazio com `.ficha-vazio`); suíte **196 testes / 1.394 asserções** verdes; Pint `passed`; PHPStan 0 erros; `npm run build` OK. |
+
+## 19/12/2026 — a Sede fala "sede" também nos rótulos
+
+Fechada a pendência anotada na seção anterior: some a última ocorrência visível de "estrutura
+central".
+
+| Ponto | Antes | Depois |
+| --- | --- | --- |
+| Olho/painel do local (`ObterLocal::ROTULOS`) | `SEDE` → `estrutura central` | `SEDE` → `sede` (o `$meta` da Sede continua `sede`; `contatos da sede` casa por `rotulo === 'sede'`) |
+| Voltar do contato ao dono Sede (`ObterContato`) | `rotuloVoltar: estrutura central` | `sede` — `Voltar para sede · Sede Administrativa` |
+| Voltar da unidade da Sede (`local.blade.php`) | `para: estrutura central · Sede Administrativa` | `para: sede · Sede Administrativa` |
+| Favorito da Sede (`ResolverFavoritos`) | `tipo: estrutura central` | `tipo: sede` (`contexto` segue `Espírito Santo`) |
+| Dica do pino da Sede (`mapa.js`) | `Sede Administrativa · estrutura central` | `Sede Administrativa · sede` |
+| `aria-label`/`descricao` do mapa em `/local` e `/contato` (Sede) | "a estrutura central", "A estrutura central não tem polígono…" | "a sede", "A sede não tem polígono…" |
+| Testes | — | `LocalTest` (nome do caso, `Mapa do Espírito Santo com a sede`, `assertDontSee('estrutura central')`, `Voltar para sede · Sede Administrativa`), `ContatoTest` (`Voltar para sede · Sede Administrativa` + `assertDontSee`), `FavoritosTest` (novo caso `tipo: sede`, 8 casos), `tests/medicoes/sede.mjs` (dica `Administrativa\s*sede`) |
+| Prova | — | suíte **197 testes / 1.399 asserções** verdes; Pint `passed`; PHPStan 0 erros; `npm run build` OK. Nenhuma ocorrência de "estrutura central" na página da Sede, no contato e na dica; sobra só em comentários internos. |
+
+## 19/12/2026 — folhas de listagem: lugar à esquerda, contato à direita
+
+Decisão do dono: em cada linha impressa o nome do lugar vem primeiro (à esquerda) e o
+número/contato depois, alinhado à direita; quando a linha tiver só o contato, ele fica à esquerda.
+Vale para as três folhas de contato — ficha do local e `/uteis` já têm o lugar como título do
+bloco e ficaram intocadas.
+
+| Ponto | Antes | Depois |
+| --- | --- | --- |
+| Colunas de `/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao` | `Telefone · Unidade · Setor · Comarca · local` (26/29/19/26%) | `Lugar` (unidade · setor; origem em 7,5 pt embaixo quando difere) · contato à direita (74/26%; e-mails 54/46% para caber endereço de até 53 caracteres) |
+| Linha sem lugar | — | uma célula só (`colspan="2"`), contato à esquerda (`.so-contato`) — guarda: o `coalesce` de `ListarContatos` sempre dá uma unidade, então hoje não ocorre |
+| Cabeçalho da tabela | `Telefone / Unidade / Setor / Comarca · local` | `Lugar / Telefone` (`.tabela th.th-valor` à direita; o `th.valor` sozinho perdia para `.tabela th` por especificidade) |
+| `thead` (corrente) | `colspan="4"` | `colspan="2"`; segue repetindo em cada página (`display: table-header-group`) |
+| Tela estreita (≤ 720 px) | prefixos `data-rotulo` em cada célula | sem prefixo em lugar e contato; contato volta a alinhar à esquerda |
+| Índice de ramais | número à esquerda, ordem numérica | invertido na rodada seguinte (#152) — ver a seção "19/12/2026 (2)" abaixo |
+| Ficha do local e `/uteis` | lugar no título do bloco | **sem mudança** |
+
+Medido em `Page.printToPDF` (A4, `preferCSSPageSize`, sem background): telefones **55 → 47
+páginas** (1.019 linhas), e-mails **14**, WhatsApp **3**, ramais **21** (na rodada seguinte). Prova em teste:
+`ListagemContatosTest` novo caso "abre cada linha pelo lugar e fecha o contato à direita"
+(`<th scope="col">Lugar</th>`, `<th scope="col" class="th-valor">Telefone</th>`, regex de
+`cel-lugar … </td><td class="cel-valor">` com `Vitória · Fórum Cível` e com `Sede Administrativa`,
+sem `cel-unidade`/`cel-setor` no HTML). Suíte **198 testes / 1.406 asserções**; Pint `passed`,
+PHPStan 0.
+
+## 19/12/2026 (2) — tudo na ordem do catálogo; o papel do contato vai para a linha do lugar
+
+Pedido do dono: "Ordene tudo pela ordem do catálogo"; a descrição pendurada à direita sob o número
+("Geral", "Sala ADM") incomodava. Duas mudanças na mesma rodada (#152):
+
+| Ponto | Antes | Depois |
+| --- | --- | --- |
+| Ordem do Índice de ramais (`ListarRamais`) | `so_digitos(valor)` (numérica), mascarados no fim | ordem do catálogo — `l.ordem_num NULLS LAST, l.ordem_idx, ct.ordem_idx, ct.chave`, o mesmo `ORDER BY` de `ListarContatos`; o mascarado fica onde o catálogo o põe |
+| Colunas de `/ramais/impressao` | `Ramal · Comarca · Unidade · Setor` (17/23/31/29%) | `Lugar` (74%) · `Ramal` (26%, à direita): unidade · setor, origem `comarca · local` embaixo (na Sede, "Sede Administrativa") |
+| Descrição do contato nas três folhas de contato | 7,5 pt cinza embaixo do número, à direita | na linha do lugar, depois do setor: `.lugar-descricao` ("· Geral", "· Atendimento", "· Provisório"); repetida do setor → uma vez só (59 linhas do catálogo) |
+| Coluna da direita | número + descrição | só o número (mono, alinhado à direita) |
+| Textos | "ordem numérica"; nota "Enquanto o número não existe…" | sempre "ordem do catálogo"; a nota diz que os mascarados seguem a ordem do catálogo |
+
+Medido em `Page.printToPDF` A4: telefones **47**, WhatsApp **3**, e-mails **14**, ramais **21**
+páginas — nenhuma contagem mudou. `RamaisTest` reescreve os dois casos de ordem (ordem do catálogo;
+mascarado na ordem do catálogo) e prende as duas colunas (`Lugar`/`th-valor`, `lugar-origem`,
+regex `cel-lugar … cel-valor`); `ListagemContatosTest` prende o papel no lugar
+(`<span class="lugar">1ª Vara Cível <span class="lugar-descricao">· Gabinete</span></span>`) e a
+deduplicação do e-mail do cartório (`· Cartório` só no setor). Suíte **198 testes / 1.422
+asserções**; Pint `passed`, PHPStan 0.
+
+## 19/12/2026 (3) — acabamento das folhas (#153)
+
+1. **"ordem do catálogo" no cabeçalho corrente** das três folhas de contato, como no Índice de
+   ramais: `TELEFONES · ordem do catálogo · Todo o diretório · 1.019 telefones` (a linha do
+   `tr.corrente` ganhou `· ordem do catálogo` depois do título; `ListagemContatosTest` prende).
+2. **Número legível no celular:** no `@media screen and (max-width: 720px)` o `.valor` volta a
+   **13 pt** (como o `.numero` de antes das duas colunas) nas folhas de contato e no Índice de
+   ramais; o e-mail fica em **9,5 pt** (`.tabela-emails .valor`), porque 53 caracteres a 13 pt
+   quebrariam em três linhas. A regra de papel não mudou: `Page.printToPDF` de telefones segue com
+   **47 páginas**; captura de 390 px confirma o número maior sem estouro.
+3. **Cartões de `/listas`** alinhados à leitura nova: "Os telefones do diretório, com o lugar à
+   esquerda e o número à direita.", "Os números de WhatsApp, com o lugar à esquerda e o número à
+   direita.", "Os e-mails de contato, com o lugar à esquerda e o endereço à direita." (o de ramais
+   já dizia). Suíte **198 testes / 1.423 asserções**; Pint `passed`, PHPStan 0.
+
+## 19/12/2026 (4) — Imprimir/Salvar PDF por canal no local; `/listas` sai
+
+As medições de `/listas` e das folhas globais nesta página são históricas: em 19/12/2026 a aba,
+as quatro folhas `*/impressao` e as rotas saíram do código, e o rail voltou a 4 destinos.
+
+| Item | Medição |
+| --- | --- |
+| Controle dividido (1440×950) | `.imprimir-dividido` com botão de 31×30 px (`window.print()`, ficha inteira em um clique) e seta `summary` de 23×30 px; seta e botão alinhados na linha do título; seta abre `.menu-impressao` com "Todos os canais" e os canais do local. |
+| Celular (390×844) | botão 44×44 px e seta 44×44 px (os dois alvos na régua de toque); com o painel `position: fixed` preso à seta, o menu abre acima quando a gaveta (56dvh) não tem espaço abaixo, com `maxHeight` e rolagem interna se não couber; itens com alvo ≥ 44 px; sem rolagem horizontal (`docSW = 390`). |
+| Teclado e foco | clique fora e Esc fecham o `<details>`; com a aba em primeiro plano, o Esc devolve o foco ao `summary` (`.botao-ficha`). Sem JS o `<details>` ainda abre e fecha no teclado. |
+| Papel (PDF A4) | `?imprimir=ramais` em `FOR0001`: **1 página** A4 (594,96 × 841,92 pt), fundo `(255,255,255)` conferido por pixel; olho com o canal, blocos vazios omitidos, `XXXX` preservado. `?imprimir=telefones` em `FOR0001`: **2 páginas** A4 na ficha filtrada (a antiga folha global tinha 3). |
+| Provas | **190 testes / 1.397 asserções** verdes; Pint `passed`; PHPStan 0; `npm run build` OK; `FichaImpressaoTest` (10 casos), `RailAtivoTest` e `UteisTest` cobrem menu, canais, `?imprimir=`, rotas mortas e rail de 4 destinos. |
+

@@ -59,7 +59,57 @@ it('não inventa discador para número mascarado e omite as notas de rodapé', f
 it('diz quando a base não tem telefone útil', function () {
     $this->get('/uteis')
         ->assertOk()
-        ->assertSee('Nenhum telefone útil cadastrado nesta base.');
+        ->assertSee('Nenhum telefone útil cadastrado nesta base.')
+        // A folha de impressão sai mesmo vazia, com a moldura e o vazio dito.
+        ->assertSee('ficha-uteis')
+        ->assertSee('class="ficha-vazio"', false);
+});
+
+it('imprime a folha de Telefones úteis na moldura do papel, não o painel', function () {
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0001',
+        'nome' => 'Detran',
+        'tipo' => 'Telefone',
+        'valor' => '(27) 3232-0000',
+        'ordem_idx' => 1,
+        'fonte' => 'Portal do Detran',
+        'vigente_desde' => '2026-03-01',
+    ]);
+
+    TelefoneUtil::factory()->create([
+        'chave' => 'UTL0002',
+        'nome' => 'Detran',
+        'valor' => '(27) 3232-XXXX',
+        'ordem_idx' => 2,
+    ]);
+
+    $html = $this->get('/uteis')->assertOk()->getContent();
+    $ficha = substr($html, (int) strpos($html, 'class="ficha-impressao'));
+    $ficha = substr($ficha, 0, (int) strpos($ficha, '</footer>') + 9);
+
+    expect($ficha)
+        ->toContain('ficha-impressao ficha-uteis')
+        ->toContain('aria-hidden="true"')
+        // A moldura do papel (19/12/2026): marca + data, olho em mono, título
+        // e contagem, corpo em blocos e rodapé com a nota.
+        ->toContain('class="ficha-topo"')
+        ->toContain('Contatos do Judiciário do Espírito Santo')
+        ->toContain('Folha A4 · Telefones úteis')
+        ->toContain('<h2 class="ficha-titulo">Telefones úteis</h2>')
+        ->toContain('<dt>números</dt>')
+        ->toContain('<dd>2</dd>')
+        // Um bloco por serviço, uma linha por número, a fonte à direita.
+        ->toContain('class="ficha-bloco"')
+        ->toContain('class="ficha-bloco-nome">Detran</span>')
+        ->toContain('(27) 3232-0000')
+        ->toContain('(27) 3232-XXXX')
+        ->toContain('Portal do Detran · desde 03/2026')
+        ->toContain('class="ficha-pe"')
+        ->toContain('Demonstração — dados fictícios')
+        ->toContain('impresso em')
+        // Papel não clica: nem link tel:, nem botão de copiar dentro da folha.
+        ->not->toContain('href="tel:')
+        ->not->toContain('<button');
 });
 
 /**
@@ -78,15 +128,13 @@ function itensDoRail(string $html): array
     );
 }
 
-it('dá a Úteis um item próprio no rail, logo abaixo de Telefones, sem acender Telefones', function () {
+it('dá a Úteis um item próprio no rail, entre a Sede e Favoritos', function () {
     $itens = itensDoRail($this->get('/uteis')->assertOk()->getContent());
 
     expect(array_column($itens, 'href'))->toBe([
         route('inicio'),
         route('local', 'MUN0000'),
-        route('canal.telefones'),
         route('uteis'),
-        route('ramais'),
         route('favoritos'),
     ]);
 
@@ -96,12 +144,16 @@ it('dá a Úteis um item próprio no rail, logo abaixo de Telefones, sem acender
         ->and($acesos[0]['href'])->toBe(route('uteis'));
 });
 
-it('mantém Telefones aceso nas listagens por canal e apaga Úteis', function () {
-    $itens = itensDoRail($this->get('/telefones')->assertOk()->getContent());
-    $acesos = array_values(array_filter($itens, fn (array $item) => $item['atual']));
+it('não tem mais o bloco de folhas — a folha de um canal saiu daqui em 18/12', function () {
+    $html = $this->get('/uteis')->assertOk()->getContent();
 
-    expect($acesos)->toHaveCount(1)
-        ->and($acesos[0]['href'])->toBe(route('canal.telefones'));
+    expect(substr_count($html, 'class="folha-item"'))->toBe(0)
+        ->and(substr_count($html, 'folha-item'))->toBe(0);
+
+    $this->get('/uteis')
+        ->assertOk()
+        ->assertDontSee('id="folhas"', false)
+        ->assertDontSee('folhas para imprimir');
 });
 
 it('dá ao painel de úteis as ações de consulta e nenhum botão de voltar', function () {

@@ -31,11 +31,9 @@ const BASE = (process.argv[2] || 'http://127.0.0.1:8000').replace(/\/$/, '');
 const SAIDA = process.argv[3] || 'relatorio';
 const PAGINAS = [
   { rota: '/', nome: 'capa' },
-  { rota: '/ramais', nome: 'ramais' },
-  { rota: '/telefones', nome: 'telefones' },
-  { rota: '/telefones/impressao', nome: 'folha-telefones' },
-  { rota: '/whatsapp', nome: 'whatsapp' },
-  { rota: '/emails', nome: 'emails' },
+  // As telas `/ramais`, `/telefones`, `/whatsapp` e `/emails` saíram do rail em
+  // 18/12/2026 e as folhas globais por canal em 19/12/2026; o canal escolhido
+  // agora é uma opção do botão "Imprimir/Salvar PDF" de cada local.
   // Fatia 2, passo 4: a capa agora é mapa + lista de comarcas, e cada linha
   // abre a comarca. A estrutura central (MUN0000) é local, não comarca, mas
   // usa a mesma view. A comarca comum não entra aqui com chave fixa: no CI o
