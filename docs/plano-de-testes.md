@@ -66,7 +66,7 @@ Nenhuma rota de escrita existe: `/api/v1` é de leitura por decisão (ADR-010 + 
 | :--- | :--- | :--- |
 | `/` | capa = mapa + lista de comarcas na ordem do catálogo | `HierarquiaTest` (totais), `ComarcasTest` (ordem, painel, disco, legenda) |
 | `/busca` | resultados agrupados, corte em 20, expansão dita na tela | `BuscaTelaTest` — 9 casos |
-| `/comarca/{chave}` | comarca com números, fóruns e foco do mapa; 302 para o único fórum da comarca (14/12/2026); 404 para inexistente/arquivada | `ComarcasTest` — 11 casos |
+| `/comarca/{chave}` | comarca com números, fóruns e foco do mapa; 302 para o único fórum da comarca (14/12/2026); 404 para inexistente/arquivada | `ComarcasTest` — 12 casos |
 | `/local/{chave}` | fórum, estrutura central e unidade; setor → 302 com âncora; voltar às comarcas com um só fórum e à comarca com 2+ | `LocalTest` — 8 casos |
 | `/contato/{chave}` | dono mais específico no título (setor, unidade ou fórum/Sede), unidade no fio da trilha, `tipo · descrição`, valor, dono no Maps, 404 para arquivado | `ContatoTest` — 11 casos |
 | `/favoritos` e `/favoritos/dados` | chaves de nó em `localStorage`, ordem do navegador, chave morta sai calada; `UTEIS` como favorita de lugar, sem contagem | `FavoritosTest` — 7 casos |

@@ -60,7 +60,7 @@ nota abaixo). Além das rotas, comportamento:
 | Ramais | folha A4 `/ramais/impressao` com os setores da estrutura central (a tela saiu do rail em 18/12/2026) | não existe |
 | Favoritos | JSON + estado por `aria-pressed`, sobrevive a recarregar | estrela com `localStorage` |
 | Acessibilidade | `tests/acessibilidade/acessibilidade.mjs`: as telas públicas (capa, folhas A4, comarca, local, busca, favoritos, úteis, município), axe A/AA, foco, alvo de 44 px | sem régua |
-| Testes | Pest 191 testes / 1.351 asserções; PHPStan 0 | sem suíte |
+| Testes | Pest 192 testes / 1.354 asserções; PHPStan 0 | sem suíte |
 | Ficha e impressão | `ficha-impressao` no local, com setores abertos | CSS de impressão sem ficha |
 
 **Nota de 18/12/2026:** `/telefones`, `/whatsapp`, `/emails` e `/ramais` saíram do rail e do código — as

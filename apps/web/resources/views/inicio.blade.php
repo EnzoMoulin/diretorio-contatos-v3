@@ -200,13 +200,6 @@
             </nav>
         @endif
 
-        <div class="atalhos-mapa">
-            <a href="{{ route('uteis') }}">
-                <span>Telefones úteis</span>
-                <small>Consultar →</small>
-            </a>
-        </div>
-
         <x-voltar-topo />
     </aside>
 @endsection

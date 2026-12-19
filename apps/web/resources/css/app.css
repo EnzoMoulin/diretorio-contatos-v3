@@ -857,42 +857,6 @@ body.app {
     color: var(--text-muted);
 }
 
-.atalhos-mapa {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: auto;
-}
-
-.atalhos-mapa a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 44px;
-    padding: 10px 14px;
-    border: 1px solid var(--rule);
-    border-radius: 10px;
-    background: var(--bg);
-    color: var(--text);
-    font-size: 13.5px;
-    text-decoration: none;
-}
-
-.atalhos-mapa a:hover {
-    border-color: var(--control-border);
-    background: var(--surface);
-}
-
-.atalhos-mapa small {
-    font-family: var(--fonte-mono);
-    font-size: 10px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    white-space: nowrap;
-}
-
 .painel-fonte {
     margin: 0;
     font-size: 11px;

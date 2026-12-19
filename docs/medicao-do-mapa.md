@@ -836,3 +836,11 @@ banco local (`locais_geo` e `localStorage`) e o app em `127.0.0.1:8000` com Play
 | Tela e régua | `/local/MUN0000` mostra o endereço oficial e o CEP; o payload traz 73 pinos com `tipo=SEDE` e `focoPonto` em `-20.313999, -40.292297`; `tests/medicoes/sede.mjs` abre no zoom 11,25, desenha o brasão, acende no hover/clique e passa inteiro; a régua do brasão foi acertada do CSS antigo (18×18, raio 5) para o vigente (22×22, raio 7). |
 | Prova | `php artisan test --compact`: **195 testes / 1.365 asserções** verdes; `db/testar-schema.sh` com `SEED_JSON`: 77 PASS e `CARGA OK`; `sede.mjs`: 16 verificações, "tudo medido, nada regrediu". |
 
+## 19/12/2026 — Atalho "Telefones úteis" fora do fim do painel de Comarcas
+
+| Item | Medição |
+| --- | --- |
+| Antes | Em 1440×950 (painel de 836 px): `.atalhos-mapa` em offsetTop 3.615 de uma rolagem de 3.736 px — 4,3 telas do painel, depois das 69 comarcas, invisível no primeiro quadro. Em 390×844: 3.659 de 3.780 px (painel 472 px). Só apareceria sem rolagem com lista curta (Perto de mim). |
+| Depois | 0 `.atalhos-mapa` e 0 "Consultar →" no HTML servido; o painel termina com a última comarca e o "Voltar ao topo" (último filho `.voltar-topo`); rolagem de 3.676 px em 1440×950 (60 px menor) e 3.720 px em 390×844; `docSW` 1440 e 390, sem overflow horizontal. |
+| Prova | `ComarcasTest` — "não repete o atalho de Úteis no fim do painel de Comarcas (19/12)"; suíte **192 testes / 1.354 asserções** verdes, Pint `passed`, PHPStan 0, privacidade 0, `npm run build` OK. |
+

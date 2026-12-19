@@ -237,3 +237,16 @@ it('responde 404 para comarca que não existe ou está arquivada', function () {
     $this->get('/comarca/'.$arquivada->chave)->assertNotFound();
     $this->get('/comarca/FOR0001')->assertNotFound();
 });
+
+it('não repete o atalho de Úteis no fim do painel de Comarcas (19/12)', function () {
+    // O bloco .atalhos-mapa nasceu com três atalhos e ficou com um só; em
+    // 1440×950 o botão caía em y 3.699, no fim de uma rolagem de 3.736 px,
+    // depois das 69 comarcas. O destino é item fixo do rail (desde 15/12), e
+    // o rodapé do painel fecha no "Voltar ao topo".
+    comarcas_fixture();
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)->not->toContain('atalhos-mapa')
+        ->and($html)->not->toContain('Consultar →');
+});
