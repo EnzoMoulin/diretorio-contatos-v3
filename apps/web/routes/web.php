@@ -6,6 +6,7 @@ use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\FavoritosController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\ListagemContatosController;
+use App\Http\Controllers\ListasController;
 use App\Http\Controllers\LocalController;
 use App\Http\Controllers\MunicipioController;
 use App\Http\Controllers\RamaisController;
@@ -45,6 +46,10 @@ Route::get('/municipio/{ibge}', MunicipioController::class)
 
 // Telefones úteis: lista curta e plana, fora da hierarquia de comarcas.
 Route::get('/uteis', UteisController::class)->name('uteis');
+
+// Listas (19/12/2026): índice das folhas A4, que saíram do bloco no fim de
+// /uteis e ganharam item próprio no rail.
+Route::get('/listas', ListasController::class)->name('listas');
 
 // As telas das listagens (Telefones/WhatsApp/E-mails e Ramais) saíram do rail
 // e do código em 18/12/2026: eram tabela densa fora do wireframe e o seed de

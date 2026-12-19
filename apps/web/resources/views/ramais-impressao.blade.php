@@ -339,7 +339,7 @@
     @endphp
 
     <div class="barra">
-        <a class="voltar" href="{{ route('uteis') }}#folhas">← Voltar</a>
+        <a class="voltar" href="{{ route('listas') }}">← Voltar</a>
         <p class="dica">Esta é a folha do índice inteiro — {{ $totalFormatado }} ramais em {{ $ordemRotulo }}, sem os controles da tela.</p>
         <div class="acoes">
             <button class="botao-imprimir" type="button" onclick="window.print()">

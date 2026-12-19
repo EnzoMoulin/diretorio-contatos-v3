@@ -90,7 +90,7 @@ it('imprime o índice de ramais em ordem numérica com comarca, unidade e setor'
         ->assertSee('Cartório')
         ->assertSee('Sede')
         ->assertSee('Presidência')
-        ->assertSee('href="'.route('uteis').'#folhas"', false)
+        ->assertSee('href="'.route('listas').'"', false)
         ->assertDontSee('<form', false);
 
     // Uma linha por ramal, sem duplicar as linhas da tabela.

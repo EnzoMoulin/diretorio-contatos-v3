@@ -78,13 +78,14 @@ function itensDoRail(string $html): array
     );
 }
 
-it('dá a Úteis um item próprio no rail, entre a Sede e Favoritos', function () {
+it('dá a Úteis um item próprio no rail, entre a Sede e Listas', function () {
     $itens = itensDoRail($this->get('/uteis')->assertOk()->getContent());
 
     expect(array_column($itens, 'href'))->toBe([
         route('inicio'),
         route('local', 'MUN0000'),
         route('uteis'),
+        route('listas'),
         route('favoritos'),
     ]);
 
@@ -94,21 +95,17 @@ it('dá a Úteis um item próprio no rail, entre a Sede e Favoritos', function (
         ->and($acesos[0]['href'])->toBe(route('uteis'));
 });
 
-it('reúne as quatro folhas A4 em /uteis, na ordem em que se imprimem', function () {
+it('não tem mais o bloco de folhas — o índice das listas mora em /listas', function () {
     $html = $this->get('/uteis')->assertOk()->getContent();
 
-    expect(substr_count($html, 'class="folha-item"'))->toBe(4);
+    expect(substr_count($html, 'class="folha-item"'))->toBe(0);
 
     $this->get('/uteis')
         ->assertOk()
-        ->assertSee('id="folhas"', false)
-        ->assertSeeInOrder([
-            route('canal.telefones.impressao'),
-            route('canal.whatsapp.impressao'),
-            route('canal.emails.impressao'),
-            route('ramais.impressao'),
-        ], false)
-        ->assertSee('Índice de ramais');
+        ->assertDontSee('id="folhas"', false)
+        ->assertDontSee('folhas para imprimir')
+        ->assertDontSee(route('canal.telefones.impressao'), false)
+        ->assertDontSee(route('ramais.impressao'), false);
 });
 
 it('dá ao painel de úteis as ações de consulta e nenhum botão de voltar', function () {

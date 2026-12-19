@@ -59,6 +59,9 @@ const PAGINAS = [
   // (Brejetuba, um dos 9 sem comarca no seed real) e também não tem comarca no
   // seed sintético do CI, onde as comarcas nascem sem IBGE.
   { rota: '/uteis', nome: 'uteis' },
+  // Listas (19/12/2026): índice das quatro folhas A4, que saiu do bloco no fim
+  // de /uteis e ganhou item próprio no rail.
+  { rota: '/listas', nome: 'listas' },
   { rota: '/municipio/3201159', nome: 'municipio-sem-comarca' },
 ];
 
