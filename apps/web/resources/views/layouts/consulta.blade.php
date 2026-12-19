@@ -1,15 +1,16 @@
 @php
-    // Rail do v3.0: Comarcas · Sede · Úteis · Listas · Favoritos. "Telefones"
-    // e "Ramais" saíram em 18/12/2026 — eram tabela densa fora do wireframe e,
-    // no seed de demonstração, só mostravam XXXX; o conteúdo deles virou as
-    // folhas A4, que em 19/12/2026 saíram do bloco no fim de /uteis e ganharam
-    // o destino "Listas" (/listas). O item "Gestão · em breve" já tinha saído
-    // em 16/12/2026 (a Gestão é o Filament, com casca própria). "Úteis" mantém
-    // o item próprio que ganhou em 15/12/2026. A Sede
-    // abre a página do local (`/local/MUN0000`), a mesma do pino no mapa —
-    // setores, contatos e ficha. Até 13/12 o rail e o painel mandavam para
-    // `/comarca/MUN0000`, que montava outra tela para o mesmo nome; a rota da
-    // comarca ficou só como atalho para links antigos (302).
+    // Rail do v3.0: Comarcas · Sede · Úteis · Favoritos. "Telefones" e
+    // "Ramais" saíram em 18/12/2026 — eram tabela densa fora do wireframe e,
+    // no seed de demonstração, só mostravam XXXX. As folhas globais por canal
+    // e o destino "Listas" que as abrigava saíram em 19/12/2026: imprimir um
+    // canal agora é uma opção do botão "Imprimir/Salvar PDF" de cada local,
+    // na ficha A4. O item "Gestão · em breve" já tinha saído em 16/12/2026
+    // (a Gestão é o Filament, com casca própria). "Úteis" mantém o item
+    // próprio que ganhou em 15/12/2026. A Sede abre a página do local
+    // (`/local/MUN0000`), a mesma do pino no mapa — setores, contatos e
+    // ficha. Até 13/12 o rail e o painel mandavam para `/comarca/MUN0000`,
+    // que montava outra tela para o mesmo nome; a rota da comarca ficou só
+    // como atalho para links antigos (302).
     // Tudo o que pertence à Sede mantém "Sede" aceso: a página do local
     // MUN0000, a página de uma unidade da Sede (local/{chave} de um nó) e a
     // ficha de contato cujo local não tem comarca — inclusive contato de
@@ -29,7 +30,6 @@
         ['rotulo' => 'Sede', 'icone' => 'sede', 'rota' => 'local', 'chave' => 'MUN0000',
             'ativo' => $naSede],
         ['rotulo' => 'Úteis', 'icone' => 'uteis', 'rota' => 'uteis', 'ativo' => request()->routeIs('uteis')],
-        ['rotulo' => 'Listas', 'icone' => 'listas', 'rota' => 'listas', 'ativo' => request()->routeIs('listas')],
         ['rotulo' => 'Favoritos', 'icone' => 'favoritos', 'rota' => 'favoritos', 'ativo' => request()->routeIs('favoritos')],
     ];
 @endphp

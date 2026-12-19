@@ -67,15 +67,12 @@ Nenhuma rota de escrita existe: `/api/v1` é de leitura por decisão (ADR-010 + 
 | `/` | capa = mapa + lista de comarcas na ordem do catálogo | `HierarquiaTest` (totais), `ComarcasTest` (ordem, painel, disco, legenda) |
 | `/busca` | resultados agrupados, corte em 20, expansão dita na tela | `BuscaTelaTest` — 9 casos |
 | `/comarca/{chave}` | comarca com números, fóruns e foco do mapa; 302 para o único fórum da comarca (14/12/2026); 404 para inexistente/arquivada | `ComarcasTest` — 12 casos |
-| `/local/{chave}` | fórum, sede e unidade; setor → 302 com âncora; voltar às comarcas com um só fórum e à comarca com 2+; a Sede fala `sede` (nunca "estrutura central") | `LocalTest` — 11 casos |
+| `/local/{chave}` | fórum, sede e unidade; setor → 302 com âncora; voltar às comarcas com um só fórum e à comarca com 2+; a Sede fala `sede` (nunca "estrutura central"); o botão Imprimir/Salvar PDF e o menu de canais | `LocalTest` — 11 casos; `FichaImpressaoTest` |
 | `/contato/{chave}` | dono mais específico no título (setor, unidade ou fórum/Sede), unidade no fio da trilha, `tipo · descrição`, valor, dono no Maps, 404 para arquivado | `ContatoTest` — 11 casos |
 | `/favoritos` e `/favoritos/dados` | chaves de nó em `localStorage`, ordem do navegador, chave morta sai calada; `UTEIS` como favorita de lugar, sem contagem | `FavoritosTest` — 8 casos |
 | `/municipio/{ibge}` | comarca ativa → 302, arquivada não conta, 9 sem comarca → estado vazio, fora dos 78 → 404 | `MunicipioTest` — 6 casos + dataset de códigos |
-| `/uteis` | 11 números na ordem do seed, `tel:` só para número real e no próprio valor, cabeçalho com ações e sem "voltar", `Úteis` aceso no rail, sem o bloco de folhas (o índice mora em `/listas`), folha impressa própria `.ficha-uteis` na moldura das listas | `UteisTest` — 10 casos |
-| `/listas` | as quatro folhas A4 na ordem em que se imprimem, cada uma com a contagem do recorte inteiro; `Listas` aceso no rail; sem imprimir, voltar nem favorito | `ListasTest` — 3 casos |
-| `/ramais`, `/telefones`, `/whatsapp`, `/emails` | fora do rail e do código desde 18/12/2026: as quatro rotas respondem 404 | `ListagemContatosTest`, `RamaisTest` |
-| `/ramais/impressao` | folha A4 do índice inteiro em ordem do catálogo (lugar à esquerda, ramal à direita), mascarado (`XXXX`) onde o catálogo o põe com aviso de demonstração, rodapé em `tfoot` e volta para `/listas` | `RamaisTest` — 4 casos |
-| `/telefones`, `/whatsapp`, `/emails` + `*/impressao` | folha A4 do recorte inteiro (`comarca`, `local`, `no`, `q`), sem controles de tela, WhatsApp mascarado em recorte e no catálogo; nas três folhas o lugar abre a linha à esquerda (unidade · setor · descrição do contato como papel, uma vez só quando repete o setor) e o contato fecha à direita (duas colunas), e a linha sem lugar ocupa a linha inteira com o contato à esquerda | `ListagemContatosTest` — 8 casos |
+| `/uteis` | 11 números na ordem do seed, `tel:` só para número real e no próprio valor, cabeçalho com ações e sem "voltar", `Úteis` aceso no rail, sem bloco de folhas nem `/listas`, folha impressa própria `.ficha-uteis` na moldura de papel | `UteisTest` — 10 casos |
+| `/listas`, `/telefones`, `/whatsapp`, `/emails`, `/ramais` e `*/impressao` | fora do rail e do código (telas desde 18/12/2026, folhas e índice desde 19/12/2026): todas respondem 404 | `FichaImpressaoTest` (caso das rotas mortas) |
 | — | Direção A (moldura, rail, painel de 424 px) | medida por `tests/medicoes/enquadramento.mjs`, não por Pest |
 
 ### 3. Busca e léxico
@@ -110,13 +107,17 @@ com `withoutVite()` — por desenho, o HTML sai sem CSS.
 | Requisito | Prova |
 | :--- | :--- |
 | ficha da unidade inteira, setores abertos, A4 retrato em duas colunas | `FichaImpressaoTest` |
-| fórum e Sede também têm ficha, descendo a árvore de unidades e setores; olho `Ficha A4 · Unidade/Fórum/Sede` e moldura de papel das listas (marca + data, Georgia, fio, rodapé) | `FichaImpressaoTest` (3 casos) |
+| fórum e Sede também têm ficha, descendo a árvore de unidades e setores; olho `Ficha A4 · Unidade/Fórum/Sede` e moldura de papel (marca + data, Georgia, fio, rodapé); papel branco no print | `FichaImpressaoTest` (3 casos) |
+| menu do botão Imprimir/Salvar PDF com "Todos os canais" e só os canais existentes no local, com contagem; o botão principal imprime a ficha inteira em um clique (`window.print()`) | `FichaImpressaoTest` (caso do menu e do `?imprimir=todos`) |
+| `?imprimir=<canal>` recorta a ficha (canal no olho e no rodapé, sem blocos vazios, `XXXX` preservado), abre a impressão ao carregar e `afterprint` limpa a URL; canal inexistente cai na ficha inteira sem abrir a impressão | `FichaImpressaoTest` (4 casos de canal e o de valor desconhecido) |
 | folha própria de `/uteis` com um bloco por serviço e o painel fora do print | `UteisTest` (caso da folha impressa) |
-| folha A4 por canal obedece ao recorte e traz o recorte inteiro, com volta única para `/listas` | `ListagemContatosTest` — 2 casos |
-| folha de ramais inteira (444 ramais, 21 páginas), `XXXX` onde o catálogo o põe, `tfoot` repetido no pé de cada página e sem corte | `RamaisTest` (feature) + medido por `Page.printToPDF` (manual; receita em `docs/plano-v3.md` e na skill do projeto) |
+| `/listas` e as quatro folhas globais `*/impressao` não existem mais (404) | `FichaImpressaoTest` (caso das rotas mortas) |
 
-O `@media print` das telas de consulta imprime só a página; a folha é rota própria — e é por isso que
-ela tem teste de feature, não de mídia.
+O `@media print` das telas de consulta imprime só a página; a ficha A4 é uma `section` oculta na
+tela e testada no HTML — o PDF filtrado (`?imprimir=ramais` → 1 página, papel branco) é medido à
+mão com `Page.printToPDF` e a receita está em `docs/plano-v3.md` e na skill do projeto. A busca
+inversa de um ramal ou contato ("quem é o ramal 1234?") não tem folha global: é a busca em
+`/busca`, e os canais de um local saem pelo menu do botão de imprimir.
 
 ### 6. Escopo e autorização
 

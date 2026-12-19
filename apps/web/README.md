@@ -8,31 +8,25 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
 - `GET /` — o mapa municipal do IBGE (78 municípios; 73 locais geocodificados — os 72 fóruns e a Sede em nível de endereço) com os pinos
   de fórum e o pino da Sede, o brasão sobre o disco de Vitória, o inset e a legenda da Grande
   Vitória; a lista de comarcas na capa traz as 69 comarcas ativas (a Sede fica na sidebar e no
-  mapa). A moldura da Direção A vale para todas as telas: topbar de 56 px, rail de 64 px com cinco
-  destinos (Comarcas · Sede · Úteis · Listas · Favoritos), gaveta no celular, tema
+  mapa). A moldura da Direção A vale para todas as telas: topbar de 56 px, rail de 64 px com quatro
+  destinos (Comarcas · Sede · Úteis · Favoritos), gaveta no celular, tema
   escuro padrão e claro em `ramal:tema`.
 - `GET /comarca/{chave}`, `GET /local/{chave}` e `GET /contato/{chave}` — página da comarca, do
   local (fórum, Sede ou unidade, com os setores ancorados) e ficha do contato
-  (`tel:` só no número real, `wa.me` só com o número completo); cada recorte imprime a ficha A4
-  própria, na mesma moldura de papel das folhas de `/listas` (marca + data, olho em mono, título e
-  contagem em Georgia, fios pretos e rodapé com a nota — papel branco, zero cor).
+  (`tel:` só no número real, `wa.me` só com o número completo); o botão **Imprimir/Salvar PDF** de
+  cada local imprime a ficha A4 em blocos inteira em um clique e a seta ao lado abre um menu com
+  "Todos os canais" e os canais existentes naquele local (Telefones, WhatsApp, E-mails, Ramais),
+  que abrem a mesma ficha recortada via `?imprimir=` — papel branco, zero cor, sem controles de
+  tela; o evento `afterprint` limpa o `?imprimir=` da URL ao terminar.
 - `GET /busca` — busca global agrupada por tipo, com contagem, filtro `?tipo=` e paginação de 20
   em 20 na tela (`?pagina=`) — a API segue no teto de 20 —, com destaque do recorte no mapa;
   `GET /favoritos` lê os favoritos guardados no `localStorage`.
-- `GET /listas` — índice das quatro folhas A4 no rail (entre Úteis e Favoritos), cada uma com a
-  contagem do recorte inteiro: 1.019 telefones, 47 WhatsApp, 292 e-mails e 444 ramais.
-- `GET /telefones/impressao`, `GET /whatsapp/impressao`, `GET /emails/impressao` e
-  `GET /ramais/impressao` — as folhas A4 das listagens (1.019 / 47 / 292 contatos e 444 ramais;
-  47, 3, 14 e 21 páginas medidas em A4), no recorte inteiro; aceitam `comarca`, `local`, `no` e `q`
-  na URL e voltam para `/listas`. As quatro folhas têm duas colunas — o lugar à esquerda (unidade ·
-  setor; nas de contato também a descrição como papel, "Geral", "Institucional"; origem embaixo
-  quando difere) e o contato/ramal à direita (26% da largura; 46% na de e-mails), com o cabeçalho
-  corrente repetido pelo `thead` em cada página. Todas seguem a ordem do catálogo local
-  (`ordem_num`, `ordem_idx`), contato (`ordem_idx`) e `chave`; o Índice de ramais deixou o
-  `so_digitos(valor)` em 19/12/2026 e os mascarados (`XXXX`) ficam onde o catálogo os põe. As telas
-  `/telefones`, `/whatsapp`, `/emails` e `/ramais` saíram do rail e do código em 18/12/2026. `GET /municipio/{ibge}` responde
-  302 para a comarca ativa, mostra o estado vazio com o município destacado nos 9 sem comarca e
-  404 fora dos 78.
+- `GET /municipio/{ibge}` responde 302 para a comarca ativa, mostra o estado vazio com o município
+  destacado nos 9 sem comarca e 404 fora dos 78. A aba `/listas` e as quatro folhas globais
+  `*/impressao` saíram do rail e do código em 19/12/2026, e as telas `/telefones`, `/whatsapp`,
+  `/emails` e `/ramais` já tinham saído em 18/12/2026; a busca inversa de um ramal ou contato é
+  respondida por `/busca`, e o canal de um lugar sai pelo botão de imprimir do próprio local.
+  `GET /api/v1/contatos` segue no ar com o mesmo contrato.
 - `GET /uteis` — os 11 telefones úteis em 8 serviços, uma linha por número no formato da lista de
   contatos do local: ícone de telefone, número real como `tel:`, mascarado como botão de copiar;
   o painel tem copiar link, Imprimir/Salvar PDF e favorito por serviço (`UTEIS-<slug>`) além da
