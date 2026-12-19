@@ -46,8 +46,9 @@ município sem comarca, úteis e a gaveta — estão todas no v3, com o mesmo pr
 
 ## 3. O que o v3 tem e o protótipo não tem
 
-Cinco rotas: as quatro folhas A4 (`/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao` e
-`/ramais/impressao`) e `/favoritos/dados` (JSON dos favoritos para o JS, sem recarregar a página). As
+Seis rotas: as quatro folhas A4 (`/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao` e
+`/ramais/impressao`), `/listas` (o índice das folhas A4, no rail desde 19/12/2026) e `/favoritos/dados`
+(JSON dos favoritos para o JS, sem recarregar a página). As
 telas `/ramais`, `/telefones`, `/whatsapp` e `/emails` existiram até 18/12/2026 e saíram do rail (ver
 nota abaixo). Além das rotas, comportamento:
 
@@ -59,8 +60,8 @@ nota abaixo). Além das rotas, comportamento:
 | Listagens por canal | folhas A4 `/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao` (as telas saíram do rail em 18/12/2026) | não existem |
 | Ramais | folha A4 `/ramais/impressao` com os setores da estrutura central (a tela saiu do rail em 18/12/2026) | não existe |
 | Favoritos | JSON + estado por `aria-pressed`, sobrevive a recarregar | estrela com `localStorage` |
-| Acessibilidade | `tests/acessibilidade/acessibilidade.mjs`: as telas públicas (capa, folhas A4, comarca, local, busca, favoritos, úteis, município), axe A/AA, foco, alvo de 44 px | sem régua |
-| Testes | Pest 192 testes / 1.354 asserções; PHPStan 0 | sem suíte |
+| Acessibilidade | `tests/acessibilidade/acessibilidade.mjs`: as telas públicas (capa, folhas A4, comarca, local, busca, favoritos, úteis, listas, município), axe A/AA, foco, alvo de 44 px | sem régua |
+| Testes | Pest 195 testes / 1.370 asserções; PHPStan 0 | sem suíte |
 | Ficha e impressão | `ficha-impressao` no local, com setores abertos | CSS de impressão sem ficha |
 
 **Nota de 18/12/2026:** `/telefones`, `/whatsapp`, `/emails` e `/ramais` saíram do rail e do código — as
@@ -68,6 +69,10 @@ telas eram tabela densa fora do wireframe e, no seed de demonstração, só most
 folhas A4 (`/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao`, `/ramais/impressao`),
 alcançadas pelo bloco "Folhas para imprimir" em `/uteis`; o rail voltou a quatro destinos (Comarcas ·
 Sede · Úteis · Favoritos). `GET /api/v1/contatos` continua no ar com o mesmo contrato.
+
+**Nota de 19/12/2026:** o bloco "Folhas para imprimir" saiu de `/uteis`; as folhas A4 ganharam o
+destino próprio **Listas** (`/listas`) no rail, que passa a cinco destinos (Comarcas · Sede · Úteis ·
+Listas · Favoritos), cada folha com a contagem do recorte inteiro. As folhas voltam para `/listas`.
 
 ## 4. Marcadores dos itens que ficaram abertos no protótipo
 

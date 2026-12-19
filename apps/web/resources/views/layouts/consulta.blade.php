@@ -1,10 +1,11 @@
 @php
-    // Rail do v3.0, enxuto em 18/12/2026: Comarcas · Sede · Úteis · Favoritos.
-    // "Telefones" e "Ramais" saíram — eram tabela densa fora do wireframe e, no
-    // seed de demonstração, só mostravam XXXX; o conteúdo deles virou as folhas
-    // A4, alcançadas pelo bloco "Folhas para imprimir" em /uteis. O item "Gestão
-    // · em breve" já tinha saído em 16/12/2026 (a Gestão é o Filament, com casca
-    // própria). "Úteis" mantém o item próprio que ganhou em 15/12/2026. A Sede
+    // Rail do v3.0: Comarcas · Sede · Úteis · Listas · Favoritos. "Telefones"
+    // e "Ramais" saíram em 18/12/2026 — eram tabela densa fora do wireframe e,
+    // no seed de demonstração, só mostravam XXXX; o conteúdo deles virou as
+    // folhas A4, que em 19/12/2026 saíram do bloco no fim de /uteis e ganharam
+    // o destino "Listas" (/listas). O item "Gestão · em breve" já tinha saído
+    // em 16/12/2026 (a Gestão é o Filament, com casca própria). "Úteis" mantém
+    // o item próprio que ganhou em 15/12/2026. A Sede
     // abre a página do local (`/local/MUN0000`), a mesma do pino no mapa —
     // setores, contatos e ficha. Até 13/12 o rail e o painel mandavam para
     // `/comarca/MUN0000`, que montava outra tela para o mesmo nome; a rota da
@@ -28,6 +29,7 @@
         ['rotulo' => 'Sede', 'icone' => 'sede', 'rota' => 'local', 'chave' => 'MUN0000',
             'ativo' => $naSede],
         ['rotulo' => 'Úteis', 'icone' => 'uteis', 'rota' => 'uteis', 'ativo' => request()->routeIs('uteis')],
+        ['rotulo' => 'Listas', 'icone' => 'listas', 'rota' => 'listas', 'ativo' => request()->routeIs('listas')],
         ['rotulo' => 'Favoritos', 'icone' => 'favoritos', 'rota' => 'favoritos', 'ativo' => request()->routeIs('favoritos')],
     ];
 @endphp

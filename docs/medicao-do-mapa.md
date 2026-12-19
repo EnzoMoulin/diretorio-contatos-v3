@@ -844,3 +844,14 @@ banco local (`locais_geo` e `localStorage`) e o app em `127.0.0.1:8000` com Play
 | Depois | 0 `.atalhos-mapa` e 0 "Consultar →" no HTML servido; o painel termina com a última comarca e o "Voltar ao topo" (último filho `.voltar-topo`); rolagem de 3.676 px em 1440×950 (60 px menor) e 3.720 px em 390×844; `docSW` 1440 e 390, sem overflow horizontal. |
 | Prova | `ComarcasTest` — "não repete o atalho de Úteis no fim do painel de Comarcas (19/12)"; suíte **192 testes / 1.354 asserções** verdes, Pint `passed`, PHPStan 0, privacidade 0, `npm run build` OK. |
 
+## 19/12/2026 — Aba Listas: as folhas A4 fora de `/uteis`
+
+| Item | Medição |
+| --- | --- |
+| Rail | 5 itens no desktop (Comarcas, Sede, Úteis, Listas, Favoritos), 56 px cada; Listas é o 4º, em y 238–294, aceso com `aria-current="page"` em `/listas`; Comarcas apagado. No celular o rail some e os destinos vão para a gaveta. |
+| Painel (1440×900) | 424×788 px entre y 72 e 860; `scrollHeight` 786 = `clientHeight` 786 — as quatro folhas e o "Voltar ao topo" cabem sem rolagem. Quatro `.folha-item` de 378×71 px, ícone de 28×28; contagens 1.019 (Telefones), 47 (WhatsApp), 292 (E-mails) e 444 (Índice de ramais); `docSW` 1440 = `innerWidth`. |
+| Painel (390×844) | Folha inferior de 390×473 px (56dvh); conteúdo de 601 px — rola 129 px e o 4º cartão (Índice de ramais) fica abaixo da dobra; cartões de 356×71 (alvo de toque: o cartão inteiro); `docSW` 390 = `innerWidth`, sem rolagem horizontal. |
+| Página | `/listas` com título "Listas", seção "folhas para imprimir · 4" e um cartão por folha; sem botão de imprimir, sem favorito e sem "voltar" — é destino do rail, não folha. `/uteis` não tem mais `.folha-item`, `#folhas` nem o `@push('estilos')`; fecha na lista e no "Voltar ao topo". As quatro folhas voltam para `/listas`. |
+| Mapa | O mapa de `/listas` segue o de `/uteis`: estado inteiro, 147 `path`s depois do carregamento, legenda "Contatos por comarca · 2 · 12 · 166 · sem comarca · 78 municípios · 9 sem comarca". |
+| Prova | `ListasTest` — 3 casos; suíte **195 testes / 1.370 asserções** verdes; Pint `passed`; PHPStan 0; `npm run build` OK; gate `acessibilidade.mjs` — `ACESSIBILIDADE OK`, `/listas` com 0 violações axe em claro e escuro (27 regras aprovadas), 8 controles ≥ 44 px. |
+
