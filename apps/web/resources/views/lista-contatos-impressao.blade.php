@@ -340,19 +340,13 @@
         $temMascara = collect($lista['itens'])->contains(fn (array $i): bool => str_contains($i['valor'], 'X'));
         $plural = $rotulo['plural'];
         $titulo = $plural === 'WhatsApp' ? 'WhatsApp' : ucfirst($plural);
-        $queryVolta = array_filter([
-            'comarca' => $filtros['comarca'],
-            'local' => $filtros['local'],
-            'no' => $filtros['no'],
-            'q' => $filtros['q'],
-        ]);
         $textoRecorte = $recorte === [] ? 'Todo o diretório' : implode(' · ', $recorte);
         $data = now()->timezone('America/Sao_Paulo')->format('d/m/Y');
     @endphp
 
     <div class="barra">
-        <a class="voltar" href="{{ route('canal.'.$canal, $queryVolta) }}">← Voltar à lista</a>
-        <p class="dica">Esta é a folha do recorte inteiro — {{ number_format($lista['total'], 0, ',', '.') }} {{ $plural }}, sem os controles da tela.</p>
+        <a class="voltar" href="{{ route('listas') }}">← Voltar</a>
+        <p class="dica">Esta é a folha do recorte inteiro — {{ number_format($lista['total'], 0, ',', '.') }} {{ $plural }}.</p>
         <div class="acoes">
             <button class="botao-imprimir" type="button" onclick="window.print()">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">

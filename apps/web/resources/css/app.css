@@ -797,6 +797,7 @@ body.app {
 .painel-mapa .cabeca-local h1,
 .painel-mapa .cabeca-comarca h1,
 .painel-mapa .cabeca-uteis h1,
+.painel-mapa .cabeca-listas h1,
 .painel-mapa .cabeca-municipio h1 {
     margin: 0;
 }
@@ -855,42 +856,6 @@ body.app {
     letter-spacing: 0.07em;
     text-transform: uppercase;
     color: var(--text-muted);
-}
-
-.atalhos-mapa {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: auto;
-}
-
-.atalhos-mapa a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 44px;
-    padding: 10px 14px;
-    border: 1px solid var(--rule);
-    border-radius: 10px;
-    background: var(--bg);
-    color: var(--text);
-    font-size: 13.5px;
-    text-decoration: none;
-}
-
-.atalhos-mapa a:hover {
-    border-color: var(--control-border);
-    background: var(--surface);
-}
-
-.atalhos-mapa small {
-    font-family: var(--fonte-mono);
-    font-size: 10px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    white-space: nowrap;
 }
 
 .painel-fonte {
@@ -2248,7 +2213,8 @@ a.linha-comarca.espelho .linha-contagem {
    do cabeçalho dá o respiro). */
 .cabeca-local,
 .cabeca-comarca,
-.cabeca-uteis {
+.cabeca-uteis,
+.cabeca-listas {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
@@ -3690,6 +3656,7 @@ a.linha-busca:focus-visible {
    Duas telas terminais: a lista plana que não tem comarca e o município que o
    mapa hachura. Nenhuma cria nível de navegação; as duas devolvem à capa. */
 .painel-uteis,
+.painel-listas,
 .painel-municipio {
     gap: 16px;
 }
@@ -3839,6 +3806,102 @@ a.linha-busca:focus-visible {
     outline-offset: 2px;
 }
 
+/* ── Listas — índice das folhas A4 (19/12/2026) ───────────────────────────
+   O bloco "Folhas para imprimir" saiu do fim de `/uteis` e virou destino
+   próprio no rail. Cada cartão é uma folha: ícone do canal, nome e a linha
+   do que ela traz à esquerda; à direita, a contagem do recorte inteiro em
+   mono (tabular) sobre o rótulo "folha A4". O CSS saiu do `@push('estilos')`
+   de `/uteis` para o app.css, como o resto das telas. */
+.lista-folhas {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.folha-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 9px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.folha-item:hover {
+    border-color: var(--control-border);
+    background: var(--surface);
+}
+
+.folha-item:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.folha-icone {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+    color: var(--accent);
+}
+
+.folha-icone svg { width: 14px; height: 14px; }
+
+.folha-texto {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.folha-nome {
+    font-size: 13.5px;
+    line-height: 1.3;
+}
+
+.folha-desc {
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--text-muted);
+}
+
+.folha-conta {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+}
+
+.folha-total {
+    font-family: var(--fonte-mono);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+    color: var(--text);
+}
+
+.folha-meta {
+    font-family: var(--fonte-mono);
+    font-size: 9.5px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
 .municipio-nota {
     margin: 0;
     padding: 7px 10px;
@@ -3935,6 +3998,7 @@ a.linha-busca:focus-visible {
     .linha-util .botao-copiar,
     .util-grupo-cabeca .favorito-botao,
     .numeros-mapa,
+    .mapa-chip,
     .bloco-local,
     .bloco-contatos,
     .bloco-comarca,
@@ -3964,6 +4028,13 @@ a.linha-busca:focus-visible {
     .moldura {
         display: block;
         min-height: 0;
+    }
+
+    /* O painel de Úteis imprime a folha própria (`.ficha-uteis`), não a
+       lista da tela: cabeçalho e corpo do painel saem de cena. */
+    .painel-uteis > .cabeca-uteis,
+    .painel-uteis > section:not(.ficha-impressao) {
+        display: none !important;
     }
 
     .area,
@@ -4010,9 +4081,33 @@ a.linha-busca:focus-visible {
         border-top-color: #cbd5e1;
     }
 
+    /* A ficha do local e a folha de Úteis falam a língua das folhas de
+       /listas (19/12/2026): cabeçalho de marca com a data, olho em mono,
+       título e contagem em Georgia, fios pretos e rodapé com a nota. Papel
+       branco e zero cor — no print das folhas a cor também sai. */
     .ficha-impressao {
         display: block;
         padding-bottom: 3mm;
+    }
+
+    .ficha-topo {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 4mm;
+        padding-bottom: 2mm;
+        border-bottom: 1.4pt solid #000;
+        font-size: 8pt;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .ficha-topo b {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 12pt;
+        font-weight: 400;
+        letter-spacing: 0.01em;
+        text-transform: none;
     }
 
     .ficha-cabeca {
@@ -4020,8 +4115,7 @@ a.linha-busca:focus-visible {
         align-items: flex-start;
         justify-content: space-between;
         gap: 8mm;
-        padding-bottom: 3mm;
-        border-bottom: 1.4pt solid #111;
+        margin-top: 6mm;
     }
 
     .ficha-olho {
@@ -4030,13 +4124,16 @@ a.linha-busca:focus-visible {
         font-size: 7.5pt;
         letter-spacing: 0.12em;
         text-transform: uppercase;
+        color: #333;
     }
 
     .ficha-titulo {
-        margin: 1.5mm 0 1mm;
-        font-size: 16pt;
-        font-weight: 600;
-        line-height: 1.15;
+        margin: 1mm 0 1.5mm;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 18pt;
+        font-weight: 400;
+        line-height: 1.08;
+        color: #000;
     }
 
     .ficha-meta,
@@ -4060,9 +4157,12 @@ a.linha-busca:focus-visible {
 
     .ficha-numeros dd {
         margin: 0;
-        font-size: 16pt;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 20pt;
+        font-weight: 400;
         font-variant-numeric: tabular-nums;
         line-height: 1;
+        color: #000;
     }
 
     .ficha-numeros dt {
@@ -4071,6 +4171,7 @@ a.linha-busca:focus-visible {
         font-size: 7pt;
         letter-spacing: 0.08em;
         text-transform: uppercase;
+        color: #333;
     }
 
     .ficha-corpo {
@@ -4116,10 +4217,11 @@ a.linha-busca:focus-visible {
         justify-content: space-between;
         gap: 3mm;
         margin: 0 0 1mm;
-        padding-bottom: 0.8mm;
-        border-bottom: 0.6pt solid #999;
+        padding-bottom: 1mm;
+        border-bottom: 0.8pt solid #000;
         font-size: 8.5pt;
         font-weight: 600;
+        color: #000;
     }
 
     .ficha-bloco-nome {
@@ -4140,7 +4242,7 @@ a.linha-busca:focus-visible {
         font-weight: 400;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: #555;
+        color: #333;
     }
 
     .ficha-bloco-conta {
@@ -4148,7 +4250,7 @@ a.linha-busca:focus-visible {
         font-family: var(--fonte-mono);
         font-size: 7pt;
         font-weight: 400;
-        color: #555;
+        color: #333;
     }
 
     .ficha-lista {
@@ -4164,7 +4266,7 @@ a.linha-busca:focus-visible {
         gap: 3mm;
         padding: 0.7mm 0;
         break-inside: avoid;
-        border-bottom: 0.4pt dotted #ccc;
+        border-bottom: 0.4pt dotted #bbb;
     }
 
     /* E-mail e valor comprido: valor em cima, rótulo embaixo, linha inteira. */
@@ -4181,9 +4283,10 @@ a.linha-busca:focus-visible {
 
     .ficha-valor {
         font-family: var(--fonte-mono);
-        font-size: 8.5pt;
+        font-size: 9pt;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
-        color: #111;
+        color: #000;
     }
 
     .ficha-canal {
@@ -4192,7 +4295,7 @@ a.linha-busca:focus-visible {
         font-size: 7pt;
         line-height: 1.25;
         text-align: right;
-        color: #444;
+        color: #333;
     }
 
     .ficha-vazio {
@@ -4207,16 +4310,12 @@ a.linha-busca:focus-visible {
        por baixo dele. Em fluxo a nota de demonstração fecha a ficha sem cobrir
        contato nenhum; ela não repete a cada página. */
     .ficha-pe {
-        display: flex;
-        justify-content: space-between;
-        gap: 4mm;
         margin-top: 6mm;
-        padding-top: 2mm;
-        border-top: 0.5pt solid #999;
-        font-family: var(--fonte-mono);
-        font-size: 6.5pt;
-        letter-spacing: 0.04em;
-        color: #555;
+        padding-top: 1.2mm;
+        border-top: 0.4pt solid #000;
+        text-align: right;
+        font-size: 7.5pt;
+        color: #444;
     }
 
     .folha {

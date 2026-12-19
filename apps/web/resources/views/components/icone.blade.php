@@ -42,6 +42,15 @@
             </g>
             @break
 
+        @case('listas')
+            {{-- Lista em três linhas: o traço curto é o marcador e o longo, o
+                 item. Lê como listagem impressa e não repete o "#" de ramais
+                 (19/12/2026). Tinta 16 × 14 unidades, a mesma altura do
+                 envelope de E-mails. --}}
+            <path d="M4 5h2M4 12h2M4 19h2" />
+            <path d="M9.5 5h10.5M9.5 12h10.5M9.5 19h10.5" />
+            @break
+
         @case('ramais')
             <path d="M9.5 3.5 7.5 20.5M16.5 3.5l-2 17M3.8 8.8h16.4M3 15.2h16.4" />
             @break

@@ -94,13 +94,12 @@ it('mantém Sede aceso em tudo o que pertence à Sede', function () {
     }
 });
 
-it('acende os canais nos seus destinos e deixa a busca sem item', function () {
+it('acende Úteis, Listas e Favoritos nos seus destinos e deixa a busca sem item', function () {
     Local::factory()->sede()->create();
 
     expect(rail_aceso($this->get('/local/MUN0000')->assertOk()->getContent()))->toBe(['Sede']);
-    expect(rail_aceso($this->get('/telefones')->assertOk()->getContent()))->toBe(['Telefones']);
     expect(rail_aceso($this->get('/uteis')->assertOk()->getContent()))->toBe(['Úteis']);
-    expect(rail_aceso($this->get('/ramais')->assertOk()->getContent()))->toBe(['Ramais']);
+    expect(rail_aceso($this->get('/listas')->assertOk()->getContent()))->toBe(['Listas']);
     expect(rail_aceso($this->get('/favoritos')->assertOk()->getContent()))->toBe(['Favoritos']);
     expect(rail_aceso($this->get('/busca?q=Linhares')->assertOk()->getContent()))->toBe([]);
 });

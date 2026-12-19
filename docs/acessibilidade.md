@@ -9,16 +9,15 @@ sai com código 1 e o PR não mergeia.
 
 | Verificação | Como | Onde |
 | :--- | :--- | :--- |
-| Regras A/AA do axe-core | `@axe-core/playwright` com as tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` | `/` e `/ramais` |
+| Regras A/AA do axe-core | `@axe-core/playwright` com as tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` | `/` e `/ramais/impressao` |
 | Contraste AA | a regra `color-contrast` do axe, nas preferências **clara e escura** | idem |
 | Nome acessível | regras do axe (`link-name`, `button-name`, `label`, `aria-*`) e `label-content-name-mismatch` | idem |
 | Foco por teclado | Tab de verdade (até 80 paradas), comparando o estilo do elemento **e do pai** com o repouso — pega `:focus-within` | idem |
 | Alvo de toque ≥ 44 px | viewport de 390 × 844; links no meio de texto (dentro de `p`, `li`, `td`) ficam de fora, porque são texto, não botão | idem |
 | Mapa com alternativa textual | `role="img"` + nome acessível, ou `aria-describedby`/texto equivalente | armado; nenhuma tela tem mapa hoje |
 
-O axe roda com **duas preferências de cor**. A v3 ainda não tem CSS escuro; quando tiver, o
-gate já mede a preferência escura sem mudar uma linha. As regras de *best practice* ficam
-fora de propósito: o gate é AA, não um placar de estilo.
+O axe roda com **duas preferências de cor** (tema escuro padrão e claro em `ramal:tema`). As regras de
+*best practice* ficam fora de propósito: o gate é AA, não um placar de estilo.
 
 ## O que ele já corrigiu
 
@@ -73,7 +72,8 @@ foi provada antes de entrar no ruleset.
 - A regra de alternativa textual do mapa vale desde a fatia 2: capa, comarca e página do
   local têm mapa e precisam de `role="img"` + nome acessível ou de texto equivalente.
 - O gate mede as telas públicas — capa, comarca, Sede, página do local e ficha do contato,
-  as três listagens por canal, a folha A4 e o índice de ramais. Tela nova entra em `PAGINAS`,
+  as folhas A4 (telefones e ramais), busca, favoritos, úteis, listas e município sem comarca; as telas de
+  Telefones/WhatsApp/E-mails e de Ramais saíram do rail em 18/12/2026. Tela nova entra em `PAGINAS`,
   no topo do `acessibilidade.mjs`, e no mesmo commit que a cria. A ficha do contato não tem
   chave fixa: o endereço sai do primeiro `a.linha-contato-alvo` de uma página do local (a Sede
   ou o fórum descoberto, o que tiver contato no seed), como a comarca e o local saem

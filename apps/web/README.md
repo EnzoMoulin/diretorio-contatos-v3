@@ -8,25 +8,30 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
 - `GET /` — o mapa municipal do IBGE (78 municípios; 73 locais geocodificados — os 72 fóruns e a Sede em nível de endereço) com os pinos
   de fórum e o pino da Sede, o brasão sobre o disco de Vitória, o inset e a legenda da Grande
   Vitória; a lista de comarcas na capa traz as 69 comarcas ativas (a Sede fica na sidebar e no
-  mapa). A moldura da Direção A vale para todas as telas: topbar de 56 px, rail de 64 px com seis
-  destinos (Comarcas · Sede · Telefones · Úteis · Ramais · Favoritos), gaveta no celular, tema
+  mapa). A moldura da Direção A vale para todas as telas: topbar de 56 px, rail de 64 px com cinco
+  destinos (Comarcas · Sede · Úteis · Listas · Favoritos), gaveta no celular, tema
   escuro padrão e claro em `ramal:tema`.
 - `GET /comarca/{chave}`, `GET /local/{chave}` e `GET /contato/{chave}` — página da comarca, do
-  local (fórum, estrutura central ou unidade, com os setores ancorados) e ficha do contato
+  local (fórum, Sede ou unidade, com os setores ancorados) e ficha do contato
   (`tel:` só no número real, `wa.me` só com o número completo); cada recorte imprime a ficha A4
-  própria.
+  própria, na mesma moldura de papel das folhas de `/listas` (marca + data, olho em mono, título e
+  contagem em Georgia, fios pretos e rodapé com a nota — papel branco, zero cor).
 - `GET /busca` — busca global agrupada por tipo, com contagem, filtro `?tipo=` e paginação de 20
   em 20 na tela (`?pagina=`) — a API segue no teto de 20 —, com destaque do recorte no mapa;
   `GET /favoritos` lê os favoritos guardados no `localStorage`.
-- `GET /telefones`, `GET /emails` e `GET /whatsapp` — listagens por canal (1.019 / 292 / 47) com
-  filtro por comarca, local, unidade ou setor e folha A4 do recorte; `GET /ramais?q=` indexa os
-  444 ramais em ordem reversa, com busca por prefixo e folha A4; `GET /municipio/{ibge}` responde
-  302 para a comarca ativa, mostra o estado vazio com o município destacado nos 9 sem comarca e
-  404 fora dos 78.
+- `GET /listas` — índice das quatro folhas A4 no rail (entre Úteis e Favoritos), cada uma com a
+  contagem do recorte inteiro: 1.019 telefones, 47 WhatsApp, 292 e-mails e 444 ramais.
+- `GET /telefones/impressao`, `GET /whatsapp/impressao`, `GET /emails/impressao` e
+  `GET /ramais/impressao` — as folhas A4 das listagens (1.019 / 47 / 292 contatos e 444 ramais em
+  21 páginas), no recorte inteiro; aceitam `comarca`, `local`, `no` e `q` na URL e voltam para
+  `/listas`. As telas `/telefones`, `/whatsapp`, `/emails` e `/ramais` saíram do rail e do código
+  em 18/12/2026. `GET /municipio/{ibge}` responde 302 para a comarca ativa, mostra o estado vazio
+  com o município destacado nos 9 sem comarca e 404 fora dos 78.
 - `GET /uteis` — os 11 telefones úteis em 8 serviços, uma linha por número no formato da lista de
   contatos do local: ícone de telefone, número real como `tel:`, mascarado como botão de copiar;
   o painel tem copiar link, Imprimir/Salvar PDF e favorito por serviço (`UTEIS-<slug>`) além da
-  página (`UTEIS`).
+  página (`UTEIS`). A folha impressa é peça própria (`.ficha-impressao.ficha-uteis`), um bloco por
+  serviço na moldura das listas — o painel da tela sai de cena no print.
 - `GET /up` — health check do Laravel (usado pelo Render).
 - `GET /api/v1/hierarquia`, `GET /api/v1/busca?q=&limite=`, `GET /api/v1/locais?comarca=&tipo=`,
   `GET /api/v1/locais/{chave}/nos` e `GET /api/v1/contatos` — API de leitura no contrato do v2;

@@ -38,7 +38,7 @@ Cinco rotas. Quatro são a **Gestão** (`GET /entrar`, `POST /entrar`, `GET /rec
 
 | Item | Balde | Situação |
 | --- | --- | --- |
-| Gestão: login, reconfirmar, sair | **Adiado por decisão** | O item 6 do plano é Filament, adiado. O v3 tem o item no rail com "em breve". O protótipo tem um `POST /entrar` **sem validação** — não é referência de qualidade, é referência de fluxo |
+| Gestão: login, reconfirmar, sair | **Adiado por decisão** | O item 6 do plano é Filament, adiado. O v3 tirou o item "Gestão · em breve" do rail em 16/12/2026; a Gestão real será o `/admin` do Filament. O protótipo tem um `POST /entrar` **sem validação** — não é referência de qualidade, é referência de fluxo |
 | `GET /geo/es-municipios.geojson` | **Mecanismo trocado** | O demo servia a malha por rota porque não tinha pipeline de assets. O v3 publica pelo Vite (`resources/assets/uf32-municipios.geojson`, no build) — a rota não precisa existir |
 
 Nada mais. As telas do protótipo — capa, busca, comarca, local, contato, favoritos,
@@ -46,21 +46,33 @@ município sem comarca, úteis e a gaveta — estão todas no v3, com o mesmo pr
 
 ## 3. O que o v3 tem e o protótipo não tem
 
-Oito rotas: `/ramais`, `/telefones`, `/whatsapp`, `/emails`, as três impressões
-(`/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao`) e `/favoritos/dados`
-(JSON dos favoritos para o JS, sem recarregar a página). Além delas, comportamento:
+Seis rotas: as quatro folhas A4 (`/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao` e
+`/ramais/impressao`), `/listas` (o índice das folhas A4, no rail desde 19/12/2026) e `/favoritos/dados`
+(JSON dos favoritos para o JS, sem recarregar a página). As
+telas `/ramais`, `/telefones`, `/whatsapp` e `/emails` existiram até 18/12/2026 e saíram do rail (ver
+nota abaixo). Além das rotas, comportamento:
 
 | Área | No v3 | No protótipo |
 | --- | --- | --- |
-| Fonte de dados | PostgreSQL com 69 comarcas, 73 locais, 1.807 contatos; seed mascarado versionado | `data/seed.json` lido em memória |
+| Fonte de dados | PostgreSQL com 69 comarcas, 73 locais, 1.802 contatos; seed mascarado versionado | `data/seed.json` lido em memória |
 | API | `routes/api.php` com contagem por comarca | não existe |
 | Busca | global com sinônimos e `unaccent`, servidor | substring em PHP sobre o array |
-| Listagens por canal | `/telefones`, `/whatsapp`, `/emails` + folha de impressão A4 | não existem |
-| Ramais | `/ramais` com os setores da estrutura central | não existe |
+| Listagens por canal | folhas A4 `/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao` (as telas saíram do rail em 18/12/2026) | não existem |
+| Ramais | folha A4 `/ramais/impressao` com os setores da estrutura central (a tela saiu do rail em 18/12/2026) | não existe |
 | Favoritos | JSON + estado por `aria-pressed`, sobrevive a recarregar | estrela com `localStorage` |
-| Acessibilidade | `tests/acessibilidade/acessibilidade.mjs`: 16 páginas, axe A/AA nos dois temas, foco, alvo de 44 px | sem régua |
-| Testes | Pest 162 testes / 1.088 asserções; PHPStan 0 | sem suíte |
+| Acessibilidade | `tests/acessibilidade/acessibilidade.mjs`: as telas públicas (capa, folhas A4, comarca, local, busca, favoritos, úteis, listas, município), axe A/AA, foco, alvo de 44 px | sem régua |
+| Testes | Pest 195 testes / 1.370 asserções; PHPStan 0 | sem suíte |
 | Ficha e impressão | `ficha-impressao` no local, com setores abertos | CSS de impressão sem ficha |
+
+**Nota de 18/12/2026:** `/telefones`, `/whatsapp`, `/emails` e `/ramais` saíram do rail e do código — as
+telas eram tabela densa fora do wireframe e, no seed de demonstração, só mostravam `XXXX`. Ficaram as
+folhas A4 (`/telefones/impressao`, `/whatsapp/impressao`, `/emails/impressao`, `/ramais/impressao`),
+alcançadas pelo bloco "Folhas para imprimir" em `/uteis`; o rail voltou a quatro destinos (Comarcas ·
+Sede · Úteis · Favoritos). `GET /api/v1/contatos` continua no ar com o mesmo contrato.
+
+**Nota de 19/12/2026:** o bloco "Folhas para imprimir" saiu de `/uteis`; as folhas A4 ganharam o
+destino próprio **Listas** (`/listas`) no rail, que passa a cinco destinos (Comarcas · Sede · Úteis ·
+Listas · Favoritos), cada folha com a contagem do recorte inteiro. As folhas voltam para `/listas`.
 
 ## 4. Marcadores dos itens que ficaram abertos no protótipo
 

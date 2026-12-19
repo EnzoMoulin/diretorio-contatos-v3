@@ -6,6 +6,7 @@ use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\FavoritosController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\ListagemContatosController;
+use App\Http\Controllers\ListasController;
 use App\Http\Controllers\LocalController;
 use App\Http\Controllers\MunicipioController;
 use App\Http\Controllers\RamaisController;
@@ -46,22 +47,17 @@ Route::get('/municipio/{ibge}', MunicipioController::class)
 // Telefones úteis: lista curta e plana, fora da hierarquia de comarcas.
 Route::get('/uteis', UteisController::class)->name('uteis');
 
-Route::get('/ramais', RamaisController::class)->name('ramais');
+// Listas (19/12/2026): índice das folhas A4, que saíram do bloco no fim de
+// /uteis e ganharam item próprio no rail.
+Route::get('/listas', ListasController::class)->name('listas');
 
-// A listagem é a mesma; o eixo é o `tipo`. O `defaults` evita três controllers.
-Route::get('/telefones', ListagemContatosController::class)
-    ->name('canal.telefones')
-    ->defaults('canal', 'telefones');
+// As telas das listagens (Telefones/WhatsApp/E-mails e Ramais) saíram do rail
+// e do código em 18/12/2026: eram tabela densa fora do wireframe e o seed de
+// demonstração só tinha XXXX para mostrar. Ficaram as folhas A4 — o conteúdo
+// delas sempre foi para imprimir ou salvar em PDF. O `defaults` evita três
+// controllers; a folha aceita o recorte por comarca, local, nó e busca.
+Route::get('/ramais/impressao', RamaisController::class)->name('ramais.impressao');
 
-Route::get('/whatsapp', ListagemContatosController::class)
-    ->name('canal.whatsapp')
-    ->defaults('canal', 'whatsapp');
-
-Route::get('/emails', ListagemContatosController::class)
-    ->name('canal.emails')
-    ->defaults('canal', 'emails');
-
-// A folha A4 é o recorte inteiro, sem paginação e sem os controles da tela.
 Route::get('/telefones/impressao', [ListagemContatosController::class, 'impressao'])
     ->name('canal.telefones.impressao')
     ->defaults('canal', 'telefones');

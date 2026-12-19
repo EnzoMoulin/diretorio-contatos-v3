@@ -836,3 +836,34 @@ banco local (`locais_geo` e `localStorage`) e o app em `127.0.0.1:8000` com Play
 | Tela e régua | `/local/MUN0000` mostra o endereço oficial e o CEP; o payload traz 73 pinos com `tipo=SEDE` e `focoPonto` em `-20.313999, -40.292297`; `tests/medicoes/sede.mjs` abre no zoom 11,25, desenha o brasão, acende no hover/clique e passa inteiro; a régua do brasão foi acertada do CSS antigo (18×18, raio 5) para o vigente (22×22, raio 7). |
 | Prova | `php artisan test --compact`: **195 testes / 1.365 asserções** verdes; `db/testar-schema.sh` com `SEED_JSON`: 77 PASS e `CARGA OK`; `sede.mjs`: 16 verificações, "tudo medido, nada regrediu". |
 
+## 19/12/2026 — Atalho "Telefones úteis" fora do fim do painel de Comarcas
+
+| Item | Medição |
+| --- | --- |
+| Antes | Em 1440×950 (painel de 836 px): `.atalhos-mapa` em offsetTop 3.615 de uma rolagem de 3.736 px — 4,3 telas do painel, depois das 69 comarcas, invisível no primeiro quadro. Em 390×844: 3.659 de 3.780 px (painel 472 px). Só apareceria sem rolagem com lista curta (Perto de mim). |
+| Depois | 0 `.atalhos-mapa` e 0 "Consultar →" no HTML servido; o painel termina com a última comarca e o "Voltar ao topo" (último filho `.voltar-topo`); rolagem de 3.676 px em 1440×950 (60 px menor) e 3.720 px em 390×844; `docSW` 1440 e 390, sem overflow horizontal. |
+| Prova | `ComarcasTest` — "não repete o atalho de Úteis no fim do painel de Comarcas (19/12)"; suíte **192 testes / 1.354 asserções** verdes, Pint `passed`, PHPStan 0, privacidade 0, `npm run build` OK. |
+
+## 19/12/2026 — Aba Listas: as folhas A4 fora de `/uteis`
+
+| Item | Medição |
+| --- | --- |
+| Rail | 5 itens no desktop (Comarcas, Sede, Úteis, Listas, Favoritos), 56 px cada; Listas é o 4º, em y 238–294, aceso com `aria-current="page"` em `/listas`; Comarcas apagado. No celular o rail some e os destinos vão para a gaveta. |
+| Painel (1440×900) | 424×788 px entre y 72 e 860; `scrollHeight` 786 = `clientHeight` 786 — as quatro folhas e o "Voltar ao topo" cabem sem rolagem. Quatro `.folha-item` de 378×71 px, ícone de 28×28; contagens 1.019 (Telefones), 47 (WhatsApp), 292 (E-mails) e 444 (Índice de ramais); `docSW` 1440 = `innerWidth`. |
+| Painel (390×844) | Folha inferior de 390×473 px (56dvh); conteúdo de 601 px — rola 129 px e o 4º cartão (Índice de ramais) fica abaixo da dobra; cartões de 356×71 (alvo de toque: o cartão inteiro); `docSW` 390 = `innerWidth`, sem rolagem horizontal. |
+| Página | `/listas` com título "Listas", seção "folhas para imprimir · 4" e um cartão por folha; sem botão de imprimir, sem favorito e sem "voltar" — é destino do rail, não folha. `/uteis` não tem mais `.folha-item`, `#folhas` nem o `@push('estilos')`; fecha na lista e no "Voltar ao topo". As quatro folhas voltam para `/listas`. |
+| Mapa | O mapa de `/listas` segue o de `/uteis`: estado inteiro, 147 `path`s depois do carregamento, legenda "Contatos por comarca · 2 · 12 · 166 · sem comarca · 78 municípios · 9 sem comarca". |
+| Prova | `ListasTest` — 3 casos; suíte **195 testes / 1.370 asserções** verdes; Pint `passed`; PHPStan 0; `npm run build` OK; gate `acessibilidade.mjs` — `ACESSIBILIDADE OK`, `/listas` com 0 violações axe em claro e escuro (27 regras aprovadas), 8 controles ≥ 44 px. |
+
+## 19/12/2026 — moldura de papel única na ficha e em Úteis
+
+| Item | Medição |
+| --- | --- |
+| Decisão | Direção A aprovada pelo dono (19/12/2026) na pergunta das duas linguagens: a ficha de `/local/{chave}` e a folha de `/uteis` passam a falar a língua de papel das folhas de `/listas`; papel branco, zero cor; a ficha continua em blocos e não vira tabela. |
+| Moldura | `.ficha-topo` com `Ramal · Contatos do Judiciário do Espírito Santo` (Georgia 12 pt no wordmark, resto 8 pt em caixa alta) e data local `d/m/Y` à direita, fio 1,4 pt; olho mono 7,5 pt (`Ficha A4 · Unidade/Fórum/Sede`, `Folha A4 · Telefones úteis`); título Georgia 18 pt/400; contagem Georgia 20 pt no `dd`; bloco com fio 0,8 pt preto, 8,5 pt/600; valor mono 9 pt/600; linha pontilhada 0,4 pt `#bbb`; rodapé único à direita 7,5 pt `#444` com fio 0,4 pt. |
+| `/uteis` | Peça `.ficha-impressao.ficha-uteis`: 8 blocos (um por serviço), 11 números em 2 colunas, fonte à direita quando existe (`Portal do Detran · desde 03/2026`); no print o painel sai (`.painel-uteis > .cabeca-uteis, .painel-uteis > section:not(.ficha-impressao)`) e a base vazia declara `.ficha-vazio`. |
+| Ficha do local | Passou a esconder `.mapa-chip` — antes o chip "Grande Vitória" vazava no papel; `$meta` da Sede virou `sede` (o olho já é `Ficha A4 · Sede`), com **0** ocorrência de "estrutura central" no PDF da Sede; `aria-label` e "voltar" herdados ainda dizem "estrutura central". |
+| PDF (A4, 594,96 × 841,92 pt) | `Page.printToPDF` (`printBackground=False`, `preferCSSPageSize=True`): MUN0000 **9** páginas (antes 9), UNI0667 **2** (2), FOR0001 **3** (3), `uteis` **1** (antes 1, pelo painel). Título de bloco em caixa alta foi testado e descartado: a Sede ia a **10** páginas (bloco "Mensageria" sozinho na última). |
+| Texto/conteúdo | `pdftotext`: Sede abre com `Ramal · CONTATOS … 19/12/2026`, `FICHA A4 · SEDE`, 21 unidades / 286 contatos, `sede`; Desembargadores 30/38, `FICHA A4 · UNIDADE`; Fórum Cível 15/81, `FICHA A4 · FÓRUM`; Úteis `FOLHA A4 · TELEFONES ÚTEIS`, 11 números, 8 blocos, rodapé `Ramal · Contatos do Judiciário do Espírito Santo · Demonstração — dados fictícios · impresso em 19/12/2026 09:57`; 0 ocorrências de "Grande Vitória", "Voltar ao topo", "Copiar", "Buscar" ou "Ver no mapa". |
+| Prova | `FichaImpressaoTest` (3 casos; olho novo, `.ficha-topo`, Sede sem "estrutura central"), `UteisTest` (10 casos; novo caso da folha impressa e vazio com `.ficha-vazio`); suíte **196 testes / 1.394 asserções** verdes; Pint `passed`; PHPStan 0 erros; `npm run build` OK. |
+

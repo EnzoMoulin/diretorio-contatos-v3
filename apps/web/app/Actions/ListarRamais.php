@@ -5,48 +5,29 @@ namespace App\Actions;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Índice reverso de ramais (issue #7, fila de 15/11/2026).
+ * Índice reverso de ramais (issue #7, fila de 15/11/2026; folha A4 desde 18/12/2026).
  *
  * A pergunta do balcão é "quem é o ramal 1234?" e o produto só respondia por
  * lugar. Esta ação lê os contatos de tipo `Ramal` e devolve, para cada um, o
  * contexto em que ele aparece na árvore: comarca (ou Sede), unidade e setor.
  *
- * Duas decisões que valem registro:
- *   - **A ordem é numérica quando há número.** `so_digitos(valor)` ordena o ramal
- *     pelo número, não pela string mascarada; quando o seed de demonstração traz
- *     tudo mascarado (`XXXX`), o critério cai para a ordem do catálogo — a mesma
- *     de `locais.ordem_num`/`nos.ordem_num` — e a tela avisa que a base é mascarada.
- *   - **Prefixo curto casa por substring, não por trigrama.** Medido em 25/11:
- *     `word_similarity` de três dígitos contra o número completo fica em 0,25,
- *     abaixo do limiar de 0,45 —
- *     o trigrama não enxerga três dígitos dentro de um número maior. O `LIKE
- *     '%123%'` é o que faz "123" achar "1234"; o trigrama fica como tolerância a
- *     erro de digitação, não como mecanismo principal.
+ * A ordem é numérica quando há número (`so_digitos(valor)` ordena pelo número,
+ * não pela string); os mascarados (`XXXX`) vão para o fim, na ordem do catálogo
+ * (`locais.ordem_num`/`nos.ordem_num`), e a folha avisa que a base é de
+ * demonstração. A busca por prefixo saiu com a tela (18/12/2026): o papel
+ * sempre mostrou o índice inteiro.
  */
 final class ListarRamais
 {
-    /** Mesmo limiar de trigrama do resto do projeto (medido no v2). */
-    public const LIMIAR = 0.45;
-
     /**
      * @return array{
      *     itens: list<array{chave: string, valor: string, comarca: string, local: string, local_tipo: string, unidade: string, setor: string|null, digitos: string}>,
-     *     total: int,
      *     total_geral: int,
-     *     mascarados: int,
-     *     busca: string,
-     *     digitos: string
+     *     mascarados: int
      * }
      */
-    public function executar(string $busca = ''): array
+    public function executar(): array
     {
-        $busca = trim($busca);
-        $digitos = preg_replace('/\D+/', '', $busca) ?? '';
-
-        // Busca só por número: texto sem dígito não vira consulta vazia silenciosa
-        // (o filtro é aplicado com `digitos = ''`, que não casa com ninguém).
-        $filtrar = $busca !== '' && $digitos !== '';
-
         $sql = <<<'SQL'
             SELECT ct.chave,
                    ct.valor,
@@ -62,33 +43,7 @@ final class ListarRamais
               LEFT JOIN nos n ON n.id = ct.no_id
               LEFT JOIN nos pai ON pai.id = n.pai_id
              WHERE ct.tipo = 'Ramal'
-            SQL;
-
-        $parametros = [];
-
-        if ($filtrar) {
-            $sql .= <<<'SQL'
-
-               AND (
-                     so_digitos(ct.valor) LIKE ?
-                     OR word_similarity(?, so_digitos(ct.valor)) >= ?
-                   )
-            SQL;
-            array_push($parametros, '%'.$digitos.'%', $digitos, self::LIMIAR);
-        } elseif ($busca !== '') {
-            // Texto sem dígito: nenhum ramal casa, e a tela explica o formato.
-            $sql .= ' AND false';
-        }
-
-        $sql .= <<<'SQL'
-
-             ORDER BY CASE
-                          WHEN so_digitos(ct.valor) = ? THEN 0
-                          WHEN right(so_digitos(ct.valor), 4) LIKE ? THEN 1
-                          WHEN so_digitos(ct.valor) LIKE ? THEN 2
-                          ELSE 3
-                      END,
-                      NULLIF(so_digitos(ct.valor), '') IS NULL,
+             ORDER BY CASE WHEN so_digitos(ct.valor) = '' THEN 1 ELSE 0 END,
                       so_digitos(ct.valor),
                       l.ordem_num NULLS LAST,
                       l.ordem_idx,
@@ -99,10 +54,8 @@ final class ListarRamais
                       ct.chave
             SQL;
 
-        array_push($parametros, $digitos, $digitos.'%', $digitos.'%');
-
         /** @var list<object> $linhas */
-        $linhas = DB::select($sql, $parametros);
+        $linhas = DB::select($sql);
 
         $itens = [];
 
@@ -122,16 +75,10 @@ final class ListarRamais
             ];
         }
 
-        $totalGeral = (int) DB::scalar("SELECT count(*) FROM contatos WHERE tipo = 'Ramal'");
-        $mascarados = (int) DB::scalar("SELECT count(*) FROM contatos WHERE tipo = 'Ramal' AND so_digitos(valor) = ''");
-
         return [
             'itens' => $itens,
-            'total' => count($itens),
-            'total_geral' => $totalGeral,
-            'mascarados' => $mascarados,
-            'busca' => $busca,
-            'digitos' => $digitos,
+            'total_geral' => (int) DB::scalar("SELECT count(*) FROM contatos WHERE tipo = 'Ramal'"),
+            'mascarados' => (int) DB::scalar("SELECT count(*) FROM contatos WHERE tipo = 'Ramal' AND so_digitos(valor) = ''"),
         ];
     }
 }

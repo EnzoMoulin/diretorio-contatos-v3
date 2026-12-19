@@ -92,7 +92,10 @@ it('imprime a ficha da unidade inteira, com os setores abertos', function () {
     $ficha = substr($html, (int) strpos($html, 'class="ficha-impressao"'));
 
     expect($ficha)
-        ->toContain('Ramal · ficha da unidade')
+        ->toContain('Ficha A4 · Unidade')
+        // Cabeçalho de marca com a data, como nas folhas de /listas (19/12/2026).
+        ->toContain('class="ficha-topo"')
+        ->toContain('Contatos do Judiciário do Espírito Santo')
         ->toContain('aria-hidden="true"')
         // O contato da própria unidade e os dois do setor, mesmo recolhido.
         ->toContain('(27) 3333-0002')
@@ -122,7 +125,7 @@ it('imprime a ficha do fórum com os contatos e a árvore de unidades e setores'
     $ficha = substr($html, (int) strpos($html, 'class="ficha-impressao"'));
 
     expect($ficha)
-        ->toContain('Ramal · ficha do fórum')
+        ->toContain('Ficha A4 · Fórum')
         ->toContain('Contatos do fórum')
         ->toContain('(27) 3333-0000')
         ->toContain('Secretaria')
@@ -132,10 +135,10 @@ it('imprime a ficha do fórum com os contatos e a árvore de unidades e setores'
         ->toContain('<em>Ramal</em>')
         ->toContain('sem canal cadastrado')
         ->toContain('Contatos do Judiciário do Espírito Santo')
-        ->not->toContain('Ramal · ficha da unidade');
+        ->not->toContain('Ficha A4 · Unidade');
 });
 
-it('imprime a ficha da estrutura central com as unidades e os contatos', function () {
+it('imprime a ficha da Sede com as unidades e os contatos', function () {
     $sede = Local::factory()->sede()->create([
         'endereco' => 'Palácio Exemplo, 1',
         'cep' => '29000-000',
@@ -167,11 +170,13 @@ it('imprime a ficha da estrutura central com as unidades e os contatos', functio
     $ficha = substr($html, (int) strpos($html, 'class="ficha-impressao"'));
 
     expect($ficha)
-        ->toContain('Ramal · ficha da estrutura central')
+        ->toContain('Ficha A4 · Sede')
         ->toContain('Contatos da sede')
         ->toContain('Sede Administrativa')
+        // A Sede fala "sede", nunca "estrutura central" — inclusive na ficha.
+        ->not->toContain('estrutura central')
         ->toContain('unidades')
         ->toContain('Presidência')
         ->toContain('Gabinete')
-        ->not->toContain('Ramal · ficha do fórum');
+        ->not->toContain('Ficha A4 · Fórum');
 });

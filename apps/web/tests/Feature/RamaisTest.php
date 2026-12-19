@@ -71,69 +71,62 @@ function ramais_fixture(): array
     return compact('forum', 'vara', 'cartorio', 'sede', 'presidencia');
 }
 
-it('lista os ramais em ordem numérica com comarca, unidade e setor', function () {
+it('imprime o índice de ramais em ordem numérica com comarca, unidade e setor', function () {
     ramais_fixture();
 
-    $resposta = $this->get('/ramais')->assertOk();
+    $resposta = $this->get('/ramais/impressao')->assertOk();
 
-    $resposta->assertSeeInOrder(['(27) 3333-0011', '(27) 3333-0012', '(27) 3333-0045'])
-        ->assertSee('data-voltar-topo', false)
-        ->assertSee('href="#topo-folha"', false)
+    $resposta->assertSee('size: A4 portrait', false)
+        ->assertSee('Índice de ramais')
+        ->assertSeeInOrder([
+            'class="numero">(27) 3333-0011',
+            'class="numero">(27) 3333-0012',
+            'class="numero">(27) 3333-0045',
+            'class="numero">XXXX',
+        ], false)
         ->assertSee('Vitória')
         ->assertSee('Fórum Cível')
         ->assertSee('Vara Cível')
         ->assertSee('Cartório')
         ->assertSee('Sede')
-        ->assertSee('Presidência');
+        ->assertSee('Presidência')
+        ->assertSee('href="'.route('listas').'"', false)
+        ->assertDontSee('<form', false);
 
     // Uma linha por ramal, sem duplicar as linhas da tabela.
     expect(substr_count($resposta->getContent(), 'class="numero"'))->toBe(4);
 });
 
-it('acha por prefixo curto sem exigir o número inteiro', function () {
+it('tira a tela de busca dos ramais da navegação', function () {
     ramais_fixture();
 
-    $resposta = $this->get('/ramais?q=001')->assertOk();
-
-    $resposta->assertSee('0011')
-        ->assertSee('0012')
-        ->assertDontSee('0045')
-        ->assertSee('2 ramais para “001”');
+    $this->get('/ramais')->assertNotFound();
+    $this->get('/ramais?q=001')->assertNotFound();
 });
 
-it('devolve estado vazio para ramal inexistente', function () {
+it('manda o mascarado para o fim e avisa que a base é de demonstração', function () {
     ramais_fixture();
 
-    $this->get('/ramais?q=9999')
+    $this->get('/ramais/impressao')
         ->assertOk()
-        ->assertSee('Nenhum ramal com esse número')
-        ->assertDontSee('class="numero"', false);
-});
-
-it('pede um número quando a busca não tem dígito', function () {
-    ramais_fixture();
-
-    $this->get('/ramais?q=cartorio')
-        ->assertOk()
-        ->assertSee('Digite um número')
-        ->assertDontSee('class="numero"', false);
-});
-
-it('mostra o valor mascarado e avisa que a base é de demonstração', function () {
-    ramais_fixture();
-
-    $this->get('/ramais')
-        ->assertOk()
-        ->assertSee('XXXX')
+        ->assertSeeInOrder([
+            'class="numero">(27) 3333-0045',
+            'class="numero">XXXX',
+        ], false)
         ->assertSee('Base de demonstração')
-        ->assertSee('1 de 4');
+        ->assertSee('1 de 4')
+        ->assertSee('ordem numérica');
 });
 
-it('traz a folha de impressão em A4', function () {
+it('não avisa máscara quando todos os ramais têm número', function () {
     ramais_fixture();
 
-    $this->get('/ramais')
+    Contato::query()->where('tipo', 'Ramal')->where('valor', 'XXXX')->delete();
+
+    $this->get('/ramais/impressao')
         ->assertOk()
-        ->assertSee('size: A4 portrait', false)
-        ->assertSee('Imprimir');
+        ->assertSee('<strong>3</strong>', false)
+        ->assertDontSee('Base de demonstração')
+        ->assertDontSee('XXXX')
+        ->assertSee('dados do catálogo');
 });
