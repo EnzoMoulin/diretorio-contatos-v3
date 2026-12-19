@@ -952,7 +952,7 @@ as quatro folhas `*/impressao` e as rotas saíram do código, e o rail voltou a 
 | Item | Medição |
 | --- | --- |
 | Controle dividido (1440×950) | `.imprimir-dividido` com botão de 31×30 px (`window.print()`, ficha inteira em um clique) e seta `summary` de 23×30 px; seta e botão alinhados na linha do título; seta abre `.menu-impressao` com "Todos os canais" e os canais do local. |
-| Celular (390×844) | botão 44×44 px e seta 32×44 px; com o painel `position: fixed` preso à seta, o menu abre acima quando a gaveta (56dvh) não tem espaço abaixo, com `maxHeight` e rolagem interna se não couber; itens com alvo ≥ 44 px; sem rolagem horizontal (`docSW = 390`). |
+| Celular (390×844) | botão 44×44 px e seta 44×44 px (os dois alvos na régua de toque); com o painel `position: fixed` preso à seta, o menu abre acima quando a gaveta (56dvh) não tem espaço abaixo, com `maxHeight` e rolagem interna se não couber; itens com alvo ≥ 44 px; sem rolagem horizontal (`docSW = 390`). |
 | Teclado e foco | clique fora e Esc fecham o `<details>`; com a aba em primeiro plano, o Esc devolve o foco ao `summary` (`.botao-ficha`). Sem JS o `<details>` ainda abre e fecha no teclado. |
 | Papel (PDF A4) | `?imprimir=ramais` em `FOR0001`: **1 página** A4 (594,96 × 841,92 pt), fundo `(255,255,255)` conferido por pixel; olho com o canal, blocos vazios omitidos, `XXXX` preservado. `?imprimir=telefones` em `FOR0001`: **2 páginas** A4 na ficha filtrada (a antiga folha global tinha 3). |
 | Provas | **190 testes / 1.397 asserções** verdes; Pint `passed`; PHPStan 0; `npm run build` OK; `FichaImpressaoTest` (10 casos), `RailAtivoTest` e `UteisTest` cobrem menu, canais, `?imprimir=`, rotas mortas e rail de 4 destinos. |
