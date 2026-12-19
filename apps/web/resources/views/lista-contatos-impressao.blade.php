@@ -285,6 +285,11 @@
             }
             .tabela td.cel-valor::before, .tabela td.cel-lugar::before { content: none; }
             .tabela td.cel-valor { text-align: left; }
+            /* Na tela do celular o número recupera o corpo que tinha antes de as
+               folhas virarem duas colunas (19/12/2026); o e-mail segue menor
+               porque tem até 53 caracteres e quebraria em três linhas. */
+            .valor { font-size: 13pt; }
+            .tabela-emails .valor { font-size: 9.5pt; }
         }
 
         @media print {
@@ -408,6 +413,7 @@
                     <tr class="corrente">
                         <th colspan="2" scope="colgroup">
                             <span class="corrente-rotulo">{{ $titulo }}</span>
+                            · ordem do catálogo
                             · {{ $textoRecorte }}
                             <span class="corrente-conta">{{ number_format($lista['total'], 0, ',', '.') }} {{ $plural }}</span>
                         </th>
