@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Actions\ListarRamais;
-use App\Http\Requests\RamaisRequest;
 use Illuminate\View\View;
 
 class RamaisController extends Controller
 {
-    public function __invoke(RamaisRequest $request, ListarRamais $acao): View
+    /** A folha A4 do índice inteiro; a tela com a busca saiu em 18/12/2026. */
+    public function __invoke(ListarRamais $acao): View
     {
-        return view('ramais', $acao->executar((string) ($request->validated('q') ?? '')));
+        return view('ramais-impressao', $acao->executar());
     }
 }
