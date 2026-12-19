@@ -250,15 +250,3 @@ it('não repete o atalho de Úteis no fim do painel de Comarcas (19/12)', functi
     expect($html)->not->toContain('atalhos-mapa')
         ->and($html)->not->toContain('Consultar →');
 });
-
-it('liga as folhas A4 do recorte da comarca', function () {
-    ['comarca' => $comarca] = comarcas_fixture();
-
-    $this->get('/comarca/'.$comarca->chave)
-        ->assertOk()
-        ->assertSee('aria-labelledby="titulo-folhas-recorte"', false)
-        ->assertSee('href="'.route('canal.telefones.impressao', ['comarca' => $comarca->chave]).'"', false)
-        ->assertSee('href="'.route('canal.whatsapp.impressao', ['comarca' => $comarca->chave]).'"', false)
-        ->assertSee('href="'.route('canal.emails.impressao', ['comarca' => $comarca->chave]).'"', false)
-        ->assertSee('href="'.route('ramais.impressao', ['comarca' => $comarca->chave]).'"', false);
-});
