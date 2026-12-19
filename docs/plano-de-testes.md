@@ -67,7 +67,7 @@ Nenhuma rota de escrita existe: `/api/v1` é de leitura por decisão (ADR-010 + 
 | `/` | capa = mapa + lista de comarcas na ordem do catálogo | `HierarquiaTest` (totais), `ComarcasTest` (ordem, painel, disco, legenda) |
 | `/busca` | resultados agrupados, corte em 20, expansão dita na tela | `BuscaTelaTest` — 9 casos |
 | `/comarca/{chave}` | comarca com números, fóruns e foco do mapa; 302 para o único fórum da comarca (14/12/2026); 404 para inexistente/arquivada | `ComarcasTest` — 12 casos |
-| `/local/{chave}` | fórum, sede e unidade; setor → 302 com âncora; voltar às comarcas com um só fórum e à comarca com 2+; a Sede fala `sede` (nunca "estrutura central") | `LocalTest` — 8 casos |
+| `/local/{chave}` | fórum, sede e unidade; setor → 302 com âncora; voltar às comarcas com um só fórum e à comarca com 2+; a Sede fala `sede` (nunca "estrutura central") | `LocalTest` — 11 casos |
 | `/contato/{chave}` | dono mais específico no título (setor, unidade ou fórum/Sede), unidade no fio da trilha, `tipo · descrição`, valor, dono no Maps, 404 para arquivado | `ContatoTest` — 11 casos |
 | `/favoritos` e `/favoritos/dados` | chaves de nó em `localStorage`, ordem do navegador, chave morta sai calada; `UTEIS` como favorita de lugar, sem contagem | `FavoritosTest` — 8 casos |
 | `/municipio/{ibge}` | comarca ativa → 302, arquivada não conta, 9 sem comarca → estado vazio, fora dos 78 → 404 | `MunicipioTest` — 6 casos + dataset de códigos |
@@ -113,7 +113,7 @@ com `withoutVite()` — por desenho, o HTML sai sem CSS.
 | fórum e Sede também têm ficha, descendo a árvore de unidades e setores; olho `Ficha A4 · Unidade/Fórum/Sede` e moldura de papel das listas (marca + data, Georgia, fio, rodapé) | `FichaImpressaoTest` (3 casos) |
 | folha própria de `/uteis` com um bloco por serviço e o painel fora do print | `UteisTest` (caso da folha impressa) |
 | folha A4 por canal obedece ao recorte e traz o recorte inteiro, com volta única para `/listas` | `ListagemContatosTest` — 2 casos |
-| folha de ramais inteira (444 ramais, 21 páginas), `XXXX` no fim, `tfoot` repetido no pé de cada página e sem corte | `RamaisTest` (feature) + medido por `Page.printToPDF` (manual; receita em `docs/plano-v3.md` e na skill do projeto) |
+| folha de ramais inteira (444 ramais, 21 páginas), `XXXX` onde o catálogo o põe, `tfoot` repetido no pé de cada página e sem corte | `RamaisTest` (feature) + medido por `Page.printToPDF` (manual; receita em `docs/plano-v3.md` e na skill do projeto) |
 
 O `@media print` das telas de consulta imprime só a página; a folha é rota própria — e é por isso que
 ela tem teste de feature, não de mídia.

@@ -1081,3 +1081,12 @@ catálogo" também no cabeçalho corrente (como o Índice de ramais); na tela es
 sem tocar na regra de papel; os cartões de `/listas` passaram a descrever a leitura nova ("com o
 lugar à esquerda e o número à direita"). **198 testes / 1.423 asserções** verdes, Pint `passed`,
 PHPStan 0; telefones segue com 47 páginas A4.
+
+**O recorte das folhas foi retirado (19/12/2026, #155):** o PR #154 (atalhos "folhas A4" na
+comarca, no fórum/Sede e na unidade, recorte em `ListarRamais`, `LerRecorte`/`FiltroTexto` e
+`← Voltar` à origem) foi revertido inteiro; as folhas voltam a `/listas` e os ramais voltam a sair
+só inteiros. Motivo: o corte por canal de um local duplicava a ficha A4 do botão "Imprimir/Salvar
+PDF", que é o estilo de papel que o Enzo prefere; o corte por canal e por comarca que a ficha não
+entrega era nicho. Fica registrado: papel de um lugar = a ficha em blocos do botão; folhas de
+catálogo por canal ficam só em `/listas`. **198 testes / 1.423 asserções** verdes, Pint `passed`,
+PHPStan 0.
