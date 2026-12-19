@@ -5,11 +5,8 @@ use App\Http\Controllers\ComarcaController;
 use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\FavoritosController;
 use App\Http\Controllers\InicioController;
-use App\Http\Controllers\ListagemContatosController;
-use App\Http\Controllers\ListasController;
 use App\Http\Controllers\LocalController;
 use App\Http\Controllers\MunicipioController;
-use App\Http\Controllers\RamaisController;
 use App\Http\Controllers\UteisController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,7 +22,10 @@ Route::get('/busca', BuscaController::class)->name('busca');
 Route::get('/comarca/{chave}', ComarcaController::class)->name('comarca');
 
 // A página do local serve fórum, estrutura central e unidade. O setor não tem
-// tela: a chave dele responde 302 para a unidade com a âncora do setor.
+// tela: a chave dele responde 302 para a unidade com a âncora do setor. É aqui
+// que a ficha A4 é pedida: `?imprimir=todos` ou o canal (telefones, whatsapp,
+// emails, ramais) filtra a ficha e abre a impressão; sem o parâmetro a página
+// é só a tela, com a ficha inteira pronta para o Ctrl+P.
 Route::get('/local/{chave}', LocalController::class)->name('local');
 
 // A ficha do contato é a última tela da navegação: o dono (unidade, fórum ou
@@ -47,25 +47,7 @@ Route::get('/municipio/{ibge}', MunicipioController::class)
 // Telefones úteis: lista curta e plana, fora da hierarquia de comarcas.
 Route::get('/uteis', UteisController::class)->name('uteis');
 
-// Listas (19/12/2026): índice das folhas A4, que saíram do bloco no fim de
-// /uteis e ganharam item próprio no rail.
-Route::get('/listas', ListasController::class)->name('listas');
-
-// As telas das listagens (Telefones/WhatsApp/E-mails e Ramais) saíram do rail
-// e do código em 18/12/2026: eram tabela densa fora do wireframe e o seed de
-// demonstração só tinha XXXX para mostrar. Ficaram as folhas A4 — o conteúdo
-// delas sempre foi para imprimir ou salvar em PDF. O `defaults` evita três
-// controllers; a folha aceita o recorte por comarca, local, nó e busca.
-Route::get('/ramais/impressao', RamaisController::class)->name('ramais.impressao');
-
-Route::get('/telefones/impressao', [ListagemContatosController::class, 'impressao'])
-    ->name('canal.telefones.impressao')
-    ->defaults('canal', 'telefones');
-
-Route::get('/whatsapp/impressao', [ListagemContatosController::class, 'impressao'])
-    ->name('canal.whatsapp.impressao')
-    ->defaults('canal', 'whatsapp');
-
-Route::get('/emails/impressao', [ListagemContatosController::class, 'impressao'])
-    ->name('canal.emails.impressao')
-    ->defaults('canal', 'emails');
+// As telas das listagens (Telefones/WhatsApp/E-mails e Ramais) saíram em
+// 18/12/2026, as folhas globais por canal e o índice /listas em 19/12/2026:
+// imprimir um canal agora é um recorte da ficha do próprio local, pela opção
+// "Imprimir/Salvar PDF". Nenhuma rota por canal sobreviveu.

@@ -65,7 +65,7 @@ it('diz quando a base não tem telefone útil', function () {
         ->assertSee('class="ficha-vazio"', false);
 });
 
-it('imprime a folha de Telefones úteis na moldura das listas, não o painel', function () {
+it('imprime a folha de Telefones úteis na moldura do papel, não o painel', function () {
     TelefoneUtil::factory()->create([
         'chave' => 'UTL0001',
         'nome' => 'Detran',
@@ -90,8 +90,8 @@ it('imprime a folha de Telefones úteis na moldura das listas, não o painel', f
     expect($ficha)
         ->toContain('ficha-impressao ficha-uteis')
         ->toContain('aria-hidden="true"')
-        // Mesma moldura das folhas de /listas (19/12/2026): marca + data,
-        // olho em mono, título e contagem, corpo em blocos e rodapé com a nota.
+        // A moldura do papel (19/12/2026): marca + data, olho em mono, título
+        // e contagem, corpo em blocos e rodapé com a nota.
         ->toContain('class="ficha-topo"')
         ->toContain('Contatos do Judiciário do Espírito Santo')
         ->toContain('Folha A4 · Telefones úteis')
@@ -128,14 +128,13 @@ function itensDoRail(string $html): array
     );
 }
 
-it('dá a Úteis um item próprio no rail, entre a Sede e Listas', function () {
+it('dá a Úteis um item próprio no rail, entre a Sede e Favoritos', function () {
     $itens = itensDoRail($this->get('/uteis')->assertOk()->getContent());
 
     expect(array_column($itens, 'href'))->toBe([
         route('inicio'),
         route('local', 'MUN0000'),
         route('uteis'),
-        route('listas'),
         route('favoritos'),
     ]);
 
@@ -145,17 +144,16 @@ it('dá a Úteis um item próprio no rail, entre a Sede e Listas', function () {
         ->and($acesos[0]['href'])->toBe(route('uteis'));
 });
 
-it('não tem mais o bloco de folhas — o índice das listas mora em /listas', function () {
+it('não tem mais o bloco de folhas — a folha de um canal saiu daqui em 18/12', function () {
     $html = $this->get('/uteis')->assertOk()->getContent();
 
-    expect(substr_count($html, 'class="folha-item"'))->toBe(0);
+    expect(substr_count($html, 'class="folha-item"'))->toBe(0)
+        ->and(substr_count($html, 'folha-item'))->toBe(0);
 
     $this->get('/uteis')
         ->assertOk()
         ->assertDontSee('id="folhas"', false)
-        ->assertDontSee('folhas para imprimir')
-        ->assertDontSee(route('canal.telefones.impressao'), false)
-        ->assertDontSee(route('ramais.impressao'), false);
+        ->assertDontSee('folhas para imprimir');
 });
 
 it('dá ao painel de úteis as ações de consulta e nenhum botão de voltar', function () {

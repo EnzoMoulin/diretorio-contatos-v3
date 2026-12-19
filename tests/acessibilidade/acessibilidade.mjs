@@ -32,9 +32,8 @@ const SAIDA = process.argv[3] || 'relatorio';
 const PAGINAS = [
   { rota: '/', nome: 'capa' },
   // As telas `/ramais`, `/telefones`, `/whatsapp` e `/emails` saíram do rail em
-  // 18/12/2026; o que sobrou delas são as folhas A4, que continuam medidas.
-  { rota: '/ramais/impressao', nome: 'folha-ramais' },
-  { rota: '/telefones/impressao', nome: 'folha-telefones' },
+  // 18/12/2026 e as folhas globais por canal em 19/12/2026; o canal escolhido
+  // agora é uma opção do botão "Imprimir/Salvar PDF" de cada local.
   // Fatia 2, passo 4: a capa agora é mapa + lista de comarcas, e cada linha
   // abre a comarca. A estrutura central (MUN0000) é local, não comarca, mas
   // usa a mesma view. A comarca comum não entra aqui com chave fixa: no CI o
@@ -59,9 +58,6 @@ const PAGINAS = [
   // (Brejetuba, um dos 9 sem comarca no seed real) e também não tem comarca no
   // seed sintético do CI, onde as comarcas nascem sem IBGE.
   { rota: '/uteis', nome: 'uteis' },
-  // Listas (19/12/2026): índice das quatro folhas A4, que saiu do bloco no fim
-  // de /uteis e ganhou item próprio no rail.
-  { rota: '/listas', nome: 'listas' },
   { rota: '/municipio/3201159', nome: 'municipio-sem-comarca' },
 ];
 
