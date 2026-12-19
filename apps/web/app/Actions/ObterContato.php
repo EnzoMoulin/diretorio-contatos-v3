@@ -168,7 +168,7 @@ final class ObterContato
             return [
                 'chave' => $local->chave,
                 'nome' => $local->nome,
-                'rotuloVoltar' => $local->tipo === 'SEDE' ? 'estrutura central' : 'fórum',
+                'rotuloVoltar' => $local->tipo === 'SEDE' ? 'sede' : 'fórum',
                 'url' => route('local', $local->chave),
             ];
         }

@@ -160,7 +160,7 @@ const dica = await dicaDaSede();
 
 if (!/Sede Administrativa/.test(dica)) {
     falha(`a dica do pino não traz o nome: "${dica}"`);
-} else if (!/estrutura central/.test(dica)) {
+} else if (!/Administrativa\s*sede/.test(dica)) {
     falha(`a dica não diz o tipo: "${dica}"`);
 } else {
     ok(`dica: "${dica}"`);

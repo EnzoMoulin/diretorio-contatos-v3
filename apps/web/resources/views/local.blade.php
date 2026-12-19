@@ -16,7 +16,7 @@
         if ($local['forum']) {
             $voltar = [
                 'url' => route('local', $local['forum']['chave']),
-                'para' => ($local['comarca'] ? 'fórum' : 'estrutura central').' · '.$local['forum']['nome'],
+                'para' => ($local['comarca'] ? 'fórum' : 'sede').' · '.$local['forum']['nome'],
             ];
         } elseif ($local['comarca']) {
             $temPainel = $local['comarca']['foruns'] > 1;
@@ -39,15 +39,14 @@
             :legenda="$legenda"
             :foco="$focoIbge"
             :foco-ponto="$focoPonto"
-            rotulo="Mapa do Espírito Santo com {{ $local['comarca'] ? 'a comarca de '.$local['comarca']['nome'] : 'a estrutura central' }}"
+            rotulo="Mapa do Espírito Santo com {{ $local['comarca'] ? 'a comarca de '.$local['comarca']['nome'] : 'a sede' }}"
             descricao="{{ $local['comarca']
                 ? 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE, com a comarca de '.$local['comarca']['nome'].' em foco. Os contatos de '.$local['nome'].' estão no painel.'
                 : ($focoPonto
-                    ? 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE, com a estrutura central em foco no ponto dela. Os contatos de '.$local['nome'].' estão no painel.'
-                    : 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. A estrutura central não tem polígono nem coordenada: o mapa fica no estado inteiro. Os contatos de '.$local['nome'].' estão no painel.') }}" />
+                    ? 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE, com a sede em foco no ponto dela. Os contatos de '.$local['nome'].' estão no painel.'
+                    : 'Mapa vetorial dos 78 municípios do Espírito Santo, pela malha do IBGE. A sede não tem polígono nem coordenada: o mapa fica no estado inteiro. Os contatos de '.$local['nome'].' estão no painel.') }}" />
 
-    {{-- Página do local (fatia 3, passo 1 da #75): fórum, estrutura central e
-         unidade na mesma rota. O setor não tem tela — a chave dele chega aqui
+    {{-- Página do local (fatia 3, passo 1 da #75): fórum, sede e unidade na mesma rota. O setor não tem tela — a chave dele chega aqui
          como 302 com âncora, e a seção abre destacada. O painel tem link dentro
          (trilha, unidades, cópia), então não precisa do `tabindex="0"` que o
          painel da comarca carrega para o teclado alcançar a rolagem. --}}
@@ -185,7 +184,7 @@
                                 ? 'contatos da unidade'
                                 : ($local['rotulo'] === 'fórum'
                                     ? 'contatos do fórum'
-                                    : ($local['rotulo'] === 'estrutura central' ? 'contatos da sede' : 'contatos do local')) }}
+                                    : ($local['rotulo'] === 'sede' ? 'contatos da sede' : 'contatos do local')) }}
                         </span>
                         <span class="secao-conta">{{ count($local['contatos']) }}</span>
                         <span class="secao-seta" aria-hidden="true"><x-icone nome="chevron" /></span>

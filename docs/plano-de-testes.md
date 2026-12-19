@@ -67,9 +67,9 @@ Nenhuma rota de escrita existe: `/api/v1` é de leitura por decisão (ADR-010 + 
 | `/` | capa = mapa + lista de comarcas na ordem do catálogo | `HierarquiaTest` (totais), `ComarcasTest` (ordem, painel, disco, legenda) |
 | `/busca` | resultados agrupados, corte em 20, expansão dita na tela | `BuscaTelaTest` — 9 casos |
 | `/comarca/{chave}` | comarca com números, fóruns e foco do mapa; 302 para o único fórum da comarca (14/12/2026); 404 para inexistente/arquivada | `ComarcasTest` — 12 casos |
-| `/local/{chave}` | fórum, estrutura central e unidade; setor → 302 com âncora; voltar às comarcas com um só fórum e à comarca com 2+ | `LocalTest` — 8 casos |
+| `/local/{chave}` | fórum, sede e unidade; setor → 302 com âncora; voltar às comarcas com um só fórum e à comarca com 2+; a Sede fala `sede` (nunca "estrutura central") | `LocalTest` — 8 casos |
 | `/contato/{chave}` | dono mais específico no título (setor, unidade ou fórum/Sede), unidade no fio da trilha, `tipo · descrição`, valor, dono no Maps, 404 para arquivado | `ContatoTest` — 11 casos |
-| `/favoritos` e `/favoritos/dados` | chaves de nó em `localStorage`, ordem do navegador, chave morta sai calada; `UTEIS` como favorita de lugar, sem contagem | `FavoritosTest` — 7 casos |
+| `/favoritos` e `/favoritos/dados` | chaves de nó em `localStorage`, ordem do navegador, chave morta sai calada; `UTEIS` como favorita de lugar, sem contagem | `FavoritosTest` — 8 casos |
 | `/municipio/{ibge}` | comarca ativa → 302, arquivada não conta, 9 sem comarca → estado vazio, fora dos 78 → 404 | `MunicipioTest` — 6 casos + dataset de códigos |
 | `/uteis` | 11 números na ordem do seed, `tel:` só para número real e no próprio valor, cabeçalho com ações e sem "voltar", `Úteis` aceso no rail, sem o bloco de folhas (o índice mora em `/listas`), folha impressa própria `.ficha-uteis` na moldura das listas | `UteisTest` — 10 casos |
 | `/listas` | as quatro folhas A4 na ordem em que se imprimem, cada uma com a contagem do recorte inteiro; `Listas` aceso no rail; sem imprimir, voltar nem favorito | `ListasTest` — 3 casos |

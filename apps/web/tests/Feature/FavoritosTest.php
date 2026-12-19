@@ -107,6 +107,15 @@ it('resolve local, unidade e setor na ordem do navegador', function () {
         ->assertJsonPath('favoritos.2.url', route('local', $unidade->chave));
 });
 
+it('chama a Sede de sede no favorito, nunca de estrutura central', function () {
+    $sede = Local::factory()->sede()->create(['nome' => 'Sede Administrativa']);
+
+    $this->getJson('/favoritos/dados?chaves='.$sede->chave)
+        ->assertOk()
+        ->assertJsonPath('favoritos.0.tipo', 'sede')
+        ->assertJsonPath('favoritos.0.contexto', 'Espírito Santo');
+});
+
 it('descarta código desconhecido, arquivado e de contato sem erro', function () {
     ['arquivado' => $arquivado, 'contatoLocal' => $contatoLocal] = favoritos_fixture();
 

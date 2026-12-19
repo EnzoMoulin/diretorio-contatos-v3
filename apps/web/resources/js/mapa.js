@@ -1054,7 +1054,7 @@ function criarPinos(mapa, pinos, ibgePorChave, porCodigo, restaurar, rota, sedeA
         nome.textContent = p.nome;
         meta.className = 'dica-meta';
         meta.textContent = [
-            sede ? 'estrutura central' : p.comarca_nome,
+            sede ? 'sede' : p.comarca_nome,
             p.aprox ? 'posição aproximada' : null,
         ].filter(Boolean).join(' · ');
 
