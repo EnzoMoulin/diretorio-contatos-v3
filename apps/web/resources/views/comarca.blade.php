@@ -92,6 +92,8 @@
             </section>
         @endif
 
+        <x-folhas :params="['comarca' => $comarca['chave']]" />
+
         <x-voltar-topo />
     </aside>
 @endsection

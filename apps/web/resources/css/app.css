@@ -2279,6 +2279,24 @@ a.linha-comarca.espelho .linha-contagem {
     gap: 8px;
 }
 
+/* As folhas A4 do recorte (19/12/2026): na página da comarca e do local,
+   abaixo do conteúdo, os quatro canais na forma das pílulas de ação do
+   local. O recorte vai pela URL — a folha é papel, sem controle de tela. */
+.folhas-recorte {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.folhas-recorte-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
 .acao-local {
     display: inline-flex;
     align-items: center;
@@ -4003,6 +4021,7 @@ a.linha-busca:focus-visible {
     .bloco-contatos,
     .bloco-comarca,
     .bloco-setores,
+    .folhas-recorte,
     .local-vazio,
     #mapa,
     #inset,

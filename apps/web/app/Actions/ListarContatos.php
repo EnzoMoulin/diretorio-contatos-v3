@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Support\FiltroTexto;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -90,7 +91,7 @@ final class ListarContatos
         $porPagina = $porPagina === null ? null : max(1, min(self::POR_PAGINA_MAXIMO, $porPagina));
 
         [$core, $parametros] = $this->consulta($comarca, $local, $no);
-        [$condicaoTexto, $parametrosTexto] = $this->condicaoTexto($q);
+        [$condicaoTexto, $parametrosTexto] = FiltroTexto::condicao($q);
 
         // `total` e `itens` respeitam o `tipo`; `totais` não — ele é justamente
         // a contagem por aba.
@@ -247,47 +248,6 @@ final class ListarContatos
         }
 
         return [$sql, $parametros];
-    }
-
-    /**
-     * Cada palavra da consulta tem de casar — por trecho no texto normalizado
-     * ou nos dígitos — para a linha entrar; é filtro, não pontuação, então a
-     * ordem não muda com `q`. Não usa trigrama de propósito: a normalização já
-     * resolve acento e caixa, e o trigrama trazia vizinhos que o recorte não
-     * pediu (`vitoria` casava 194 em vez dos 166 da comarca). Semelhança e
-     * ranking continuam sendo o trabalho de `GET /api/v1/busca`.
-     *
-     * @return array{0: string, 1: list<string>}
-     */
-    private function condicaoTexto(string $q): array
-    {
-        $normalizado = trim(preg_replace('/[^a-z0-9]+/', ' ', Str::lower(Str::ascii($q))) ?? '');
-
-        if ($normalizado === '') {
-            return ['', []];
-        }
-
-        $condicoes = [];
-        $parametros = [];
-
-        /** @var list<string> $termos */
-        $termos = array_values(array_unique(array_filter(explode(' ', $normalizado), fn (string $t): bool => $t !== '')));
-
-        foreach ($termos as $termo) {
-            $digitos = preg_replace('/\D+/', '', $termo) ?? '';
-
-            $condicao = 'b.alvo LIKE ?';
-            $parametros[] = '%'.$termo.'%';
-
-            if ($digitos !== '') {
-                $condicao .= ' OR b.digitos LIKE ?';
-                $parametros[] = '%'.$digitos.'%';
-            }
-
-            $condicoes[] = '('.$condicao.')';
-        }
-
-        return [implode(' AND ', $condicoes), $parametros];
     }
 
     /**

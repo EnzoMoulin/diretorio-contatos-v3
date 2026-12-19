@@ -24,7 +24,10 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
 - `GET /telefones/impressao`, `GET /whatsapp/impressao`, `GET /emails/impressao` e
   `GET /ramais/impressao` — as folhas A4 das listagens (1.019 / 47 / 292 contatos e 444 ramais;
   47, 3, 14 e 21 páginas medidas em A4), no recorte inteiro; aceitam `comarca`, `local`, `no` e `q`
-  na URL e voltam para `/listas`. As quatro folhas têm duas colunas — o lugar à esquerda (unidade ·
+  na URL (as quatro folhas, desde 19/12/2026; `ListarRamais` usa o mesmo `FiltroTexto`) e o
+  `← Voltar` leva à origem do recorte — o local, a unidade/setor ou a comarca; sem recorte, a
+  `/listas`. A comarca, o fórum/Sede e a unidade ligam as quatro folhas do próprio recorte pelo
+  componente `x-folhas`. As quatro folhas têm duas colunas — o lugar à esquerda (unidade ·
   setor; nas de contato também a descrição como papel, "Geral", "Institucional"; origem embaixo
   quando difere) e o contato/ramal à direita (26% da largura; 46% na de e-mails), com o cabeçalho
   corrente repetido pelo `thead` em cada página. Todas seguem a ordem do catálogo local

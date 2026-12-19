@@ -311,6 +311,8 @@
             </p>
         @endif
 
+        <x-folhas :params="$local['tipo'] === 'unidade' ? ['no' => $local['chave']] : ['local' => $local['chave']]" />
+
         {{-- Ficha A4 (fatia 3, passo 4 da #75; fórum e Sede em 14/12): peça
              própria, oculta na tela e impressa inteira — todos os setores
              abertos, inclusive os recolhidos e os sem canal. No papel o tipo
