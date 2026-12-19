@@ -71,10 +71,10 @@ Nenhuma rota de escrita existe: `/api/v1` é de leitura por decisão (ADR-010 + 
 | `/contato/{chave}` | dono mais específico no título (setor, unidade ou fórum/Sede), unidade no fio da trilha, `tipo · descrição`, valor, dono no Maps, 404 para arquivado | `ContatoTest` — 11 casos |
 | `/favoritos` e `/favoritos/dados` | chaves de nó em `localStorage`, ordem do navegador, chave morta sai calada; `UTEIS` como favorita de lugar, sem contagem | `FavoritosTest` — 7 casos |
 | `/municipio/{ibge}` | comarca ativa → 302, arquivada não conta, 9 sem comarca → estado vazio, fora dos 78 → 404 | `MunicipioTest` — 6 casos + dataset de códigos |
-| `/uteis` | 11 números na ordem do seed, `tel:` só para número real e no próprio valor, cabeçalho com ações e sem "voltar", `Úteis` aceso no rail | `UteisTest` — 7 casos |
-| `/ramais` | 444 ramais em ordem numérica, busca por prefixo | `RamaisTest` — 6 casos |
-| `/telefones`, `/whatsapp`, `/emails` | mesma listagem com o eixo trocado, filtro encadeado, barra de canais | `ListagemContatosTest` — 9 casos |
-| `*/impressao` | folha A4 do recorte inteiro, sem controles de tela | `ListagemContatosTest` (A4), `FichaImpressaoTest` — 2 casos |
+| `/uteis` | 11 números na ordem do seed, `tel:` só para número real e no próprio valor, cabeçalho com ações e sem "voltar", `Úteis` aceso no rail, as quatro folhas A4 no bloco "Folhas para imprimir" | `UteisTest` — 9 casos |
+| `/ramais`, `/telefones`, `/whatsapp`, `/emails` | fora do rail e do código desde 18/12/2026: as quatro rotas respondem 404 | `ListagemContatosTest`, `RamaisTest` |
+| `/ramais/impressao` | folha A4 do índice inteiro em ordem numérica, mascarado (`XXXX`) no fim, aviso de demonstração, rodapé em `tfoot` e volta para `/uteis#folhas` | `RamaisTest` — 4 casos |
+| `/telefones`, `/whatsapp`, `/emails` + `*/impressao` | folha A4 do recorte inteiro (`comarca`, `local`, `no`, `q`), sem controles de tela, WhatsApp mascarado em recorte e no catálogo | `ListagemContatosTest` — 7 casos |
 | — | Direção A (moldura, rail, painel de 424 px) | medida por `tests/medicoes/enquadramento.mjs`, não por Pest |
 
 ### 3. Busca e léxico
@@ -110,11 +110,11 @@ com `withoutVite()` — por desenho, o HTML sai sem CSS.
 | :--- | :--- |
 | ficha da unidade inteira, setores abertos, A4 retrato em duas colunas | `FichaImpressaoTest` |
 | fórum não tem ficha (a unidade é a unidade de impressão) | `FichaImpressaoTest` |
-| folha A4 por canal obedece ao recorte e traz o recorte inteiro | `ListagemContatosTest` (2 casos) |
-| 17 páginas para os 444 ramais, sem corte | medido por `Page.printToPDF` + `pdfinfo` (manual; receita em `docs/plano-v3.md` e na skill do projeto) |
+| folha A4 por canal obedece ao recorte e traz o recorte inteiro, com volta única para `/uteis#folhas` | `ListagemContatosTest` — 2 casos |
+| folha de ramais inteira (444 ramais, 21 páginas), `XXXX` no fim, `tfoot` repetido no pé de cada página e sem corte | `RamaisTest` (feature) + medido por `Page.printToPDF` (manual; receita em `docs/plano-v3.md` e na skill do projeto) |
 
-O `@media print` da tela imprime só a página de 100; a folha é rota própria — e é por isso que ela
-tem teste de feature, não de mídia.
+O `@media print` das telas de consulta imprime só a página; a folha é rota própria — e é por isso que
+ela tem teste de feature, não de mídia.
 
 ### 6. Escopo e autorização
 

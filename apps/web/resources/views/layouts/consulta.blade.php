@@ -1,16 +1,14 @@
 @php
-    // Rail definitivo do v3.0 (decisão de 10/12/2026, revista em 15/12/2026):
-    // Comarcas · Sede · Telefones · Úteis · Ramais · Favoritos. O item "Gestão
-    // · em breve" saiu em 16/12/2026: era o único que não levava a lugar nenhum
-    // (a Gestão de verdade é o Filament, com casca própria).
-    // As três listagens por canal moram dentro de Telefones. "Úteis" ganhou item
-    // próprio logo abaixo de "Telefones" (antes `/uteis` acendia Telefones): o
-    // rótulo "Telefones" não anunciava a aba Úteis, e a lista de números de apoio
-    // só aparecia no atalho do fim do painel. A Sede abre a página do local
-    // (`/local/MUN0000`), a mesma do pino no mapa — setores, contatos e ficha.
-    // Até 13/12 o rail e o painel mandavam para `/comarca/MUN0000`, que montava
-    // outra tela para o mesmo nome; a rota da comarca ficou só como atalho para
-    // links antigos (302).
+    // Rail do v3.0, enxuto em 18/12/2026: Comarcas · Sede · Úteis · Favoritos.
+    // "Telefones" e "Ramais" saíram — eram tabela densa fora do wireframe e, no
+    // seed de demonstração, só mostravam XXXX; o conteúdo deles virou as folhas
+    // A4, alcançadas pelo bloco "Folhas para imprimir" em /uteis. O item "Gestão
+    // · em breve" já tinha saído em 16/12/2026 (a Gestão é o Filament, com casca
+    // própria). "Úteis" mantém o item próprio que ganhou em 15/12/2026. A Sede
+    // abre a página do local (`/local/MUN0000`), a mesma do pino no mapa —
+    // setores, contatos e ficha. Até 13/12 o rail e o painel mandavam para
+    // `/comarca/MUN0000`, que montava outra tela para o mesmo nome; a rota da
+    // comarca ficou só como atalho para links antigos (302).
     // Tudo o que pertence à Sede mantém "Sede" aceso: a página do local
     // MUN0000, a página de uma unidade da Sede (local/{chave} de um nó) e a
     // ficha de contato cujo local não tem comarca — inclusive contato de
@@ -29,9 +27,7 @@
             'ativo' => request()->routeIs('inicio', 'comarca', 'contato', 'municipio', 'local') && ! $naSede],
         ['rotulo' => 'Sede', 'icone' => 'sede', 'rota' => 'local', 'chave' => 'MUN0000',
             'ativo' => $naSede],
-        ['rotulo' => 'Telefones', 'icone' => 'telefones', 'rota' => 'canal.telefones', 'ativo' => request()->routeIs('canal.*')],
         ['rotulo' => 'Úteis', 'icone' => 'uteis', 'rota' => 'uteis', 'ativo' => request()->routeIs('uteis')],
-        ['rotulo' => 'Ramais', 'icone' => 'ramais', 'rota' => 'ramais', 'ativo' => request()->routeIs('ramais')],
         ['rotulo' => 'Favoritos', 'icone' => 'favoritos', 'rota' => 'favoritos', 'ativo' => request()->routeIs('favoritos')],
     ];
 @endphp

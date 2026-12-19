@@ -112,6 +112,125 @@
             </section>
         @endif
 
+        {{-- Folhas para imprimir (18/12/2026): as telas de Telefones/WhatsApp/
+             E-mails e do índice de ramais saíram do rail, mas as folhas A4
+             ficaram — é o formato em que esse conteúdo sempre serviu. O bloco
+             mora aqui porque /uteis é a página de apoio das listas impressas;
+             some na impressão da própria página. --}}
+        <section class="folhas-impressas" id="folhas" aria-labelledby="titulo-folhas">
+            <h2 class="secao-titulo" id="titulo-folhas">
+                folhas para imprimir
+                <span class="secao-conta">4</span>
+            </h2>
+            <p class="folhas-nota">A folha A4 de cada listagem — abre sem os controles da tela, pronta para imprimir ou salvar em PDF.</p>
+            <ul class="lista-folhas">
+                <li>
+                    <a class="folha-item" href="{{ route('canal.telefones.impressao') }}">
+                        <span class="folha-icone" aria-hidden="true"><x-icone nome="telefone" /></span>
+                        <span class="folha-nome">Telefones</span>
+                        <span class="folha-meta">folha A4</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="folha-item" href="{{ route('canal.whatsapp.impressao') }}">
+                        <span class="folha-icone" aria-hidden="true"><x-icone nome="whatsapp" /></span>
+                        <span class="folha-nome">WhatsApp</span>
+                        <span class="folha-meta">folha A4</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="folha-item" href="{{ route('canal.emails.impressao') }}">
+                        <span class="folha-icone" aria-hidden="true"><x-icone nome="email" /></span>
+                        <span class="folha-nome">E-mails</span>
+                        <span class="folha-meta">folha A4</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="folha-item" href="{{ route('ramais.impressao') }}">
+                        <span class="folha-icone" aria-hidden="true"><x-icone nome="ramais" /></span>
+                        <span class="folha-nome">Índice de ramais</span>
+                        <span class="folha-meta">folha A4</span>
+                    </a>
+                </li>
+            </ul>
+        </section>
+
         <x-voltar-topo />
     </aside>
 @endsection
+
+@push('estilos')
+<style>
+    .folhas-impressas {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 4px;
+        padding-top: 14px;
+        border-top: 1px solid var(--rule);
+    }
+
+    .folhas-nota {
+        margin: 0 0 2px;
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--text-muted);
+    }
+
+    .lista-folhas {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .folha-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        padding: 8px 10px;
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        background: var(--bg);
+        color: var(--text);
+        text-decoration: none;
+    }
+
+    .folha-item:hover {
+        border-color: var(--control-border);
+        background: var(--surface);
+    }
+
+    .folha-icone {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--accent) 6%, transparent);
+        color: var(--accent);
+    }
+
+    .folha-icone svg { width: 14px; height: 14px; }
+
+    .folha-nome { flex: 1; font-size: 13.5px; }
+
+    .folha-meta {
+        font-family: var(--fonte-mono);
+        font-size: 9.5px;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+
+    @media print {
+        .folhas-impressas { display: none !important; }
+    }
+</style>
+@endpush
