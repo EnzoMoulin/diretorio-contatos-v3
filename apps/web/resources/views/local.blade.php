@@ -465,7 +465,12 @@
                         Ficha A4 · {{ $olhoFicha }}@if ($canalImpressao !== null) · {{ $canalImpressao['rotulo'] }}@endif
                     </p>
                     <h2 class="ficha-titulo">{{ $local['nome'] }}</h2>
-                    <p class="ficha-meta">{{ $meta }}</p>
+                    {{-- A Sede diz só "sede" no meta: na folha o título já é
+                         "Sede Administrativa", então a linha sairia repetindo
+                         a si mesma (20/12/2026). --}}
+                    @if ($meta !== 'sede')
+                        <p class="ficha-meta">{{ $meta }}</p>
+                    @endif
                     @if ($local['endereco'] !== '')
                         <p class="ficha-endereco">
                             {{ $local['endereco'] }}@if ($local['cep'] !== '') · CEP {{ $local['cep'] }}@endif
@@ -485,15 +490,19 @@
                 </dl>
             </header>
 
-            <div class="ficha-corpo @if (count($blocos) <= 4) ficha-corpo--curta @endif">
+            <div class="ficha-corpo @if (count($blocos) <= 4 || ($totalFicha <= 14 && count($blocos) <= 8)) ficha-corpo--curta @endif">
                 @forelse ($blocos as $bloco)
                     <section class="ficha-bloco">
                         <h3 class="ficha-bloco-titulo">
                             <span class="ficha-bloco-nome">
-                                {{ $bloco['titulo'] }}
-                                @if ($bloco['tipo'] !== null && $canalImpressao === null)<em>{{ $bloco['tipo'] }}</em>@endif
+                                {{-- O espaço antes de "›" pode quebrar, mas o
+                                     separador fica com o termo seguinte: nunca
+                                     sobra um "›" pendurado no fim da linha. --}}
+                                {{ str_replace(' › ', " ›\u{00A0}", $bloco['titulo']) }}
                             </span>
-                            <span class="ficha-bloco-conta">{{ count($bloco['contatos']) }}</span>
+                            <span class="ficha-bloco-conta">
+                                @if ($bloco['tipo'] !== null && $canalImpressao === null)<em>{{ $bloco['tipo'] }}</em> · @endif{{ count($bloco['contatos']) }}
+                            </span>
                         </h3>
 
                         @if ($bloco['contatos'])
@@ -547,9 +556,9 @@
                 @endforelse
             </div>
 
-            <footer class="ficha-pe">
-                Ramal · Contatos do Judiciário do Espírito Santo · Demonstração — dados fictícios · {{ $local['nome'] }}@if ($canalImpressao !== null) · {{ $canalImpressao['rotulo'] }}@endif · impresso em {{ now()->timezone('America/Sao_Paulo')->format('d/m/Y H:i') }}
-            </footer>
+            @include('partials.folha-margens', [
+                'topo' => 'Ramal · '.$local['nome'].($canalImpressao !== null ? ' · '.$canalImpressao['rotulo'] : ''),
+            ])
         </section>
 
         <x-voltar-topo />

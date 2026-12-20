@@ -142,7 +142,7 @@
             @if ($total === 0)
                 <p class="ficha-vazio">Nenhum telefone útil cadastrado nesta base.</p>
             @else
-                <div class="ficha-corpo">
+                <div class="ficha-corpo @if ($total <= 14 && count($grupos) <= 8) ficha-corpo--curta @endif">
                     @foreach ($grupos as $grupo)
                         <section class="ficha-bloco">
                             <h3 class="ficha-bloco-titulo">
@@ -165,9 +165,7 @@
                 </div>
             @endif
 
-            <footer class="ficha-pe">
-                Ramal · Contatos do Judiciário do Espírito Santo · Demonstração — dados fictícios · impresso em {{ now()->timezone('America/Sao_Paulo')->format('d/m/Y H:i') }}
-            </footer>
+            @include('partials.folha-margens', ['topo' => 'Ramal · Telefones úteis'])
         </section>
 
         {{-- As folhas para imprimir saíram deste painel em 19/12/2026: viraram

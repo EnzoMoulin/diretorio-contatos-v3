@@ -84,14 +84,15 @@ it('imprime a folha de Telefones úteis na moldura do papel, não o painel', fun
     ]);
 
     $html = $this->get('/uteis')->assertOk()->getContent();
-    $ficha = substr($html, (int) strpos($html, 'class="ficha-impressao'));
-    $ficha = substr($ficha, 0, (int) strpos($ficha, '</footer>') + 9);
+    $inicio = (int) strpos($html, 'class="ficha-impressao');
+    $fim = strpos($html, '<a class="voltar-topo"', $inicio);
+    $ficha = substr($html, $inicio, $fim === false ? null : $fim - $inicio);
 
     expect($ficha)
         ->toContain('ficha-impressao ficha-uteis')
         ->toContain('aria-hidden="true"')
         // A moldura do papel (19/12/2026): marca + data, olho em mono, título
-        // e contagem, corpo em blocos e rodapé com a nota.
+        // e contagem, corpo em blocos; rodapé e cabeçalho por página via @page.
         ->toContain('class="ficha-topo"')
         ->toContain('Contatos do Judiciário do Espírito Santo')
         ->toContain('Folha A4 · Telefones úteis')
@@ -104,12 +105,18 @@ it('imprime a folha de Telefones úteis na moldura do papel, não o painel', fun
         ->toContain('(27) 3232-0000')
         ->toContain('(27) 3232-XXXX')
         ->toContain('Portal do Detran · desde 03/2026')
-        ->toContain('class="ficha-pe"')
-        ->toContain('Demonstração — dados fictícios')
-        ->toContain('impresso em')
+        // Dois números e um grupo: a folha curta ganha uma coluna e corpo maior.
+        ->toContain('ficha-corpo--curta')
+        ->not->toContain('ficha-pe')
         // Papel não clica: nem link tel:, nem botão de copiar dentro da folha.
         ->not->toContain('href="tel:')
-        ->not->toContain('<button');
+        ->not->toContain('<button')
+        ->and($html)
+        ->toContain('content: "Ramal · Telefones úteis"')
+        ->toContain('content: "folha " counter(page) " de " counter(pages)')
+        ->toContain('@bottom-left')
+        ->toContain('Demonstração — dados fictícios')
+        ->toContain('impresso em');
 });
 
 /**
