@@ -97,6 +97,8 @@ it('imprime a folha de Telefones úteis na moldura do papel, não o painel', fun
         ->toContain('Contatos do Judiciário do Espírito Santo')
         ->toContain('Folha A4 · Telefones úteis')
         ->toContain('<h2 class="ficha-titulo">Telefones úteis</h2>')
+        // A folha conta os serviços (o local de cada grupo) e os números.
+        ->toContain('<dt>serviços</dt>')
         ->toContain('<dt>números</dt>')
         ->toContain('<dd>2</dd>')
         // Um bloco por serviço, uma linha por número, a fonte à direita.
@@ -117,6 +119,7 @@ it('imprime a folha de Telefones úteis na moldura do papel, não o painel', fun
         ->toContain('@bottom-left')
         ->toContain('Demonstração — dados fictícios')
         ->toContain('impresso em');
+    expect((bool) preg_match('/<dt>serviços<\/dt>\s*<dd>1<\/dd>/', $ficha))->toBeTrue();
 });
 
 /**

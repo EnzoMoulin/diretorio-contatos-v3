@@ -4011,6 +4011,7 @@ a.linha-busca:focus-visible {
     body,
     body.app {
         height: auto;
+        min-height: 0;
         background: #fff;
         color-scheme: light;
     }
@@ -4217,7 +4218,7 @@ a.linha-busca:focus-visible {
 
     .ficha-bloco {
         break-inside: avoid;
-        margin: 0 0 4.5mm;
+        margin: 0 0 3.5mm;
     }
 
     .ficha-bloco-titulo {
@@ -4303,21 +4304,6 @@ a.linha-busca:focus-visible {
         line-height: 1.25;
         text-align: right;
         color: #333;
-    }
-
-    /* Bloco só de ramal: o papel do lugar abre a linha à esquerda e o número
-       fecha à direita, como no antigo índice de ramais (19/12/2026). Sem
-       papel (quando repete o título do bloco), o número sozinho continua à
-       direita pelo `margin-left: auto`. */
-    .ficha-linha--ramal .ficha-canal {
-        max-width: 72%;
-        text-align: left;
-    }
-
-    .ficha-linha--ramal .ficha-valor {
-        flex: none;
-        margin-left: auto;
-        text-align: right;
     }
 
     .ficha-vazio {
