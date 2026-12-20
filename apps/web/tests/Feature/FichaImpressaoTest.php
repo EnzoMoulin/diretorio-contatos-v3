@@ -111,8 +111,13 @@ it('imprime a ficha da unidade inteira, com os setores abertos', function () {
         // Unidade pequena em uma coluna; e-mail em linha inteira.
         ->toContain('ficha-corpo--curta')
         ->toContain('ficha-linha--larga')
-        // A nota de dados fictícios vive no rodapé de página do `@page`.
-        ->and($html)
+        // A conta de locais inclui o bloco direto da unidade: dois setores
+        // (Balcão e Arquivo) mais a própria unidade.
+        ->toContain('<dt>locais</dt>');
+    expect((bool) preg_match('/<dt>locais<\/dt>\s*<dd>3<\/dd>/', $ficha))->toBeTrue();
+
+    // A nota de dados fictícios vive no rodapé de página do `@page`.
+    expect($html)
         ->toContain('@bottom-left')
         ->toContain('Demonstração — dados fictícios')
         ->toContain('@bottom-right')
@@ -223,10 +228,20 @@ it('imprime a ficha da Sede com as unidades e os contatos', function () {
         ->not->toContain('estrutura central')
         // A folha não repete "sede" num meta: o título já diz Sede Administrativa.
         ->not->toContain('<p class="ficha-meta">sede</p>')
-        ->toContain('unidades')
+        // A Sede com contato direto conta como local, além da unidade.
+        ->toContain('<dt>locais</dt>')
         ->toContain('Presidência')
         ->toContain('Gabinete')
         ->not->toContain('Ficha A4 · Fórum');
+    expect((bool) preg_match('/<dt>locais<\/dt>\s*<dd>2<\/dd>/', $ficha))->toBeTrue();
+
+    // No recorte de ramais, o bloco direto da Sede também nomeia o canal.
+    $recorte = ficha_impressa($this->get('/local/MUN0000?imprimir=ramais')->assertOk()->getContent());
+    expect($recorte)
+        ->toContain('<dt>locais com ramais</dt>')
+        ->toContain('Ramais da sede')
+        ->not->toContain('Contatos da sede');
+    expect((bool) preg_match('/<dt>locais com ramais<\/dt>\s*<dd>2<\/dd>/', $recorte))->toBeTrue();
 });
 
 /**
@@ -292,7 +307,10 @@ it('imprime só o canal pedido, na ficha do fórum, e abre a impressão', functi
         ->toContain('<dd>2</dd>')
         ->toContain('(27) 3333-0000')
         ->toContain('(27) 3333-0002')
-        ->toContain('Contatos do fórum')
+        // A folha é só de telefones: o bloco direto do fórum diz o canal,
+        // não "Contatos do fórum".
+        ->toContain('Telefones do fórum')
+        ->not->toContain('Contatos do fórum')
         ->toContain('Secretaria')
         ->toContain('Atendimento')
         ->toContain('Geral')
@@ -326,7 +344,8 @@ it('imprime só o canal pedido, na ficha da unidade', function () {
         ->toContain('Ficha A4 · Unidade · E-mails')
         ->toContain('<dt>e-mails</dt>')
         ->toContain('<dd>1</dd>')
-        ->toContain('Contatos da unidade')
+        ->toContain('E-mails da unidade')
+        ->not->toContain('Contatos da unidade')
         ->toContain('secretaria.linhares@exemplo.jus.br')
         ->not->toContain('(27) 3333-0002')
         ->not->toContain('XXXX')
@@ -363,15 +382,20 @@ it('conta no recorte por canal só os lugares que têm o canal, com o próprio f
     expect($ficha)
         ->toContain('<dt>locais com ramais</dt>')
         ->toContain('<dt>ramais</dt>')
+        ->toContain('Ramais do fórum')
+        ->not->toContain('Contatos do fórum')
         ->not->toContain('Protocolo');
 
     expect((bool) preg_match('/<dt>locais com ramais<\/dt>\s*<dd>2<\/dd>/', $ficha))->toBeTrue();
     expect((bool) preg_match('/<dt>ramais<\/dt>\s*<dd>2<\/dd>/', $ficha))->toBeTrue();
 
-    // A ficha inteira continua contando as duas unidades do fórum.
-    expect(ficha_impressa($this->get('/local/'.$forum->chave)->assertOk()->getContent()))
-        ->toContain('<dt>unidades</dt>')
-        ->toContain('<dd>2</dd>');
+    // A ficha inteira também conta os locais: as duas unidades do fórum mais
+    // o próprio fórum, que tem contatos diretos.
+    $inteira = ficha_impressa($this->get('/local/'.$forum->chave)->assertOk()->getContent());
+    expect($inteira)
+        ->toContain('<dt>locais</dt>')
+        ->toContain('Contatos do fórum');
+    expect((bool) preg_match('/<dt>locais<\/dt>\s*<dd>3<\/dd>/', $inteira))->toBeTrue();
 
     // Na unidade, a conta é de setores com ramal (Balcão), não dos dois setores.
     $recorte = ficha_impressa($this->get('/local/'.$unidade->chave.'?imprimir=ramais')->assertOk()->getContent());
@@ -385,7 +409,7 @@ it('conta no recorte por canal só os lugares que têm o canal, com o próprio f
     expect((bool) preg_match('/<dt>ramais<\/dt>\s*<dd>1<\/dd>/', $recorte))->toBeTrue();
 });
 
-it('imprime o papel do ramal à esquerda e o número à direita', function () {
+it('imprime o número do ramal à esquerda e o papel à direita', function () {
     ['forum' => $forum, 'setor' => $setor] = ficha_fixture();
 
     Contato::factory()->create([
@@ -396,15 +420,30 @@ it('imprime o papel do ramal à esquerda e o número à direita', function () {
     $ficha = ficha_impressa($this->get('/local/'.$forum->chave.'?imprimir=ramais')->assertOk()->getContent());
 
     expect($ficha)
-        ->toContain('ficha-linha--ramal')
+        ->not->toContain('ficha-linha--ramal')
         ->toContain('<span class="ficha-canal">Atendimento</span>')
         // O papel que repete o título do bloco ("Balcão") não volta na linha.
         ->not->toContain('<span class="ficha-canal">Balcão</span>');
 
     expect((bool) preg_match(
-        '/ficha-linha--ramal">\s*<span class="ficha-canal">Atendimento<\/span>\s*<span class="ficha-valor">XXXX<\/span>/s',
+        '/<li class="ficha-linha">\s*<span class="ficha-valor">XXXX<\/span>\s*<span class="ficha-canal">Atendimento<\/span>/s',
         $ficha,
     ))->toBeTrue();
+});
+
+it('dá ao bloco direto o nome do canal no recorte, inclusive WhatsApp', function () {
+    ['forum' => $forum] = ficha_fixture();
+
+    Contato::factory()->create([
+        'local_id' => $forum->id, 'no_id' => null, 'tipo' => 'WhatsApp',
+        'valor' => '(27) 99999-0000', 'descricao' => 'Plantão',
+    ]);
+
+    expect(ficha_impressa($this->get('/local/'.$forum->chave.'?imprimir=whatsapp')->assertOk()->getContent()))
+        ->toContain('Ficha A4 · Fórum · WhatsApp')
+        ->toContain('WhatsApp do fórum')
+        ->not->toContain('Contatos do fórum')
+        ->toContain('(27) 99999-0000');
 });
 
 it('diz quando o canal pedido não existe no local, sem blocos falsos', function () {

@@ -133,6 +133,10 @@
 
                 <dl class="ficha-numeros">
                     <div>
+                        <dt>serviços</dt>
+                        <dd>{{ count($grupos) }}</dd>
+                    </div>
+                    <div>
                         <dt>números</dt>
                         <dd>{{ $total }}</dd>
                     </div>

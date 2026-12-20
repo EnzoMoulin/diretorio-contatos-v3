@@ -353,9 +353,13 @@
              blocos: a ficha não vira tabela. Com `?imprimir=canal` a mesma
              ficha sai filtrada: só os blocos e linhas daquele canal, sem os
              vazios e com o canal no título e no rodapé; o primeiro número do
-             cabeçalho passa a contar as unidades/setores que têm o canal, não
-             o total do local. Bloco só de ramal imprime o papel à esquerda e o
-             número à direita, como o antigo índice. --}}
+             cabeçalho conta os locais com o canal, não o total do local. Na
+             ficha inteira ele também conta os locais: as unidades/setores mais
+             o bloco direto do próprio local, quando existe, com o rótulo
+             "locais". Se o recorte é de um canal e o local tem contatos
+             diretos, esse bloco leva o nome do canal ("Telefones do fórum",
+             "Ramais da unidade"). Todo bloco de ramal imprime o número à
+             esquerda, como os demais valores. --}}
         <section class="ficha-impressao" aria-hidden="true">
             @php
                 // Setor homogêneo sobe o tipo para o título e não repete em
@@ -403,15 +407,26 @@
                 }
 
                 if ($canalImpressao !== null) {
+                    $deLocal = $local['tipo'] === 'unidade'
+                        ? 'da unidade'
+                        : ($local['rotulo'] === 'fórum' ? 'do fórum' : 'da sede');
+
                     $blocos = array_values(array_filter(array_map(
-                        static function (array $bloco) use ($canalImpressao, $tipoUnico): array {
+                        static function (array $bloco) use ($canalImpressao, $tipoUnico, $deLocal): array {
                             $contatos = array_values(array_filter(
                                 $bloco['contatos'],
                                 static fn (array $contato): bool => $contato['tipo'] === $canalImpressao['tipo'],
                             ));
 
                             return [
-                                'titulo' => $bloco['titulo'],
+                                // No recorte, o bloco direto do local deixa de
+                                // ser "Contatos da(o) ..." e passa a nomear o
+                                // canal ("Telefones do fórum", "Ramais da
+                                // unidade"), porque é o canal que a folha toda
+                                // imprime.
+                                'titulo' => $bloco['raiz'] === null
+                                    ? $canalImpressao['rotulo'].' '.$deLocal
+                                    : $bloco['titulo'],
                                 'raiz' => $bloco['raiz'],
                                 'contatos' => $contatos,
                                 'tipo' => $tipoUnico($contatos),
@@ -427,27 +442,22 @@
                     $totalFicha += count($bloco['contatos']);
                 }
 
-                // Recorte por canal: a primeira conta do cabeçalho deixa de ser
-                // o tamanho do local e passa a ser quantos lugares têm aquele
-                // canal — as unidades/setores com o canal mais o próprio
-                // fórum/Sede/unidade, quando ele tem o canal direto (`raiz =
-                // null`, o bloco "Contatos do fórum/sede/unidade").
+                // A primeira conta do cabeçalho é sempre de locais: no recorte
+                // por canal, os lugares que têm aquele canal; na ficha inteira,
+                // as unidades/setores mais o bloco direto do próprio local,
+                // quando existe. `raiz = null` é o bloco "Contatos do
+                // fórum/sede/unidade" e cada unidade/setor tem a raiz da sua
+                // árvore, então o `array_unique` conta um lugar por raiz.
                 $locaisComCanal = count(array_unique(array_map(
                     static fn (?string $raiz): string => $raiz ?? "\0local",
                     array_column($blocos, 'raiz'),
                 )));
 
-                $locaisTotal = $local['tipo'] === 'unidade'
-                    ? $local['numeros']['setores']
-                    : $local['numeros']['unidades'];
+                $locaisFicha = $locaisComCanal;
 
-                $locaisFicha = $canalImpressao !== null ? $locaisComCanal : $locaisTotal;
-
-                $rotuloLocais = $local['tipo'] === 'unidade' ? 'setores' : 'unidades';
-
-                if ($canalImpressao !== null) {
-                    $rotuloLocais = 'locais com '.$canalImpressao['plural'];
-                }
+                $rotuloLocais = $canalImpressao !== null
+                    ? 'locais com '.$canalImpressao['plural']
+                    : 'locais';
 
                 $olhoFicha = $local['tipo'] === 'unidade'
                     ? 'Unidade'
@@ -507,11 +517,10 @@
 
                         @if ($bloco['contatos'])
                             @php
-                                // Bloco só de ramal: o lugar (o papel do contato)
-                                // fica à esquerda e o número à direita, como nas
-                                // folhas de ramais (19/12/2026). Se o papel repete
-                                // o nome do bloco, ele já está dito no título e
-                                // não volta na linha.
+                                // Bloco só de ramal: o número fica à esquerda,
+                                // como todos os valores da ficha; o papel vai à
+                                // direita e só quando não repete o nome do
+                                // bloco (aí já está dito no título).
                                 $ehRamal = $bloco['tipo'] === 'Ramal';
                                 $ultimo = trim((string) preg_replace('/^.* › /u', '', $bloco['titulo']));
                             @endphp
@@ -526,12 +535,12 @@
                                             || ($contato['descricao'] !== ''
                                                 && mb_strtolower($contato['descricao']) !== mb_strtolower($ultimo));
                                     @endphp
-                                    <li class="ficha-linha{{ $larga ? ' ficha-linha--larga' : '' }}{{ $ehRamal ? ' ficha-linha--ramal' : '' }}">
+                                    <li class="ficha-linha{{ $larga ? ' ficha-linha--larga' : '' }}">
                                         @if ($ehRamal)
+                                            <span class="ficha-valor">{{ $contato['valor'] }}</span>
                                             @if ($mostrarPapel)
                                                 <span class="ficha-canal">{{ $contato['descricao'] }}</span>
                                             @endif
-                                            <span class="ficha-valor">{{ $contato['valor'] }}</span>
                                         @else
                                             <span class="ficha-valor">{{ $contato['valor'] }}</span>
                                             <span class="ficha-canal">
