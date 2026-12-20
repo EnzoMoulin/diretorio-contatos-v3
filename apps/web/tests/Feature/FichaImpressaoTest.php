@@ -111,8 +111,11 @@ it('imprime a ficha da unidade inteira, com os setores abertos', function () {
         // Unidade pequena em uma coluna; e-mail em linha inteira.
         ->toContain('ficha-corpo--curta')
         ->toContain('ficha-linha--larga')
-        // A nota de dados fictícios fecha toda folha.
+        // A nota de dados fictícios vive no rodapé de página do `@page`.
+        ->and($html)
+        ->toContain('@bottom-left')
         ->toContain('Demonstração — dados fictícios')
+        ->toContain('@bottom-right')
         ->toContain('impresso em');
 });
 
@@ -131,13 +134,54 @@ it('imprime a ficha do fórum com os contatos e a árvore de unidades e setores'
         ->toContain('Contatos do fórum')
         ->toContain('(27) 3333-0000')
         ->toContain('Secretaria')
-        ->toContain('Secretaria › Balcão')
-        ->toContain('Secretaria › Arquivo')
+        ->toContain("Secretaria ›\u{00A0}Balcão")
+        ->toContain("Secretaria ›\u{00A0}Arquivo")
         // O tipo do setor homogêneo sobe para o título; o vazio continua dito.
         ->toContain('<em>Ramal</em>')
         ->toContain('sem canal cadastrado')
         ->toContain('Contatos do Judiciário do Espírito Santo')
         ->not->toContain('Ficha A4 · Unidade');
+});
+
+it('repete cabeçalho e rodapé a cada página pelo @page e cala o topo na folha 1', function () {
+    ['forum' => $forum] = ficha_fixture();
+
+    $html = $this->get('/local/'.$forum->chave.'?imprimir=ramais')->assertOk()->getContent();
+    $ficha = ficha_impressa($html);
+
+    expect($html)
+        ->toContain('@top-left')
+        ->toContain('content: "Ramal · Fórum de Linhares · Ramais"')
+        ->toContain('content: "folha " counter(page) " de " counter(pages)')
+        ->toContain('@bottom-left')
+        ->toContain('Demonstração — dados fictícios')
+        ->toContain('@bottom-right')
+        ->toContain('impresso em')
+        // `@page :first` suprime só o topo; o rodapé vale para as demais.
+        ->toContain('@page :first')
+        ->toContain('@top-left { content: none; }')
+        ->toContain('@top-right { content: none; }')
+        // Sem rodapé em fluxo: a nota não se repete no fim da peça.
+        ->and($ficha)->not->toContain('ficha-pe');
+});
+
+it('leva o tipo homogêneo para a contagem à direita e não deixa "›" pendurado', function () {
+    ['forum' => $forum] = ficha_fixture();
+
+    $ficha = ficha_impressa($this->get('/local/'.$forum->chave)->assertOk()->getContent());
+
+    // "Balcão" só tem ramal: o tipo fica no conjunto da direita, ao lado do
+    // número, em vez de virar uma linha órfã quando o título quebra.
+    expect((bool) preg_match(
+        '/<span class="ficha-bloco-conta">\s*<em>Ramal<\/em> · 1\s*<\/span>/',
+        $ficha,
+    ))->toBeTrue();
+
+    // O separador de hierarquia fica com o termo seguinte (NBSP): se o título
+    // quebrar, a linha não termina com um "›" pendurado.
+    expect($ficha)
+        ->toContain("Secretaria ›\u{00A0}Balcão")
+        ->not->toMatch('/›\s*$/m');
 });
 
 it('imprime a ficha da Sede com as unidades e os contatos', function () {
@@ -177,6 +221,8 @@ it('imprime a ficha da Sede com as unidades e os contatos', function () {
         ->toContain('Sede Administrativa')
         // A Sede fala "sede", nunca "estrutura central" — inclusive na ficha.
         ->not->toContain('estrutura central')
+        // A folha não repete "sede" num meta: o título já diz Sede Administrativa.
+        ->not->toContain('<p class="ficha-meta">sede</p>')
         ->toContain('unidades')
         ->toContain('Presidência')
         ->toContain('Gabinete')
@@ -190,9 +236,9 @@ it('imprime a ficha da Sede com as unidades e os contatos', function () {
 function ficha_impressa(string $html): string
 {
     $inicio = (int) strpos($html, 'class="ficha-impressao"');
-    $trecho = substr($html, $inicio);
+    $fim = strpos($html, '<a class="voltar-topo"', $inicio);
 
-    return substr($trecho, 0, (int) strpos($trecho, '</footer>') + 9);
+    return substr($html, $inicio, $fim === false ? null : $fim - $inicio);
 }
 
 function menu_impressao(string $html): string
@@ -259,7 +305,10 @@ it('imprime só o canal pedido, na ficha do fórum, e abre a impressão', functi
         ->not->toContain('secretaria.linhares@exemplo.jus.br')
         // A folha inteira é de um canal; o tipo não se repete em cada bloco.
         ->not->toContain('<em>Telefone</em>')
-        ->toContain('Fórum de Linhares · Telefones · impresso em')
+        // Cabeçalho de página: local e canal no `@top-left`, páginas no `@top-right`.
+        ->and($html)
+        ->toContain('content: "Ramal · Fórum de Linhares · Telefones"')
+        ->toContain('content: "folha " counter(page) " de " counter(pages)')
         ->and($html)->toContain('window.print()')
         ->and($html)->toContain("afterprint");
 });
@@ -283,7 +332,7 @@ it('imprime só o canal pedido, na ficha da unidade', function () {
         ->not->toContain('XXXX')
         ->not->toContain('Balcão')
         ->not->toContain('Arquivo')
-        ->toContain('Secretaria · E-mails · impresso em');
+        ->and($html)->toContain('content: "Ramal · Secretaria · E-mails"');
 });
 
 it('conta no recorte por canal só os lugares que têm o canal, com o próprio fórum', function () {
@@ -392,7 +441,7 @@ it('imprime a ficha inteira com Todos os canais', function () {
         ->toContain('secretaria.linhares@exemplo.jus.br')
         ->toContain('sem canal cadastrado')
         ->toContain('<em>Ramal</em>')
-        ->toContain('Fórum de Linhares · impresso em')
+        ->and($html)->toContain('content: "Ramal · Fórum de Linhares"')
         ->and($html)->toContain("afterprint");
 });
 
