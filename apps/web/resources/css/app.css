@@ -4293,6 +4293,21 @@ a.linha-busca:focus-visible {
         color: #333;
     }
 
+    /* Bloco só de ramal: o papel do lugar abre a linha à esquerda e o número
+       fecha à direita, como no antigo índice de ramais (19/12/2026). Sem
+       papel (quando repete o título do bloco), o número sozinho continua à
+       direita pelo `margin-left: auto`. */
+    .ficha-linha--ramal .ficha-canal {
+        max-width: 72%;
+        text-align: left;
+    }
+
+    .ficha-linha--ramal .ficha-valor {
+        flex: none;
+        margin-left: auto;
+        text-align: right;
+    }
+
     .ficha-vazio {
         margin: 0;
         font-size: 7.5pt;
