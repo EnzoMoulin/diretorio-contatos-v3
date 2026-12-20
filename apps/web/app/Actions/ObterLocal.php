@@ -58,7 +58,7 @@ final class ObterLocal
      *     unidades: list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>,
      *     setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>,
      *     numeros: array{unidades: int, setores: int, contatos: int},
-     *     ficha: list<array{titulo: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>
+     *     ficha: list<array{titulo: string, raiz: string|null, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>
      * }|null
      */
     public function executar(string $chave): ?array
@@ -103,7 +103,7 @@ final class ObterLocal
     }
 
     /**
-     * @return array{tipo: 'local', chave: string, nome: string, rotulo: string, comarca: array{chave: string, nome: string, ibge: string|null, foruns: int}|null, forum: null, endereco: string, cep: string, email: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>, unidades: list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>, setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>, numeros: array{unidades: int, setores: int, contatos: int}, ficha: list<array{titulo: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>}
+     * @return array{tipo: 'local', chave: string, nome: string, rotulo: string, comarca: array{chave: string, nome: string, ibge: string|null, foruns: int}|null, forum: null, endereco: string, cep: string, email: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>, unidades: list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>, setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>, numeros: array{unidades: int, setores: int, contatos: int}, ficha: list<array{titulo: string, raiz: string|null, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>}
      */
     private function daLocal(Local $local): array
     {
@@ -160,7 +160,7 @@ final class ObterLocal
      * cabeçalho vazio.
      *
      * @param  list<array{chave: string, tipo: string, valor: string, descricao: string}>  $contatosLocais
-     * @return list<array{titulo: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>
+     * @return list<array{titulo: string, raiz: string|null, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>
      */
     private function fichaDoLocal(Local $local, array $contatosLocais): array
     {
@@ -246,27 +246,28 @@ final class ObterLocal
         if ($contatosLocais !== []) {
             $blocos[] = [
                 'titulo' => $local->tipo === 'SEDE' ? 'Contatos da sede' : 'Contatos do fórum',
+                'raiz' => null,
                 'contatos' => $contatosLocais,
             ];
         }
 
-        $percorrer = function (int $id, string $caminho) use (&$percorrer, &$blocos, &$nos, $ordenar): void {
+        $percorrer = function (int $id, string $caminho, string $raiz) use (&$percorrer, &$blocos, &$nos, $ordenar): void {
             $no = &$nos[$id];
 
             usort($no['filhos'], $ordenar);
             $temFilhos = $no['filhos'] !== [];
 
             if ($no['contatos'] !== [] || ! $temFilhos) {
-                $blocos[] = ['titulo' => $caminho, 'contatos' => $no['contatos']];
+                $blocos[] = ['titulo' => $caminho, 'raiz' => $raiz, 'contatos' => $no['contatos']];
             }
 
             foreach ($no['filhos'] as $filho) {
-                $percorrer($filho, $caminho.' › '.$nos[$filho]['nome']);
+                $percorrer($filho, $caminho.' › '.$nos[$filho]['nome'], $raiz);
             }
         };
 
         foreach ($raizes as $raiz) {
-            $percorrer($raiz, $nos[$raiz]['nome']);
+            $percorrer($raiz, $nos[$raiz]['nome'], $nos[$raiz]['chave']);
         }
 
         return $blocos;

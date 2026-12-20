@@ -352,7 +352,14 @@
              rodapé com a nota — papel branco, sem cor. O corpo continua em
              blocos: a ficha não vira tabela. Com `?imprimir=canal` a mesma
              ficha sai filtrada: só os blocos e linhas daquele canal, sem os
-             vazios e com o canal no título e no rodapé. --}}
+             vazios e com o canal no título e no rodapé; o primeiro número do
+             cabeçalho conta os locais com o canal, não o total do local. Na
+             ficha inteira ele também conta os locais: as unidades/setores mais
+             o bloco direto do próprio local, quando existe, com o rótulo
+             "locais". Se o recorte é de um canal e o local tem contatos
+             diretos, esse bloco leva o nome do canal ("Telefones do fórum",
+             "Ramais da unidade"). Todo bloco de ramal imprime o número à
+             esquerda, como os demais valores. --}}
         <section class="ficha-impressao" aria-hidden="true">
             @php
                 // Setor homogêneo sobe o tipo para o título e não repete em
@@ -374,6 +381,7 @@
                     if ($local['contatos']) {
                         $blocos[] = [
                             'titulo' => 'Contatos da unidade',
+                            'raiz' => null,
                             'contatos' => $local['contatos'],
                             'tipo' => $tipoUnico($local['contatos']),
                         ];
@@ -382,6 +390,7 @@
                     foreach ($local['setores'] as $setor) {
                         $blocos[] = [
                             'titulo' => $setor['nome'],
+                            'raiz' => $setor['chave'],
                             'contatos' => $setor['contatos'],
                             'tipo' => $tipoUnico($setor['contatos']),
                         ];
@@ -390,6 +399,7 @@
                     foreach ($local['ficha'] as $bloco) {
                         $blocos[] = [
                             'titulo' => $bloco['titulo'],
+                            'raiz' => $bloco['raiz'] ?? null,
                             'contatos' => $bloco['contatos'],
                             'tipo' => $tipoUnico($bloco['contatos']),
                         ];
@@ -397,15 +407,27 @@
                 }
 
                 if ($canalImpressao !== null) {
+                    $deLocal = $local['tipo'] === 'unidade'
+                        ? 'da unidade'
+                        : ($local['rotulo'] === 'fórum' ? 'do fórum' : 'da sede');
+
                     $blocos = array_values(array_filter(array_map(
-                        static function (array $bloco) use ($canalImpressao, $tipoUnico): array {
+                        static function (array $bloco) use ($canalImpressao, $tipoUnico, $deLocal): array {
                             $contatos = array_values(array_filter(
                                 $bloco['contatos'],
                                 static fn (array $contato): bool => $contato['tipo'] === $canalImpressao['tipo'],
                             ));
 
                             return [
-                                'titulo' => $bloco['titulo'],
+                                // No recorte, o bloco direto do local deixa de
+                                // ser "Contatos da(o) ..." e passa a nomear o
+                                // canal ("Telefones do fórum", "Ramais da
+                                // unidade"), porque é o canal que a folha toda
+                                // imprime.
+                                'titulo' => $bloco['raiz'] === null
+                                    ? $canalImpressao['rotulo'].' '.$deLocal
+                                    : $bloco['titulo'],
+                                'raiz' => $bloco['raiz'],
                                 'contatos' => $contatos,
                                 'tipo' => $tipoUnico($contatos),
                             ];
@@ -419,6 +441,23 @@
                 foreach ($blocos as $bloco) {
                     $totalFicha += count($bloco['contatos']);
                 }
+
+                // A primeira conta do cabeçalho é sempre de locais: no recorte
+                // por canal, os lugares que têm aquele canal; na ficha inteira,
+                // as unidades/setores mais o bloco direto do próprio local,
+                // quando existe. `raiz = null` é o bloco "Contatos do
+                // fórum/sede/unidade" e cada unidade/setor tem a raiz da sua
+                // árvore, então o `array_unique` conta um lugar por raiz.
+                $locaisComCanal = count(array_unique(array_map(
+                    static fn (?string $raiz): string => $raiz ?? "\0local",
+                    array_column($blocos, 'raiz'),
+                )));
+
+                $locaisFicha = $locaisComCanal;
+
+                $rotuloLocais = $canalImpressao !== null
+                    ? 'locais com '.$canalImpressao['plural']
+                    : 'locais';
 
                 $olhoFicha = $local['tipo'] === 'unidade'
                     ? 'Unidade'
@@ -436,7 +475,12 @@
                         Ficha A4 · {{ $olhoFicha }}@if ($canalImpressao !== null) · {{ $canalImpressao['rotulo'] }}@endif
                     </p>
                     <h2 class="ficha-titulo">{{ $local['nome'] }}</h2>
-                    <p class="ficha-meta">{{ $meta }}</p>
+                    {{-- A Sede diz só "sede" no meta: na folha o título já é
+                         "Sede Administrativa", então a linha sairia repetindo
+                         a si mesma (20/12/2026). --}}
+                    @if ($meta !== 'sede')
+                        <p class="ficha-meta">{{ $meta }}</p>
+                    @endif
                     @if ($local['endereco'] !== '')
                         <p class="ficha-endereco">
                             {{ $local['endereco'] }}@if ($local['cep'] !== '') · CEP {{ $local['cep'] }}@endif
@@ -445,17 +489,10 @@
                 </div>
 
                 <dl class="ficha-numeros">
-                    @if ($local['tipo'] === 'unidade')
-                        <div>
-                            <dt>setores</dt>
-                            <dd>{{ $local['numeros']['setores'] }}</dd>
-                        </div>
-                    @else
-                        <div>
-                            <dt>unidades</dt>
-                            <dd>{{ $local['numeros']['unidades'] }}</dd>
-                        </div>
-                    @endif
+                    <div>
+                        <dt>{{ $rotuloLocais }}</dt>
+                        <dd>{{ $locaisFicha }}</dd>
+                    </div>
                     <div>
                         <dt>{{ $canalImpressao['plural'] ?? 'contatos' }}</dt>
                         <dd>{{ $totalFicha }}</dd>
@@ -463,18 +500,30 @@
                 </dl>
             </header>
 
-            <div class="ficha-corpo @if (count($blocos) <= 4) ficha-corpo--curta @endif">
+            <div class="ficha-corpo @if (count($blocos) <= 4 || ($totalFicha <= 14 && count($blocos) <= 8)) ficha-corpo--curta @endif">
                 @forelse ($blocos as $bloco)
                     <section class="ficha-bloco">
                         <h3 class="ficha-bloco-titulo">
                             <span class="ficha-bloco-nome">
-                                {{ $bloco['titulo'] }}
-                                @if ($bloco['tipo'] !== null && $canalImpressao === null)<em>{{ $bloco['tipo'] }}</em>@endif
+                                {{-- O espaço antes de "›" pode quebrar, mas o
+                                     separador fica com o termo seguinte: nunca
+                                     sobra um "›" pendurado no fim da linha. --}}
+                                {{ str_replace(' › ', " ›\u{00A0}", $bloco['titulo']) }}
                             </span>
-                            <span class="ficha-bloco-conta">{{ count($bloco['contatos']) }}</span>
+                            <span class="ficha-bloco-conta">
+                                @if ($bloco['tipo'] !== null && $canalImpressao === null)<em>{{ $bloco['tipo'] }}</em> · @endif{{ count($bloco['contatos']) }}
+                            </span>
                         </h3>
 
                         @if ($bloco['contatos'])
+                            @php
+                                // Bloco só de ramal: o número fica à esquerda,
+                                // como todos os valores da ficha; o papel vai à
+                                // direita e só quando não repete o nome do
+                                // bloco (aí já está dito no título).
+                                $ehRamal = $bloco['tipo'] === 'Ramal';
+                                $ultimo = trim((string) preg_replace('/^.* › /u', '', $bloco['titulo']));
+                            @endphp
                             <ul class="ficha-lista">
                                 @foreach ($bloco['contatos'] as $contato)
                                     @php
@@ -482,16 +531,26 @@
                                         // inteira: em duas colunas de 78 mm o
                                         // endereço não cabe ao lado do rótulo.
                                         $larga = $contato['tipo'] === 'E-mail' || mb_strlen($contato['valor']) > 32;
+                                        $mostrarPapel = ! $ehRamal
+                                            || ($contato['descricao'] !== ''
+                                                && mb_strtolower($contato['descricao']) !== mb_strtolower($ultimo));
                                     @endphp
-                                    <li class="ficha-linha @if ($larga) ficha-linha--larga @endif">
-                                        <span class="ficha-valor">{{ $contato['valor'] }}</span>
-                                        <span class="ficha-canal">
-                                            @if ($bloco['tipo'] === null)
-                                                {{ $contato['tipo'] }}@if ($contato['descricao'] !== '') · {{ $contato['descricao'] }}@endif
-                                            @else
-                                                {{ $contato['descricao'] }}
+                                    <li class="ficha-linha{{ $larga ? ' ficha-linha--larga' : '' }}">
+                                        @if ($ehRamal)
+                                            <span class="ficha-valor">{{ $contato['valor'] }}</span>
+                                            @if ($mostrarPapel)
+                                                <span class="ficha-canal">{{ $contato['descricao'] }}</span>
                                             @endif
-                                        </span>
+                                        @else
+                                            <span class="ficha-valor">{{ $contato['valor'] }}</span>
+                                            <span class="ficha-canal">
+                                                @if ($bloco['tipo'] === null)
+                                                    {{ $contato['tipo'] }}@if ($contato['descricao'] !== '') · {{ $contato['descricao'] }}@endif
+                                                @else
+                                                    {{ $contato['descricao'] }}
+                                                @endif
+                                            </span>
+                                        @endif
                                     </li>
                                 @endforeach
                             </ul>
@@ -506,9 +565,9 @@
                 @endforelse
             </div>
 
-            <footer class="ficha-pe">
-                Ramal · Contatos do Judiciário do Espírito Santo · Demonstração — dados fictícios · {{ $local['nome'] }}@if ($canalImpressao !== null) · {{ $canalImpressao['rotulo'] }}@endif · impresso em {{ now()->timezone('America/Sao_Paulo')->format('d/m/Y H:i') }}
-            </footer>
+            @include('partials.folha-margens', [
+                'topo' => 'Ramal · '.$local['nome'].($canalImpressao !== null ? ' · '.$canalImpressao['rotulo'] : ''),
+            ])
         </section>
 
         <x-voltar-topo />

@@ -107,11 +107,16 @@ com `withoutVite()` — por desenho, o HTML sai sem CSS.
 | Requisito | Prova |
 | :--- | :--- |
 | ficha da unidade inteira, setores abertos, A4 retrato em duas colunas | `FichaImpressaoTest` |
-| fórum e Sede também têm ficha, descendo a árvore de unidades e setores; olho `Ficha A4 · Unidade/Fórum/Sede` e moldura de papel (marca + data, Georgia, fio, rodapé); papel branco no print | `FichaImpressaoTest` (3 casos) |
+| fórum e Sede também têm ficha, descendo a árvore de unidades e setores; olho `Ficha A4 · Unidade/Fórum/Sede` e moldura de papel (marca + data, Georgia, fio, cabeçalho/rodapé de página repetidos); papel branco no print | `FichaImpressaoTest` (3 casos + os 2 do `@page` e do tipo/`›`) |
 | menu do botão Imprimir/Salvar PDF com "Todos os canais" e só os canais existentes no local, com contagem; o botão principal imprime a ficha inteira em um clique (`window.print()`) | `FichaImpressaoTest` (caso do menu e do `?imprimir=todos`) |
-| `?imprimir=<canal>` recorta a ficha (canal no olho e no rodapé, sem blocos vazios, `XXXX` preservado), abre a impressão ao carregar e `afterprint` limpa a URL; canal inexistente cai na ficha inteira sem abrir a impressão | `FichaImpressaoTest` (4 casos de canal e o de valor desconhecido) |
-| folha própria de `/uteis` com um bloco por serviço e o painel fora do print | `UteisTest` (caso da folha impressa) |
+| `?imprimir=<canal>` recorta a ficha (canal no olho e no cabeçalho de página, sem blocos vazios, `XXXX` preservado), abre a impressão ao carregar e `afterprint` limpa a URL; canal inexistente cai na ficha inteira sem abrir a impressão | `FichaImpressaoTest` (4 casos de canal e o de valor desconhecido) |
+| no recorte, a primeira conta do cabeçalho conta os lugares que têm o canal (unidades/setores e o próprio fórum/Sede/unidade, quando tem o canal direto), com o rótulo `locais com <canal>`; a ficha inteira também conta `locais` (unidades/setores mais o bloco direto do local) | `FichaImpressaoTest` (casos da conta no recorte e da ficha inteira do fórum com 2 unidades + fórum = 3; Sede 2; unidade 3) |
+| no recorte, o bloco direto do local nomeia o canal (`Telefones do fórum`, `Ramais da unidade`, `E-mails da unidade`, `WhatsApp do fórum`) em vez de `Contatos da(o) …` | `FichaImpressaoTest` (casos de telefones, e-mails, ramais, WhatsApp e Sede) |
+| bloco só de ramal imprime o número à esquerda e o papel à direita; papel que repete o título do bloco sai uma vez só | `FichaImpressaoTest` (caso do número à esquerda) |
+| folha própria de `/uteis` com um bloco por serviço, o painel fora do print e as contagens `serviços` e `números` no cabeçalho | `UteisTest` (caso da folha impressa) |
 | `/listas` e as quatro folhas globais `*/impressao` não existem mais (404) | `FichaImpressaoTest` (caso das rotas mortas) |
+| cabeçalho e rodapé repetidos a cada folha pelos margin boxes do `@page` (`@top-left`, `@top-right` `folha N de M`, `@bottom-left`, `@bottom-right`), topo calado em `@page :first`, sem `.ficha-pe` em fluxo; tipo homogêneo na contagem à direita (`RAMAL · 1`) e `›` preso ao termo seguinte (NBSP) | `FichaImpressaoTest` (casos do `@page` e do tipo/`›`) |
+| folha curta por volume (até 4 blocos, ou até 8 blocos e 14 linhas) e `/uteis` em uma coluna com corpo maior (título 10 pt, linha 1,4 mm, valor 11,5 pt) | `FichaImpressaoTest` e `UteisTest` (classificação `ficha-corpo--curta` no HTML; medição em PDF A4 em `docs/medicao-do-mapa.md`) |
 
 O `@media print` das telas de consulta imprime só a página; a ficha A4 é uma `section` oculta na
 tela e testada no HTML — o PDF filtrado (`?imprimir=ramais` → 1 página, papel branco) é medido à

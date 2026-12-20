@@ -4011,6 +4011,7 @@ a.linha-busca:focus-visible {
     body,
     body.app {
         height: auto;
+        min-height: 0;
         background: #fff;
         color-scheme: light;
     }
@@ -4201,9 +4202,23 @@ a.linha-busca:focus-visible {
         font-size: 7.5pt;
     }
 
+    /* Telefones úteis: 11 números em folha quase vazia vira folha de parede —
+       uma coluna e corpo maior (volume: total <= 14 e grupos <= 8; 20/12/2026). */
+    .ficha-uteis .ficha-corpo--curta .ficha-bloco-titulo {
+        font-size: 10pt;
+    }
+
+    .ficha-uteis .ficha-corpo--curta .ficha-linha {
+        padding: 1.4mm 0;
+    }
+
+    .ficha-uteis .ficha-corpo--curta .ficha-valor {
+        font-size: 11.5pt;
+    }
+
     .ficha-bloco {
         break-inside: avoid;
-        margin: 0 0 4.5mm;
+        margin: 0 0 3.5mm;
     }
 
     .ficha-bloco-titulo {
@@ -4220,17 +4235,14 @@ a.linha-busca:focus-visible {
     }
 
     .ficha-bloco-nome {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        gap: 0 2mm;
         min-width: 0;
         overflow-wrap: anywhere;
     }
 
-    /* Setor homogêneo: o tipo sobe para o título em vez de repetir em cada
-       linha (plano §5.5). */
-    .ficha-bloco-nome em {
+    /* Setor homogêneo: o tipo fica no conjunto da direita, junto da contagem
+       (`RAMAL · 7`), em vez de cair sozinho numa linha órfã quando o título
+       quebra (20/12/2026; plano §5.5). */
+    .ficha-bloco-conta em {
         font-family: var(--fonte-mono);
         font-size: 6.5pt;
         font-style: normal;
@@ -4242,6 +4254,7 @@ a.linha-busca:focus-visible {
 
     .ficha-bloco-conta {
         flex: none;
+        white-space: nowrap;
         font-family: var(--fonte-mono);
         font-size: 7pt;
         font-weight: 400;
@@ -4297,19 +4310,5 @@ a.linha-busca:focus-visible {
         margin: 0;
         font-size: 7.5pt;
         color: #666;
-    }
-
-    /* Rodapé em fluxo, no fim da peça. Medido: no Chrome o `position: fixed`
-       só pinta dentro da caixa de conteúdo — `bottom` negativo sai do papel e
-       não aparece, e `bottom: 0` faz o texto que chega ao pé da folha passar
-       por baixo dele. Em fluxo a nota de demonstração fecha a ficha sem cobrir
-       contato nenhum; ela não repete a cada página. */
-    .ficha-pe {
-        margin-top: 6mm;
-        padding-top: 1.2mm;
-        border-top: 0.4pt solid #000;
-        text-align: right;
-        font-size: 7.5pt;
-        color: #444;
     }
 }
