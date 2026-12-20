@@ -286,6 +286,78 @@ it('imprime só o canal pedido, na ficha da unidade', function () {
         ->toContain('Secretaria · E-mails · impresso em');
 });
 
+it('conta no recorte por canal só os lugares que têm o canal, com o próprio fórum', function () {
+    ['forum' => $forum, 'unidade' => $unidade] = ficha_fixture();
+
+    // Ramal direto do fórum: o fórum conta como lugar.
+    Contato::factory()->create([
+        'local_id' => $forum->id, 'no_id' => null, 'tipo' => 'Ramal',
+        'valor' => 'XXXX', 'descricao' => 'Atendimento',
+    ]);
+
+    // Segunda unidade do fórum, só com telefone: não entra no recorte de ramais.
+    $outra = No::factory()->create([
+        'chave' => 'UNI0714',
+        'local_id' => $forum->id,
+        'nome' => 'Protocolo',
+        'pai_id' => null,
+        'ordem_num' => 3,
+    ]);
+
+    Contato::factory()->create([
+        'local_id' => $forum->id, 'no_id' => $outra->id, 'tipo' => 'Telefone',
+        'valor' => '(27) 3333-0003', 'descricao' => 'Geral',
+    ]);
+
+    $ficha = ficha_impressa($this->get('/local/'.$forum->chave.'?imprimir=ramais')->assertOk()->getContent());
+
+    expect($ficha)
+        ->toContain('<dt>locais com ramais</dt>')
+        ->toContain('<dt>ramais</dt>')
+        ->not->toContain('Protocolo');
+
+    expect((bool) preg_match('/<dt>locais com ramais<\/dt>\s*<dd>2<\/dd>/', $ficha))->toBeTrue();
+    expect((bool) preg_match('/<dt>ramais<\/dt>\s*<dd>2<\/dd>/', $ficha))->toBeTrue();
+
+    // A ficha inteira continua contando as duas unidades do fórum.
+    expect(ficha_impressa($this->get('/local/'.$forum->chave)->assertOk()->getContent()))
+        ->toContain('<dt>unidades</dt>')
+        ->toContain('<dd>2</dd>');
+
+    // Na unidade, a conta é de setores com ramal (Balcão), não dos dois setores.
+    $recorte = ficha_impressa($this->get('/local/'.$unidade->chave.'?imprimir=ramais')->assertOk()->getContent());
+
+    expect($recorte)
+        ->toContain('<dt>locais com ramais</dt>')
+        ->toContain('<dt>ramais</dt>')
+        ->not->toContain('Arquivo');
+
+    expect((bool) preg_match('/<dt>locais com ramais<\/dt>\s*<dd>1<\/dd>/', $recorte))->toBeTrue();
+    expect((bool) preg_match('/<dt>ramais<\/dt>\s*<dd>1<\/dd>/', $recorte))->toBeTrue();
+});
+
+it('imprime o papel do ramal à esquerda e o número à direita', function () {
+    ['forum' => $forum, 'setor' => $setor] = ficha_fixture();
+
+    Contato::factory()->create([
+        'local_id' => $forum->id, 'no_id' => $setor->id, 'tipo' => 'Ramal',
+        'valor' => 'XXXX', 'descricao' => 'Atendimento',
+    ]);
+
+    $ficha = ficha_impressa($this->get('/local/'.$forum->chave.'?imprimir=ramais')->assertOk()->getContent());
+
+    expect($ficha)
+        ->toContain('ficha-linha--ramal')
+        ->toContain('<span class="ficha-canal">Atendimento</span>')
+        // O papel que repete o título do bloco ("Balcão") não volta na linha.
+        ->not->toContain('<span class="ficha-canal">Balcão</span>');
+
+    expect((bool) preg_match(
+        '/ficha-linha--ramal">\s*<span class="ficha-canal">Atendimento<\/span>\s*<span class="ficha-valor">XXXX<\/span>/s',
+        $ficha,
+    ))->toBeTrue();
+});
+
 it('diz quando o canal pedido não existe no local, sem blocos falsos', function () {
     ['forum' => $forum] = ficha_fixture();
 

@@ -110,6 +110,8 @@ com `withoutVite()` — por desenho, o HTML sai sem CSS.
 | fórum e Sede também têm ficha, descendo a árvore de unidades e setores; olho `Ficha A4 · Unidade/Fórum/Sede` e moldura de papel (marca + data, Georgia, fio, rodapé); papel branco no print | `FichaImpressaoTest` (3 casos) |
 | menu do botão Imprimir/Salvar PDF com "Todos os canais" e só os canais existentes no local, com contagem; o botão principal imprime a ficha inteira em um clique (`window.print()`) | `FichaImpressaoTest` (caso do menu e do `?imprimir=todos`) |
 | `?imprimir=<canal>` recorta a ficha (canal no olho e no rodapé, sem blocos vazios, `XXXX` preservado), abre a impressão ao carregar e `afterprint` limpa a URL; canal inexistente cai na ficha inteira sem abrir a impressão | `FichaImpressaoTest` (4 casos de canal e o de valor desconhecido) |
+| no recorte, a primeira conta do cabeçalho conta os lugares que têm o canal (unidades/setores e o próprio fórum/Sede/unidade, quando tem o canal direto), com o rótulo `locais com <canal>`; a ficha inteira mantém o total | `FichaImpressaoTest` (caso da conta no recorte: fórum com ramal direto, 2 unidades e 1 com ramal; unidade com 2 setores e 1 com ramal) |
+| bloco só de ramal imprime o papel à esquerda e o número à direita; papel que repete o título do bloco sai uma vez só | `FichaImpressaoTest` (caso do ramal à esquerda) |
 | folha própria de `/uteis` com um bloco por serviço e o painel fora do print | `UteisTest` (caso da folha impressa) |
 | `/listas` e as quatro folhas globais `*/impressao` não existem mais (404) | `FichaImpressaoTest` (caso das rotas mortas) |
 
