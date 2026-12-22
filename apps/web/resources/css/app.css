@@ -5,8 +5,8 @@
 
 /* ------------------------------------------------------------------------
    Tokens da Direção A — docs/plano-v3.md §5.2 (medidos em 14/11/2026).
-   O escuro é o padrão. O tema claro entra na fatia 4, quando os pares
-   claros estiverem medidos (§5.8): por isso não há alternador aqui.
+   O escuro é o padrão; o claro entra só quando há `ramal:tema=light`
+   gravado (fatia 4, §5.8), e o alternador da topbar é a porta.
    ------------------------------------------------------------------------ */
 :root,
 [data-theme="dark"] {
@@ -264,7 +264,7 @@ body.app {
 .busca-topo input {
     width: 100%;
     height: 44px;
-    padding: 0 66px 0 36px;
+    padding: 0 116px 0 36px;
     border: 1px solid var(--control-border);
     border-radius: 9px;
     background: var(--surface);
@@ -282,13 +282,65 @@ body.app {
     color: var(--text-muted);
 }
 
-.busca-topo svg {
+.busca-topo > svg {
     position: absolute;
     left: 11px;
     top: 50%;
     translate: 0 -50%;
     color: var(--text-muted);
     pointer-events: none;
+}
+
+/* "x" de limpar campo (busca global e CEP). O botão só aparece com texto; no
+   topo fica entre o fim do texto e o atalho Ctrl K; no celular, o atalho sai e
+   ele encosta na borda direita. */
+.campo-limpar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.campo-limpar > svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* O Chrome/Safari desenha um segundo "x" nativo em type=search; os três campos
+   com o nosso "x" escondem o nativo para não duplicar o controle. */
+#busca-topo::-webkit-search-cancel-button,
+#busca-q::-webkit-search-cancel-button,
+#busca-gaveta::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+}
+
+.campo-limpar:hover {
+    color: var(--text);
+}
+
+.campo-limpar:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.campo-limpar[hidden] {
+    display: none;
+}
+
+.busca-topo .campo-limpar {
+    position: absolute;
+    right: 68px;
+    top: 50%;
+    translate: 0 -50%;
+    width: 44px;
+    height: 44px;
 }
 
 /* Atalho visível (Ctrl/Cmd+K, de `atalho.js`): o campo sempre respondeu ao
@@ -528,7 +580,11 @@ body.app {
     }
 
     .busca-topo input {
-        padding-right: 12px;
+        padding-right: 42px;
+    }
+
+    .busca-topo .campo-limpar {
+        right: 0;
     }
 
     .moldura {
@@ -576,12 +632,25 @@ body.app {
     /* Porta da busca global no celular: nas telas do mapa a topbar fica em uma
        linha só (o enquadramento depende disso) e o campo da topbar não cabe;
        este campo na gaveta atende todas as rotas. */
-    .gaveta-busca {
+    .gaveta-busca-bloco {
         display: flex;
-        gap: 8px;
+        flex-direction: column;
+        gap: 6px;
         padding-bottom: 10px;
         margin-bottom: 4px;
         border-bottom: 1px solid var(--rule);
+    }
+
+    .gaveta-busca {
+        display: flex;
+        gap: 8px;
+    }
+
+    .gaveta-campo {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        display: flex;
     }
 
     .gaveta-busca input {
@@ -599,6 +668,20 @@ body.app {
 
     .gaveta-busca input::placeholder {
         color: var(--text-muted);
+    }
+
+    .gaveta-busca .gaveta-campo input {
+        width: 100%;
+        padding-right: 42px;
+    }
+
+    .gaveta-busca .campo-limpar {
+        position: absolute;
+        right: 0;
+        top: 50%;
+        translate: 0 -50%;
+        width: 44px;
+        height: 44px;
     }
 
     .gaveta-busca button {
@@ -1604,6 +1687,27 @@ body.app {
     color: var(--text-muted);
 }
 
+.perto-campo-texto {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+}
+
+.perto-campo-texto input {
+    width: 100%;
+    padding-right: 36px;
+}
+
+.perto-campo .campo-limpar {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    width: 34px;
+    height: 34px;
+}
+
 .perto-campo input:focus-visible {
     border-color: transparent;
     outline: 2px solid var(--accent);
@@ -1792,6 +1896,11 @@ body.app {
 
     .perto-campo .perto-gps-acao {
         width: 44px;
+    }
+
+    .perto-campo .campo-limpar {
+        width: 44px;
+        height: 44px;
     }
 }
 
@@ -2853,7 +2962,7 @@ a.cartao-forum.espelho {
     gap: 6px;
 }
 
-.busca-campo svg {
+.busca-campo > svg {
     position: absolute;
     left: 11px;
     top: 50%;
@@ -2862,6 +2971,17 @@ a.cartao-forum.espelho {
     height: 16px;
     color: var(--text-muted);
     pointer-events: none;
+}
+
+.busca-campo .campo-limpar {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--control-border);
+    border-radius: 9px;
+}
+
+.busca-campo .campo-limpar:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--control-border));
 }
 
 .busca-campo input {
@@ -3710,6 +3830,37 @@ a.linha-busca:focus-visible {
         margin-left: auto;
     }
 
+    /* No celular, com os três controles (copiar link, copiar tudo e
+       imprimir) o favorito não cabe ao lado: ele vira o marcador do canto
+       do título, como um favorito de ficha, em vez de cair sozinho numa
+       segunda linha. O título reserva a coluna da estrela. */
+    .cabeca-local {
+        position: relative;
+    }
+
+    .cabeca-local > .cabeca-titulo {
+        padding-right: 52px;
+    }
+
+    .cabeca-local > .cabeca-acoes > .favorito-botao {
+        position: absolute;
+        top: 0;
+        right: 0;
+    }
+
+    .cabeca-local .cabeca-acoes {
+        width: 100%;
+        gap: 2px;
+    }
+
+    .cabeca-local .imprimir-dividido {
+        margin-left: auto;
+    }
+
+    .cabeca-local .botao-copia-link {
+        padding: 0 8px;
+    }
+
     .imprimir-dividido > .botao-ficha {
         width: 44px;
         height: 44px;
@@ -3956,8 +4107,514 @@ a.linha-busca:focus-visible {
     }
 }
 
+/* ---------------------------------------------------------------- realce
+   O termo buscado aparece em <mark class="realce"> no título e no subtítulo
+   dos resultados (busca, sugestões e paleta), nas duas línguas visuais. */
+.realce {
+    padding: 0 0.12em;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--accent) 24%, transparent);
+    color: inherit;
+    font-weight: inherit;
+}
+
+/* -------------------------------------------------------- sugestões de busca
+   Combobox da barra do topo e da gaveta (22/12/2026): a lista reusa os itens
+   e o agrupamento da paleta, com uma caixa própria. No topo flutua sob o
+   campo; na gaveta entra no fluxo e empurra os destinos. */
+.sugestoes {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    z-index: 560;
+    max-height: min(60vh, 460px);
+    padding: 8px;
+    overflow-y: auto;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 22px 56px -16px rgb(0 0 0 / 0.55);
+}
+
+.sugestoes[hidden] {
+    display: none;
+}
+
+.sugestoes[aria-busy="true"] {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.sugestoes .paleta-grupo + .paleta-grupo {
+    margin-top: 8px;
+}
+
+.sugestoes-recentes-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 8px 0 10px;
+}
+
+.sugestoes-recentes-topo .paleta-grupo-titulo {
+    margin: 0;
+    padding: 0;
+}
+
+.sugestoes-recentes-limpar {
+    min-height: 44px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.sugestoes-recentes-limpar:hover {
+    background: var(--hover-bg);
+    color: var(--text);
+}
+
+.sugestoes-recentes-limpar:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    color: var(--text);
+}
+
+.sugestoes .paleta-item {
+    min-height: 44px;
+    gap: 9px;
+    padding: 5px 8px;
+}
+
+.sugestoes .paleta-item-icone {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+}
+
+.sugestoes .paleta-item-titulo {
+    font-size: 13px;
+}
+
+.sugestoes .paleta-item-meta {
+    font-size: 11px;
+}
+
+.sugestoes .paleta-vazio {
+    padding: 18px 12px;
+    font-size: 12px;
+}
+
+.sugestoes .paleta-todos {
+    min-height: 40px;
+    margin-top: 6px;
+}
+
+.sugestoes--gaveta {
+    position: static;
+    max-height: 46vh;
+    padding: 6px;
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+@media (max-width: 767px) {
+    .sugestoes:not(.sugestoes--gaveta) {
+        max-height: 50vh;
+    }
+}
+
+/* ------------------------------------------------------------------ paleta
+   Ctrl/⌘ K (item 10 do backlog, 22/12/2026): diálogo nativo no top layer, com
+   backdrop do tema. A caixa usa a superfície do painel, fio e raio da
+   moldura; no celular vira tela cheia (teclado virtual + lista longa). O
+   foco do campo fica dentro do próprio input para o gate de foco continuar
+   vendo um contorno de 2 px. */
+body.paleta-aberta {
+    overflow: hidden;
+}
+
+dialog.paleta {
+    width: min(640px, calc(100vw - 32px));
+    max-width: none;
+    max-height: min(72dvh, 640px);
+    margin: 9vh auto auto;
+    padding: 0;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 28px 80px -16px rgb(0 0 0 / 0.65);
+    overflow: hidden;
+}
+
+dialog.paleta[open] {
+    display: flex;
+    flex-direction: column;
+    animation: paleta-entra 0.16s ease-out;
+}
+
+dialog.paleta::backdrop {
+    background: var(--scrim);
+    backdrop-filter: blur(3px);
+}
+
+@keyframes paleta-entra {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.paleta-form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.paleta-cabeca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 8px 10px 16px;
+    border-bottom: 1px solid var(--rule);
+}
+
+.paleta-cabeca > svg {
+    flex: none;
+    width: 19px;
+    height: 19px;
+    color: var(--text-muted);
+}
+
+.paleta-campo {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 44px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.2;
+}
+
+.paleta-campo::placeholder {
+    color: var(--text-muted);
+    opacity: 0.9;
+}
+
+.paleta-campo:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -4px;
+    border-radius: 8px;
+}
+
+/* type=search no Chrome desenha um X próprio além do nosso fechar. */
+.paleta-campo::-webkit-search-cancel-button {
+    display: none;
+}
+
+.paleta-fechar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-muted);
+}
+
+.paleta-fechar:hover {
+    background: var(--hover-bg);
+    color: var(--accent);
+}
+
+.paleta-fechar:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.paleta-fechar svg {
+    width: 18px;
+    height: 18px;
+}
+
+.paleta-resultados {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px 8px 10px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule) transparent;
+}
+
+.paleta-resultados[aria-busy="true"] {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.paleta-grupo + .paleta-grupo {
+    margin-top: 10px;
+}
+
+.paleta-grupo-titulo {
+    margin: 0 0 4px;
+    padding: 0 10px;
+    color: var(--text-muted);
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.paleta-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.paleta-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 48px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.paleta-item:hover,
+.paleta-item:focus-visible {
+    background: var(--hover-bg);
+}
+
+.paleta-item:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.paleta-item-icone {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--rule);
+    border-radius: 9px;
+    background: var(--chip-bg);
+    color: var(--accent);
+}
+
+.paleta-item-icone svg {
+    width: 16px;
+    height: 16px;
+}
+
+.paleta-item-texto {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.paleta-item-titulo {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.paleta-item-titulo--mono {
+    font-family: var(--fonte-mono);
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.015em;
+}
+
+.paleta-item-meta {
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.paleta-item-seta {
+    display: inline-flex;
+    flex: none;
+    color: var(--text-muted);
+    transition: color 0.12s ease, transform 0.12s ease;
+}
+
+.paleta-item-seta svg {
+    width: 14px;
+    height: 14px;
+}
+
+.paleta-item:hover .paleta-item-seta,
+.paleta-item:focus-visible .paleta-item-seta {
+    color: var(--accent);
+    transform: translateX(2px);
+}
+
+.paleta-todos {
+    min-height: 46px;
+    margin-top: 8px;
+    border-top: 1px solid var(--rule);
+    border-radius: 0 0 10px 10px;
+    color: var(--accent);
+}
+
+.paleta-todos .paleta-item-icone {
+    border-color: transparent;
+    background: transparent;
+}
+
+.paleta-todos .paleta-item-titulo {
+    color: var(--accent);
+    font-size: 13px;
+}
+
+.paleta-vazio {
+    margin: 0;
+    padding: 26px 16px;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.55;
+    text-align: center;
+}
+
+.paleta-pe {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 8px 4px 14px;
+    border-top: 1px solid var(--rule);
+}
+
+.paleta-dicas {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.paleta-dicas span {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.paleta-dicas kbd {
+    min-width: 18px;
+    padding: 1px 5px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--chip-bg);
+    color: var(--text);
+    font-family: var(--fonte-mono);
+    font-size: 9px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.paleta-completa {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 8px;
+    color: var(--accent);
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.paleta-completa:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.paleta-completa:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    border-radius: 8px;
+}
+
+@media (max-width: 639px) {
+    dialog.paleta {
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        max-height: none;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .paleta-cabeca {
+        padding-top: max(10px, env(safe-area-inset-top));
+    }
+
+    .paleta-pe {
+        justify-content: flex-end;
+        padding-bottom: max(4px, env(safe-area-inset-bottom));
+    }
+
+    .paleta-dicas {
+        display: none;
+    }
+
+    .paleta-resultados {
+        padding-bottom: 18px;
+    }
+}
+
 /* Tema claro: as sombras do escuro são fundas demais sobre fundo claro — a
    folha, o painel e as pílulas ganham uma sombra curta, só para descolar. */
+[data-theme="light"] dialog.paleta {
+    box-shadow: 0 24px 60px -30px rgb(16 26 36 / 0.5);
+}
 [data-theme="light"] .painel-mapa {
     box-shadow: 0 24px 60px -38px rgb(16 26 36 / 0.45);
 }
@@ -3968,6 +4625,14 @@ a.linha-busca:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
     .painel-mapa {
+        transition: none;
+    }
+
+    dialog.paleta[open] {
+        animation: none;
+    }
+
+    .paleta-item-seta {
         transition: none;
     }
 }
@@ -3982,6 +4647,7 @@ a.linha-busca:focus-visible {
     .rail,
     .botao-menu,
     .gaveta,
+    .paleta,
     .trilha,
     .botao-voltar,
     .voltar-topo,

@@ -47,8 +47,9 @@
         </header>
 
         {{-- O campo tem rótulo visível e botão: Enter resolve, mas o botão não
-             depende de saber que Enter funciona. O atalho (Ctrl/⌘ K) foca este
-             campo e o do topo — atalho nunca é o único caminho. --}}
+             depende de saber que Enter funciona. Ctrl/⌘ K abre a paleta de busca
+             rápida (`paleta.js`) em qualquer página; este campo e o do topo
+             continuam sendo o caminho sem atalho. --}}
         <form class="busca-form" method="get" action="{{ route('busca') }}" role="search">
             <label for="busca-q">Buscar no diretório</label>
 
@@ -57,6 +58,7 @@
                 <input id="busca-q" name="q" type="search" value="{{ $termo }}" maxlength="80"
                        autocomplete="off" placeholder="Unidade, setor, comarca, telefone…"
                        data-busca-campo>
+                <x-limpar-campo para="busca-q" rotulo="Limpar busca" :href="$termo !== '' ? route('busca') : null" />
                 <button type="submit">Buscar</button>
             </div>
         </form>
@@ -186,7 +188,7 @@
 
                             <ul class="lista-busca">
                                 @foreach ($itens as $item)
-                                    <x-linha-busca :item="$item" />
+                                    <x-linha-busca :item="$item" :termo="$termo" />
                                 @endforeach
                             </ul>
                         </section>

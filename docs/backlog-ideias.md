@@ -13,6 +13,14 @@ autoriza código agora.
 > marcados **v4** ficam congelados: não são fila, não têm gatilho próximo e o veredito deles não
 > vale como autorização. O que está marcado v3 segue a fila do `plano-v3.md`.
 
+> **Conferência de 22/12/2026:** 06, 08 e 12 já estavam entregues e apareciam como "fazer" no quadro;
+> foram fechados junto com 10 e 16, entregues nesta data. 06 e 12 são de 25/11/2026 (#42), 08 é de
+> 11/12/2026 (#75) e 10 e 16 são de 22/12/2026 (#168 e #167). 07, 11 e 15 seguem abertos. Também
+> em 22/12/2026, fora do quadro: o "x" de limpar busca/CEP (#170) e as sugestões ao vivo na barra
+> do topo e na gaveta (#171), melhorias da busca global já entregues. Em 22/12/2026 entrou o #173
+> (busca por endereço/bairro/CEP, sugestões diversificadas entre grupos, realce do termo e buscas
+> recentes no navegador).
+
 ## Quadro
 
 | # | Ideia | Fase | Gatilho | Veredito |
@@ -22,16 +30,16 @@ autoriza código agora.
 | 03 | Ingestão com quarentena e diff por chave | v4 | v4 ter começado, com "motivo medido" | **fazer** (é o motivo da v4) |
 | 04 | Sinônimos e intenção na busca | v3, busca pública | busca `ILIKE` + `word_similarity` já em pé | feita em 25/11/2026 |
 | 05 | Atestado de vigência em PDF com QR | v3, depois do deploy | ideia 02 entregue | condicional |
-| 06 | Paridade de contrato v2 × v3 | v3, CI | rotas de leitura da v3 respondendo | **fazer** |
+| 06 | Paridade de contrato v2 × v3 | v3, CI | rotas de leitura da v3 respondendo | feita em 25/11/2026 (#42) — `docs/paridade-contrato-v2.md` e comparador no CI |
 | 07 | "Modo balcão": busca em menos de 5 s | v3, busca pública | mesma etapa da ideia 01 | **fazer** |
-| 08 | URL estável por chave + breadcrumb compartilhável | v3, busca pública | rotas públicas definidas | **fazer** |
+| 08 | URL estável por chave + breadcrumb compartilhável | v3, busca pública | rotas públicas definidas | feita em 11/12/2026 (#75) — `/comarca`, `/local` e `/contato` por chave + trilha |
 | 09 | Benchmark publicado com base sintética 10× | v3/v4 | paginação implementada | condicional |
-| 10 | Paleta de comandos (Ctrl+K) | v3, polimento | busca pública fechada | condicional |
+| 10 | Paleta de comandos (Ctrl+K) | v3, polimento | busca pública fechada | feita em 22/12/2026 (#168) |
 | 11 | Observabilidade barata (`/healthz`, eventos, log) | v3, deploy | primeiro deploy no ar | **fazer** |
-| 12 | Acessibilidade como gate de CI | v3, CI | CI da v3 existir | **fazer** |
+| 12 | Acessibilidade como gate de CI | v3, CI | CI da v3 existir | feita em 25/11/2026 (#42) — `docs/acessibilidade.md` e `tests/acessibilidade` no CI |
 | 13 | Contrato de API documentado (OpenAPI + coleção) | v4 | v4 com rotas | condicional |
 | 15 | Idade do dado na unidade (“mais recente: ofício de março/2024 · há 2 anos”) | v3, painel | export do seed (D-3) e selo no contato (F-2) | **fazer** |
-| 16 | Copiar a unidade como texto (nome, endereço, canais) | v3, painel | tela de unidade fechada | **fazer** |
+| 16 | Copiar a unidade como texto (nome, endereço, canais) | v3, painel | tela de unidade fechada | feita em 22/12/2026 (#167) |
 | 17 | “Consultados hoje” em Favoritos | v3, polimento | favoritos híbridos com conta | condicional |
 | 18 | Imprimir fórum e comarca, além da unidade | v3, impressão | ficha da unidade fechada | feita em 21/12/2026 (ficha do fórum = ficha do local; folha da comarca nas de 2+ fóruns, ver README) |
 | 19 | Produto open-source: uma instância por organização | pós-v3 | v3 no ar e fila de candidaturas em dia | **fazer**, pós-v3 |
@@ -114,9 +122,10 @@ tabela de 30 consultas reais com resultado antes/depois: é a cultura de "medido
 virando feature.
 
 > **Status em 25/11/2026 — entregue (issue #6).** A tabela `sinonimos` entrou no `db/schema.sql`
-> (seção 7) com `CHECK` de termo normalizado e expansão preenchida; o léxico curado tem 39 termos em
-> `SinonimoSeeder`; a busca virou `GET /api/v1/busca` (`app/Actions/Buscar.php`) e o README publica
-> 39 consultas medidas, antes e depois. Duas diferenças em relação ao desenho original: não houve
+> (seção 7) com `CHECK` de termo normalizado e expansão preenchida; o léxico curado tem 61 termos em
+> `SinonimoSeeder` (39 originais + 22 abreviações e termos do balcão em 22/12/2026); a busca virou
+> `GET /api/v1/busca` (`app/Actions/Buscar.php`) e o README publica 61 consultas medidas, antes e
+> depois. Duas diferenças em relação ao desenho original: não houve
 > view `busca_texto` expandida — a expansão substitui a consulta na aplicação, o que deixa o critério
 > de aceite testável ("mesmo conjunto da consulta canônica") —, e a contagem de vocabulário é de 619
 > palavras alfabéticas de 3+ letras, não 467 (670 tokens contando os números; medida em 25/11/2026
@@ -150,6 +159,11 @@ v2 é sensível a acento (`cartorio` 0 × `cartório` 209), que a busca satura n
 com o harness, vira prova executável — e é argumento forte em entrevista ("migrei de stack mantendo
 contrato, e provei"). Custo baixo: o v2 já roda local e o contrato já está documentado.
 
+**Estado 22/12/2026:** fechado — o comparador roda no CI (`.github/workflows/testes.yml`,
+`scripts/comparar-contrato.py --v3 http://127.0.0.1:8001 --exigir-completo`) contra a API da v3, e
+`docs/paridade-contrato-v2.md` registra o contrato congelado e as diferenças decididas. O roteiro
+`/c/...` do rascunho não foi adotado; ver item 08.
+
 ### 07 — "Modo balcão": busca em menos de 5 s (nova)
 
 **O que:** um caminho de tela otimizado para quem atende telefone: foco no campo ao abrir, resultado
@@ -165,6 +179,11 @@ Sede/comarca → fórum → nó, e o link colável no WhatsApp.
 
 **Por que:** hoje toda navegação é estado de tela. Link estável é o que permite alguém mandar "o
 contato do protocolo de Vitória" para um colega — e é SEO/SSR de graça no Blade.
+
+**Estado 22/12/2026:** fechado — rotas estáveis por chave lógica em `/comarca/{chave}`,
+`/local/{chave}` e `/contato/{chave}` (o rascunho `/c/FOR0001/UNI0040` não foi adotado), com trilha
+Comarcas › comarca › fórum/órgão › unidade/setor e "voltar" para o dono. Entrou com a Direção A em
+11/12/2026 (#75); o link é colável e sobrevive a recarregar.
 
 ### 09 — Benchmark publicado com base sintética 10×
 
@@ -182,6 +201,13 @@ existe.
 **Por que:** sinal de front-end moderno, custo baixo em Alpine. Condicional: entra em polimento, não
 antes da busca pública funcionar.
 
+**Estado 22/12/2026:** feita — Ctrl/⌘ K abre uma paleta em `<dialog>` nativo, em módulo JS puro
+(`paleta.js`) como os demais, com resultados da mesma
+`/api/v1/busca`, agrupados por comarca, local, nó/setor, contato e telefone útil; atalhos no campo
+vazio, ↑/↓/Enter, Esc/X/clique fora fecham, tela cheia no celular e `prefers-reduced-motion` desliga a
+animação. A paleta é atalho, não a única porta: o campo do topo e a busca completa continuam sem
+atalho (#168).
+
 ### 11 — Observabilidade barata
 
 **O que:** `/healthz` (banco + versão do commit), log estruturado em JSON, tabela `eventos` com
@@ -197,6 +223,11 @@ o v2 já corrige na v1.1 do quiz.
 
 **Por que:** a v3 é o projeto que vai para entrevista; acessibilidade quebrada é o primeiro defeito
 que alguém nota. O v2 já tem acessibilidade no workflow — manter a régua.
+
+**Estado 22/12/2026:** fechado em 25/11/2026 (#42) — `docs/acessibilidade.md` e
+`tests/acessibilidade/acessibilidade.mjs` medem axe-core A/AA, foco pelo teclado e alvo de 44 px nas
+telas públicas; o workflow `.github/workflows/laravel.yml` roda a régua com falha bloqueando o PR.
+Foi o que pegou o `aria-label` do "copiar tudo" em 22/12/2026 antes do merge (#167).
 
 ### 13 — Contrato de API documentado
 
@@ -240,6 +271,11 @@ trabalhando na escala da unidade.
 
 **Por que:** servidor passa número por mensagem, e o valor solto perde o dono. Sem dependência de dado.
 
+**Estado 22/12/2026:** feita — `TextoDoLocal::montar()` monta o texto puro na ordem da ficha A4 e o
+botão `data-copiar-tudo` no cabeçalho do local reaproveita o `copiar.js`; sem marcação, cabeçalho de
+papel ou blocos vazios, pronto para colar em mensagem (#167). No celular a estrela de favorito foi
+para o canto do título para os três controles caberem numa linha.
+
 ### 17 — “Consultados hoje” em Favoritos (nova, 16/11/2026)
 
 **O que:** bloco com os últimos cinco locais visitados (via trilha), com estrela para fixar.
@@ -273,7 +309,7 @@ fica para depois de alguém pagar por esta forma: auth, cobrança, suporte e jur
 | Peça | v3 hoje | No item 19 |
 | :--- | :--- | :--- |
 | Seed | lê `../diretorio-contatos-v2/seed_mascarado.json` | seed fictício próprio + CSV do cliente |
-| Vocabulário | 39 termos fixos do domínio | tabela editável no admin, com léxico genérico |
+| Vocabulário | 61 termos fixos do domínio | tabela editável no admin, com léxico genérico |
 | Identidade | marca do projeto | nome, logo e cor por configuração |
 | Instalação | `render.yaml` do dono | `docker-compose.yml`, `.env.example`, README de produto |
 | Distribuição | repositório de portfólio | release com versão, changelog e licença |
@@ -283,7 +319,7 @@ Riscos: o mapa protagonista é específico de comarca — no genérico vira mapa
 primeira versão; e a adoção é incerta sem divulgação.
 
 **Atalho avaliado em 28/11/2026:** publicar antes o pacote Composer de busca PT-BR (`unaccent` +
-`pg_trgm` + expansão por sinônimos, com as 39 consultas medidas) fecha a lacuna de "ferramenta
+`pg_trgm` + expansão por sinônimos, com as 61 consultas medidas) fecha a lacuna de "ferramenta
 publicada" em dias, com número verificável no Packagist, e depois o app passa a usá-lo. É a peça de
 maior retorno por hora; não substitui o produto.
 

@@ -1,5 +1,5 @@
 import Alpine from 'alpinejs';
-import { ligarAtalhoBusca } from './atalho';
+import { ligarPaleta } from './paleta';
 import { navegacao } from './navegacao';
 import { ligarBuscaTeclado } from './busca';
 import { ligarCopiar } from './copiar';
@@ -9,6 +9,9 @@ import { ligarTema } from './tema';
 import { ligarFolha } from './folha';
 import { ligarMenuImpressao } from './impressao';
 import { ligarPerto } from './perto';
+import { ligarLimparCampos } from './limpar';
+import { ligarSugestoesBusca } from './sugestoes-busca';
+import { guardarRecente } from './recentes';
 import { ligarVoltarTopo } from './voltar-topo';
 
 // Tipografia do produto: Space Grotesk (texto e títulos) e JetBrains Mono
@@ -27,8 +30,9 @@ ligarCopiar();
 // Compartilhar da ficha do contato: `navigator.share` ou cópia do link.
 ligarCompartilhar();
 
-// Ctrl/⌘ K foca a busca. Atalho conveniente, nunca o único caminho.
-ligarAtalhoBusca();
+// Ctrl/⌘ K abre a paleta de busca rápida (item 10). Atalho conveniente,
+// nunca o único caminho: o campo do topo e a busca completa continuam lá.
+ligarPaleta();
 
 // ↑/↓ percorrem os resultados da busca; Esc limpa/volta ao campo.
 ligarBuscaTeclado();
@@ -49,6 +53,14 @@ ligarTema();
 ligarFolha();
 ligarMenuImpressao();
 ligarPerto();
+ligarLimparCampos();
+ligarSugestoesBusca();
+
+const buscaDaPagina = document.getElementById('busca-q');
+if (buscaDaPagina instanceof HTMLInputElement) {
+    guardarRecente(buscaDaPagina.value);
+}
+
 ligarVoltarTopo();
 
 Alpine.start();

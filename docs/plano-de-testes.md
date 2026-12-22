@@ -8,6 +8,10 @@ _Atualizado com a ideia 01 (#5, PR #90): suíte **142 testes / 979 asserções**
 _**76 PASS**_ _no host (50 invariantes estruturais) e a capa com CEP — cada variação dela em_
 _`MapaPorCepTest`._
 
+_Atualizado em 22/12/2026: o gate de acessibilidade mede **11 telas em dois temas de verdade** (grava
+`ramal:tema`, recarrega e confere `data-theme`) e soma **13 pares de tokens de contraste**; ver
+`docs/acessibilidade.md`._
+
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
 (`arquivo::nome`) e a invariante de banco (`db/verificar-schema.sql`) que sustenta a regra.
@@ -31,7 +35,7 @@ deste repositório é `.contagens`.
 | 2 | Tipos | `vendor/bin/phpstan analyse` (nível 5) | CI, todo push/PR | contrato de tipos, `mixed` não passa |
 | 3 | Feature | `php artisan test` (Pest) | CI, Postgres 16 com `migrate --seed` | rotas, actions, resources e views |
 | 4 | Blade e rotas | job `Blade e rotas (sem servidor)` | CI, todo push/PR | toda view compila e todo `route()` resolve |
-| 5 | Acessibilidade | `node tests/acessibilidade/acessibilidade.mjs` | CI, Chromium fixado em `ubuntu-24.04` | axe-core WCAG 2.1 A/AA, alvo ≥ 44 px, foco por Tab, nos dois temas |
+| 5 | Acessibilidade | `node tests/acessibilidade/acessibilidade.mjs` | CI, Chromium fixado em `ubuntu-24.04` | axe-core WCAG 2.1 A/AA, alvo ≥ 44 px, foco por Tab, dois temas de verdade e 13 pares de tokens de contraste |
 | 6 | DDL e invariantes | `db/testar-schema.sh` | CI (Postgres 16, **sem seed**) e host (com seed) | as 50 invariantes estruturais; carga e plano só no host |
 | 7 | Privacidade | `python3 scripts/varrer_privacidade.py` | CI, todo push/PR | telefone/e-mail reais e marca institucional na árvore versionada |
 | 8 | Contrato v2 × v3 | `python3 scripts/comparar-contrato.py --v2 … --v3 …` | CI, `workflow_dispatch` | paridade campo a campo com o v2 |
@@ -86,7 +90,7 @@ Nenhuma rota de escrita existe: `/api/v1` é de leitura por decisão (ADR-010 + 
 | teto de 20 e total antes do corte | `BuscaTest` e `BuscaTelaTest` (corte e aviso) |
 | léxico normalizado, sem repetição, expansão preenchida | `SinonimoSeederTest` (unitário) + invariantes 9–13 |
 
-O corpus de 39 termos e as consultas medidas estão em `docs/busca.md`.
+O corpus de 61 termos e as consultas medidas estão em `docs/busca.md`.
 
 ### 4. Mapa e geometria
 
@@ -233,7 +237,7 @@ de prometer rua. Remedido em 18/12/2026: 73 de 73 locais com coordenada, os 73 e
 | :--- | :--- |
 | o Dockerfile constrói com contexto na raiz e o DDL entra na imagem | job `Imagem de produção` |
 | `migrate --force` cria as 18 tabelas num Postgres vazio | mesmo job (mede `migrations` = 4 e as 18 tabelas) |
-| o léxico de sinônimos entra no boot (39 termos) | mesmo job (mede a expansão de um termo) |
+| o léxico de sinônimos entra no boot (61 termos) | mesmo job (mede a expansão de um termo) |
 | `/up` não toca no banco | mesmo job (`/up` responde com o banco recém-subido) |
 | segundo start (wake do free tier) não quebra | mesmo job (`docker restart`) |
 | seed do host leva a base a 69 · 73 · 856 · 1.807 | medido à mão: `db/carregar-seed.py` + `psql`, conferência do README |
@@ -260,7 +264,7 @@ em 11/12/2026 e fechou a mesma linha de conferência.
 | **Geometria do mapa** (enquadramento, discos, legenda, inset) | depende de viewport, CSS compilado e `window.__malha`; o Pest roda `withoutVite()` | já existe a régua (`tests/medicoes/`); virar gate quando o e2e do mapa tiver alvo versionado |
 | **Fumaça de console (`pageerror === 0`)** | `tests/e2e/fumaca.js` mede o protótipo, que é gitignored | no dia em que a rota com `#mapa` existir no `apps/web`, o mesmo script aponta para a URL do app |
 | **Ficha A4 impressa** | é `<section>` oculta; a régua de 44 px não a alcança | provada por Pest (HTML inteiro) e por PDF medido à mão |
-| **Tema claro/escuro na UI** | o gate mede contraste nos dois temas, mas a UI ainda não tem alternador | item 5, quando o tema entrar |
+| **Contraste em cima do mapa** | o `color-contrast` do axe fica em `incompletos` quando o texto é sobreposto pelo mapa ou imagem; os 13 pares cobrem a paleta declarada, não cada pixel do Leaflet | revisão manual nos dois temas; texto novo dentro do mapa entra com o par medido |
 | **`unidade_id` e `contatos_q` no contrato** | o v2 resolve por id interno e o `q` dele lê `nome`/`cargo`, colunas que o modelo não tem | diferença declarada em `docs/paridade-contrato-v2.md`; não é lacuna de teste |
 | **Léxico editável** (admin de sinônimos) | não existe tela; o léxico entra pelo seeder | item 6 |
 | **Carga e desempenho sob concorrência** | não há produção ainda | depois do deploy, com métrica real |

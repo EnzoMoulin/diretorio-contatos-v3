@@ -6,6 +6,9 @@ use App\Models\Local;
 use App\Models\No;
 use App\Models\Sinonimo;
 use App\Models\TelefoneUtil;
+use DOMDocument;
+use DOMElement;
+use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -181,4 +184,70 @@ it('corta consulta acima de 80 caracteres sem erro de formulário', function () 
     $this->get('/busca?q='.str_repeat('a', 120))
         ->assertOk()
         ->assertSee('Nada encontrado');
+});
+
+it('mostra o x para limpar a busca e volta para a busca sem termo', function () {
+    busca_fixture();
+
+    $html = $this->get('/busca?q=cartorio')->assertOk()->getContent();
+
+    expect($html)->toContain('data-limpar-para="busca-q"')
+        ->and($html)->toContain('data-limpar-para="busca-topo"')
+        ->and($html)->toContain('<a class="campo-limpar" href="'.route('busca').'" data-limpar-para="busca-q" aria-label="Limpar busca" title="Limpar busca">')
+        ->and($html)->not->toContain('data-limpar-para="busca-q" aria-label="Limpar busca" title="Limpar busca" hidden');
+
+    // Sem termo não há filtro para zerar: o x nasce botão escondido, que o JS
+    // mostra quando o usuário digita e limpa o rascunho sem navegar.
+    $this->get('/busca')
+        ->assertOk()
+        ->assertSee('data-limpar-para="busca-q" aria-label="Limpar busca" title="Limpar busca" hidden', false)
+        ->assertSee('data-limpar-para="busca-topo" aria-label="Limpar busca" title="Limpar busca" hidden', false);
+});
+
+it('realça o termo no título e no subtítulo do resultado', function () {
+    busca_fixture();
+
+    $this->get('/busca?q=forum')
+        ->assertOk()
+        ->assertSee('<mark class="realce">Fórum</mark> Cível', false);
+});
+
+it('mantém o role combobox no campo, não no contêiner', function () {
+    busca_fixture();
+
+    $html = $this->get('/busca')->assertOk()->getContent();
+    $dom = new DOMDocument();
+    @$dom->loadHTML('<?xml encoding="utf-8" ?>'.$html);
+    $xpath = new DOMXPath($dom);
+    $topo = $xpath->query('//input[@id="busca-topo"]')->item(0);
+    $gaveta = $xpath->query('//input[@id="busca-gaveta"]')->item(0);
+
+    if (! $topo instanceof DOMElement || ! $gaveta instanceof DOMElement) {
+        $this->fail('Os campos de busca do topo e da gaveta precisam existir no HTML.');
+    }
+
+    /** @var DOMElement $topo */
+    /** @var DOMElement $gaveta */
+    expect($topo->getAttribute('role'))->toBe('combobox')
+        ->and($topo->getAttribute('aria-expanded'))->toBe('false')
+        ->and($topo->getAttribute('aria-controls'))->toBe('busca-topo-sugestoes')
+        ->and($gaveta)->not->toBeNull()
+        ->and($gaveta->getAttribute('role'))->toBe('combobox')
+        ->and($xpath->query('//*[@role="combobox"]')->length)->toBe(2)
+        ->and($xpath->query('//form[@role="combobox"]')->length)->toBe(0);
+});
+
+it('prepara a barra do topo e a gaveta como combobox com lista de sugestões', function () {
+    busca_fixture();
+
+    $html = $this->get('/busca')->assertOk()->getContent();
+
+    expect($html)->toContain('data-sugestoes-busca')
+        ->and($html)->toContain('role="combobox"')
+        ->and($html)->toContain('aria-controls="busca-topo-sugestoes"')
+        ->and($html)->toContain('id="busca-topo-sugestoes"')
+        ->and($html)->toContain('aria-controls="busca-gaveta-sugestoes"')
+        ->and($html)->toContain('id="busca-gaveta-sugestoes"')
+        ->and($html)->toContain('role="listbox"')
+        ->and($html)->toContain('data-sugestoes-lista');
 });

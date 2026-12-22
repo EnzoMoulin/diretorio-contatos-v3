@@ -101,10 +101,16 @@
             </a>
         </div>
 
+        @php
+            $termoTopo = request()->routeIs('busca') && is_string(request('q')) ? request('q') : '';
+            $temTermoTopo = trim((string) $termoTopo) !== '';
+        @endphp
+
         {{-- A busca global (`/busca`, #64) é a mesma em todas as telas: nome,
              número e o léxico de sinônimos. O campo do topo leva para ela e
              guarda o termo quando a página aberta é a da busca. --}}
-        <form class="busca-topo" method="get" action="{{ route('busca') }}" role="search">
+        <form class="busca-topo" method="get" action="{{ route('busca') }}" role="search"
+              data-sugestoes-busca data-sugestoes-url="{{ route('busca') }}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                  stroke-linecap="round" aria-hidden="true">
                 <circle cx="10.5" cy="10.5" r="6.5" />
@@ -112,9 +118,16 @@
             </svg>
             <label class="sr-only" for="busca-topo">Buscar no diretório</label>
             <input id="busca-topo" name="q" type="search" autocomplete="off" data-busca-campo
-                   placeholder="Buscar no diretório" value="{{ request()->routeIs('busca') ? request('q') : '' }}">
-            {{-- Atalho do protótipo: o campo já responde a Ctrl/Cmd+K (`atalho.js`),
-                 mas nada na tela dizia isso. --}}
+                   placeholder="Buscar no diretório" value="{{ $termoTopo }}"
+                   role="combobox" aria-expanded="false" aria-controls="busca-topo-sugestoes"
+                   aria-autocomplete="list" aria-haspopup="listbox">
+            <x-limpar-campo para="busca-topo" rotulo="Limpar busca" :href="$temTermoTopo ? route('busca') : null" />
+            <div class="sugestoes" id="busca-topo-sugestoes" data-sugestoes-lista
+                 role="listbox" aria-label="Sugestões de busca" hidden></div>
+            <p class="sr-only" data-sugestoes-aviso role="status" aria-live="polite"></p>
+            {{-- O campo do topo continua sendo o caminho sem atalho; Ctrl/⌘ K
+                 abre a paleta de busca rápida (`paleta.js`), que também leva a
+                 ele. As sugestões ao vivo usam a mesma API pública da paleta. --}}
             <kbd class="atalho-busca" aria-hidden="true">Ctrl K</kbd>
         </form>
 
@@ -155,24 +168,135 @@
         </main>
     </div>
 
+    {{-- Paleta de busca rápida (item 10 do backlog, 22/12/2026): Ctrl/⌘ K abre
+         este `<dialog>` nativo em qualquer página. O campo do topo e a busca
+         completa continuam sendo os caminhos sem atalho. Os resultados vêm da
+         mesma API pública de `/api/v1/busca`, agrupados por tipo no JS; os
+         atalhos abaixo são o estado inicial com o campo vazio. --}}
+    <dialog class="paleta" id="paleta" data-paleta aria-labelledby="paleta-titulo"
+            data-url-busca="{{ route('api.v1.busca') }}"
+            data-url-busca-tela="{{ route('busca') }}"
+            data-url-comarca="{{ url('/comarca') }}"
+            data-url-local="{{ url('/local') }}"
+            data-url-contato="{{ url('/contato') }}"
+            data-url-uteis="{{ route('uteis') }}">
+        <form class="paleta-form" method="get" action="{{ route('busca') }}" role="search" data-paleta-form>
+            <h2 class="sr-only" id="paleta-titulo">Busca rápida</h2>
+
+            <header class="paleta-cabeca">
+                <x-icone nome="busca" />
+                <label class="sr-only" for="paleta-campo">Buscar comarca, unidade, setor ou contato</label>
+                <input class="paleta-campo" id="paleta-campo" name="q" type="search" maxlength="80"
+                       placeholder="Buscar comarca, unidade, setor…" autocomplete="off"
+                       spellcheck="false" autofocus data-paleta-campo aria-controls="paleta-resultados">
+                <button class="paleta-fechar" type="button" data-paleta-fechar
+                        aria-label="Fechar busca rápida" title="Fechar (Esc)">
+                    <x-icone nome="fechar" />
+                </button>
+            </header>
+
+            <p class="sr-only" data-paleta-aviso role="status" aria-live="polite"></p>
+
+            <div class="paleta-resultados" id="paleta-resultados" data-paleta-resultados>
+                <section class="paleta-grupo" aria-labelledby="paleta-grupo-atalhos">
+                    <h3 class="paleta-grupo-titulo" id="paleta-grupo-atalhos">atalhos</h3>
+                    <ul class="paleta-lista">
+                        <li>
+                            <a class="paleta-item" href="{{ route('inicio') }}">
+                                <span class="paleta-item-icone" aria-hidden="true"><x-icone nome="comarcas" /></span>
+                                <span class="paleta-item-texto">
+                                    <span class="paleta-item-titulo">Comarcas</span>
+                                    <span class="paleta-item-meta">mapa e lista de comarcas</span>
+                                </span>
+                                <span class="paleta-item-seta" aria-hidden="true"><x-icone nome="chevron" /></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="paleta-item" href="{{ route('local', ['chave' => 'MUN0000']) }}">
+                                <span class="paleta-item-icone" aria-hidden="true"><x-icone nome="sede" /></span>
+                                <span class="paleta-item-texto">
+                                    <span class="paleta-item-titulo">Sede Administrativa</span>
+                                    <span class="paleta-item-meta">contatos da sede</span>
+                                </span>
+                                <span class="paleta-item-seta" aria-hidden="true"><x-icone nome="chevron" /></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="paleta-item" href="{{ route('uteis') }}">
+                                <span class="paleta-item-icone" aria-hidden="true"><x-icone nome="telefones" /></span>
+                                <span class="paleta-item-texto">
+                                    <span class="paleta-item-titulo">Telefones úteis</span>
+                                    <span class="paleta-item-meta">números úteis do Judiciário</span>
+                                </span>
+                                <span class="paleta-item-seta" aria-hidden="true"><x-icone nome="chevron" /></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="paleta-item" href="{{ route('favoritos') }}">
+                                <span class="paleta-item-icone" aria-hidden="true"><x-icone nome="favoritos" /></span>
+                                <span class="paleta-item-texto">
+                                    <span class="paleta-item-titulo">Favoritos</span>
+                                    <span class="paleta-item-meta">o que você salvou</span>
+                                </span>
+                                <span class="paleta-item-seta" aria-hidden="true"><x-icone nome="chevron" /></span>
+                            </a>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+
+            <footer class="paleta-pe">
+                <span class="paleta-dicas" aria-hidden="true">
+                    <span><kbd>↑</kbd><kbd>↓</kbd> navegar</span>
+                    <span><kbd>Enter</kbd> abrir</span>
+                    <span><kbd>Esc</kbd> fechar</span>
+                </span>
+                <a class="paleta-completa" href="{{ route('busca') }}" data-paleta-completa>busca completa</a>
+            </footer>
+        </form>
+
+        <template data-paleta-icone="comarca"><x-icone nome="comarcas" /></template>
+        <template data-paleta-icone="local"><x-icone nome="local" /></template>
+        <template data-paleta-icone="no"><x-icone nome="setor" /></template>
+        <template data-paleta-icone="util"><x-icone nome="telefones" /></template>
+        <template data-paleta-icone="ramal"><x-icone nome="ramal" /></template>
+        <template data-paleta-icone="email"><x-icone nome="email" /></template>
+        <template data-paleta-icone="whatsapp"><x-icone nome="whatsapp" /></template>
+        <template data-paleta-icone="telefone"><x-icone nome="telefone" /></template>
+        <template data-paleta-icone="busca"><x-icone nome="busca" /></template>
+        <template data-paleta-icone="chevron"><x-icone nome="chevron" /></template>
+        <template data-paleta-icone="externo"><x-icone nome="externo" /></template>
+    </dialog>
+
     <template x-if="menu">
         <div class="gaveta" id="gaveta" role="dialog" aria-modal="true" aria-label="Navegação"
              tabindex="-1" @keydown.escape.window="fechar()" @keydown.tab="prender($event)">
             <div class="gaveta-painel">
                 {{-- No celular a topbar do mapa esconde a busca (fica em uma linha
                      só); este campo é a porta da busca global em todas as telas. --}}
-                <form class="gaveta-busca" method="get" action="{{ route('busca') }}" role="search">
-                    <label class="sr-only" for="busca-gaveta">Buscar no diretório</label>
-                    <input id="busca-gaveta" name="q" type="search" autocomplete="off"
-                           placeholder="Buscar no diretório">
-                    <button type="submit" aria-label="Buscar">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                             stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                            <circle cx="10.5" cy="10.5" r="6.2" />
-                            <path d="m15.2 15.2 4.6 4.6" />
-                        </svg>
-                    </button>
-                </form>
+                <div class="gaveta-busca-bloco" data-sugestoes-busca
+                     data-sugestoes-url="{{ route('busca') }}">
+                    <form class="gaveta-busca" method="get" action="{{ route('busca') }}" role="search">
+                        <label class="sr-only" for="busca-gaveta">Buscar no diretório</label>
+                        <div class="gaveta-campo">
+                            <input id="busca-gaveta" name="q" type="search" autocomplete="off"
+                                   placeholder="Buscar no diretório" data-busca-campo
+                                   role="combobox" aria-expanded="false" aria-controls="busca-gaveta-sugestoes"
+                                   aria-autocomplete="list" aria-haspopup="listbox">
+                            <x-limpar-campo para="busca-gaveta" rotulo="Limpar busca" />
+                        </div>
+                        <button type="submit" aria-label="Buscar">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                                <circle cx="10.5" cy="10.5" r="6.2" />
+                                <path d="m15.2 15.2 4.6 4.6" />
+                            </svg>
+                        </button>
+                    </form>
+                    <div class="sugestoes sugestoes--gaveta" id="busca-gaveta-sugestoes" data-sugestoes-lista
+                         role="listbox" aria-label="Sugestões de busca" hidden></div>
+                    <p class="sr-only" data-sugestoes-aviso role="status" aria-live="polite"></p>
+                </div>
 
                 @foreach ($destinos as $destino)
                     <a class="rail-item" href="{{ route($destino['rota'], $destino['chave'] ?? []) }}" @click="menu = false"
