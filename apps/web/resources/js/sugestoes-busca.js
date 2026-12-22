@@ -155,7 +155,15 @@ function ligarUma(embrulho) {
 
     const mostrarRecentes = (filtro = '') => {
         cancelar();
-        const secao = montarSecaoRecentes(escopo, bases, prefixo, { opcoes: true, filtro });
+        const secao = montarSecaoRecentes(escopo, bases, prefixo, {
+            opcoes: true,
+            filtro,
+            aoLimpar: () => {
+                fechar();
+                campo.focus();
+                anunciar('Buscas recentes apagadas.');
+            },
+        });
 
         lista.removeAttribute('aria-busy');
         delete lista.dataset.termo;
@@ -405,6 +413,31 @@ function ligarUma(embrulho) {
         } else if (evento.key === 'End') {
             evento.preventDefault();
             opcoes[opcoes.length - 1].focus();
+        }
+    });
+
+    // O foco anda pelas opções (o campo mantém `aria-expanded`); marcar a
+    // opção focada com `aria-selected` é o que o leitor de tela anuncia como
+    // seleção corrente na lista.
+    lista.addEventListener('focusin', (evento) => {
+        if (!(evento.target instanceof Element)) {
+            return;
+        }
+
+        const opcao = evento.target.closest('a.paleta-item');
+
+        if (!opcao) {
+            return;
+        }
+
+        for (const item of itens()) {
+            item.setAttribute('aria-selected', item === opcao ? 'true' : 'false');
+        }
+    });
+
+    lista.addEventListener('focusout', (evento) => {
+        if (evento.target instanceof Element) {
+            evento.target.closest('a.paleta-item')?.setAttribute('aria-selected', 'false');
         }
     });
 
