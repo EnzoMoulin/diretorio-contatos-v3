@@ -4263,6 +4263,18 @@ a.linha-busca:focus-visible {
         border-bottom: 1.4pt solid #000;
     }
 
+    /* Fórum novo respira mais que um bloco comum: o grupo que não abre a
+       folha ganha 3 mm de padding acima; somado aos 3 mm do bloco anterior,
+       a troca de fórum fica com 6 mm contra 3 mm da troca de setor do mesmo
+       fórum (21/12/2026). O respiro é padding, não margin-top: em
+       `column-span: all` o margin-top e até 4 mm de padding fizeram o
+       Chromium jogar a folha inteira para a página seguinte (Viana 2 → 3
+       páginas, medido); 3 mm é o maior valor que mantém Vitória 5,
+       Vila Velha 4 e Viana 2. */
+    .ficha-grupo:not(:first-child) {
+        padding-top: 3mm;
+    }
+
     .ficha-grupo-identidade {
         min-width: 0;
     }
