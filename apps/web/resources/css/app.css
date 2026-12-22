@@ -3710,6 +3710,37 @@ a.linha-busca:focus-visible {
         margin-left: auto;
     }
 
+    /* No celular, com os três controles (copiar link, copiar tudo e
+       imprimir) o favorito não cabe ao lado: ele vira o marcador do canto
+       do título, como um favorito de ficha, em vez de cair sozinho numa
+       segunda linha. O título reserva a coluna da estrela. */
+    .cabeca-local {
+        position: relative;
+    }
+
+    .cabeca-local > .cabeca-titulo {
+        padding-right: 52px;
+    }
+
+    .cabeca-local > .cabeca-acoes > .favorito-botao {
+        position: absolute;
+        top: 0;
+        right: 0;
+    }
+
+    .cabeca-local .cabeca-acoes {
+        width: 100%;
+        gap: 2px;
+    }
+
+    .cabeca-local .imprimir-dividido {
+        margin-left: auto;
+    }
+
+    .cabeca-local .botao-copia-link {
+        padding: 0 8px;
+    }
+
     .imprimir-dividido > .botao-ficha {
         width: 44px;
         height: 44px;

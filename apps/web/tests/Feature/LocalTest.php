@@ -80,6 +80,20 @@ function local_fixture(): array
     return compact('comarca', 'forum', 'protocolo', 'secretaria', 'balcao', 'arquivo');
 }
 
+/** Texto puro do "copiar tudo", como o navegador lê do atributo. */
+function texto_copiado_do_local(string $html): string
+{
+    $achou = preg_match(
+        '/<button(?=[^>]*data-copiar-tudo)[^>]*data-copiar="([^"]*)"/s',
+        $html,
+        $trecho,
+    );
+
+    expect($achou)->toBe(1);
+
+    return html_entity_decode($trecho[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+}
+
 it('abre o fórum com os contatos na ordem do catálogo, as unidades em ordem e os números da régua', function () {
     ['comarca' => $comarca, 'forum' => $forum, 'protocolo' => $protocolo] = local_fixture();
 
@@ -261,6 +275,59 @@ it('unidade própria não herda o e-mail do fórum no cabeçalho', function () {
         ->assertOk()
         ->assertDontSee('class="local-email"', false)
         ->assertDontSee('linhares@exemplo.jus.br');
+});
+
+it('copia a unidade como texto com nome, endereço e canais', function () {
+    ['secretaria' => $secretaria] = local_fixture();
+
+    $html = $this->get('/local/'.$secretaria->chave)
+        ->assertOk()
+        ->assertSee('data-copiar-tudo', false)
+        ->assertSee('copiar tudo')
+        ->assertSee('aria-label="Copiar tudo de Secretaria como texto"', false)
+        ->getContent();
+
+    $texto = texto_copiado_do_local($html);
+
+    expect($texto)->toBe(<<<'TEXTO'
+Secretaria
+unidade · Fórum de Linhares
+Rua Exemplo, 101 · CEP 29900-000
+
+Balcão
+Telefone: (27) 3333-0001
+TEXTO);
+    expect($texto)->not->toContain('Arquivo')->not->toContain('sem canal');
+});
+
+it('copia o fórum como texto com contatos diretos e setores', function () {
+    ['forum' => $forum] = local_fixture();
+
+    $html = $this->get('/local/'.$forum->chave)
+        ->assertOk()
+        ->assertSee('data-copiar-tudo', false)
+        ->assertSee('aria-label="Copiar tudo de Fórum de Linhares como texto"', false)
+        ->getContent();
+
+    $texto = texto_copiado_do_local($html);
+
+    expect($texto)->toBe(<<<'TEXTO'
+Fórum de Linhares
+fórum · Linhares
+Rua Exemplo, 101 · CEP 29900-000
+E-mail: linhares@exemplo.jus.br
+
+Contatos do fórum
+E-mail: forum@exemplo.jus.br · Institucional
+Telefone: (27) 3372-XXXX · Geral
+
+Protocolo
+Ramal: XXXX
+
+Secretaria › Balcão
+Telefone: (27) 3333-0001
+TEXTO);
+    expect($texto)->not->toContain('Arquivo');
 });
 
 it('responde 404 para chave que não existe, está arquivada ou é setor órfão', function () {
