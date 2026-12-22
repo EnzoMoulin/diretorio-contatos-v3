@@ -239,6 +239,7 @@ de prometer rua. Remedido em 18/12/2026: 73 de 73 locais com coordenada, os 73 e
 | `migrate --force` cria as 18 tabelas num Postgres vazio | mesmo job (mede `migrations` = 4 e as 18 tabelas) |
 | o léxico de sinônimos entra no boot (61 termos) | mesmo job (mede a expansão de um termo) |
 | `/up` não toca no banco | mesmo job (`/up` responde com o banco recém-subido) |
+| toda URL gerada sai em `https://` atrás do proxy do Render (assets do `@vite`, `href`, `action`) | `HttpsTest` — 2 casos: `X-Forwarded-Proto: https` confiado (`trustProxies`) e `forceScheme` com `APP_ENV=production` |
 | segundo start (wake do free tier) não quebra | mesmo job (`docker restart`) |
 | seed do host leva a base a 69 · 73 · 856 · 1.807 | medido à mão: `db/carregar-seed.py` + `psql`, conferência do README |
 

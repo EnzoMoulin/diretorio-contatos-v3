@@ -137,7 +137,11 @@ O `Dockerfile` embute nginx + php-fpm e é o runtime do Render (`render.yaml`
 aponta para `apps/web/`). O entrypoint roda `config:cache`, `migrate --force` e
 a semente do léxico de sinônimos (`db:seed --class=SinonimoSeeder`) antes de
 abrir a porta; é o que substitui o pre-deploy command, que não existe no free
-tier. As variáveis obrigatórias são `APP_KEY`, `APP_URL`, `DB_URL` e
-`ADMIN_EMAIL`. **Das sementes, só o léxico sobe no boot** — ele é código
-versionado e a busca depende dele; as tabelas de dado vêm do seed da v2,
-carregado uma vez do host, porque o seed mora no repositório irmão.
+tier. As variáveis obrigatórias são `APP_KEY`, `APP_URL` (a URL pública, com
+`https://`) e `DB_URL`. **Atrás do proxy do Render o app confia no
+`X-Forwarded-Proto`** (`trustProxies(at: '*')` em `bootstrap/app.php`) e força
+`https` com `APP_ENV=production` (`AppServiceProvider`): sem isso as URLs
+geradas saem em `http://` e o navegador bloqueia CSS e JS como mixed content.
+**Das sementes, só o léxico sobe no boot** — ele é código versionado e a busca
+depende dele; as tabelas de dado vêm do seed da v2, carregado uma vez do host,
+porque o seed mora no repositório irmão.

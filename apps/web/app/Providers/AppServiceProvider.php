@@ -10,6 +10,7 @@ use App\Models\No;
 use App\Policies\DiretorioPolicy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -29,6 +30,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Em produção o app só é servido em https (Render). Forçar o esquema
+        // mantém os links absolutos em https mesmo que o proxy mude o cabeçalho
+        // ou numa execução sem request (comandos de console, fila). Em teste e
+        // local (http://localhost) nada muda.
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         // Mass assignment silencioso é escalada: `papel` e `ativo` não são
         // fillable, e qualquer chave descartada por engano vira exceção.
         Model::preventSilentlyDiscardingAttributes();
