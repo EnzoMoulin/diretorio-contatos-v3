@@ -972,8 +972,28 @@ as quatro folhas `*/impressao` e as rotas saíram do código, e o rail voltou a 
 
 ## 22/12/2026 — folha da comarca também recortada por canal
 
-Sem nova medição de PDF: o controle dividido e o menu são os mesmos já medidos em 19/12/2026
-(`.imprimir-dividido`, `.menu-impressao`); a folha da comarca só ganha o recorte, provado no HTML
-de `ComarcasTest` (menu com os canais existentes, ramais, e-mails, canal ausente, `todos` e valor
-desconhecido; **204 testes / 1.580 asserções**).
+Medido em PDF A4 em 22/12/2026 (Playwright `Page.printToPDF`, `printBackground: false`,
+`preferCSSPageSize: true`, build local atualizado) na comarca de **Vitória** (`MUN0001`, 2 fóruns):
+
+| Recorte | Páginas | Topo (fóruns · unidades · contatos do canal) | Grupo Fórum Cível |
+|---|---|---|---|
+| folha inteira | **5** | 2 · 26 · 166 | 15 unidades · 81 contatos |
+| `?imprimir=telefones` | **3** | 2 · 20 · 100 | 12 unidades · 50 telefones |
+| `?imprimir=emails` | **2** | 2 · 20 · 39 | 12 unidades · 14 e-mails |
+| `?imprimir=whatsapp` | **1** | 2 · 17 · 23 | 9 unidades · 13 WhatsApp |
+| `?imprimir=ramais` | **1** | 1 · 0 · 4 | 0 unidades · 4 ramais (só os ramais do fórum) |
+
+- **Canal ausente:** Vila Velha (`MUN0002`, sem nenhum ramal) com `?imprimir=ramais` sai em **1
+  página** com `FÓRUNS COM RAMAIS 0`, `UNIDADES COM RAMAIS 0`, `RAMAIS 0` e "Nenhum ramal nesta
+  comarca."; a folha inteira dela continua **4 páginas** (2 · 18 · 91).
+- **Contagens conferem com o banco:** Vitória tem 4 ramais, 39 e-mails, 100 telefones e 23
+  WhatsApp, e 0/20/20/17 raízes (unidades) com ramal/e-mail/telefone/WhatsApp.
+- **Cabeçalho e rodapé:** páginas 2+ levam `RAMAL · VITÓRIA · COMARCA · <CANAL>` e `FOLHA N DE M`;
+  o rodapé com "Demonstração — dados fictícios" e "impresso em" aparece em todas as páginas.
+  Zero vazamento de UI (`Voltar ao topo`, `Copiar`, `Buscar`, `Ver no mapa`, `Grande Vitória`,
+  `Imprimir`), nenhuma linha termina em `›` e a primeira linha da coluna direita é sempre título de
+  bloco nos PDFs medidos (sem órfãos).
+- O layout não mudou desde o #160/#161; sem diff de código, os **204 testes / 1.580 asserções** de
+  `ComarcasTest` seguem valendo, e o menu só lista os canais existentes (Vitória oferece ramais;
+  Vila Velha não).
 
