@@ -205,8 +205,9 @@ it('imprime a folha da comarca com os fóruns agrupados e o botão de imprimir',
         ->toContain('class="ficha-grupo-nome">Juizado Especial de Linhares</h3>')
         ->toContain('3 unidades')
         ->toContain('1 contato')
-        // Os blocos são os mesmos da ficha do local, em tabela.
-        ->toContain('<table class="ficha-bloco">');
+        // Os blocos são os mesmos da ficha do local, em tabela (aqui todos com
+        // até 2 linhas, então ganham a classe que impede a quebra).
+        ->toContain('<table class="ficha-bloco ficha-bloco--breve">');
 
     // Ordem do catálogo: o primeiro fórum vem antes do segundo.
     expect(strpos($ficha, 'Fórum de Linhares'))
@@ -214,7 +215,9 @@ it('imprime a folha da comarca com os fóruns agrupados e o botão de imprimir',
 
     expect($html)
         ->toContain('aria-label="Imprimir/Salvar PDF da comarca de Linhares"')
-        ->toContain('onclick="window.print()"');
+        ->toContain('onclick="window.print()"')
+        // O cabeçalho de página distingue a folha da comarca da ficha de um local.
+        ->toContain('content: "Ramal · Linhares · comarca"');
 });
 
 it('pula para a tela do fórum quando a comarca tem um só fórum (14/12)', function () {

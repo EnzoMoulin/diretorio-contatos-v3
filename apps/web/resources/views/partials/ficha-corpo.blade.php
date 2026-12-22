@@ -5,13 +5,17 @@
     `$vazio` (texto quando não há bloco).
 
     Segmentação (21/12/2026): cada bloco é uma tabela e o cabeçalho mora no
-    `<thead>`. O Chromium repete o `thead` no alto de cada coluna e de cada
-    folha em que a tabela continua, e só quebra a tabela quando falta espaço —
-    o bloco de 10 ramais da Sede não pula mais inteiro para a coluna seguinte
-    deixando meia folha em branco, e um bloco que cabe inteiro nunca é
-    partido em dois pedaços com "continua" um embaixo do outro. No `--curta`
-    (uma coluna, folha quase vazia) o cabeçalho não precisa repetir, mas a
-    tabela é a mesma: o corte só acontece se o bloco não couber.
+    `<thead>`. O Chromium repete o `thead` no alto de cada folha em que a
+    tabela continua (em quebra de coluna dentro da mesma folha ele não
+    repete) e só quebra a tabela quando falta espaço — o bloco de 10 ramais da
+    Sede não pula mais inteiro para a coluna seguinte deixando meia folha em
+    branco, e um bloco que cabe inteiro nunca é partido em dois pedaços com
+    "continua" um embaixo do outro. Bloco com até 2 linhas ganha
+    `ficha-bloco--breve` e não parte (`break-inside: avoid`): senão o título
+    fica no pé de uma coluna e a linha órfã abre a coluna seguinte sem
+    cabeçalho (medido na comarca de Vila Velha, pág. 4, em 21/12/2026). No
+    `--curta` (uma coluna, folha quase vazia) o cabeçalho não precisa repetir,
+    mas a tabela é a mesma: o corte só acontece se o bloco não couber.
 --}}
 @php
     // Setor homogêneo sobe o tipo para o título e não repete em cada linha
@@ -54,7 +58,7 @@
         </header>
     @endif
 
-    <table class="ficha-bloco">
+    <table class="ficha-bloco{{ count($bloco['contatos']) <= 2 ? ' ficha-bloco--breve' : '' }}">
         <thead>
             <tr>
                 <th colspan="2" class="ficha-bloco-cabeca">
