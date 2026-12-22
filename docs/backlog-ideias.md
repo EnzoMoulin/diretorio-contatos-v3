@@ -33,7 +33,7 @@ autoriza código agora.
 | 15 | Idade do dado na unidade (“mais recente: ofício de março/2024 · há 2 anos”) | v3, painel | export do seed (D-3) e selo no contato (F-2) | **fazer** |
 | 16 | Copiar a unidade como texto (nome, endereço, canais) | v3, painel | tela de unidade fechada | **fazer** |
 | 17 | “Consultados hoje” em Favoritos | v3, polimento | favoritos híbridos com conta | condicional |
-| 18 | Imprimir fórum e comarca, além da unidade | v3, impressão | ficha da unidade fechada | **fazer** |
+| 18 | Imprimir fórum e comarca, além da unidade | v3, impressão | ficha da unidade fechada | feita em 21/12/2026 (ficha do fórum = ficha do local; folha da comarca nas de 2+ fóruns, ver README) |
 | 19 | Produto open-source: uma instância por organização | pós-v3 | v3 no ar e fila de candidaturas em dia | **fazer**, pós-v3 |
 | 20 | "Perto de mim" por fórum: cinco fóruns, pinos numerados, espelho lista ↔ mapa | v3, mapa | mapa por CEP entregue (ideia 01, 11/12/2026) | **feito** em 14/12/2026 (fatia registrada no README) |
 | 21 | Aba Configurações: preferências locais, dados do navegador e "sobre" | v3, polimento | v3 no ar e uso real que mostre quais preferências valem | condicional (anotada em 17/12/2026, pedido do Enzo) |

@@ -957,3 +957,43 @@ as quatro folhas `*/impressao` e as rotas saíram do código, e o rail voltou a 
 | Papel (PDF A4) | `?imprimir=ramais` em `FOR0001`: **1 página** A4 (594,96 × 841,92 pt), fundo `(255,255,255)` conferido por pixel; olho com o canal, blocos vazios omitidos, `XXXX` preservado. `?imprimir=telefones` em `FOR0001`: **2 páginas** A4 na ficha filtrada (a antiga folha global tinha 3). |
 | Provas | **190 testes / 1.397 asserções** verdes; Pint `passed`; PHPStan 0; `npm run build` OK; `FichaImpressaoTest` (10 casos), `RailAtivoTest` e `UteisTest` cobrem menu, canais, `?imprimir=`, rotas mortas e rail de 4 destinos. |
 
+## 20/12/2026 (5) — cabeçalho e rodapé por página, folha curta por volume e tipo na contagem
+
+| Item | Medição |
+| --- | --- |
+| Repetição por página | O partial `partials/folha-margens.blade.php` (em `@push('estilos')`) emite `@page` com `@top-left` (`Ramal · <local> [· canal]`), `@top-right` (`folha N de M`), `@bottom-left` (nota de demonstração) e `@bottom-right` (`impresso em d/m/Y H:i`); `@page :first` cala só o topo. Em PDF A4, tinta do topo a **5,8 mm** e do pé a **6,5 mm** (margem de 14 mm); rodapé em todas as folhas e `grep -c "FOLHA 1 "` = 0 na folha 1. O `<footer class="ficha-pe">` em fluxo e a sua regra saíram (a nota não duplica). |
+| Páginas (antes = depois) | Sede **9**, Fórum Cível **3**, Unidade **2**, Úteis **1**, ramais da Sede **7**, telefones do Fórum **2** (`pdfinfo` nos seis PDFs de `Page.printToPDF`, A4 retrato, `printBackground: false`, `preferCSSPageSize: true`). |
+| `string()` não serve | Teste isolado (`proto3.mjs`): `string-set`/`string(nome)` deixa o margin box vazio — 3 páginas, p1 "Titulo", p2 vazio. Por isso o texto dinâmico vai em `content:` literal num `<style>` da view, com escape de `\` e `"` (`$escaparCss`). |
+| Folha curta | Gate novo (`<= 4` blocos **ou** `<= 8` blocos e `<= 14` linhas; `/uteis`: `$total <= 14 && count($grupos) <= 8`). `/uteis` (8 grupos/11 números) entra: uma coluna, título 10 pt, linha `1.4mm`, valor **11,5 pt**; continua em **1 página**, com **3,0%** de tinta (era 2,2% em duas colunas de 9 pt). |
+| Tipo homogêneo | O `<em>` saiu do `.ficha-bloco-nome` e foi para `.ficha-bloco-conta` (`RAMAL · 7`), `nowrap`/`flex: none`. Linhas só-rótulo (`pdftotext -layout | grep -cE '^\s*(RAMAL|TELEFONE|WHATSAPP|E-MAIL)\s*$'`): Sede **63 → 0**, Fórum **11 → 0**. |
+| `›` preso ao termo | `str_replace(' › ', " ›\u{00A0}", …)` no título do bloco; 0 linhas terminadas em `›` nos seis PDFs. |
+| Meta da Sede | `.ficha-meta` só imprime se `$meta !== 'sede'`; o título já diz "Sede Administrativa". |
+| Provas | **194 testes / 1.441 asserções** verdes; PHPStan 0; `npm run build` OK. `FichaImpressaoTest` ganhou os casos do `@page` e do tipo/`›`; `UteisTest` prova a folha curta e o cabeçalho/rodapé de página. |
+
+## 22/12/2026 — folha da comarca também recortada por canal
+
+Medido em PDF A4 em 22/12/2026 (Playwright `Page.printToPDF`, `printBackground: false`,
+`preferCSSPageSize: true`, build local atualizado) na comarca de **Vitória** (`MUN0001`, 2 fóruns):
+
+| Recorte | Páginas | Topo (fóruns · unidades · contatos do canal) | Grupo Fórum Cível |
+|---|---|---|---|
+| folha inteira | **5** | 2 · 26 · 166 | 15 unidades · 81 contatos |
+| `?imprimir=telefones` | **3** | 2 · 20 · 100 | 12 unidades · 50 telefones |
+| `?imprimir=emails` | **2** | 2 · 20 · 39 | 12 unidades · 14 e-mails |
+| `?imprimir=whatsapp` | **1** | 2 · 17 · 23 | 9 unidades · 13 WhatsApp |
+| `?imprimir=ramais` | **1** | 1 · 0 · 4 | 0 unidades · 4 ramais (só os ramais do fórum) |
+
+- **Canal ausente:** Vila Velha (`MUN0002`, sem nenhum ramal) com `?imprimir=ramais` sai em **1
+  página** com `FÓRUNS COM RAMAIS 0`, `UNIDADES COM RAMAIS 0`, `RAMAIS 0` e "Nenhum ramal nesta
+  comarca."; a folha inteira dela continua **4 páginas** (2 · 18 · 91).
+- **Contagens conferem com o banco:** Vitória tem 4 ramais, 39 e-mails, 100 telefones e 23
+  WhatsApp, e 0/20/20/17 raízes (unidades) com ramal/e-mail/telefone/WhatsApp.
+- **Cabeçalho e rodapé:** páginas 2+ levam `RAMAL · VITÓRIA · COMARCA · <CANAL>` e `FOLHA N DE M`;
+  o rodapé com "Demonstração — dados fictícios" e "impresso em" aparece em todas as páginas.
+  Zero vazamento de UI (`Voltar ao topo`, `Copiar`, `Buscar`, `Ver no mapa`, `Grande Vitória`,
+  `Imprimir`), nenhuma linha termina em `›` e a primeira linha da coluna direita é sempre título de
+  bloco nos PDFs medidos (sem órfãos).
+- O layout não mudou desde o #160/#161; sem diff de código, os **204 testes / 1.580 asserções** de
+  `ComarcasTest` seguem valendo, e o menu só lista os canais existentes (Vitória oferece ramais;
+  Vila Velha não).
+
