@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Actions\ListarComarcas;
 use App\Actions\ObterComarca;
+use App\Support\CanaisImpressao;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ComarcaController extends Controller
 {
-    public function __invoke(string $chave, ObterComarca $acao, ListarComarcas $listar): View|RedirectResponse
+    public function __invoke(Request $request, string $chave, ObterComarca $acao, ListarComarcas $listar): View|RedirectResponse
     {
         // Chave desconhecida ou arquivada é 404 — inclusive a que não tem forma
         // de chave: o que não existe no banco não vira página vazia.
@@ -40,6 +42,13 @@ class ComarcaController extends Controller
         // usados aqui).
         $lista = $listar->executar();
 
+        // A folha A4 da comarca aceita o mesmo recorte por canal da ficha do
+        // local (22/12/2026): o menu lista só os canais que existem nos fóruns
+        // dela, e `?imprimir=<canal>` filtra a folha inteira.
+        $canaisImpressao = CanaisImpressao::comTotal(array_column($comarca['ficha'], 'contatos'));
+
+        $impressao = CanaisImpressao::resolverPedido($request->query('imprimir'));
+
         return view('comarca', [
             'comarca' => $comarca,
             'mapa' => $lista['mapa'],
@@ -47,6 +56,9 @@ class ComarcaController extends Controller
             'legenda' => $lista['legenda'],
             // Só comarca tem polígono: é o IBGE que o mapa enquadra e destaca.
             'focoIbge' => $comarca['codigo_ibge'],
+            'canaisImpressao' => $canaisImpressao,
+            'impressao' => $impressao,
+            'canalImpressao' => CanaisImpressao::canal($impressao),
         ]);
     }
 }

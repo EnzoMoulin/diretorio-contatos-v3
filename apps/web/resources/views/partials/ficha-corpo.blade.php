@@ -52,8 +52,16 @@
             </div>
 
             <p class="ficha-grupo-conta">
-                {{ $grupo['unidades'] }} {{ $grupo['unidades'] === 1 ? 'unidade' : 'unidades' }}
-                · {{ $grupo['contatos'] }} {{ $grupo['contatos'] === 1 ? 'contato' : 'contatos' }}
+                @if ($canalImpressao === null)
+                    {{ $grupo['unidades'] }} {{ $grupo['unidades'] === 1 ? 'unidade' : 'unidades' }}
+                    · {{ $grupo['contatos'] }} {{ $grupo['contatos'] === 1 ? 'contato' : 'contatos' }}
+                @else
+                    {{-- No recorte, as duas contas são as do canal (o grupo
+                         só existe se alguma coisa dele sobrou); a segunda fala
+                         o nome do canal, não "contatos". --}}
+                    {{ $grupo['unidades'] }} {{ $grupo['unidades'] === 1 ? 'unidade' : 'unidades' }}
+                    · {{ $grupo['contatos'] }} {{ $grupo['contatos'] === 1 ? $canalImpressao['singular'] : $canalImpressao['plural'] }}
+                @endif
             </p>
         </header>
     @endif
