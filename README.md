@@ -17,7 +17,7 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
 
 ## Estado
 
-- **Na `main` (19/12/2026):** Laravel 13 + PHP 8.6, migrações, seeders e a API de leitura no
+- **Na `main` (21/12/2026):** Laravel 13 + PHP 8.6, migrações, seeders e a API de leitura no
   contrato da v2 (`GET /api/v1/hierarquia`, busca com léxico de sinônimos, locais, nós e contatos
   por canal). O botão **Imprimir/Salvar PDF** de cada local imprime a ficha A4 em blocos inteira
   em um clique; a seta ao lado abre um menu com "Todos os canais" e os canais existentes no
@@ -27,6 +27,10 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   unidades/setores mais o bloco direto do local. No recorte, o bloco direto do local vira
   `Telefones do fórum`, `Ramais da unidade` etc.; todo bloco só de ramal imprime o número à
   esquerda e o papel à direita. A folha de `/uteis` conta serviços e números no cabeçalho.
+  A ficha virou tabela por bloco (`thead` repete o título na coluna seguinte; Sede 9 → 8 páginas)
+  e a comarca com 2+ fóruns ganhou folha A4 própria com os fóruns agrupados (Vitória 5, Vila
+  Velha 4, Viana 2); bloco com até 2 contatos não parte, e a troca de fórum respira 6 mm contra
+  os 3 mm da troca de setor.
   A aba `/listas`, as quatro folhas globais `*/impressao` e as telas `/telefones`, `/whatsapp`,
   `/emails` e `/ramais` saíram do rail e do código (as telas em 18/12/2026; as folhas em
   19/12/2026); a busca inversa de um ramal ou contato é respondida pela busca global em `/busca`,
@@ -40,7 +44,7 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   fica na sidebar e no mapa, fora da lista. Cada comarca abre `/comarca/{chave}`; `/local/{chave}`
   serve fórum, sede e unidade com setores ancorados; `/contato/{chave}` mostra a
   ficha com `tel:` só no número real e `wa.me` só completo; a busca global, os favoritos, a ficha
-  A4 de fóruns, Sede, unidades, setores e recortes e `/municipio/{ibge}` (302 para comarca ativa,
+  A4 de fóruns, Sede, unidades, setores e recortes, a folha A4 da comarca e `/municipio/{ibge}` (302 para comarca ativa,
   estado vazio para os 9 municípios sem comarca, 404 fora dos 78) completam a consulta.
 - **Perto de mim e Úteis:** com `/?cep=` ou pelo GPS do navegador, "Perto de mim" devolve cinco
   fóruns — os da comarca do usuário primeiro, depois os mais próximos —, numerados no painel e
