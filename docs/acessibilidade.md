@@ -5,19 +5,27 @@ acessibilidade deixa de ser relatório e vira régua executável no CI. A régua
 (`tests/fumaca/acessibilidade.mjs`); aqui ela é menor, mas é **gate**: qualquer violação
 sai com código 1 e o PR não mergeia.
 
+*Atualizado em 26/12/2026: o axe mede o tema claro de verdade (grava `ramal:tema=light` e
+recarrega) e os 13 pares de tokens de cor entram no gate para cobrir o que o `color-contrast`
+do axe deixa em `incompletos` nas telas com mapa.*
+
 ## O que o gate mede
 
 | Verificação | Como | Onde |
 | :--- | :--- | :--- |
-| Regras A/AA do axe-core | `@axe-core/playwright` com as tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` | `/` e `/ramais/impressao` |
-| Contraste AA | a regra `color-contrast` do axe, nas preferências **clara e escura** | idem |
+| Regras A/AA do axe-core | `@axe-core/playwright` com as tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` | as 11 telas de `PAGINAS` — capa, comarca, Sede, local (Sede e fórum), ficha do contato, busca (vazia e com resultado), favoritos, úteis e município sem comarca |
+| Contraste AA | regra `color-contrast` do axe nos dois temas + **13 pares de tokens** lidos do CSS computado (texto ≥ 4,5:1; bordas e malha ≥ 3:1) | idem |
 | Nome acessível | regras do axe (`link-name`, `button-name`, `label`, `aria-*`) e `label-content-name-mismatch` | idem |
 | Foco por teclado | Tab de verdade (até 80 paradas), comparando o estilo do elemento **e do pai** com o repouso — pega `:focus-within` | idem |
 | Alvo de toque ≥ 44 px | viewport de 390 × 844; links no meio de texto (dentro de `p`, `li`, `td`) ficam de fora, porque são texto, não botão | idem |
-| Mapa com alternativa textual | `role="img"` + nome acessível, ou `aria-describedby`/texto equivalente | armado; nenhuma tela tem mapa hoje |
+| Mapa com alternativa textual | `role="img"` + nome acessível, ou `aria-describedby`/texto equivalente | capa, comarca e local |
 
-O axe roda com **duas preferências de cor** (tema escuro padrão e claro em `ramal:tema`). As regras de
-*best practice* ficam fora de propósito: o gate é AA, não um placar de estilo.
+O axe roda com **dois temas de verdade** — não duas preferências de cor. O harness grava
+`ramal:tema=light` no `localStorage`, recarrega, confere `data-theme` no `<html>` e repete para o
+escuro. `emulateMedia({ colorScheme })` sozinho não muda o tema: a v3 ignora a preferência do sistema
+de propósito, o escuro é o padrão. O JSON traz `tema_aplicado` por página e tema. O loop termina no
+escuro, que é o estado de foco e toque medido em seguida. As regras de *best practice* ficam fora de
+propósito: o gate é AA, não um placar de estilo.
 
 ## O que ele já corrigiu
 
@@ -31,7 +39,8 @@ A primeira execução reprovou quatro coisas reais, todas corrigidas antes do ga
   capa" virou texto `sr-apenas` dentro do próprio link;
 - **`aria-label` proibido no "—" de setor vazio**: virou `aria-hidden` + "sem setor" em
   `sr-apenas`, que é o que o leitor de tela precisa ouvir;
-- **alvo de toque do botão Imprimir**: 40 px de altura → **44 px** (mínimo AA de toque).
+- **alvo de toque do botão Imprimir**: 40 px de altura → **44 px** (régua de 44 px da casa; a
+  WCAG 2.1 AA não fixa 44 px).
 
 ## Como rodar
 
@@ -44,10 +53,22 @@ node acessibilidade.mjs http://127.0.0.1:8000 relatorio
 ```
 
 O segundo argumento é a pasta do relatório (padrão `relatorio/`). `PW_HEADED=1` mostra a
-janela. O JSON traz, por página e por tema, as violações com seletor e resumo, as paradas de
-Tab e os alvos pequenos.
+janela. O JSON traz, por página e por tema (`light`/`dark`), `tema_aplicado`, as violações com
+seletor e resumo, as paradas de Tab e os alvos pequenos; no topo, `contraste_tokens` com os 13 pares
+medidos em cada tema.
 
 `npm ci` e `npx playwright install chromium` são os únicos pré-requisitos; o resto é Node 22.
+
+## Medição de 26/12/2026 — tema claro e contraste
+
+`node acessibilidade.mjs http://127.0.0.1:8000 relatorio` → **ACESSIBILIDADE OK** em **11 telas × 2
+temas**: 0 violações A/AA no claro e no escuro, `tema_aplicado` `light` nas 11 leituras de tema claro
+e `dark` nas 11 de tema escuro, e os 13 pares de tokens aprovados nos dois temas. No claro: texto sobre
+fundo **15,48:1**, texto suave sobre fundo **6,20:1**, acento sobre fundo **5,62:1**, texto sobre o
+acento **6,38:1**, borda de controle sobre superfície **4,70:1** e contorno da malha sobre fundo
+**3,94:1**. Nenhuma correção de contraste foi necessária; a falha era de medição — o loop anterior
+usava `emulateMedia` e media a paleta escura duas vezes. A suíte Pest não mudou: **216 testes / 1.865
+asserções**.
 
 ## No CI
 
@@ -69,12 +90,16 @@ foi provada antes de entrar no ruleset.
 - O axe cobre parte dos critérios (a estimativa usual é 30–40%); o gate não substitui
   revisão manual nem teste com leitor de tela. Ele impede regressão barata, que é o que
   mais acontece.
-- A regra de alternativa textual do mapa vale desde a fatia 2: capa, comarca e página do
-  local têm mapa e precisam de `role="img"` + nome acessível ou de texto equivalente.
-- O gate mede as telas públicas — capa, comarca, Sede, página do local e ficha do contato,
-  as folhas A4 (telefones e ramais), busca, favoritos, úteis, listas e município sem comarca; as telas de
-  Telefones/WhatsApp/E-mails e de Ramais saíram do rail em 18/12/2026. Tela nova entra em `PAGINAS`,
-  no topo do `acessibilidade.mjs`, e no mesmo commit que a cria. A ficha do contato não tem
-  chave fixa: o endereço sai do primeiro `a.linha-contato-alvo` de uma página do local (a Sede
-  ou o fórum descoberto, o que tiver contato no seed), como a comarca e o local saem
+- O `color-contrast` do axe fica em "incompletos" nas telas com mapa (elemento sobreposto ou com
+  imagem); por isso o gate mede também os 13 pares de tokens nos dois temas. Os pares cobrem a paleta
+  declarada, não cada pixel do Leaflet; texto novo sobre o mapa continua exigindo revisão manual.
+- A regra de alternativa textual do mapa vale desde a fatia 2: capa, comarca e página do local
+  têm mapa e precisam de `role="img"` + nome acessível ou de texto equivalente.
+- O gate mede as telas públicas de `PAGINAS` — capa, comarca, Sede, local (Sede e fórum), ficha do
+  contato, busca (vazia e com resultado), favoritos, úteis e município sem comarca. As telas de
+  Telefones/WhatsApp/E-mails e de Ramais saíram do rail em 18/12/2026, e as folhas globais saíram em
+  19/12/2026 (a ficha A4 é impressa pela própria página do local e não passa pelo axe). Tela nova
+  entra em `PAGINAS`, no topo do `acessibilidade.mjs`, e no mesmo commit que a cria. A ficha do
+  contato não tem chave fixa: o endereço sai do primeiro `a.linha-contato-alvo` de uma página do
+  local (a Sede ou o fórum descoberto, o que tiver contato no seed), como a comarca e o local saem
   dos links da capa e da comarca.

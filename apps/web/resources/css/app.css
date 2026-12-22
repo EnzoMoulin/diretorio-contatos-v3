@@ -5,8 +5,8 @@
 
 /* ------------------------------------------------------------------------
    Tokens da Direção A — docs/plano-v3.md §5.2 (medidos em 14/11/2026).
-   O escuro é o padrão. O tema claro entra na fatia 4, quando os pares
-   claros estiverem medidos (§5.8): por isso não há alternador aqui.
+   O escuro é o padrão; o claro entra só quando há `ramal:tema=light`
+   gravado (fatia 4, §5.8), e o alternador da topbar é a porta.
    ------------------------------------------------------------------------ */
 :root,
 [data-theme="dark"] {

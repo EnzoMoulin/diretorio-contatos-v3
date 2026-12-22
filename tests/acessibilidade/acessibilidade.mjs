@@ -86,6 +86,28 @@ const DESCOBERTA = {
 const falhas = [];
 const relatorio = { base: BASE, gerado_em: new Date().toISOString(), paginas: [] };
 
+/**
+ * Pares de cor com papel semântico. O axe deixa `color-contrast` em
+ * "incompletos" nas telas com mapa (o elemento é sobreposto por outro ou
+ * contém imagem); estes pares medem os tokens direto do CSS computado nos dois
+ * temas, então a parte que o axe não consegue provar não fica sem régua.
+ */
+const PARES_CONTRASTE = [
+  { nome: 'texto sobre fundo', frente: '--text', fundo: '--bg', minimo: 4.5 },
+  { nome: 'texto sobre superfície', frente: '--text', fundo: '--surface', minimo: 4.5 },
+  { nome: 'texto suave sobre fundo', frente: '--text-muted', fundo: '--bg', minimo: 4.5 },
+  { nome: 'texto suave sobre superfície', frente: '--text-muted', fundo: '--surface', minimo: 4.5 },
+  { nome: 'acento sobre fundo', frente: '--accent', fundo: '--bg', minimo: 4.5 },
+  { nome: 'acento sobre superfície', frente: '--accent', fundo: '--surface', minimo: 4.5 },
+  { nome: 'texto sobre o acento', frente: '--on-accent', fundo: '--accent', minimo: 4.5 },
+  { nome: 'perigo sobre fundo', frente: '--danger', fundo: '--bg', minimo: 4.5 },
+  { nome: 'perigo sobre superfície', frente: '--danger', fundo: '--surface', minimo: 4.5 },
+  { nome: 'texto sobre chip', frente: '--text', fundo: '--chip-bg', minimo: 4.5 },
+  { nome: 'borda de controle sobre fundo', frente: '--control-border', fundo: '--bg', minimo: 3 },
+  { nome: 'borda de controle sobre superfície', frente: '--control-border', fundo: '--surface', minimo: 3 },
+  { nome: 'contorno da malha sobre fundo', frente: '--malha-contorno', fundo: '--bg', minimo: 3 },
+];
+
 function falha(mensagem) {
   falhas.push(mensagem);
   console.log('  FALHA ' + mensagem);
@@ -194,9 +216,80 @@ const MEDIDORES = () => {
   };
 };
 
-async function medirAxe(pagina, nome, tema) {
+/**
+ * Troca o tema de verdade e recarrega: o `<head>` lê `ramal:tema` no load, e
+ * `emulateMedia({ colorScheme })` sozinho não muda `data-theme` — a v3 ignora
+ * a preferência do sistema de propósito (o escuro é o padrão). Sem o reload,
+ * as duas colunas do relatório mediam a mesma paleta escura.
+ */
+async function aplicarTema(pagina, tema) {
   await pagina.emulateMedia({ colorScheme: tema });
+  await pagina.evaluate((escolhido) => {
+    try {
+      if (escolhido === 'light') {
+        localStorage.setItem('ramal:tema', 'light');
+      } else {
+        localStorage.removeItem('ramal:tema');
+      }
+    } catch (erro) { /* storage indisponível deixa o escuro padrão */ }
+  }, tema);
+  await pagina.reload({ waitUntil: 'networkidle', timeout: 30000 });
   await pagina.waitForTimeout(150);
+  const aplicado = await pagina.evaluate(() => document.documentElement.dataset.theme || '');
+  if (aplicado !== tema) {
+    falha(`tema ${tema} não aplicado no <html> (data-theme="${aplicado || 'ausente'}")`);
+  }
+  return aplicado;
+}
+
+async function medirParesContraste(pagina, tema) {
+  const pares = await pagina.evaluate((lista) => {
+    const raiz = getComputedStyle(document.documentElement);
+    const paraRgb = (valor) => {
+      const v = valor.trim();
+      if (!v) return null;
+      if (v.startsWith('#')) {
+        let hex = v.slice(1);
+        if (hex.length === 3) hex = hex.split('').map((c) => c + c).join('');
+        if (hex.length !== 6) return null;
+        return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      }
+      const rgb = v.match(/^rgba?\(([^)]+)\)$/i);
+      if (!rgb) return null;
+      const partes = rgb[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+      return partes.length >= 3 && partes.slice(0, 3).every(Number.isFinite) ? partes.slice(0, 3) : null;
+    };
+    const luminancia = (rgb) => {
+      const [r, g, b] = rgb.map((canal) => {
+        const x = canal / 255;
+        return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    return lista.map(({ nome, frente, fundo, minimo }) => {
+      const a = paraRgb(raiz.getPropertyValue(frente));
+      const b = paraRgb(raiz.getPropertyValue(fundo));
+      if (!a || !b) return { nome, minimo, ratio: null, ok: false };
+      const la = luminancia(a);
+      const lb = luminancia(b);
+      const ratio = (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+      return { nome, minimo, ratio: Math.round(ratio * 100) / 100, ok: ratio >= minimo };
+    });
+  }, PARES_CONTRASTE);
+
+  if (!relatorio.contraste_tokens) relatorio.contraste_tokens = {};
+  relatorio.contraste_tokens[tema] = pares;
+  console.log(`\ncontraste de tokens [${tema}]`);
+  for (const par of pares) {
+    conferir(par.ok, `${tema} · ${par.nome}: ${par.ratio === null ? 'token ausente' : `${par.ratio}:1`} (mín. ${par.minimo}:1)`);
+  }
+}
+
+async function medirAxe(pagina, nome, tema) {
+  const aplicado = await aplicarTema(pagina, tema);
+  if (!relatorio.contraste_tokens || !relatorio.contraste_tokens[tema]) {
+    await medirParesContraste(pagina, tema);
+  }
 
   console.log(`\n${nome} [${tema}] · axe-core (WCAG 2.1 A/AA)`);
   const axe = await new AxeBuilder({ page: pagina })
@@ -204,6 +297,7 @@ async function medirAxe(pagina, nome, tema) {
     .analyze();
 
   const recorte = {
+    tema_aplicado: aplicado,
     violacoes: axe.violations.map((v) => ({
       id: v.id,
       impacto: v.impact,
@@ -236,12 +330,13 @@ async function medirAxe(pagina, nome, tema) {
 async function medirPagina(pagina, nome) {
   const resultado = { nome, url: pagina.url(), axe: {}, foco: {}, toque: {}, mapas: [] };
 
-  // Dois temas, como no v2. A v3 ainda não tem CSS escuro; quando tiver, o gate
-  // já está medindo a preferência escura em vez de descobrir depois do deploy.
+  // Dois temas de verdade: `aplicarTema` grava a escolha e recarrega para o
+  // `<head>` aplicar `data-theme`. O loop termina no escuro (o padrão), que é
+  // o estado de foco e toque medido logo abaixo.
   for (const tema of ['light', 'dark']) {
     resultado.axe[tema] = await medirAxe(pagina, nome, tema);
   }
-  await pagina.emulateMedia({ colorScheme: 'light' });
+  await pagina.emulateMedia({ colorScheme: 'dark' });
 
   // Foco: a foto de repouso precisa ser tirada com o foco fora de qualquer controle.
   await pagina.evaluate(() => document.activeElement?.blur?.());

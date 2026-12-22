@@ -485,7 +485,7 @@ O que custou:
 | Texto | o resumo do painel virou **"69 comarcas e a Sede · 1.807 contatos"** (era "e a estrutura central"): mesmo rótulo do rail, mais curto, sem inventar hierarquia. "estrutura central" fica onde explica o nível — a linha da Sede e o olho do painel |
 | Rail | a Sede passou a abrir `/local/MUN0000` (13/12, noite — a página do local é a tela dela; `/comarca/MUN0000` fica como 302 para link antigo); `Comarcas` trocou o mapa dobrado pelo **pino** do protótipo, e a marca virou o **"R" com o ponto** do protótipo |
 | Atalho | `Ctrl K` do `atalho.js` ganhou o selo `<kbd>` no campo (sai abaixo de 768 px), como no protótipo |
-| Prova | Pest **162 testes / 1.088 asserções**, acessibilidade **ACESSIBILIDADE OK** (0 violações A/AA em claro e escuro; `color-contrast` segue em "incompletos", que não é contraste aprovado), build do Vite OK, conferência no navegador dos itens acima nos dois temas |
+| Prova | Pest **162 testes / 1.088 asserções**, acessibilidade **ACESSIBILIDADE OK** (0 violações A/AA em claro e escuro; `color-contrast` segue em "incompletos", que não é contraste aprovado — desde 26/12/2026 o gate mede os 13 pares de tokens nos dois temas; ver `docs/acessibilidade.md`), build do Vite OK, conferência no navegador dos itens acima nos dois temas |
 
 ## Terceira passada: dica contada no inset, brasão desviado e a Sede fora da lista (13/12/2026, noite)
 

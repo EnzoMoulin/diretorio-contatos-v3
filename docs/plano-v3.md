@@ -763,8 +763,9 @@ O que **não** é pendência de planejamento, e sim trabalho do `v3.0` item 5:
 
 - legenda no celular (adiada por decisão; quando entrar, as amostras usam `raioDe`);
 - toque com folha `cheia` (hoje seleciona sem dica) e o caso do pino colado na borda com `meia`;
-- ~~medir os pares do tema claro~~ — feito em 12/12/2026 (fatia 4, §5.8 item 5); falta só o axe com o
-  tema trocado.
+- ~~medir os pares do tema claro~~ — feito em 12/12/2026 (fatia 4, §5.8 item 5); o axe com o tema
+  trocado foi medido em 26/12/2026 (11 telas × 2 temas, 0 violações; os 13 pares de tokens também
+  ficaram no gate).
 
 Regra de saída: **o planejamento pode ser declarado encerrado quando a rodada 4 de revisão voltar sem
 achado estrutural** (arquitetura, vocabulário, hierarquia de tela). Achado de detalhe — espaçamento,
