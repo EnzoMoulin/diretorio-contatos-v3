@@ -32,6 +32,10 @@
         $meta = $local['forum']
             ? $local['rotulo'].' · '.$local['forum']['nome']
             : ($local['comarca'] ? $local['rotulo'].' · '.$local['comarca']['nome'] : 'sede');
+
+        // Texto puro do local (item 16): nome, endereço e todos os canais na
+        // ordem da ficha, para colar em WhatsApp, e-mail ou ofício.
+        $textoCopia = \App\Support\TextoDoLocal::montar($local);
     @endphp
 
     <x-mapa :comarcas="$mapa"
@@ -98,6 +102,19 @@
                         title="Copiar link">
                     <x-icone nome="link" />
                     <span class="rotulo-copiar">copiar link</span>
+                </button>
+
+                {{-- Copiar tudo como texto (item 16 do backlog): o mesmo
+                     `copiar.js` dos números, lendo o texto íntegro do
+                     atributo — o navegador decodifica as quebras de linha e
+                     as entidades do HTML ao ler o valor. --}}
+                <button type="button" class="botao-copiar botao-copia-link"
+                        data-copiar="{{ $textoCopia }}"
+                        data-copiar-tudo
+                        aria-label="Copiar tudo de {{ $local['nome'] }} como texto"
+                        title="Copiar nome, endereço e contatos como texto">
+                    <x-icone nome="listas" />
+                    <span class="rotulo-copiar">copiar tudo</span>
                 </button>
 
                 {{-- A ficha A4 sai inteira ou só o canal escolhido, sempre no
