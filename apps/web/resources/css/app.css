@@ -264,7 +264,7 @@ body.app {
 .busca-topo input {
     width: 100%;
     height: 44px;
-    padding: 0 66px 0 36px;
+    padding: 0 116px 0 36px;
     border: 1px solid var(--control-border);
     border-radius: 9px;
     background: var(--surface);
@@ -282,13 +282,65 @@ body.app {
     color: var(--text-muted);
 }
 
-.busca-topo svg {
+.busca-topo > svg {
     position: absolute;
     left: 11px;
     top: 50%;
     translate: 0 -50%;
     color: var(--text-muted);
     pointer-events: none;
+}
+
+/* "x" de limpar campo (busca global e CEP). O botão só aparece com texto; no
+   topo fica entre o fim do texto e o atalho Ctrl K; no celular, o atalho sai e
+   ele encosta na borda direita. */
+.campo-limpar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.campo-limpar > svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* O Chrome/Safari desenha um segundo "x" nativo em type=search; os três campos
+   com o nosso "x" escondem o nativo para não duplicar o controle. */
+#busca-topo::-webkit-search-cancel-button,
+#busca-q::-webkit-search-cancel-button,
+#busca-gaveta::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+}
+
+.campo-limpar:hover {
+    color: var(--text);
+}
+
+.campo-limpar:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.campo-limpar[hidden] {
+    display: none;
+}
+
+.busca-topo .campo-limpar {
+    position: absolute;
+    right: 68px;
+    top: 50%;
+    translate: 0 -50%;
+    width: 44px;
+    height: 44px;
 }
 
 /* Atalho visível (Ctrl/Cmd+K, de `atalho.js`): o campo sempre respondeu ao
@@ -528,7 +580,11 @@ body.app {
     }
 
     .busca-topo input {
-        padding-right: 12px;
+        padding-right: 42px;
+    }
+
+    .busca-topo .campo-limpar {
+        right: 0;
     }
 
     .moldura {
@@ -584,6 +640,13 @@ body.app {
         border-bottom: 1px solid var(--rule);
     }
 
+    .gaveta-campo {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        display: flex;
+    }
+
     .gaveta-busca input {
         flex: 1;
         min-width: 0;
@@ -599,6 +662,20 @@ body.app {
 
     .gaveta-busca input::placeholder {
         color: var(--text-muted);
+    }
+
+    .gaveta-busca .gaveta-campo input {
+        width: 100%;
+        padding-right: 42px;
+    }
+
+    .gaveta-busca .campo-limpar {
+        position: absolute;
+        right: 0;
+        top: 50%;
+        translate: 0 -50%;
+        width: 44px;
+        height: 44px;
     }
 
     .gaveta-busca button {
@@ -1604,6 +1681,27 @@ body.app {
     color: var(--text-muted);
 }
 
+.perto-campo-texto {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+}
+
+.perto-campo-texto input {
+    width: 100%;
+    padding-right: 36px;
+}
+
+.perto-campo .campo-limpar {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    width: 34px;
+    height: 34px;
+}
+
 .perto-campo input:focus-visible {
     border-color: transparent;
     outline: 2px solid var(--accent);
@@ -1792,6 +1890,11 @@ body.app {
 
     .perto-campo .perto-gps-acao {
         width: 44px;
+    }
+
+    .perto-campo .campo-limpar {
+        width: 44px;
+        height: 44px;
     }
 }
 
@@ -2853,7 +2956,7 @@ a.cartao-forum.espelho {
     gap: 6px;
 }
 
-.busca-campo svg {
+.busca-campo > svg {
     position: absolute;
     left: 11px;
     top: 50%;
@@ -2862,6 +2965,17 @@ a.cartao-forum.espelho {
     height: 16px;
     color: var(--text-muted);
     pointer-events: none;
+}
+
+.busca-campo .campo-limpar {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--control-border);
+    border-radius: 9px;
+}
+
+.busca-campo .campo-limpar:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--control-border));
 }
 
 .busca-campo input {

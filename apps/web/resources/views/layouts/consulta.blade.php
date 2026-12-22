@@ -101,6 +101,11 @@
             </a>
         </div>
 
+        @php
+            $termoTopo = request()->routeIs('busca') && is_string(request('q')) ? request('q') : '';
+            $temTermoTopo = trim((string) $termoTopo) !== '';
+        @endphp
+
         {{-- A busca global (`/busca`, #64) é a mesma em todas as telas: nome,
              número e o léxico de sinônimos. O campo do topo leva para ela e
              guarda o termo quando a página aberta é a da busca. --}}
@@ -112,7 +117,8 @@
             </svg>
             <label class="sr-only" for="busca-topo">Buscar no diretório</label>
             <input id="busca-topo" name="q" type="search" autocomplete="off" data-busca-campo
-                   placeholder="Buscar no diretório" value="{{ request()->routeIs('busca') ? request('q') : '' }}">
+                   placeholder="Buscar no diretório" value="{{ $termoTopo }}">
+            <x-limpar-campo para="busca-topo" rotulo="Limpar busca" :href="$temTermoTopo ? route('busca') : null" />
             {{-- O campo do topo continua sendo o caminho sem atalho; Ctrl/⌘ K
                  abre a paleta de busca rápida (`paleta.js`), que também leva a
                  ele. --}}
@@ -264,8 +270,11 @@
                      só); este campo é a porta da busca global em todas as telas. --}}
                 <form class="gaveta-busca" method="get" action="{{ route('busca') }}" role="search">
                     <label class="sr-only" for="busca-gaveta">Buscar no diretório</label>
-                    <input id="busca-gaveta" name="q" type="search" autocomplete="off"
-                           placeholder="Buscar no diretório">
+                    <div class="gaveta-campo">
+                        <input id="busca-gaveta" name="q" type="search" autocomplete="off"
+                               placeholder="Buscar no diretório">
+                        <x-limpar-campo para="busca-gaveta" rotulo="Limpar busca" />
+                    </div>
                     <button type="submit" aria-label="Buscar">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                              stroke-width="1.8" stroke-linecap="round" aria-hidden="true">

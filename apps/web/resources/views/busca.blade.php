@@ -58,6 +58,7 @@
                 <input id="busca-q" name="q" type="search" value="{{ $termo }}" maxlength="80"
                        autocomplete="off" placeholder="Unidade, setor, comarca, telefone…"
                        data-busca-campo>
+                <x-limpar-campo para="busca-q" rotulo="Limpar busca" :href="$termo !== '' ? route('busca') : null" />
                 <button type="submit">Buscar</button>
             </div>
         </form>
