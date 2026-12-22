@@ -3,6 +3,8 @@
 [![Testes](https://github.com/EnzoMoulin/diretorio-contatos-v3/actions/workflows/testes.yml/badge.svg)](https://github.com/EnzoMoulin/diretorio-contatos-v3/actions/workflows/testes.yml)
 [![Laravel](https://github.com/EnzoMoulin/diretorio-contatos-v3/actions/workflows/laravel.yml/badge.svg)](https://github.com/EnzoMoulin/diretorio-contatos-v3/actions/workflows/laravel.yml)
 
+**No ar:** [diretorio-contatos-v3.onrender.com](https://diretorio-contatos-v3.onrender.com/) — Render free (Docker) + Neon free; a instância dorme sem tráfego (o primeiro acesso leva ~1 min).
+
 **O que este repositório é, em engenharia:** consulta pública de contatos de uma estrutura em quatro
 níveis (comarca → local → unidade → setor), com 1.802 contatos e 856 nós na base de demonstração, em
 Laravel 13 + PHP 8.6 + PostgreSQL. HTML e JSON saem do mesmo processo (Blade e `/api/v1`), e a API
@@ -56,12 +58,13 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   marcado. `/uteis` é destino do rail: 11 números em 8 serviços, uma linha por número, cópia com
   aviso, impressão, `tel:` só no número real e favorito por serviço (`UTEIS-<slug>`) além da
   página (`UTEIS`).
-- **Em aberto:** o deploy no Render com Neon (item 7, issue
-  [#92](https://github.com/EnzoMoulin/diretorio-contatos-v3/issues/92)), que depende do login do
-  Enzo; o painel Filament (item 6) segue adiado; o marco v4 (FastAPI) está fora de escopo pelo
-  ADR-010.
-- **Deploy:** blueprint do Render pronto (`render.yaml`, Postgres no Neon); a primeira URL
-  pública nasce com a Direção A quando o passo do runbook for executado.
+- **No ar (22/12/2026):** [diretorio-contatos-v3.onrender.com](https://diretorio-contatos-v3.onrender.com/)
+  — Render free (Oregon, Docker) com o banco no **Neon** free (Postgres 18, us-west-2). O primeiro
+  deploy rodou migrations (4), o léxico de 61 sinônimos, o seed (69 comarcas · 73 locais · 856 nós ·
+  1.802 contatos) e as 73 coordenadas; a instância dorme sem tráfego, então o primeiro acesso
+  leva ~1 min. O runbook ficou abaixo, como registro.
+- **Em aberto:** o painel Filament (item 6) segue adiado; o marco v4 (FastAPI) está fora de escopo
+  pelo ADR-010.
 
 ## O que olhar no código
 
@@ -539,7 +542,10 @@ todo PR e push — a imagem não é construída localmente (não há Docker aqui
    (select count(*) from contatos), (select count(*) from locais_geo)"` →
    `69|73|856|1802|73`.
 
-**Ainda não deployado (18/12/2026); issue #92 aberta.**
+**No ar desde 22/12/2026 em https://diretorio-contatos-v3.onrender.com/ (issue #92 fechada).**
+A primeira subida carregou as 18 tabelas, os 61 sinônimos, o seed e as 73 coordenadas pela URL
+direta do Neon (`69|73|856|1802|73`); a fumaça passou em `/up`, na capa com mapa, no `/?cep=`
+(cinco fóruns numerados), na busca, nos favoritos, em `/uteis` e nas cinco rotas de API.
 
 ## Documentos
 
