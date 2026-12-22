@@ -122,9 +122,10 @@ tabela de 30 consultas reais com resultado antes/depois: é a cultura de "medido
 virando feature.
 
 > **Status em 25/11/2026 — entregue (issue #6).** A tabela `sinonimos` entrou no `db/schema.sql`
-> (seção 7) com `CHECK` de termo normalizado e expansão preenchida; o léxico curado tem 39 termos em
-> `SinonimoSeeder`; a busca virou `GET /api/v1/busca` (`app/Actions/Buscar.php`) e o README publica
-> 39 consultas medidas, antes e depois. Duas diferenças em relação ao desenho original: não houve
+> (seção 7) com `CHECK` de termo normalizado e expansão preenchida; o léxico curado tem 61 termos em
+> `SinonimoSeeder` (39 originais + 22 abreviações e termos do balcão em 26/12/2026); a busca virou
+> `GET /api/v1/busca` (`app/Actions/Buscar.php`) e o README publica 61 consultas medidas, antes e
+> depois. Duas diferenças em relação ao desenho original: não houve
 > view `busca_texto` expandida — a expansão substitui a consulta na aplicação, o que deixa o critério
 > de aceite testável ("mesmo conjunto da consulta canônica") —, e a contagem de vocabulário é de 619
 > palavras alfabéticas de 3+ letras, não 467 (670 tokens contando os números; medida em 25/11/2026
@@ -308,7 +309,7 @@ fica para depois de alguém pagar por esta forma: auth, cobrança, suporte e jur
 | Peça | v3 hoje | No item 19 |
 | :--- | :--- | :--- |
 | Seed | lê `../diretorio-contatos-v2/seed_mascarado.json` | seed fictício próprio + CSV do cliente |
-| Vocabulário | 39 termos fixos do domínio | tabela editável no admin, com léxico genérico |
+| Vocabulário | 61 termos fixos do domínio | tabela editável no admin, com léxico genérico |
 | Identidade | marca do projeto | nome, logo e cor por configuração |
 | Instalação | `render.yaml` do dono | `docker-compose.yml`, `.env.example`, README de produto |
 | Distribuição | repositório de portfólio | release com versão, changelog e licença |
@@ -318,7 +319,7 @@ Riscos: o mapa protagonista é específico de comarca — no genérico vira mapa
 primeira versão; e a adoção é incerta sem divulgação.
 
 **Atalho avaliado em 28/11/2026:** publicar antes o pacote Composer de busca PT-BR (`unaccent` +
-`pg_trgm` + expansão por sinônimos, com as 39 consultas medidas) fecha a lacuna de "ferramenta
+`pg_trgm` + expansão por sinônimos, com as 61 consultas medidas) fecha a lacuna de "ferramenta
 publicada" em dias, com número verificável no Packagist, e depois o app passa a usá-lo. É a peça de
 maior retorno por hora; não substitui o produto.
 

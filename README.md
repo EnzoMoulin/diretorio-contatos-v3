@@ -171,7 +171,8 @@ está em `tests/e2e/` e serviu de régua para a implementação das telas da con
 | **Microcopy do resumo de grupo e copiar a unidade como texto** (22/12/2026, #166 e #167): o resumo de grupo sem unidades troca `0 unidades · 4 ramais` por `4 ramais do fórum`/`2 contatos do fórum` (sem contar unidades que não existem); o cabeçalho da ficha ganha "copiar tudo" (`TextoDoLocal::montar()`, texto puro na ordem da ficha A4, omitindo descrição repetida e blocos vazios), reutilizando `copiar.js`; no celular a estrela de favorito vira marcador do canto do título e os três controles cabem numa linha. **Suíte fechada com 209 testes / 1.626 asserções** nas três PRs de 22/12 (#166–#168), CI verde | `apps/web/app/Support/TextoDoLocal.php`, `apps/web/resources/views/{local.blade.php,partials/ficha-corpo.blade.php}`, `apps/web/resources/css/app.css`, `apps/web/tests/Feature/{ComarcasTest,LocalTest}.php` |
 | **Paleta de busca rápida no Ctrl+K** (22/12/2026, #168): o atalho deixa de só focar o campo e abre um `<dialog>` nativo com resultados de `/api/v1/busca` agrupados por comarca, local, nó/setor, contato e telefone útil; atalhos no campo vazio, ↑/↓/Enter, Esc/X/backdrop fecham e limpam `body.paleta-aberta`, tela cheia em 390 px, `prefers-reduced-motion` desliga animação; a paleta é atalho, nunca a única porta — campo do topo e busca completa continuam sem atalho; `atalho.js` sai e entra `paleta.js` (JS puro, sem Alpine) | `apps/web/resources/js/{paleta.js,app.js}`, `apps/web/resources/views/layouts/consulta.blade.php`, `apps/web/resources/views/busca.blade.php`, `apps/web/resources/css/app.css`, `apps/web/tests/Feature/PaletaTest.php` |
 | **X para limpar busca/CEP e sugestões ao vivo** (22/12/2026, #170 e #171): a busca do topo, a da `/busca` e a da gaveta, além do CEP, ganham "x" de limpar — com filtro aplicado é link para a rota limpa (funciona sem JS), sem filtro é botão que só apaga o rascunho e devolve o foco; o "x" nativo do `type=search` sai para não duplicar. A barra do topo e a gaveta viram combobox com sugestões ao vivo (2 caracteres, 200 ms, `AbortController`, `limite=8`, lista `role="listbox"` agrupada), ↑/↓/Home/End, Esc fecha a lista e depois limpa o campo, clique/foco fora fecham, "Ver todos os N resultados" no pé; Enter no campo continua indo para `/busca`; `busca-rapida.js` extrai as peças comuns da paleta (Ctrl/⌘ K segue igual). Naquele fecho: **212 testes / 1.648 asserções**, CI verde | `apps/web/resources/{js/limpar.js,js/busca-rapida.js,js/sugestoes-busca.js,js/paleta.js,js/app.js,views/components/limpar-campo.blade.php,views/layouts/consulta.blade.php,css/app.css}`, `apps/web/tests/Feature/{BuscaTelaTest,MapaPorCepTest}.php` |
-| **Busca por endereço, sugestões diversas, realce e recentes** (26/12/2026, #173): o alvo do local passa a incluir endereço e CEP (o `endereco` vira campo aditivo do JSON e aparece no subtítulo quando é ele que casou); as sugestões pedem `limite=20` e escolhem 8 em rodadas pelos grupos, sem cortar tudo num tipo só; `<mark class="realce">` destaca o termo no título e no subtítulo de `/busca`, das sugestões e da paleta; buscas recentes (máx. 5, só `localStorage`) aparecem ao focar o campo vazio, filtram com 1 letra, funcionam no topo, na gaveta e na paleta, e são gravadas só no envio ou ao abrir uma sugestão. **Suíte atual: 214 testes / 1.655 asserções**, CI verde | `apps/web/app/{Actions/Buscar.php,Support/Realce.php}`, `apps/web/resources/{js/{busca-rapida,recentes,sugestoes-busca,paleta,app}.js,views/components/linha-busca.blade.php,views/busca.blade.php,css/app.css}`, `apps/web/tests/Feature/{BuscaTest,BuscaTelaTest}.php` |
+| **Busca por endereço, sugestões diversas, realce e recentes** (26/12/2026, #173): o alvo do local passa a incluir endereço e CEP (o `endereco` vira campo aditivo do JSON e aparece no subtítulo quando é ele que casou); as sugestões pedem `limite=20` e escolhem 8 em rodadas pelos grupos, sem cortar tudo num tipo só; `<mark class="realce">` destaca o termo no título e no subtítulo de `/busca`, das sugestões e da paleta; buscas recentes (máx. 5, só `localStorage`) aparecem ao focar o campo vazio, filtram com 1 letra, funcionam no topo, na gaveta e na paleta, e são gravadas só no envio ou ao abrir uma sugestão. **Suíte ao final deste PR: 214 testes / 1.655 asserções**, CI verde | `apps/web/app/{Actions/Buscar.php,Support/Realce.php}`, `apps/web/resources/{js/{busca-rapida,recentes,sugestoes-busca,paleta,app}.js,views/components/linha-busca.blade.php,views/busca.blade.php,css/app.css}`, `apps/web/tests/Feature/{BuscaTest,BuscaTelaTest}.php` |
+| **Limpar recentes, sinônimos do balcão e ARIA do combobox** (26/12/2026, #174): a seção de buscas recentes ganha um botão "Limpar" (44 px, no topo, na gaveta e na paleta) que apaga a chave `diretorio:buscas-recentes`, fecha a lista ou mantém a paleta com os atalhos, devolve o foco ao campo e anuncia "Buscas recentes apagadas."; o `SinonimoSeeder` passa de 39 para 61 termos (JEC/JECs → juizado, Maria da Penha → violência mulher, FGTS e carteira de trabalho → trabalho, pensão/guarda/união estável → família, certidão/registro civil → registro, entre outros); nas sugestões, `aria-selected` acompanha a opção focada e o teste de tela garante que `role="combobox"` está nos campos, não no contêiner. **Suíte atual: 216 testes / 1.865 asserções**, CI verde | `apps/web/database/seeders/SinonimoSeeder.php`, `apps/web/resources/{js/{recentes,sugestoes-busca,paleta}.js,css/app.css}`, `apps/web/tests/Feature/{BuscaTest,BuscaTelaTest}.php` |
 | Direção visual escolhida: **A — mapa protagonista**, paleta slate + turquesa | `docs/identidade-visual.md` |
 | Blueprint de deploy e imagem Docker (nginx + php-fpm, migrations no entrypoint) | `render.yaml`, `apps/web/Dockerfile`, `apps/web/docker/producao/` |
 | CI: varredura de privacidade + DDL em Postgres 16 real | `.github/workflows/testes.yml` |
@@ -372,7 +373,7 @@ Cariacica`.
 
 Trigramas resolvem erro de digitação, não vocabulário: `reconhecimento de firma` e `cartorio` não
 têm trigrama em comum e são a mesma pergunta. Por isso existe um léxico curado à mão
-(`apps/web/database/seeders/SinonimoSeeder.php`, 39 termos) que **substitui** o termo digitado por
+(`apps/web/database/seeders/SinonimoSeeder.php`, 61 termos) que **substitui** o termo digitado por
 frases canônicas. O critério de aceite é literal e está em teste: a consulta com sinônimo devolve
 **exatamente** o conjunto da consulta canônica — mesma ordem, mesmo `total`, não uma lista parecida.
 
@@ -407,15 +408,15 @@ página (ou o do topo, nas outras telas) — atalho, nunca o único caminho.
 | `pequenas causas` | 0 resultados | 148 linhas de juizado especial |
 | `medida protetiva` | 0 resultados | 8 linhas de violência doméstica e familiar |
 
-### As 39 consultas medidas
+### As 61 consultas medidas
 
 Contagem de linhas por consulta, com `limite` desligado, no seed da v2 (1.802 contatos, 856 nós,
 73 locais, 69 comarcas, 11 úteis) em 25/11/2026. A tabela completa, com a leitura de cada termo e a
 metodologia, está em [`docs/busca.md`](docs/busca.md).
 
 O critério de aceite é verificado no léxico inteiro: um teste de
-feature percorre os 39 pares comparando o conjunto com o da consulta canônica, e três deles (cartório,
-família, sucessões) têm caso explícito com fixture de diretório em
+feature percorre os 61 pares comparando o conjunto com o da consulta canônica; quatro deles (cartório,
+família, sucessões e a abreviação `jec` → `juizado`) têm caso explícito com fixture de diretório em
 `apps/web/tests/Feature/BuscaTest.php`. Um teste de unidade recusa termo com acento, caixa alta ou
 expansão vazia antes de o `CHECK` do banco derrubar o `migrate --seed`.
 
@@ -506,7 +507,7 @@ todo PR e push — a imagem não é construída localmente (não há Docker aqui
    o health check em `/up`.
 3. **Primeiro deploy**: o `entrypoint.sh` roda `config:cache`, `migrate --force` e a
    semente do léxico de sinônimos antes de abrir a porta, então o banco vazio nasce com as
-   **18 tabelas** (9 do DDL + 8 de identidade/sessões + `migrations`) e com os 39 termos de
+   **18 tabelas** (9 do DDL + 8 de identidade/sessões + `migrations`) e com os 61 termos de
    `sinonimos`. O `/up` não toca no banco: se o Neon cair, o
    serviço não entra em reinício em cascata. No wake do free tier o `migrate --force` e o
    `db:seed` rodam de novo e são no-op.
@@ -545,7 +546,7 @@ todo PR e push — a imagem não é construída localmente (não há Docker aqui
 | :--- | :--- |
 | `docs/plano-v3.md` | **Plano vigente** (14/11/2026, encerrado em 20/11/2026): arquitetura, interface, telas e critérios de aceite. Onde houver conflito, vence sobre `fase-3`, `arquitetura-v3`, `v3-interface` e `v3-arquitetura-preparacao`. |
 | `docs/arquitetura-v3.md` | Decisão de 10/11/2026: por que Laravel é a casca, por que o FastAPI fica para depois, o que acontece com o v2. Revisado em 12/11/2026 (a fase do FastAPI é a **v4**) e em 25/11/2026: o marco v4 está **aposentado** (ADR-010). |
-| `docs/busca.md` | As 39 consultas medidas do léxico de sinônimos: a tabela, a leitura de cada termo e a metodologia. |
+| `docs/busca.md` | As 61 consultas medidas do léxico de sinônimos: a tabela, a leitura de cada termo e a metodologia. |
 | `docs/v3-arquitetura-preparacao.md` | Plano anterior à consolidação do `plano-v3.md`; preservado como registro do que a v3 entrega e do que o v2 deixa como especificação. |
 | `docs/v3-interface.md` | Briefing original da direção A (11/11/2026): mapa real do ES, layout de celular, sete estados, restrições de marca. Executado como protótipo fora do repositório; hoje é registro da decisão. |
 | `docs/revisao-claude-wireframe-*-2026-11-1*.md` | Triagem das três rodadas de revisão com o Claude do wireframe: o que procedia, o que foi corrigido no protótipo e o que virou decisão de produto. |
