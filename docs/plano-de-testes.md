@@ -86,7 +86,7 @@ Nenhuma rota de escrita existe: `/api/v1` é de leitura por decisão (ADR-010 + 
 | teto de 20 e total antes do corte | `BuscaTest` e `BuscaTelaTest` (corte e aviso) |
 | léxico normalizado, sem repetição, expansão preenchida | `SinonimoSeederTest` (unitário) + invariantes 9–13 |
 
-O corpus de 39 termos e as consultas medidas estão em `docs/busca.md`.
+O corpus de 61 termos e as consultas medidas estão em `docs/busca.md`.
 
 ### 4. Mapa e geometria
 
@@ -233,7 +233,7 @@ de prometer rua. Remedido em 18/12/2026: 73 de 73 locais com coordenada, os 73 e
 | :--- | :--- |
 | o Dockerfile constrói com contexto na raiz e o DDL entra na imagem | job `Imagem de produção` |
 | `migrate --force` cria as 18 tabelas num Postgres vazio | mesmo job (mede `migrations` = 4 e as 18 tabelas) |
-| o léxico de sinônimos entra no boot (39 termos) | mesmo job (mede a expansão de um termo) |
+| o léxico de sinônimos entra no boot (61 termos) | mesmo job (mede a expansão de um termo) |
 | `/up` não toca no banco | mesmo job (`/up` responde com o banco recém-subido) |
 | segundo start (wake do free tier) não quebra | mesmo job (`docker restart`) |
 | seed do host leva a base a 69 · 73 · 856 · 1.807 | medido à mão: `db/carregar-seed.py` + `psql`, conferência do README |

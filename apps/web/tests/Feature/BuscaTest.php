@@ -93,6 +93,19 @@ it('ignora acento e caixa como o resto da busca', function () {
  * seeder — sem ela, os dois lados da comparação seriam vazios e o teste passaria
  * sem provar nada.
  */
+it('expande abreviações e termos comuns do balcão pelo léxico curado', function () {
+    $sede = Local::factory()->sede()->create();
+    No::factory()->create(['local_id' => $sede->id, 'nome' => 'Juizado Especial Cível']);
+
+    $this->seed(SinonimoSeeder::class);
+
+    $porJec = $this->getJson('/api/v1/busca?q=jec&limite=20')->assertOk()->json();
+
+    expect($porJec['expansao'])->toBe(['juizado'])
+        ->and($porJec['resultados'])->toHaveCount(1)
+        ->and($porJec['resultados'][0]['rotulo'])->toBe('Juizado Especial Cível');
+});
+
 it('devolve o mesmo conjunto da consulta canônica em todo o léxico', function () {
     $sede = Local::factory()->sede()->create();
 

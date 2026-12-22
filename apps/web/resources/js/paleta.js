@@ -59,10 +59,16 @@ export function ligarPaleta() {
         sequencia++;
     };
 
+    const aoLimparRecentes = () => {
+        mostrarInicio();
+        campo.focus();
+        anunciar('Buscas recentes apagadas.');
+    };
+
     const mostrarInicio = () => {
         saida.innerHTML = inicio;
 
-        const recentes = montarSecaoRecentes(dialogo, bases, 'paleta');
+        const recentes = montarSecaoRecentes(dialogo, bases, 'paleta', { aoLimpar: aoLimparRecentes });
 
         if (recentes) {
             saida.prepend(recentes);

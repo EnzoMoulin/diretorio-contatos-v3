@@ -4151,6 +4151,44 @@ a.linha-busca:focus-visible {
     margin-top: 8px;
 }
 
+.sugestoes-recentes-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 8px 0 10px;
+}
+
+.sugestoes-recentes-topo .paleta-grupo-titulo {
+    margin: 0;
+    padding: 0;
+}
+
+.sugestoes-recentes-limpar {
+    min-height: 44px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.sugestoes-recentes-limpar:hover {
+    background: var(--hover-bg);
+    color: var(--text);
+}
+
+.sugestoes-recentes-limpar:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    color: var(--text);
+}
+
 .sugestoes .paleta-item {
     min-height: 44px;
     gap: 9px;

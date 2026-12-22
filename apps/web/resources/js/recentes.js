@@ -34,6 +34,14 @@ export function lerRecentes() {
     }
 }
 
+export function limparRecentes() {
+    try {
+        window.localStorage.removeItem(CHAVE);
+    } catch {
+        // armazenamento indisponível (modo privado/limite): nada a apagar
+    }
+}
+
 export function guardarRecente(termo) {
     const limpo = String(termo ?? '').trim();
 
@@ -50,7 +58,7 @@ export function guardarRecente(termo) {
     }
 }
 
-export function montarSecaoRecentes(escopo, bases, prefixo = 'recentes', { opcoes = false, filtro = '' } = {}) {
+export function montarSecaoRecentes(escopo, bases, prefixo = 'recentes', { opcoes = false, filtro = '', aoLimpar = null } = {}) {
     const alvo = normalizar(filtro);
     const recentes = lerRecentes().filter((termo) => alvo === '' || normalizar(termo).includes(alvo));
 
@@ -71,6 +79,27 @@ export function montarSecaoRecentes(escopo, bases, prefixo = 'recentes', { opcoe
     titulo.className = 'paleta-grupo-titulo';
     titulo.id = id;
     titulo.textContent = 'buscas recentes';
+
+    const topo = document.createElement('div');
+    topo.className = 'sugestoes-recentes-topo';
+
+    const limpar = document.createElement('button');
+    limpar.type = 'button';
+    limpar.className = 'sugestoes-recentes-limpar';
+    limpar.textContent = 'Limpar';
+    limpar.setAttribute('aria-label', 'Limpar buscas recentes');
+    limpar.title = 'Limpar buscas recentes';
+    limpar.addEventListener('click', (evento) => {
+        evento.preventDefault();
+        evento.stopPropagation();
+        limparRecentes();
+
+        if (typeof aoLimpar === 'function') {
+            aoLimpar();
+        }
+    });
+
+    topo.append(titulo, limpar);
 
     const lista = document.createElement('ul');
     lista.className = 'paleta-lista';
@@ -112,7 +141,7 @@ export function montarSecaoRecentes(escopo, bases, prefixo = 'recentes', { opcoe
         return null;
     }
 
-    secao.append(titulo, lista);
+    secao.append(topo, lista);
 
     return secao;
 }
