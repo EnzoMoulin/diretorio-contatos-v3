@@ -362,19 +362,6 @@
              esquerda, como os demais valores. --}}
         <section class="ficha-impressao" aria-hidden="true">
             @php
-                // Setor homogêneo sobe o tipo para o título e não repete em
-                // cada linha (plano §5.5); setor misto mantém o tipo ao lado
-                // do valor. Bloco sem contato não tem tipo.
-                $tipoUnico = static function (array $contatos): ?string {
-                    $tipos = [];
-
-                    foreach ($contatos as $contato) {
-                        $tipos[$contato['tipo']] = true;
-                    }
-
-                    return count($tipos) === 1 ? (string) array_key_first($tipos) : null;
-                };
-
                 $blocos = [];
 
                 if ($local['tipo'] === 'unidade') {
@@ -383,7 +370,6 @@
                             'titulo' => 'Contatos da unidade',
                             'raiz' => null,
                             'contatos' => $local['contatos'],
-                            'tipo' => $tipoUnico($local['contatos']),
                         ];
                     }
 
@@ -392,7 +378,6 @@
                             'titulo' => $setor['nome'],
                             'raiz' => $setor['chave'],
                             'contatos' => $setor['contatos'],
-                            'tipo' => $tipoUnico($setor['contatos']),
                         ];
                     }
                 } else {
@@ -401,7 +386,6 @@
                             'titulo' => $bloco['titulo'],
                             'raiz' => $bloco['raiz'] ?? null,
                             'contatos' => $bloco['contatos'],
-                            'tipo' => $tipoUnico($bloco['contatos']),
                         ];
                     }
                 }
@@ -412,7 +396,7 @@
                         : ($local['rotulo'] === 'fórum' ? 'do fórum' : 'da sede');
 
                     $blocos = array_values(array_filter(array_map(
-                        static function (array $bloco) use ($canalImpressao, $tipoUnico, $deLocal): array {
+                        static function (array $bloco) use ($canalImpressao, $deLocal): array {
                             $contatos = array_values(array_filter(
                                 $bloco['contatos'],
                                 static fn (array $contato): bool => $contato['tipo'] === $canalImpressao['tipo'],
@@ -429,7 +413,6 @@
                                     : $bloco['titulo'],
                                 'raiz' => $bloco['raiz'],
                                 'contatos' => $contatos,
-                                'tipo' => $tipoUnico($contatos),
                             ];
                         },
                         $blocos,
@@ -500,69 +483,16 @@
                 </dl>
             </header>
 
-            <div class="ficha-corpo @if (count($blocos) <= 4 || ($totalFicha <= 14 && count($blocos) <= 8)) ficha-corpo--curta @endif">
-                @forelse ($blocos as $bloco)
-                    <section class="ficha-bloco">
-                        <h3 class="ficha-bloco-titulo">
-                            <span class="ficha-bloco-nome">
-                                {{-- O espaço antes de "›" pode quebrar, mas o
-                                     separador fica com o termo seguinte: nunca
-                                     sobra um "›" pendurado no fim da linha. --}}
-                                {{ str_replace(' › ', " ›\u{00A0}", $bloco['titulo']) }}
-                            </span>
-                            <span class="ficha-bloco-conta">
-                                @if ($bloco['tipo'] !== null && $canalImpressao === null)<em>{{ $bloco['tipo'] }}</em> · @endif{{ count($bloco['contatos']) }}
-                            </span>
-                        </h3>
-
-                        @if ($bloco['contatos'])
-                            @php
-                                // Bloco só de ramal: o número fica à esquerda,
-                                // como todos os valores da ficha; o papel vai à
-                                // direita e só quando não repete o nome do
-                                // bloco (aí já está dito no título).
-                                $ehRamal = $bloco['tipo'] === 'Ramal';
-                                $ultimo = trim((string) preg_replace('/^.* › /u', '', $bloco['titulo']));
-                            @endphp
-                            <ul class="ficha-lista">
-                                @foreach ($bloco['contatos'] as $contato)
-                                    @php
-                                        // E-mail e valor comprido ganham a linha
-                                        // inteira: em duas colunas de 78 mm o
-                                        // endereço não cabe ao lado do rótulo.
-                                        $larga = $contato['tipo'] === 'E-mail' || mb_strlen($contato['valor']) > 32;
-                                        $mostrarPapel = ! $ehRamal
-                                            || ($contato['descricao'] !== ''
-                                                && mb_strtolower($contato['descricao']) !== mb_strtolower($ultimo));
-                                    @endphp
-                                    <li class="ficha-linha{{ $larga ? ' ficha-linha--larga' : '' }}">
-                                        @if ($ehRamal)
-                                            <span class="ficha-valor">{{ $contato['valor'] }}</span>
-                                            @if ($mostrarPapel)
-                                                <span class="ficha-canal">{{ $contato['descricao'] }}</span>
-                                            @endif
-                                        @else
-                                            <span class="ficha-valor">{{ $contato['valor'] }}</span>
-                                            <span class="ficha-canal">
-                                                @if ($bloco['tipo'] === null)
-                                                    {{ $contato['tipo'] }}@if ($contato['descricao'] !== '') · {{ $contato['descricao'] }}@endif
-                                                @else
-                                                    {{ $contato['descricao'] }}
-                                                @endif
-                                            </span>
-                                        @endif
-                                    </li>
-                                @endforeach
-                            </ul>
-                        @else
-                            <p class="ficha-vazio">sem canal cadastrado</p>
-                        @endif
-                    </section>
-                @empty
-                    @if ($canalImpressao !== null)
-                        <p class="ficha-vazio">Nenhum {{ $canalImpressao['singular'] }} neste local.</p>
-                    @endif
-                @endforelse
+            @php
+                // Ficha curta: uma coluna, corpo maior (plano §5.5).
+                $curta = count($blocos) <= 4 || ($totalFicha <= 14 && count($blocos) <= 8);
+            @endphp
+            <div class="ficha-corpo{{ $curta ? ' ficha-corpo--curta' : '' }}">
+                @include('partials.ficha-corpo', [
+                    'blocos' => $blocos,
+                    'canalImpressao' => $canalImpressao,
+                    'vazio' => $canalImpressao !== null ? 'Nenhum '.$canalImpressao['singular'].' neste local.' : null,
+                ])
             </div>
 
             @include('partials.folha-margens', [

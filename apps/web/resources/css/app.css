@@ -3986,6 +3986,7 @@ a.linha-busca:focus-visible {
     .botao-voltar,
     .voltar-topo,
     .cabeca-local,
+    .cabeca-comarca,
     .cabeca-acoes,
     .linha-util .botao-copiar,
     .util-grupo-cabeca .favorito-botao,
@@ -4190,7 +4191,7 @@ a.linha-busca:focus-visible {
         font-size: 9.5pt;
     }
 
-    .ficha-corpo--curta .ficha-linha {
+    .ficha-corpo--curta .ficha-linha-conteudo {
         padding: 1.1mm 0;
     }
 
@@ -4208,7 +4209,7 @@ a.linha-busca:focus-visible {
         font-size: 10pt;
     }
 
-    .ficha-uteis .ficha-corpo--curta .ficha-linha {
+    .ficha-uteis .ficha-corpo--curta .ficha-linha-conteudo {
         padding: 1.4mm 0;
     }
 
@@ -4216,9 +4217,93 @@ a.linha-busca:focus-visible {
         font-size: 11.5pt;
     }
 
+    /* Bloco em tabela (21/12/2026): o título mora no `<thead>` e o Chromium o
+       repete no alto de cada folha em que a tabela continua (em quebra de
+       coluna, não). Assim o bloco só quebra quando não cabe no que sobrou da
+       coluna — antes um bloco de 10 ramais pulava inteiro e deixava meia
+       folha em branco. Bloco com até 2 linhas (`--breve`) não parte: senão o
+       título fica numa coluna e a linha órfã abre a seguinte sem cabeçalho
+       (Vila Velha, pág. 4, medido em 21/12/2026). */
     .ficha-bloco {
+        width: 100%;
+        margin: 0 0 3mm;
+        border-collapse: collapse;
+    }
+
+    .ficha-bloco--breve {
         break-inside: avoid;
-        margin: 0 0 3.5mm;
+    }
+
+    .ficha-bloco-cabeca {
+        padding: 0;
+        text-align: left;
+        font-weight: inherit;
+        vertical-align: top;
+    }
+
+    .ficha-celula {
+        padding: 0;
+        vertical-align: top;
+    }
+
+    /* Folha da comarca: cada fórum abre um grupo que atravessa as duas colunas
+       (`column-span: all`), com nome, endereço e os números do cartão; os
+       blocos do fórum vêm sem prefixo de nome. Sem o `span`, o cabeçalho
+       ficaria só na coluna esquerda e a direita pareceria de outro fórum. */
+    .ficha-grupo {
+        column-span: all;
+        break-after: avoid;
+        break-inside: avoid;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 6mm;
+        margin: 0 0 3mm;
+        padding-bottom: 1.5mm;
+        border-bottom: 1.4pt solid #000;
+    }
+
+    /* Fórum novo respira mais que um bloco comum: o grupo que não abre a
+       folha ganha 3 mm de padding acima; somado aos 3 mm do bloco anterior,
+       a troca de fórum fica com 6 mm contra 3 mm da troca de setor do mesmo
+       fórum (21/12/2026). O respiro é padding, não margin-top: em
+       `column-span: all` o margin-top e até 4 mm de padding fizeram o
+       Chromium jogar a folha inteira para a página seguinte (Viana 2 → 3
+       páginas, medido); 3 mm é o maior valor que mantém Vitória 5,
+       Vila Velha 4 e Viana 2. */
+    .ficha-grupo:not(:first-child) {
+        padding-top: 3mm;
+    }
+
+    .ficha-grupo-identidade {
+        min-width: 0;
+    }
+
+    .ficha-grupo-nome {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 13pt;
+        font-weight: 400;
+        line-height: 1.15;
+        color: #000;
+    }
+
+    .ficha-grupo-end {
+        margin: 0.6mm 0 0;
+        font-size: 8pt;
+        line-height: 1.35;
+        color: #333;
+    }
+
+    .ficha-grupo-conta {
+        flex: none;
+        margin: 0;
+        font-family: var(--fonte-mono);
+        font-size: 6.5pt;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        color: #333;
     }
 
     .ficha-bloco-titulo {
@@ -4261,24 +4346,21 @@ a.linha-busca:focus-visible {
         color: #333;
     }
 
-    .ficha-lista {
-        margin: 0;
-        padding: 0;
-        list-style: none;
+    .ficha-linha {
+        break-inside: avoid;
     }
 
-    .ficha-linha {
+    .ficha-linha-conteudo {
         display: flex;
         align-items: baseline;
         justify-content: space-between;
         gap: 3mm;
-        padding: 0.7mm 0;
-        break-inside: avoid;
+        padding: 0.6mm 0;
         border-bottom: 0.4pt dotted #bbb;
     }
 
     /* E-mail e valor comprido: valor em cima, rótulo embaixo, linha inteira. */
-    .ficha-linha--larga {
+    .ficha-linha--larga .ficha-linha-conteudo {
         flex-direction: column;
         align-items: flex-start;
         gap: 0.3mm;

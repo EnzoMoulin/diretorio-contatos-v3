@@ -36,8 +36,10 @@ final class ObterComarca
         )
         SQL;
 
-    public function __construct(private readonly ListarNosDoLocal $nosDoLocal)
-    {
+    public function __construct(
+        private readonly ListarNosDoLocal $nosDoLocal,
+        private readonly ObterLocal $obterLocal,
+    ) {
     }
 
     /**
@@ -49,7 +51,8 @@ final class ObterComarca
      *     foruns: list<array{chave: string, nome: string, endereco: string|null, email: string|null, unidades: int, contatos: int}>,
      *     unidades: list<array{chave: string, nome: string, contatos: int}>,
      *     contatos_sem_no: int,
-     *     numeros: array{foruns: int, unidades: int, contatos: int}
+     *     numeros: array{foruns: int, unidades: int, contatos: int},
+     *     ficha: list<array{titulo: string, raiz: string|null, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>, grupo: array{chave: string, nome: string, endereco: string|null, unidades: int, contatos: int}|null}>
      * }|null
      */
     public function executar(string $chave): ?array
@@ -75,7 +78,7 @@ final class ObterComarca
     }
 
     /**
-     * @return array{chave: string, nome: string, sede: bool, codigo_ibge: string|null, foruns: list<array{chave: string, nome: string, endereco: string|null, email: string|null, unidades: int, contatos: int}>, unidades: list<array{chave: string, nome: string, contatos: int}>, contatos_sem_no: int, numeros: array{foruns: int, unidades: int, contatos: int}}
+     * @return array{chave: string, nome: string, sede: bool, codigo_ibge: string|null, foruns: list<array{chave: string, nome: string, endereco: string|null, email: string|null, unidades: int, contatos: int}>, unidades: list<array{chave: string, nome: string, contatos: int}>, contatos_sem_no: int, numeros: array{foruns: int, unidades: int, contatos: int}, ficha: list<array{titulo: string, raiz: string|null, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>, grupo: array{chave: string, nome: string, endereco: string|null, unidades: int, contatos: int}|null}>}
      */
     private function daComarca(Comarca $comarca): array
     {
@@ -116,6 +119,37 @@ final class ObterComarca
             $contatos += $forum['contatos'];
         }
 
+        // A folha A4 da comarca (21/12/2026) empilha a ficha de cada fórum,
+        // na ordem do catálogo: os mesmos blocos da ficha do local, com o
+        // fórum abrindo um grupo (nome, endereço e os números do cartão) no
+        // primeiro bloco. O título do bloco não leva o nome do fórum: os
+        // nomes são longos e estourariam a coluna de 78 mm.
+        $ficha = [];
+
+        foreach ($foruns as $forum) {
+            $detalhe = $this->obterLocal->executar($forum['chave']);
+            $blocos = $detalhe === null ? [] : $detalhe['ficha'];
+
+            if ($blocos === []) {
+                $blocos = [['titulo' => 'Contatos do fórum', 'raiz' => null, 'contatos' => []]];
+            }
+
+            foreach ($blocos as $indice => $bloco) {
+                $ficha[] = [
+                    'titulo' => $bloco['titulo'],
+                    'raiz' => $bloco['raiz'],
+                    'contatos' => $bloco['contatos'],
+                    'grupo' => $indice === 0 ? [
+                        'chave' => $forum['chave'],
+                        'nome' => $forum['nome'],
+                        'endereco' => $forum['endereco'],
+                        'unidades' => $forum['unidades'],
+                        'contatos' => $forum['contatos'],
+                    ] : null,
+                ];
+            }
+        }
+
         return [
             'chave' => $comarca->chave,
             'nome' => $comarca->nome,
@@ -129,6 +163,7 @@ final class ObterComarca
                 'unidades' => $unidades,
                 'contatos' => $contatos,
             ],
+            'ficha' => $ficha,
         ];
     }
 
@@ -138,7 +173,7 @@ final class ObterComarca
      * página do local — `contatos_sem_no` (os que moram no próprio local) mais
      * os das unidades.
      *
-     * @return array{chave: string, nome: string, sede: bool, codigo_ibge: string|null, foruns: list<array{chave: string, nome: string, endereco: string|null, email: string|null, unidades: int, contatos: int}>, unidades: list<array{chave: string, nome: string, contatos: int}>, contatos_sem_no: int, numeros: array{foruns: int, unidades: int, contatos: int}}
+     * @return array{chave: string, nome: string, sede: bool, codigo_ibge: string|null, foruns: list<array{chave: string, nome: string, endereco: string|null, email: string|null, unidades: int, contatos: int}>, unidades: list<array{chave: string, nome: string, contatos: int}>, contatos_sem_no: int, numeros: array{foruns: int, unidades: int, contatos: int}, ficha: list<array{titulo: string, raiz: string|null, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>, grupo: array{chave: string, nome: string, endereco: string|null, unidades: int, contatos: int}|null}>}
      */
     private function daSede(Local $sede): array
     {
@@ -170,6 +205,7 @@ final class ObterComarca
                 'unidades' => count($unidades),
                 'contatos' => $contatos,
             ],
+            'ficha' => [],
         ];
     }
 }
