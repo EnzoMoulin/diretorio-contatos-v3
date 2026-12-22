@@ -457,6 +457,34 @@ it('ignora canal desconhecido na comarca e não abre a impressão ao carregar', 
         ->and($html)->not->toContain('afterprint');
 });
 
+it('conta só os contatos do fórum quando o grupo não tem unidade', function () {
+    // O Juizado tem só contatos pendurados no próprio fórum (um contato
+    // padrão do fixture e o WhatsApp): no recorte por canal e na folha inteira
+    // o resumo diz "1 WhatsApp do fórum" / "2 contatos do fórum", não
+    // "0 unidades · 1 ...".
+    ['comarca' => $comarca] = comarcas_com_canais();
+
+    $recorte = ficha_da_comarca($this->get('/comarca/'.$comarca->chave.'?imprimir=whatsapp')
+        ->assertOk()
+        ->getContent());
+
+    expect((bool) preg_match(
+        '/<p class="ficha-grupo-conta">\s*1 WhatsApp do fórum\s*<\/p>/',
+        $recorte,
+    ))->toBeTrue();
+    expect($recorte)->not->toContain('0 unidades');
+
+    $inteira = ficha_da_comarca($this->get('/comarca/'.$comarca->chave.'?imprimir=todos')
+        ->assertOk()
+        ->getContent());
+
+    expect((bool) preg_match(
+        '/<p class="ficha-grupo-conta">\s*2 contatos do fórum\s*<\/p>/',
+        $inteira,
+    ))->toBeTrue();
+    expect($inteira)->not->toContain('0 unidades');
+});
+
 it('pula para a tela do fórum quando a comarca tem um só fórum (14/12)', function () {
     // Sem escolha a fazer, o painel de seleção é um clique a mais: a comarca
     // com um único fórum ativo responde 302 para a tela dele, e o link antigo

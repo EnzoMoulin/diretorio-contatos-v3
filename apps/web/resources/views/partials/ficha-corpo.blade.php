@@ -52,7 +52,14 @@
             </div>
 
             <p class="ficha-grupo-conta">
-                @if ($canalImpressao === null)
+                @if ($grupo['unidades'] === 0)
+                    {{-- O grupo é do fórum; sem unidade no recorte (contatos
+                         pendurados direto no fórum), "0 unidades" só atrapalha
+                         a leitura. --}}
+                    {{ $grupo['contatos'] }} {{ $canalImpressao === null
+                        ? ($grupo['contatos'] === 1 ? 'contato' : 'contatos')
+                        : ($grupo['contatos'] === 1 ? $canalImpressao['singular'] : $canalImpressao['plural']) }} do fórum
+                @elseif ($canalImpressao === null)
                     {{ $grupo['unidades'] }} {{ $grupo['unidades'] === 1 ? 'unidade' : 'unidades' }}
                     · {{ $grupo['contatos'] }} {{ $grupo['contatos'] === 1 ? 'contato' : 'contatos' }}
                 @else
