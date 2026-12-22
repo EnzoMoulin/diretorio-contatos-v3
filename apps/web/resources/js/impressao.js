@@ -1,7 +1,8 @@
 /**
- * Menu da ficha A4 (19/12/2026): o botão "Imprimir/Salvar PDF" do local
- * continua imprimindo a ficha inteira num clique; a seta ao lado abre um
- * `<details>` com "Todos os canais" e um item por canal existente.
+ * Menu da ficha A4 (19/12/2026; folha da comarca em 22/12/2026): o botão
+ * "Imprimir/Salvar PDF" do local (e o da comarca) continua imprimindo a folha
+ * inteira num clique; a seta ao lado abre um `<details>` com "Todos os canais"
+ * e um item por canal existente.
  *
  * O elemento é nativo — abre e fecha com teclado e sem JavaScript. Aqui ficam
  * o clique fora, o Esc e o posicionamento do painel: na gaveta do celular o

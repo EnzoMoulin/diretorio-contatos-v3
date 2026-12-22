@@ -74,6 +74,60 @@ function comarcas_fixture(): array
     return compact('comarca', 'forum', 'outro', 'unidades');
 }
 
+/**
+ * A mesma comarca com os quatro canais distribuídos: telefones nos dois
+ * fóruns e na seção, ramais no fórum e na Secretaria, e-mail na Secretaria e
+ * WhatsApp só no Juizado. O fórum direto tem dois contatos (telefone e ramal)
+ * para o recorte provar que o bloco some quando o canal não está nele.
+ *
+ * @return array{comarca: Comarca, forum: Local, outro: Local, unidades: array<string, No>}
+ */
+function comarcas_com_canais(): array
+{
+    $base = comarcas_fixture();
+    ['forum' => $forum, 'outro' => $outro, 'unidades' => $unidades] = $base;
+
+    Contato::factory()->create([
+        'local_id' => $forum->id, 'no_id' => null, 'tipo' => 'Ramal',
+        'valor' => 'XXXX', 'descricao' => 'Atendimento',
+    ]);
+
+    Contato::factory()->create([
+        'local_id' => $forum->id, 'no_id' => $unidades['secretaria']->id, 'tipo' => 'Ramal',
+        'valor' => 'XXXX', 'descricao' => 'Balcão',
+    ]);
+
+    Contato::factory()->create([
+        'local_id' => $forum->id, 'no_id' => $unidades['secretaria']->id, 'tipo' => 'E-mail',
+        'valor' => 'secretaria.linhares@exemplo.jus.br', 'descricao' => 'Atendimento',
+    ]);
+
+    Contato::factory()->create([
+        'local_id' => $outro->id, 'no_id' => null, 'tipo' => 'WhatsApp',
+        'valor' => '(27) 99999-0000', 'descricao' => 'Plantão',
+    ]);
+
+    return $base;
+}
+
+/** Só o trecho da folha A4 da comarca, sem o resto da página. */
+function ficha_da_comarca(string $html): string
+{
+    $inicio = (int) strpos($html, 'class="ficha-impressao"');
+    $fim = strpos($html, '<a class="voltar-topo"', $inicio);
+
+    return substr($html, $inicio, $fim === false ? null : $fim - $inicio);
+}
+
+/** Só o menu do botão de imprimir da comarca. */
+function menu_da_comarca(string $html): string
+{
+    $inicio = (int) strpos($html, '<details class="menu-impressao"');
+    $trecho = substr($html, $inicio);
+
+    return substr($trecho, 0, (int) strpos($trecho, '</details>') + 10);
+}
+
 it('lista as comarcas na ordem do catálogo e usa região só como rótulo', function () {
     // A ordem do catálogo manda: Vila Velha vem antes de Cachoeiro, que vem
     // antes de Vitória. Como a Grande Vitória abre, fecha e abre de novo, a
@@ -218,6 +272,189 @@ it('imprime a folha da comarca com os fóruns agrupados e o botão de imprimir',
         ->toContain('onclick="window.print()"')
         // O cabeçalho de página distingue a folha da comarca da ficha de um local.
         ->toContain('content: "Ramal · Linhares · comarca"');
+});
+
+it('abre no botão de imprimir da comarca um menu só com os canais que existem nela', function () {
+    ['comarca' => $comarca, 'outro' => $outro] = comarcas_fixture();
+
+    // Um ramal no Juizado: o menu lista telefones e ramais, na ordem do
+    // catálogo, e não oferece os canais que a comarca não tem.
+    Contato::factory()->create([
+        'local_id' => $outro->id, 'no_id' => null, 'tipo' => 'Ramal',
+        'valor' => 'XXXX', 'descricao' => 'Plantão',
+    ]);
+
+    $html = $this->get('/comarca/'.$comarca->chave)->assertOk()->getContent();
+    $menu = menu_da_comarca($html);
+
+    expect($menu)
+        ->toContain('aria-label="Escolher canal para imprimir da comarca de Linhares"')
+        ->toContain('Imprimir/Salvar PDF')
+        ->toContain('?imprimir=todos')
+        ->toContain('Todos os canais')
+        ->toContain('?imprimir=telefones')
+        ->toContain('?imprimir=ramais')
+        ->not->toContain('?imprimir=whatsapp')
+        ->not->toContain('WhatsApp')
+        ->not->toContain('?imprimir=emails')
+        ->not->toContain('E-mails')
+        // Totais: 5 contatos, 4 telefones, 1 ramal.
+        ->toContain('menu-impressao-conta">5</span>')
+        ->toContain('menu-impressao-conta">4</span>')
+        ->toContain('menu-impressao-conta">1</span>')
+        // O botão principal continua imprimindo a comarca inteira em um
+        // clique; sem `?imprimir=` a página não chama a impressão sozinha.
+        ->and($html)->toContain('onclick="window.print()"')
+        ->and($html)->toContain('aria-label="Imprimir/Salvar PDF da comarca de Linhares"')
+        ->and($html)->not->toContain('afterprint')
+        ->and(substr_count($menu, 'class="menu-impressao-item"'))->toBe(3);
+});
+
+it('imprime só o canal pedido na folha da comarca e abre a impressão', function () {
+    ['comarca' => $comarca] = comarcas_com_canais();
+
+    $html = $this->get('/comarca/'.$comarca->chave.'?imprimir=ramais')
+        ->assertOk()
+        ->getContent();
+
+    $ficha = ficha_da_comarca($html);
+
+    expect($ficha)
+        ->toContain('Ficha A4 · Comarca · Ramais')
+        ->toContain('<dt>fóruns com ramais</dt>')
+        ->toContain('<dt>unidades com ramais</dt>')
+        ->toContain('<dt>ramais</dt>')
+        // O bloco direto do fórum diz o canal; a Secretaria fica e a seção
+        // (só telefone) e o Juizado (sem ramal) saem inteiros.
+        ->toContain('Ramais do fórum')
+        ->not->toContain('Contatos do fórum')
+        ->toContain('Fórum de Linhares')
+        ->not->toContain('Juizado Especial de Linhares')
+        ->not->toContain('Seção de Atendimento')
+        ->not->toContain('sem canal cadastrado')
+        // A folha é só de ramais: o tipo não se repete e os outros valores não vão.
+        ->not->toContain('<em>Ramal</em>')
+        ->not->toContain('(27) 3333-0000')
+        ->not->toContain('secretaria.linhares@exemplo.jus.br')
+        ->not->toContain('99999-0000');
+
+    expect((bool) preg_match('/<dt>fóruns com ramais<\/dt>\s*<dd>1<\/dd>/', $ficha))->toBeTrue();
+    expect((bool) preg_match('/<dt>unidades com ramais<\/dt>\s*<dd>1<\/dd>/', $ficha))->toBeTrue();
+    expect((bool) preg_match('/<dt>ramais<\/dt>\s*<dd>2<\/dd>/', $ficha))->toBeTrue();
+
+    // O grupo do fórum que sobrou conta só o recorte: a Secretaria tem ramal;
+    // o bloco direto do fórum não é unidade.
+    expect((bool) preg_match(
+        '/<p class="ficha-grupo-conta">\s*1 unidade\s*· 2 ramais\s*<\/p>/',
+        $ficha,
+    ))->toBeTrue();
+
+    // Cabeçalho de página: comarca, canal e o rodapé de papel compartilhado.
+    expect($html)
+        ->toContain('content: "Ramal · Linhares · comarca · Ramais"')
+        ->toContain('content: "folha " counter(page) " de " counter(pages)')
+        ->toContain('window.print()')
+        ->toContain('afterprint');
+});
+
+it('recorta a comarca por e-mail e mantém só o grupo e o bloco do canal', function () {
+    ['comarca' => $comarca] = comarcas_com_canais();
+
+    $ficha = ficha_da_comarca($this->get('/comarca/'.$comarca->chave.'?imprimir=emails')
+        ->assertOk()
+        ->getContent());
+
+    expect($ficha)
+        ->toContain('Ficha A4 · Comarca · E-mails')
+        ->toContain('secretaria.linhares@exemplo.jus.br')
+        ->toContain('Fórum de Linhares')
+        ->toContain('Secretaria')
+        ->not->toContain('Juizado Especial de Linhares')
+        ->not->toContain('Ramais do fórum')
+        ->not->toContain('XXXX')
+        ->not->toContain('(27) 3333-0000')
+        ->not->toContain('<em>E-mail</em>');
+
+    expect((bool) preg_match('/<dt>fóruns com e-mails<\/dt>\s*<dd>1<\/dd>/', $ficha))->toBeTrue();
+    expect((bool) preg_match('/<dt>unidades com e-mails<\/dt>\s*<dd>1<\/dd>/', $ficha))->toBeTrue();
+    expect((bool) preg_match('/<dt>e-mails<\/dt>\s*<dd>1<\/dd>/', $ficha))->toBeTrue();
+    expect((bool) preg_match(
+        '/<p class="ficha-grupo-conta">\s*1 unidade\s*· 1 e-mail\s*<\/p>/',
+        $ficha,
+    ))->toBeTrue();
+});
+
+it('diz quando o canal pedido não existe na comarca, sem grupos nem blocos falsos', function () {
+    ['comarca' => $comarca] = comarcas_fixture();
+
+    $html = $this->get('/comarca/'.$comarca->chave.'?imprimir=whatsapp')
+        ->assertOk()
+        ->getContent();
+
+    $ficha = ficha_da_comarca($html);
+
+    expect($ficha)
+        ->toContain('Ficha A4 · Comarca · WhatsApp')
+        ->toContain('Nenhum WhatsApp nesta comarca.')
+        ->not->toContain('class="ficha-grupo"')
+        ->not->toContain('ficha-bloco')
+        ->not->toContain('Contatos do fórum')
+        ->not->toContain('sem canal cadastrado');
+
+    expect((bool) preg_match('/<dt>fóruns com WhatsApp<\/dt>\s*<dd>0<\/dd>/', $ficha))->toBeTrue();
+    expect((bool) preg_match('/<dt>unidades com WhatsApp<\/dt>\s*<dd>0<\/dd>/', $ficha))->toBeTrue();
+    expect((bool) preg_match('/<dt>WhatsApp<\/dt>\s*<dd>0<\/dd>/', $ficha))->toBeTrue();
+
+    expect($html)
+        ->toContain('content: "Ramal · Linhares · comarca · WhatsApp"')
+        ->toContain('afterprint');
+});
+
+it('imprime a folha inteira da comarca com Todos os canais', function () {
+    ['comarca' => $comarca] = comarcas_com_canais();
+
+    $html = $this->get('/comarca/'.$comarca->chave.'?imprimir=todos')
+        ->assertOk()
+        ->getContent();
+
+    $ficha = ficha_da_comarca($html);
+
+    expect($ficha)
+        ->toContain('Ficha A4 · Comarca')
+        ->not->toContain('Ficha A4 · Comarca · ')
+        ->not->toContain('Todos os canais')
+        ->toContain('<dt>fóruns</dt>')
+        ->toContain('<dt>unidades</dt>')
+        ->toContain('<dt>contatos</dt>')
+        ->toContain('Contatos do fórum')
+        ->toContain('Fórum de Linhares')
+        ->toContain('Juizado Especial de Linhares')
+        ->toContain('sem canal cadastrado')
+        ->toContain('<em>Telefone</em>');
+
+    expect((bool) preg_match('/<dt>fóruns<\/dt>\s*<dd>2<\/dd>/', $ficha))->toBeTrue();
+    expect((bool) preg_match('/<dt>unidades<\/dt>\s*<dd>3<\/dd>/', $ficha))->toBeTrue();
+    expect((bool) preg_match('/<dt>contatos<\/dt>\s*<dd>8<\/dd>/', $ficha))->toBeTrue();
+
+    expect($html)
+        ->toContain('content: "Ramal · Linhares · comarca"')
+        ->toContain('afterprint');
+});
+
+it('ignora canal desconhecido na comarca e não abre a impressão ao carregar', function () {
+    ['comarca' => $comarca] = comarcas_fixture();
+
+    $html = $this->get('/comarca/'.$comarca->chave.'?imprimir=fax')
+        ->assertOk()
+        ->getContent();
+
+    expect(ficha_da_comarca($html))
+        ->toContain('Ficha A4 · Comarca')
+        ->not->toContain('fax')
+        ->toContain('<dt>fóruns</dt>')
+        ->toContain('Contatos do fórum')
+        ->toContain('Juizado Especial de Linhares')
+        ->and($html)->not->toContain('afterprint');
 });
 
 it('pula para a tela do fórum quando a comarca tem um só fórum (14/12)', function () {

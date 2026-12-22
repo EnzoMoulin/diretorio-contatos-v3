@@ -970,3 +970,10 @@ as quatro folhas `*/impressao` e as rotas saíram do código, e o rail voltou a 
 | Meta da Sede | `.ficha-meta` só imprime se `$meta !== 'sede'`; o título já diz "Sede Administrativa". |
 | Provas | **194 testes / 1.441 asserções** verdes; PHPStan 0; `npm run build` OK. `FichaImpressaoTest` ganhou os casos do `@page` e do tipo/`›`; `UteisTest` prova a folha curta e o cabeçalho/rodapé de página. |
 
+## 22/12/2026 — folha da comarca também recortada por canal
+
+Sem nova medição de PDF: o controle dividido e o menu são os mesmos já medidos em 19/12/2026
+(`.imprimir-dividido`, `.menu-impressao`); a folha da comarca só ganha o recorte, provado no HTML
+de `ComarcasTest` (menu com os canais existentes, ramais, e-mails, canal ausente, `todos` e valor
+desconhecido; **204 testes / 1.580 asserções**).
+
