@@ -177,6 +177,7 @@ está em `tests/e2e/` e serviu de régua para a implementação das telas da con
 | **Busca por endereço, sugestões diversas, realce e recentes** (22/12/2026, #173): o alvo do local passa a incluir endereço e CEP (o `endereco` vira campo aditivo do JSON e aparece no subtítulo quando é ele que casou); as sugestões pedem `limite=20` e escolhem 8 em rodadas pelos grupos, sem cortar tudo num tipo só; `<mark class="realce">` destaca o termo no título e no subtítulo de `/busca`, das sugestões e da paleta; buscas recentes (máx. 5, só `localStorage`) aparecem ao focar o campo vazio, filtram com 1 letra, funcionam no topo, na gaveta e na paleta, e são gravadas só no envio ou ao abrir uma sugestão. **Suíte ao final deste PR: 214 testes / 1.655 asserções**, CI verde | `apps/web/app/{Actions/Buscar.php,Support/Realce.php}`, `apps/web/resources/{js/{busca-rapida,recentes,sugestoes-busca,paleta,app}.js,views/components/linha-busca.blade.php,views/busca.blade.php,css/app.css}`, `apps/web/tests/Feature/{BuscaTest,BuscaTelaTest}.php` |
 | **Limpar recentes, sinônimos do balcão e ARIA do combobox** (22/12/2026, #174): a seção de buscas recentes ganha um botão "Limpar" (44 px, no topo, na gaveta e na paleta) que apaga a chave `diretorio:buscas-recentes`, fecha a lista ou mantém a paleta com os atalhos, devolve o foco ao campo e anuncia "Buscas recentes apagadas."; o `SinonimoSeeder` passa de 39 para 61 termos (JEC/JECs → juizado, Maria da Penha → violência mulher, FGTS e carteira de trabalho → trabalho, pensão/guarda/união estável → família, certidão/registro civil → registro, entre outros); nas sugestões, `aria-selected` acompanha a opção focada e o teste de tela garante que `role="combobox"` está nos campos, não no contêiner. **Suíte atual: 216 testes / 1.865 asserções**, CI verde | `apps/web/database/seeders/SinonimoSeeder.php`, `apps/web/resources/{js/{recentes,sugestoes-busca,paleta}.js,css/app.css}`, `apps/web/tests/Feature/{BuscaTest,BuscaTelaTest}.php` |
 | **Axe mede o tema claro de verdade e prova os 13 pares de contraste** (22/12/2026, #175): o harness grava `localStorage['ramal:tema'] = 'light'`, recarrega e confere `data-theme` no `<html>` — o `emulateMedia` sozinho media a paleta escura duas vezes —; o JSON ganha `tema_aplicado`; **13 pares de tokens** (texto ≥ 4,5:1; borda de controle e contorno da malha ≥ 3:1) entram no gate para cobrir o `color-contrast` do axe, que fica em `incompletos` nas telas com mapa. Medição local: **11 telas × 2 temas**, 0 violações A/AA e 13/13 pares aprovados nos dois temas (claro: texto/fundo 15,48:1, suave/fundo 6,20:1, acento/fundo 5,62:1, texto sobre acento 6,38:1, borda/superfície 4,70:1, malha/fundo 3,94:1). A geocodificação 70 → 73 já estava fechada desde 18/12 (`locais_geo` 73/73 em `endereco`). **Suíte sem mudança em PHP: 216 testes / 1.865 asserções** | `tests/acessibilidade/acessibilidade.mjs`, `apps/web/resources/css/app.css`, `docs/{acessibilidade,plano-v3,plano-de-testes,medicao-do-mapa}.md` |
+| **Links e assets em https atrás do proxy do Render** (22/12/2026): o Render termina o TLS no proxy e repassa HTTP ao container; sem confiar no `X-Forwarded-Proto`, o Laravel montava toda URL gerada em `http://` — os assets do `@vite`, os `href` e o `action` da busca — e o navegador bloqueava CSS e JS como mixed content: a página subia sem estilo e sem JS (foi o que o primeiro deploy mostrou). `bootstrap/app.php` passa a confiar no proxy (`trustProxies(at: '*')`) e `AppServiceProvider` força `https` quando `APP_ENV=production`; o `APP_URL` do painel é a URL com `https://`. **218 testes / 1.869 asserções verdes**, Pint `passed`, PHPStan 0 erros | `apps/web/bootstrap/app.php`, `apps/web/app/Providers/AppServiceProvider.php`, `apps/web/tests/Feature/HttpsTest.php` |
 | Direção visual escolhida: **A — mapa protagonista**, paleta slate + turquesa | `docs/identidade-visual.md` |
 | Blueprint de deploy e imagem Docker (nginx + php-fpm, migrations no entrypoint) | `render.yaml`, `apps/web/Dockerfile`, `apps/web/docker/producao/` |
 | CI: varredura de privacidade + DDL em Postgres 16 real | `.github/workflows/testes.yml` |
@@ -493,6 +494,13 @@ depois de publicada. Blueprint em `render.yaml`, imagem em `apps/web/Dockerfile`
 e decisão em `docs/plano-v3.md` §3.7 — `docs/fase-3-arquitetura-e-adrs.md` é documento
 histórico da v4, não runbook.
 
+**HTTPS atrás do proxy.** O Render encerra o TLS no proxy e fala HTTP com o container; por
+isso o app confia no `X-Forwarded-Proto` (`trustProxies(at: '*')` em `bootstrap/app.php`) e
+força `https` com `APP_ENV=production` (`AppServiceProvider`). Sem isso, toda URL gerada sai
+em `http://` — assets do `@vite`, links e formulários — e o navegador bloqueia CSS e JS
+como mixed content: a página sobe sem estilo (foi o que o primeiro deploy mostrou). O
+`APP_URL` do painel é a URL pública, com `https://`.
+
 **A imagem constrói com o contexto na raiz do repositório, não `apps/web`.** A migration
 baseline executa `db/schema.sql`, o mesmo DDL que o CI aplica com `psql -1`; o Dockerfile
 copia o app de `apps/web` e o DDL para `/db`. Com contexto `apps/web` o DDL ficaria fora
@@ -505,7 +513,7 @@ todo PR e push — a imagem não é construída localmente (não há Docker aqui
 1. **Neon**: criar o projeto free e copiar a connection string *pooled*, com
    `sslmode=require` — ela é o `DB_URL`.
 2. **Render**: New → Blueprint → este repositório. Preencher no painel só o que não vai
-   para o repositório: `APP_URL` (a URL do serviço), `APP_KEY`
+   para o repositório: `APP_URL` (a URL pública do serviço, com `https://`), `APP_KEY`
    (`echo "base64:$(openssl rand -base64 32)"`) e `DB_URL` (a do Neon). `render.yaml`
    já fixa `APP_ENV=production`, `APP_DEBUG=false`, `LOG_CHANNEL=stderr`, fila `sync` e
    o health check em `/up`.
