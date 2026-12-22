@@ -159,7 +159,7 @@
                 ])
             </div>
 
-            @include('partials.folha-margens', ['topo' => 'Ramal · '.$comarca['nome']])
+            @include('partials.folha-margens', ['topo' => 'Ramal · '.$comarca['nome'].' · comarca'])
         </section>
 
         <x-voltar-topo />

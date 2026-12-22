@@ -4218,13 +4218,20 @@ a.linha-busca:focus-visible {
     }
 
     /* Bloco em tabela (21/12/2026): o título mora no `<thead>` e o Chromium o
-       repete no alto de cada coluna e de cada folha em que a tabela continua.
-       Assim o bloco só quebra quando não cabe no que sobrou da coluna — antes
-       um bloco de 10 ramais pulava inteiro e deixava meia folha em branco. */
+       repete no alto de cada folha em que a tabela continua (em quebra de
+       coluna, não). Assim o bloco só quebra quando não cabe no que sobrou da
+       coluna — antes um bloco de 10 ramais pulava inteiro e deixava meia
+       folha em branco. Bloco com até 2 linhas (`--breve`) não parte: senão o
+       título fica numa coluna e a linha órfã abre a seguinte sem cabeçalho
+       (Vila Velha, pág. 4, medido em 21/12/2026). */
     .ficha-bloco {
         width: 100%;
         margin: 0 0 3mm;
         border-collapse: collapse;
+    }
+
+    .ficha-bloco--breve {
+        break-inside: avoid;
     }
 
     .ficha-bloco-cabeca {

@@ -189,6 +189,26 @@ it('leva o tipo homogêneo para a contagem à direita e não deixa "›" pendura
         ->not->toMatch('/›\s*$/m');
 });
 
+it('não parte bloco de até duas linhas: título e linha nunca caem em colunas diferentes', function () {
+    ['forum' => $forum, 'unidade' => $unidade] = ficha_fixture();
+
+    // A unidade fica com 3 linhas (telefone e e-mail do fixture mais este):
+    // bloco longo, com tabela que pode quebrar entre colunas; os demais têm
+    // até 2 linhas e ganham a classe que proíbe a quebra. Sem ela, o título
+    // fica no pé de uma coluna e a linha órfã abre a seguinte sem cabeçalho
+    // (medido na comarca de Vila Velha, pág. 4, em 21/12/2026).
+    Contato::factory()->create([
+        'local_id' => $forum->id, 'no_id' => $unidade->id, 'tipo' => 'WhatsApp',
+        'valor' => '(27) 3333-0003', 'descricao' => 'Atendimento',
+    ]);
+
+    $ficha = ficha_impressa($this->get('/local/'.$forum->chave)->assertOk()->getContent());
+
+    expect(substr_count($ficha, '<table class="ficha-bloco ficha-bloco--breve">'))->toBe(3)
+        ->and(substr_count($ficha, '<table class="ficha-bloco">'))->toBe(1)
+        ->and(substr_count($ficha, 'ficha-bloco--breve'))->toBe(3);
+});
+
 it('imprime a ficha da Sede com as unidades e os contatos', function () {
     $sede = Local::factory()->sede()->create([
         'endereco' => 'Palácio Exemplo, 1',
