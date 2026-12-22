@@ -188,7 +188,7 @@
 
                             <ul class="lista-busca">
                                 @foreach ($itens as $item)
-                                    <x-linha-busca :item="$item" />
+                                    <x-linha-busca :item="$item" :termo="$termo" />
                                 @endforeach
                             </ul>
                         </section>

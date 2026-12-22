@@ -201,6 +201,14 @@ it('mostra o x para limpar a busca e volta para a busca sem termo', function () 
         ->assertSee('data-limpar-para="busca-topo" aria-label="Limpar busca" title="Limpar busca" hidden', false);
 });
 
+it('realça o termo no título e no subtítulo do resultado', function () {
+    busca_fixture();
+
+    $this->get('/busca?q=forum')
+        ->assertOk()
+        ->assertSee('<mark class="realce">Fórum</mark> Cível', false);
+});
+
 it('prepara a barra do topo e a gaveta como combobox com lista de sugestões', function () {
     busca_fixture();
 
