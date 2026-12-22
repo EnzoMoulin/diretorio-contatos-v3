@@ -109,7 +109,8 @@
         {{-- A busca global (`/busca`, #64) é a mesma em todas as telas: nome,
              número e o léxico de sinônimos. O campo do topo leva para ela e
              guarda o termo quando a página aberta é a da busca. --}}
-        <form class="busca-topo" method="get" action="{{ route('busca') }}" role="search">
+        <form class="busca-topo" method="get" action="{{ route('busca') }}" role="search"
+              data-sugestoes-busca data-sugestoes-url="{{ route('busca') }}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                  stroke-linecap="round" aria-hidden="true">
                 <circle cx="10.5" cy="10.5" r="6.5" />
@@ -117,11 +118,16 @@
             </svg>
             <label class="sr-only" for="busca-topo">Buscar no diretório</label>
             <input id="busca-topo" name="q" type="search" autocomplete="off" data-busca-campo
-                   placeholder="Buscar no diretório" value="{{ $termoTopo }}">
+                   placeholder="Buscar no diretório" value="{{ $termoTopo }}"
+                   role="combobox" aria-expanded="false" aria-controls="busca-topo-sugestoes"
+                   aria-autocomplete="list" aria-haspopup="listbox">
             <x-limpar-campo para="busca-topo" rotulo="Limpar busca" :href="$temTermoTopo ? route('busca') : null" />
+            <div class="sugestoes" id="busca-topo-sugestoes" data-sugestoes-lista
+                 role="listbox" aria-label="Sugestões de busca" hidden></div>
+            <p class="sr-only" data-sugestoes-aviso role="status" aria-live="polite"></p>
             {{-- O campo do topo continua sendo o caminho sem atalho; Ctrl/⌘ K
                  abre a paleta de busca rápida (`paleta.js`), que também leva a
-                 ele. --}}
+                 ele. As sugestões ao vivo usam a mesma API pública da paleta. --}}
             <kbd class="atalho-busca" aria-hidden="true">Ctrl K</kbd>
         </form>
 
@@ -268,21 +274,29 @@
             <div class="gaveta-painel">
                 {{-- No celular a topbar do mapa esconde a busca (fica em uma linha
                      só); este campo é a porta da busca global em todas as telas. --}}
-                <form class="gaveta-busca" method="get" action="{{ route('busca') }}" role="search">
-                    <label class="sr-only" for="busca-gaveta">Buscar no diretório</label>
-                    <div class="gaveta-campo">
-                        <input id="busca-gaveta" name="q" type="search" autocomplete="off"
-                               placeholder="Buscar no diretório">
-                        <x-limpar-campo para="busca-gaveta" rotulo="Limpar busca" />
-                    </div>
-                    <button type="submit" aria-label="Buscar">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                             stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                            <circle cx="10.5" cy="10.5" r="6.2" />
-                            <path d="m15.2 15.2 4.6 4.6" />
-                        </svg>
-                    </button>
-                </form>
+                <div class="gaveta-busca-bloco" data-sugestoes-busca
+                     data-sugestoes-url="{{ route('busca') }}">
+                    <form class="gaveta-busca" method="get" action="{{ route('busca') }}" role="search">
+                        <label class="sr-only" for="busca-gaveta">Buscar no diretório</label>
+                        <div class="gaveta-campo">
+                            <input id="busca-gaveta" name="q" type="search" autocomplete="off"
+                                   placeholder="Buscar no diretório" data-busca-campo
+                                   role="combobox" aria-expanded="false" aria-controls="busca-gaveta-sugestoes"
+                                   aria-autocomplete="list" aria-haspopup="listbox">
+                            <x-limpar-campo para="busca-gaveta" rotulo="Limpar busca" />
+                        </div>
+                        <button type="submit" aria-label="Buscar">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                                <circle cx="10.5" cy="10.5" r="6.2" />
+                                <path d="m15.2 15.2 4.6 4.6" />
+                            </svg>
+                        </button>
+                    </form>
+                    <div class="sugestoes sugestoes--gaveta" id="busca-gaveta-sugestoes" data-sugestoes-lista
+                         role="listbox" aria-label="Sugestões de busca" hidden></div>
+                    <p class="sr-only" data-sugestoes-aviso role="status" aria-live="polite"></p>
+                </div>
 
                 @foreach ($destinos as $destino)
                     <a class="rail-item" href="{{ route($destino['rota'], $destino['chave'] ?? []) }}" @click="menu = false"

@@ -200,3 +200,18 @@ it('mostra o x para limpar a busca e volta para a busca sem termo', function () 
         ->assertSee('data-limpar-para="busca-q" aria-label="Limpar busca" title="Limpar busca" hidden', false)
         ->assertSee('data-limpar-para="busca-topo" aria-label="Limpar busca" title="Limpar busca" hidden', false);
 });
+
+it('prepara a barra do topo e a gaveta como combobox com lista de sugestões', function () {
+    busca_fixture();
+
+    $html = $this->get('/busca')->assertOk()->getContent();
+
+    expect($html)->toContain('data-sugestoes-busca')
+        ->and($html)->toContain('role="combobox"')
+        ->and($html)->toContain('aria-controls="busca-topo-sugestoes"')
+        ->and($html)->toContain('id="busca-topo-sugestoes"')
+        ->and($html)->toContain('aria-controls="busca-gaveta-sugestoes"')
+        ->and($html)->toContain('id="busca-gaveta-sugestoes"')
+        ->and($html)->toContain('role="listbox"')
+        ->and($html)->toContain('data-sugestoes-lista');
+});

@@ -632,12 +632,18 @@ body.app {
     /* Porta da busca global no celular: nas telas do mapa a topbar fica em uma
        linha só (o enquadramento depende disso) e o campo da topbar não cabe;
        este campo na gaveta atende todas as rotas. */
-    .gaveta-busca {
+    .gaveta-busca-bloco {
         display: flex;
-        gap: 8px;
+        flex-direction: column;
+        gap: 6px;
         padding-bottom: 10px;
         margin-bottom: 4px;
         border-bottom: 1px solid var(--rule);
+    }
+
+    .gaveta-busca {
+        display: flex;
+        gap: 8px;
     }
 
     .gaveta-campo {
@@ -4098,6 +4104,83 @@ a.linha-busca:focus-visible {
 @media (max-width: 767px) {
     .voltar-municipio {
         min-height: 44px;
+    }
+}
+
+/* -------------------------------------------------------- sugestões de busca
+   Combobox da barra do topo e da gaveta (22/12/2026): a lista reusa os itens
+   e o agrupamento da paleta, com uma caixa própria. No topo flutua sob o
+   campo; na gaveta entra no fluxo e empurra os destinos. */
+.sugestoes {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    z-index: 560;
+    max-height: min(60vh, 460px);
+    padding: 8px;
+    overflow-y: auto;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 22px 56px -16px rgb(0 0 0 / 0.55);
+}
+
+.sugestoes[hidden] {
+    display: none;
+}
+
+.sugestoes[aria-busy="true"] {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.sugestoes .paleta-grupo + .paleta-grupo {
+    margin-top: 8px;
+}
+
+.sugestoes .paleta-item {
+    min-height: 44px;
+    gap: 9px;
+    padding: 5px 8px;
+}
+
+.sugestoes .paleta-item-icone {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+}
+
+.sugestoes .paleta-item-titulo {
+    font-size: 13px;
+}
+
+.sugestoes .paleta-item-meta {
+    font-size: 11px;
+}
+
+.sugestoes .paleta-vazio {
+    padding: 18px 12px;
+    font-size: 12px;
+}
+
+.sugestoes .paleta-todos {
+    min-height: 40px;
+    margin-top: 6px;
+}
+
+.sugestoes--gaveta {
+    position: static;
+    max-height: 46vh;
+    padding: 6px;
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+@media (max-width: 767px) {
+    .sugestoes:not(.sugestoes--gaveta) {
+        max-height: 50vh;
     }
 }
 
