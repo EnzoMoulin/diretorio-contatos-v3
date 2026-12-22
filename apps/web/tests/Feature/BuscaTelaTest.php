@@ -182,3 +182,21 @@ it('corta consulta acima de 80 caracteres sem erro de formulário', function () 
         ->assertOk()
         ->assertSee('Nada encontrado');
 });
+
+it('mostra o x para limpar a busca e volta para a busca sem termo', function () {
+    busca_fixture();
+
+    $html = $this->get('/busca?q=cartorio')->assertOk()->getContent();
+
+    expect($html)->toContain('data-limpar-para="busca-q"')
+        ->and($html)->toContain('data-limpar-para="busca-topo"')
+        ->and($html)->toContain('<a class="campo-limpar" href="'.route('busca').'" data-limpar-para="busca-q" aria-label="Limpar busca" title="Limpar busca">')
+        ->and($html)->not->toContain('data-limpar-para="busca-q" aria-label="Limpar busca" title="Limpar busca" hidden');
+
+    // Sem termo não há filtro para zerar: o x nasce botão escondido, que o JS
+    // mostra quando o usuário digita e limpa o rascunho sem navegar.
+    $this->get('/busca')
+        ->assertOk()
+        ->assertSee('data-limpar-para="busca-q" aria-label="Limpar busca" title="Limpar busca" hidden', false)
+        ->assertSee('data-limpar-para="busca-topo" aria-label="Limpar busca" title="Limpar busca" hidden', false);
+});

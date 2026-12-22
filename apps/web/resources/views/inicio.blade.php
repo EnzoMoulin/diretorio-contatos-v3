@@ -52,9 +52,12 @@
             <form class="perto" method="get" action="{{ route('inicio') }}" role="search">
                 <label class="perto-rotulo" for="cep">Perto de mim</label>
                 <div class="perto-campo">
-                    <input id="cep" name="cep" type="text" inputmode="numeric" autocomplete="postal-code"
-                           placeholder="00000-000" maxlength="9" value="{{ $cep }}"
-                           aria-describedby="perto-dica">
+                    <div class="perto-campo-texto">
+                        <input id="cep" name="cep" type="text" inputmode="numeric" autocomplete="postal-code"
+                               placeholder="00000-000" maxlength="9" value="{{ $cep }}"
+                               aria-describedby="perto-dica">
+                        <x-limpar-campo para="cep" rotulo="Limpar CEP" :href="$cep !== '' ? route('inicio') : null" />
+                    </div>
                     <button type="submit">Ver distâncias</button>
                     @if (($fonte ?? null) !== 'gps')
                         <button class="perto-gps-acao" type="button" data-perto-gps hidden

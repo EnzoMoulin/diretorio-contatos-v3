@@ -257,3 +257,17 @@ it('ignora o ponto fora do Espírito Santo sem avisar', function () {
 
     Http::assertNothingSent();
 });
+
+it('mostra o x para limpar o CEP e volta ao catálogo sem filtro', function () {
+    cep_fixture();
+    fake_brasilapi();
+
+    $html = $this->get('/?cep=29060-110')->assertOk()->getContent();
+
+    expect($html)->toContain('<a class="campo-limpar" href="'.route('inicio').'" data-limpar-para="cep" aria-label="Limpar CEP" title="Limpar CEP">')
+        ->and($html)->not->toContain('data-limpar-para="cep" aria-label="Limpar CEP" title="Limpar CEP" hidden');
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('data-limpar-para="cep" aria-label="Limpar CEP" title="Limpar CEP" hidden', false);
+});
