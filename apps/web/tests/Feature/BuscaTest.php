@@ -161,6 +161,28 @@ it('devolve valor e canal como campos aditivos do resultado', function () {
     expect($no['valor'])->toBeNull()->and($no['canal'])->toBeNull();
 });
 
+it('acha local pelo endereço, bairro e CEP e devolve o endereço como campo aditivo', function () {
+    $comarca = Comarca::factory()->create(['nome' => 'Serra']);
+    $local = Local::factory()->create([
+        'nome' => 'Fórum de Exemplo',
+        'comarca_id' => $comarca->id,
+        'endereco' => 'Rua das Palmeiras, nº 10 – Bairro Inventado, Serra/ES',
+        'cep' => '29177-123',
+    ]);
+
+    $porBairro = $this->getJson('/api/v1/busca?q='.urlencode('bairro inventado').'&limite=20')
+        ->assertOk()
+        ->json();
+    $achado = collect($porBairro['resultados'])->firstWhere('chave', $local->chave);
+
+    expect($achado)->not->toBeNull()
+        ->and($achado['endereco'])->toBe($local->endereco);
+
+    $porCep = $this->getJson('/api/v1/busca?q=29177-123&limite=20')->assertOk()->json();
+
+    expect(collect($porCep['resultados'])->pluck('chave'))->toContain($local->chave);
+});
+
 it('consulta vazia devolve lista vazia, não o diretório inteiro', function () {
     busca_fixture();
 

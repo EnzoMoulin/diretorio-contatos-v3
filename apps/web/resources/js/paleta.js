@@ -10,6 +10,7 @@
  */
 
 import { GRUPOS, iconeDe, montarItem } from './busca-rapida';
+import { guardarRecente, montarSecaoRecentes } from './recentes';
 
 export function ligarPaleta() {
     const dialogo = document.querySelector('[data-paleta]');
@@ -58,9 +59,19 @@ export function ligarPaleta() {
         sequencia++;
     };
 
+    const mostrarInicio = () => {
+        saida.innerHTML = inicio;
+
+        const recentes = montarSecaoRecentes(dialogo, bases, 'paleta');
+
+        if (recentes) {
+            saida.prepend(recentes);
+        }
+    };
+
     const limpar = () => {
         cancelar();
-        saida.innerHTML = inicio;
+        mostrarInicio();
         saida.removeAttribute('aria-busy');
         delete saida.dataset.termo;
 
@@ -141,7 +152,7 @@ export function ligarPaleta() {
             lista.className = 'paleta-lista';
 
             for (const item of achados) {
-                const link = montarItem(dialogo, item, bases);
+                const link = montarItem(dialogo, item, bases, termo);
 
                 if (!link) {
                     continue;
@@ -248,7 +259,7 @@ export function ligarPaleta() {
         }
 
         if (termo === '') {
-            saida.innerHTML = inicio;
+            mostrarInicio();
             delete saida.dataset.termo;
             saida.removeAttribute('aria-busy');
             anunciar('');
@@ -276,6 +287,10 @@ export function ligarPaleta() {
         const destino = primeiro
             ? primeiro.href
             : `${bases.buscaTela}${termo === '' ? '' : `?q=${encodeURIComponent(termo)}`}`;
+
+        if (termo !== '') {
+            guardarRecente(termo);
+        }
 
         fecharPaleta();
         window.location.href = destino;
@@ -345,6 +360,10 @@ export function ligarPaleta() {
 
     saida.addEventListener('click', (evento) => {
         if (evento.target instanceof Element && evento.target.closest('a.paleta-item')) {
+            if (saida.dataset.termo) {
+                guardarRecente(saida.dataset.termo);
+            }
+
             fecharPaleta();
         }
     });

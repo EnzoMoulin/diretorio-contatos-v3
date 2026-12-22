@@ -4107,6 +4107,17 @@ a.linha-busca:focus-visible {
     }
 }
 
+/* ---------------------------------------------------------------- realce
+   O termo buscado aparece em <mark class="realce"> no título e no subtítulo
+   dos resultados (busca, sugestões e paleta), nas duas línguas visuais. */
+.realce {
+    padding: 0 0.12em;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--accent) 24%, transparent);
+    color: inherit;
+    font-weight: inherit;
+}
+
 /* -------------------------------------------------------- sugestões de busca
    Combobox da barra do topo e da gaveta (22/12/2026): a lista reusa os itens
    e o agrupamento da paleta, com uma caixa própria. No topo flutua sob o

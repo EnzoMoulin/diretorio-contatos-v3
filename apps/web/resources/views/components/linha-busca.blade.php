@@ -1,4 +1,4 @@
-@props(['item'])
+@props(['item', 'termo' => ''])
 
 @php
     $tipo = (string) $item['tipo'];
@@ -51,9 +51,14 @@
         default => (string) $item['rotulo'],
     };
 
+    $endereco = $item['endereco'] ?? null;
+    $enderecoCasou = $tipo === 'local' && is_string($endereco) && $endereco !== ''
+        && \App\Support\Realce::casa($endereco, (string) $termo);
+
     $meta = match ($tipo) {
         'contato' => trim(implode(' · ', array_filter([$canal, $contexto]))),
         'util' => trim(implode(' · ', array_filter([$canal, $valor]))),
+        'local' => trim(implode(' · ', array_filter([(string) $contexto, $enderecoCasou ? (string) $endereco : '']))),
         default => (string) $contexto,
     };
 
@@ -72,10 +77,10 @@
         <span class="busca-icone" aria-hidden="true"><x-icone :nome="$icone" /></span>
 
         <span class="linha-texto">
-            <span class="busca-titulo {{ $mono ? 'busca-mono' : '' }}">{{ $titulo }}</span>
+            <span class="busca-titulo {{ $mono ? 'busca-mono' : '' }}">{!! \App\Support\Realce::destacar((string) $titulo, (string) $termo) !!}</span>
 
             @if ($meta !== '')
-                <span class="linha-meta">{{ $meta }}</span>
+                <span class="linha-meta">{!! \App\Support\Realce::destacar($meta, (string) $termo) !!}</span>
             @endif
         </span>
 

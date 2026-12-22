@@ -13,10 +13,12 @@
  * MutationObserver liga a instância quando ela aparece. `/busca` fica de fora:
  * é a lista completa, paginada, compartilhável e funcional sem JavaScript.
  */
-import { GRUPOS, iconeDe, montarItem } from './busca-rapida';
+import { GRUPOS, diversificar, iconeDe, montarItem } from './busca-rapida';
+import { guardarRecente, montarSecaoRecentes } from './recentes';
 
 const ATRASO = 200;
 const LIMITE = 8;
+const LIMITE_API = 20;
 const MINIMO = 2;
 
 const VIVOS = new Set();
@@ -106,6 +108,7 @@ function ligarUma(embrulho) {
     const escopo = document;
     const bases = basesDe(embrulho);
     const prefixo = (lista.id || 'sugestoes').replace(/[^a-zA-Z0-9_-]/g, '');
+    const formulario = embrulho.matches('form') ? embrulho : embrulho.querySelector('form');
 
     let timer = 0;
     let controlador = null;
@@ -137,6 +140,7 @@ function ligarUma(embrulho) {
         lista.hidden = true;
         lista.replaceChildren();
         lista.removeAttribute('aria-busy');
+        delete lista.dataset.termo;
         campo.setAttribute('aria-expanded', 'false');
     };
 
@@ -149,11 +153,33 @@ function ligarUma(embrulho) {
         abrir();
     };
 
+    const mostrarRecentes = (filtro = '') => {
+        cancelar();
+        const secao = montarSecaoRecentes(escopo, bases, prefixo, { opcoes: true, filtro });
+
+        lista.removeAttribute('aria-busy');
+        delete lista.dataset.termo;
+
+        if (!secao) {
+            fechar();
+
+            return false;
+        }
+
+        lista.replaceChildren(secao);
+        abrir();
+        anunciar('Buscas recentes.');
+
+        return true;
+    };
+
     const renderizar = (dados, termo) => {
-        const resultados = Array.isArray(dados?.resultados) ? dados.resultados : [];
+        const todos = Array.isArray(dados?.resultados) ? dados.resultados : [];
+        const resultados = diversificar(todos, LIMITE);
         const urlCompleta = `${bases.buscaTela}?q=${encodeURIComponent(termo)}`;
 
         lista.replaceChildren();
+        lista.dataset.termo = termo;
 
         if (resultados.length === 0) {
             mostrarAviso(`Nada encontrado para “${dados?.termo ?? termo}”.`);
@@ -194,7 +220,7 @@ function ligarUma(embrulho) {
             itensLista.setAttribute('role', 'presentation');
 
             for (const item of achados) {
-                const link = montarItem(escopo, item, bases);
+                const link = montarItem(escopo, item, bases, termo);
 
                 if (!link) {
                     continue;
@@ -240,7 +266,7 @@ function ligarUma(embrulho) {
 
         try {
             const resposta = await fetch(
-                `${bases.busca}?q=${encodeURIComponent(termo)}&limite=${LIMITE}`,
+                `${bases.busca}?q=${encodeURIComponent(termo)}&limite=${LIMITE_API}`,
                 {
                     headers: { Accept: 'application/json' },
                     signal: controlador.signal,
@@ -276,9 +302,15 @@ function ligarUma(embrulho) {
         const termo = campo.value.trim();
         cancelar();
 
-        if (termo.length < MINIMO) {
+        if (termo.length === 0) {
             fechar();
             anunciar('');
+
+            return;
+        }
+
+        if (termo.length < MINIMO) {
+            mostrarRecentes(termo);
 
             return;
         }
@@ -288,6 +320,12 @@ function ligarUma(embrulho) {
         }
 
         timer = window.setTimeout(() => buscar(termo), ATRASO);
+    });
+
+    campo.addEventListener('focus', () => {
+        if (campo.value.trim() === '' && !aberta()) {
+            mostrarRecentes();
+        }
     });
 
     campo.addEventListener('keydown', (evento) => {
@@ -370,8 +408,16 @@ function ligarUma(embrulho) {
         }
     });
 
+    formulario?.addEventListener('submit', () => {
+        guardarRecente(campo.value);
+    });
+
     lista.addEventListener('click', (evento) => {
         if (evento.target instanceof Element && evento.target.closest('a.paleta-item')) {
+            if (lista.dataset.termo) {
+                guardarRecente(lista.dataset.termo);
+            }
+
             // Deixa a navegação padrão do link acontecer antes de desmontar a
             // lista; em mailto:/tel: a página fica e o menu fecha em seguida.
             window.setTimeout(fechar, 0);
