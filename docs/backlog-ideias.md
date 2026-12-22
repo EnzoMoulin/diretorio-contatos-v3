@@ -13,6 +13,10 @@ autoriza código agora.
 > marcados **v4** ficam congelados: não são fila, não têm gatilho próximo e o veredito deles não
 > vale como autorização. O que está marcado v3 segue a fila do `plano-v3.md`.
 
+> **Conferência de 22/12/2026:** 06, 08 e 12 já estavam entregues e apareciam como "fazer" no quadro;
+> foram fechados junto com 10 e 16, entregues nesta data. 06 e 12 são de 25/11/2026 (#42), 08 é de
+> 11/12/2026 (#75) e 10 e 16 são de 22/12/2026 (#168 e #167). 07, 11 e 15 seguem abertos.
+
 ## Quadro
 
 | # | Ideia | Fase | Gatilho | Veredito |
@@ -22,16 +26,16 @@ autoriza código agora.
 | 03 | Ingestão com quarentena e diff por chave | v4 | v4 ter começado, com "motivo medido" | **fazer** (é o motivo da v4) |
 | 04 | Sinônimos e intenção na busca | v3, busca pública | busca `ILIKE` + `word_similarity` já em pé | feita em 25/11/2026 |
 | 05 | Atestado de vigência em PDF com QR | v3, depois do deploy | ideia 02 entregue | condicional |
-| 06 | Paridade de contrato v2 × v3 | v3, CI | rotas de leitura da v3 respondendo | **fazer** |
+| 06 | Paridade de contrato v2 × v3 | v3, CI | rotas de leitura da v3 respondendo | feita em 25/11/2026 (#42) — `docs/paridade-contrato-v2.md` e comparador no CI |
 | 07 | "Modo balcão": busca em menos de 5 s | v3, busca pública | mesma etapa da ideia 01 | **fazer** |
-| 08 | URL estável por chave + breadcrumb compartilhável | v3, busca pública | rotas públicas definidas | **fazer** |
+| 08 | URL estável por chave + breadcrumb compartilhável | v3, busca pública | rotas públicas definidas | feita em 11/12/2026 (#75) — `/comarca`, `/local` e `/contato` por chave + trilha |
 | 09 | Benchmark publicado com base sintética 10× | v3/v4 | paginação implementada | condicional |
-| 10 | Paleta de comandos (Ctrl+K) | v3, polimento | busca pública fechada | condicional |
+| 10 | Paleta de comandos (Ctrl+K) | v3, polimento | busca pública fechada | feita em 22/12/2026 (#168) |
 | 11 | Observabilidade barata (`/healthz`, eventos, log) | v3, deploy | primeiro deploy no ar | **fazer** |
-| 12 | Acessibilidade como gate de CI | v3, CI | CI da v3 existir | **fazer** |
+| 12 | Acessibilidade como gate de CI | v3, CI | CI da v3 existir | feita em 25/11/2026 (#42) — `docs/acessibilidade.md` e `tests/acessibilidade` no CI |
 | 13 | Contrato de API documentado (OpenAPI + coleção) | v4 | v4 com rotas | condicional |
 | 15 | Idade do dado na unidade (“mais recente: ofício de março/2024 · há 2 anos”) | v3, painel | export do seed (D-3) e selo no contato (F-2) | **fazer** |
-| 16 | Copiar a unidade como texto (nome, endereço, canais) | v3, painel | tela de unidade fechada | **fazer** |
+| 16 | Copiar a unidade como texto (nome, endereço, canais) | v3, painel | tela de unidade fechada | feita em 22/12/2026 (#167) |
 | 17 | “Consultados hoje” em Favoritos | v3, polimento | favoritos híbridos com conta | condicional |
 | 18 | Imprimir fórum e comarca, além da unidade | v3, impressão | ficha da unidade fechada | feita em 21/12/2026 (ficha do fórum = ficha do local; folha da comarca nas de 2+ fóruns, ver README) |
 | 19 | Produto open-source: uma instância por organização | pós-v3 | v3 no ar e fila de candidaturas em dia | **fazer**, pós-v3 |
@@ -150,6 +154,11 @@ v2 é sensível a acento (`cartorio` 0 × `cartório` 209), que a busca satura n
 com o harness, vira prova executável — e é argumento forte em entrevista ("migrei de stack mantendo
 contrato, e provei"). Custo baixo: o v2 já roda local e o contrato já está documentado.
 
+**Estado 22/12/2026:** fechado — o comparador roda no CI (`.github/workflows/testes.yml`,
+`scripts/comparar-contrato.py --v3 http://127.0.0.1:8001 --exigir-completo`) contra a API da v3, e
+`docs/paridade-contrato-v2.md` registra o contrato congelado e as diferenças decididas. O roteiro
+`/c/...` do rascunho não foi adotado; ver item 08.
+
 ### 07 — "Modo balcão": busca em menos de 5 s (nova)
 
 **O que:** um caminho de tela otimizado para quem atende telefone: foco no campo ao abrir, resultado
@@ -165,6 +174,11 @@ Sede/comarca → fórum → nó, e o link colável no WhatsApp.
 
 **Por que:** hoje toda navegação é estado de tela. Link estável é o que permite alguém mandar "o
 contato do protocolo de Vitória" para um colega — e é SEO/SSR de graça no Blade.
+
+**Estado 22/12/2026:** fechado — rotas estáveis por chave lógica em `/comarca/{chave}`,
+`/local/{chave}` e `/contato/{chave}` (o rascunho `/c/FOR0001/UNI0040` não foi adotado), com trilha
+Comarcas › comarca › fórum/órgão › unidade/setor e "voltar" para o dono. Entrou com a Direção A em
+11/12/2026 (#75); o link é colável e sobrevive a recarregar.
 
 ### 09 — Benchmark publicado com base sintética 10×
 
@@ -182,6 +196,13 @@ existe.
 **Por que:** sinal de front-end moderno, custo baixo em Alpine. Condicional: entra em polimento, não
 antes da busca pública funcionar.
 
+**Estado 22/12/2026:** feita — Ctrl/⌘ K abre uma paleta em `<dialog>` nativo, em módulo JS puro
+(`paleta.js`) como os demais, com resultados da mesma
+`/api/v1/busca`, agrupados por comarca, local, nó/setor, contato e telefone útil; atalhos no campo
+vazio, ↑/↓/Enter, Esc/X/clique fora fecham, tela cheia no celular e `prefers-reduced-motion` desliga a
+animação. A paleta é atalho, não a única porta: o campo do topo e a busca completa continuam sem
+atalho (#168).
+
 ### 11 — Observabilidade barata
 
 **O que:** `/healthz` (banco + versão do commit), log estruturado em JSON, tabela `eventos` com
@@ -197,6 +218,11 @@ o v2 já corrige na v1.1 do quiz.
 
 **Por que:** a v3 é o projeto que vai para entrevista; acessibilidade quebrada é o primeiro defeito
 que alguém nota. O v2 já tem acessibilidade no workflow — manter a régua.
+
+**Estado 22/12/2026:** fechado em 25/11/2026 (#42) — `docs/acessibilidade.md` e
+`tests/acessibilidade/acessibilidade.mjs` medem axe-core A/AA, foco pelo teclado e alvo de 44 px nas
+telas públicas; o workflow `.github/workflows/laravel.yml` roda a régua com falha bloqueando o PR.
+Foi o que pegou o `aria-label` do "copiar tudo" em 22/12/2026 antes do merge (#167).
 
 ### 13 — Contrato de API documentado
 
@@ -239,6 +265,11 @@ trabalhando na escala da unidade.
 **O que:** botão “Copiar tudo” ao lado de Imprimir: nome, endereço e todos os canais, no texto da ficha.
 
 **Por que:** servidor passa número por mensagem, e o valor solto perde o dono. Sem dependência de dado.
+
+**Estado 22/12/2026:** feita — `TextoDoLocal::montar()` monta o texto puro na ordem da ficha A4 e o
+botão `data-copiar-tudo` no cabeçalho do local reaproveita o `copiar.js`; sem marcação, cabeçalho de
+papel ou blocos vazios, pronto para colar em mensagem (#167). No celular a estrela de favorito foi
+para o canto do título para os três controles caberem numa linha.
 
 ### 17 — “Consultados hoje” em Favoritos (nova, 16/11/2026)
 

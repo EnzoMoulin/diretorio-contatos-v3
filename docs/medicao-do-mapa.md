@@ -993,7 +993,8 @@ Medido em PDF A4 em 22/12/2026 (Playwright `Page.printToPDF`, `printBackground: 
   Zero vazamento de UI (`Voltar ao topo`, `Copiar`, `Buscar`, `Ver no mapa`, `Grande Vitória`,
   `Imprimir`), nenhuma linha termina em `›` e a primeira linha da coluna direita é sempre título de
   bloco nos PDFs medidos (sem órfãos).
-- O layout não mudou desde o #160/#161; sem diff de código, os **204 testes / 1.580 asserções** de
-  `ComarcasTest` seguem valendo, e o menu só lista os canais existentes (Vitória oferece ramais;
-  Vila Velha não).
+- O layout da folha não mudou desde o #160/#161; sem diff no código de impressão, os **204 testes /
+  1.580 asserções** do #164 seguiam valendo naquela medição. Em 22/12/2026 a suíte fechou **209 testes
+  / 1.626 asserções** com os refinamentos de tela (#166, #167 e #168), sem tocar a folha A4, e o menu
+  só lista os canais existentes (Vitória oferece ramais; Vila Velha não).
 
