@@ -9,6 +9,8 @@ import { ligarTema } from './tema';
 import { ligarFolha } from './folha';
 import { ligarMenuImpressao } from './impressao';
 import { ligarPerto } from './perto';
+import { ligarLimparCampos } from './limpar';
+import { ligarSugestoesBusca } from './sugestoes-busca';
 import { ligarVoltarTopo } from './voltar-topo';
 
 // Tipografia do produto: Space Grotesk (texto e títulos) e JetBrains Mono
@@ -50,6 +52,8 @@ ligarTema();
 ligarFolha();
 ligarMenuImpressao();
 ligarPerto();
+ligarLimparCampos();
+ligarSugestoesBusca();
 ligarVoltarTopo();
 
 Alpine.start();
