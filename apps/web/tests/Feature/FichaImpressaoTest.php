@@ -426,9 +426,42 @@ it('imprime o número do ramal à esquerda e o papel à direita', function () {
         ->not->toContain('<span class="ficha-canal">Balcão</span>');
 
     expect((bool) preg_match(
-        '/<li class="ficha-linha">\s*<span class="ficha-valor">XXXX<\/span>\s*<span class="ficha-canal">Atendimento<\/span>/s',
+        '/<tr class="ficha-linha">\s*<td colspan="2" class="ficha-celula">\s*<div class="ficha-linha-conteudo">\s*<span class="ficha-valor">XXXX<\/span>\s*<span class="ficha-canal">Atendimento<\/span>/s',
         $ficha,
     ))->toBeTrue();
+});
+
+it('guarda cada bloco numa tabela para o cabeçalho repetir na coluna seguinte', function () {
+    // Segmentação (21/12/2026): o título mora no <thead> e o Chromium o repete
+    // no alto de cada coluna em que a tabela continua. Um bloco de 10 ramais
+    // deixa de pular inteiro para a coluna seguinte, e o corte só acontece
+    // quando falta espaço — nada de partes com "continua" uma embaixo da outra.
+    ['forum' => $forum, 'setor' => $setor] = ficha_fixture();
+
+    foreach (range(1, 10) as $i) {
+        Contato::factory()->create([
+            'local_id' => $forum->id, 'no_id' => $setor->id, 'tipo' => 'Ramal',
+            'valor' => 'XXXX', 'descricao' => 'Atendimento '.$i,
+        ]);
+    }
+
+    $ficha = ficha_impressa($this->get('/local/'.$forum->chave.'?imprimir=ramais')->assertOk()->getContent());
+
+    expect($ficha)
+        ->toContain('<table class="ficha-bloco">')
+        ->toContain('<thead>')
+        ->toContain('<th colspan="2" class="ficha-bloco-cabeca">')
+        ->not->toContain('continua');
+
+    // O bloco do setor sai inteiro numa tabela só: as 10 linhas novas mais a
+    // do fixture no mesmo <tbody>, sem segunda parte com o mesmo título.
+    expect((bool) preg_match(
+        '/<table class="ficha-bloco">\s*<thead>.*?Balcão.*?<\/thead>\s*<tbody>(.*?)<\/tbody>/s',
+        $ficha,
+        $bloco,
+    ))->toBeTrue();
+
+    expect(substr_count($bloco[1], 'class="ficha-linha"'))->toBe(11);
 });
 
 it('dá ao bloco direto o nome do canal no recorte, inclusive WhatsApp', function () {

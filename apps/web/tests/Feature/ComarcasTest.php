@@ -185,6 +185,38 @@ it('abre a comarca com os números, os fóruns e o foco do mapa', function () {
         ->assertSee('"foco":"3203205"', false);
 });
 
+it('imprime a folha da comarca com os fóruns agrupados e o botão de imprimir', function () {
+    ['comarca' => $comarca] = comarcas_fixture();
+
+    $html = $this->get('/comarca/'.$comarca->chave)->assertOk()->getContent();
+    $ficha = substr($html, (int) strpos($html, 'class="ficha-impressao"'));
+
+    expect($ficha)
+        ->toContain('Ficha A4 · Comarca')
+        ->toContain('comarca · IBGE 3203205')
+        // Os números do cartão no cabeçalho da folha: 2 fóruns, 3 unidades, 4 contatos.
+        ->toContain('<dt>fóruns</dt>')
+        ->toContain('<dt>unidades</dt>')
+        ->toContain('<dt>contatos</dt>')
+        // Cada fórum abre um grupo que atravessa as colunas, com endereço e números.
+        ->toContain('<header class="ficha-grupo">')
+        ->toContain('class="ficha-grupo-nome">Fórum de Linhares</h3>')
+        ->toContain('class="ficha-grupo-end"')
+        ->toContain('class="ficha-grupo-nome">Juizado Especial de Linhares</h3>')
+        ->toContain('3 unidades')
+        ->toContain('1 contato')
+        // Os blocos são os mesmos da ficha do local, em tabela.
+        ->toContain('<table class="ficha-bloco">');
+
+    // Ordem do catálogo: o primeiro fórum vem antes do segundo.
+    expect(strpos($ficha, 'Fórum de Linhares'))
+        ->toBeLessThan((int) strpos($ficha, 'Juizado Especial de Linhares'));
+
+    expect($html)
+        ->toContain('aria-label="Imprimir/Salvar PDF da comarca de Linhares"')
+        ->toContain('onclick="window.print()"');
+});
+
 it('pula para a tela do fórum quando a comarca tem um só fórum (14/12)', function () {
     // Sem escolha a fazer, o painel de seleção é um clique a mais: a comarca
     // com um único fórum ativo responde 302 para a tela dele, e o link antigo

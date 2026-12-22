@@ -45,6 +45,15 @@
                     <x-icone nome="link" />
                     <span class="rotulo-copiar">copiar link</span>
                 </button>
+
+                {{-- A folha A4 da comarca sai inteira em um clique, como a do
+                     local e a de Úteis: os fóruns, com as unidades e os
+                     contatos agregados, na ordem do catálogo (21/12/2026). --}}
+                <button type="button" class="botao-ficha" onclick="window.print()"
+                        aria-label="Imprimir/Salvar PDF da comarca de {{ $comarca['nome'] }}"
+                        title="Imprimir/Salvar PDF">
+                    <x-icone nome="impressora" />
+                </button>
             </div>
         </header>
 
@@ -91,6 +100,67 @@
                 </ul>
             </section>
         @endif
+
+        {{-- Folha A4 da comarca (21/12/2026): peça própria, oculta na tela e
+             impressa com a ficha de cada fórum na ordem do catálogo. Cada
+             fórum abre um grupo que atravessa as duas colunas, com nome,
+             endereço e os números do cartão; os blocos são os mesmos da ficha
+             do local (inclusive os setores sem canal), em tabela, para o
+             cabeçalho repetir na coluna em que o bloco continua. A moldura é a
+             mesma do papel do app: cabeçalho de marca, olho em mono, título e
+             números em Georgia, fios pretos e rodapé de página via @page. --}}
+        <section class="ficha-impressao" aria-hidden="true">
+            @php
+                $blocos = $comarca['ficha'];
+                $totalFicha = 0;
+
+                foreach ($blocos as $bloco) {
+                    $totalFicha += count($bloco['contatos']);
+                }
+
+                $curta = count($blocos) <= 4 || ($totalFicha <= 14 && count($blocos) <= 8);
+            @endphp
+
+            <header class="ficha-topo">
+                <span><b>Ramal</b> · Contatos do Judiciário do Espírito Santo</span>
+                <span>{{ now()->timezone('America/Sao_Paulo')->format('d/m/Y') }}</span>
+            </header>
+
+            <header class="ficha-cabeca">
+                <div class="ficha-identidade">
+                    <p class="ficha-olho">Ficha A4 · Comarca</p>
+                    <h2 class="ficha-titulo">{{ $comarca['nome'] }}</h2>
+                    <p class="ficha-meta">
+                        {{ $comarca['codigo_ibge'] ? 'comarca · IBGE '.$comarca['codigo_ibge'] : 'comarca' }}
+                    </p>
+                </div>
+
+                <dl class="ficha-numeros">
+                    <div>
+                        <dt>fóruns</dt>
+                        <dd>{{ $comarca['numeros']['foruns'] }}</dd>
+                    </div>
+                    <div>
+                        <dt>unidades</dt>
+                        <dd>{{ $comarca['numeros']['unidades'] }}</dd>
+                    </div>
+                    <div>
+                        <dt>contatos</dt>
+                        <dd>{{ $comarca['numeros']['contatos'] }}</dd>
+                    </div>
+                </dl>
+            </header>
+
+            <div class="ficha-corpo{{ $curta ? ' ficha-corpo--curta' : '' }}">
+                @include('partials.ficha-corpo', [
+                    'blocos' => $blocos,
+                    'canalImpressao' => null,
+                    'vazio' => 'Nenhum contato cadastrado nesta comarca.',
+                ])
+            </div>
+
+            @include('partials.folha-margens', ['topo' => 'Ramal · '.$comarca['nome']])
+        </section>
 
         <x-voltar-topo />
     </aside>
