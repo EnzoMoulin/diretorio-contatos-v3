@@ -62,7 +62,7 @@ local sai pelo botão **Imprimir/Salvar PDF** de `/local/{chave}` (`?imprimir=to
 | Ramais | na ficha do local e na folha da comarca, menu Imprimir/Salvar PDF → Ramais; a folha global `/ramais/impressao` saiu em 19/12/2026 | não existe |
 | Favoritos | JSON + estado por `aria-pressed`, sobrevive a recarregar | estrela com `localStorage` |
 | Acessibilidade | `tests/acessibilidade/acessibilidade.mjs`: as telas públicas (capa, comarca, local, busca, favoritos, úteis, município), axe A/AA, foco, alvo de 44 px | sem régua |
-| Testes | Pest 212 testes / 1.648 asserções (22/12/2026); PHPStan 0 | sem suíte |
+| Testes | Pest 216 testes / 1.865 asserções (22/12/2026); PHPStan 0 | sem suíte |
 | Ficha e impressão | `ficha-impressao` no local, com setores abertos; folha própria da comarca, ambas com controle dividido por canal | CSS de impressão sem ficha |
 
 **Nota de 18/12/2026:** `/telefones`, `/whatsapp`, `/emails` e `/ramais` saíram do rail e do código — as

@@ -5,8 +5,8 @@
 
 /* ------------------------------------------------------------------------
    Tokens da Direção A — docs/plano-v3.md §5.2 (medidos em 14/11/2026).
-   O escuro é o padrão. O tema claro entra na fatia 4, quando os pares
-   claros estiverem medidos (§5.8): por isso não há alternador aqui.
+   O escuro é o padrão; o claro entra só quando há `ramal:tema=light`
+   gravado (fatia 4, §5.8), e o alternador da topbar é a porta.
    ------------------------------------------------------------------------ */
 :root,
 [data-theme="dark"] {
@@ -4107,6 +4107,17 @@ a.linha-busca:focus-visible {
     }
 }
 
+/* ---------------------------------------------------------------- realce
+   O termo buscado aparece em <mark class="realce"> no título e no subtítulo
+   dos resultados (busca, sugestões e paleta), nas duas línguas visuais. */
+.realce {
+    padding: 0 0.12em;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--accent) 24%, transparent);
+    color: inherit;
+    font-weight: inherit;
+}
+
 /* -------------------------------------------------------- sugestões de busca
    Combobox da barra do topo e da gaveta (22/12/2026): a lista reusa os itens
    e o agrupamento da paleta, com uma caixa própria. No topo flutua sob o
@@ -4138,6 +4149,44 @@ a.linha-busca:focus-visible {
 
 .sugestoes .paleta-grupo + .paleta-grupo {
     margin-top: 8px;
+}
+
+.sugestoes-recentes-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 8px 0 10px;
+}
+
+.sugestoes-recentes-topo .paleta-grupo-titulo {
+    margin: 0;
+    padding: 0;
+}
+
+.sugestoes-recentes-limpar {
+    min-height: 44px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.sugestoes-recentes-limpar:hover {
+    background: var(--hover-bg);
+    color: var(--text);
+}
+
+.sugestoes-recentes-limpar:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    color: var(--text);
 }
 
 .sugestoes .paleta-item {

@@ -11,6 +11,7 @@ import { ligarMenuImpressao } from './impressao';
 import { ligarPerto } from './perto';
 import { ligarLimparCampos } from './limpar';
 import { ligarSugestoesBusca } from './sugestoes-busca';
+import { guardarRecente } from './recentes';
 import { ligarVoltarTopo } from './voltar-topo';
 
 // Tipografia do produto: Space Grotesk (texto e títulos) e JetBrains Mono
@@ -54,6 +55,12 @@ ligarMenuImpressao();
 ligarPerto();
 ligarLimparCampos();
 ligarSugestoesBusca();
+
+const buscaDaPagina = document.getElementById('busca-q');
+if (buscaDaPagina instanceof HTMLInputElement) {
+    guardarRecente(buscaDaPagina.value);
+}
+
 ligarVoltarTopo();
 
 Alpine.start();

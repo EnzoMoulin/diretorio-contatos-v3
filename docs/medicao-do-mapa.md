@@ -485,7 +485,7 @@ O que custou:
 | Texto | o resumo do painel virou **"69 comarcas e a Sede · 1.807 contatos"** (era "e a estrutura central"): mesmo rótulo do rail, mais curto, sem inventar hierarquia. "estrutura central" fica onde explica o nível — a linha da Sede e o olho do painel |
 | Rail | a Sede passou a abrir `/local/MUN0000` (13/12, noite — a página do local é a tela dela; `/comarca/MUN0000` fica como 302 para link antigo); `Comarcas` trocou o mapa dobrado pelo **pino** do protótipo, e a marca virou o **"R" com o ponto** do protótipo |
 | Atalho | `Ctrl K` do `atalho.js` ganhou o selo `<kbd>` no campo (sai abaixo de 768 px), como no protótipo |
-| Prova | Pest **162 testes / 1.088 asserções**, acessibilidade **ACESSIBILIDADE OK** (0 violações A/AA em claro e escuro; `color-contrast` segue em "incompletos", que não é contraste aprovado), build do Vite OK, conferência no navegador dos itens acima nos dois temas |
+| Prova | Pest **162 testes / 1.088 asserções**, acessibilidade **ACESSIBILIDADE OK** (0 violações A/AA em claro e escuro; `color-contrast` segue em "incompletos", que não é contraste aprovado — desde 22/12/2026 o gate mede os 13 pares de tokens nos dois temas; ver `docs/acessibilidade.md`), build do Vite OK, conferência no navegador dos itens acima nos dois temas |
 
 ## Terceira passada: dica contada no inset, brasão desviado e a Sede fora da lista (13/12/2026, noite)
 
@@ -995,7 +995,9 @@ Medido em PDF A4 em 22/12/2026 (Playwright `Page.printToPDF`, `printBackground: 
   bloco nos PDFs medidos (sem órfãos).
 -  O layout da folha não mudou desde o #160/#161; sem diff no código de impressão, os **204 testes /
   1.580 asserções** do #164 seguiam valendo naquela medição. Em 22/12/2026 a suíte passou por **209
-  testes / 1.626 asserções** com os refinamentos #166–#168 e fechou em **212 testes / 1.648
-  asserções** com o X de limpar (#170) e as sugestões ao vivo (#171), sem tocar a folha A4; o menu
-  só lista os canais existentes (Vitória oferece ramais; Vila Velha não).
+  testes / 1.626 asserções** com os refinamentos #166–#168, fechou em **212 testes / 1.648
+  asserções** com o X de limpar (#170) e as sugestões ao vivo (#171) e em 22/12/2026 está em **214
+  testes / 1.655 asserções** com endereço, diversidade, realce e recentes (#173) e fechou em
+  **216 testes / 1.865 asserções** com limpar recentes, sinônimos do balcão e ARIA do combobox (#174),
+  sem tocar a folha A4; o menu só lista os canais existentes (Vitória oferece ramais; Vila Velha não).
 

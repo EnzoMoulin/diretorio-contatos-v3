@@ -6,6 +6,9 @@ use App\Models\Local;
 use App\Models\No;
 use App\Models\Sinonimo;
 use App\Models\TelefoneUtil;
+use DOMDocument;
+use DOMElement;
+use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -199,6 +202,39 @@ it('mostra o x para limpar a busca e volta para a busca sem termo', function () 
         ->assertOk()
         ->assertSee('data-limpar-para="busca-q" aria-label="Limpar busca" title="Limpar busca" hidden', false)
         ->assertSee('data-limpar-para="busca-topo" aria-label="Limpar busca" title="Limpar busca" hidden', false);
+});
+
+it('realça o termo no título e no subtítulo do resultado', function () {
+    busca_fixture();
+
+    $this->get('/busca?q=forum')
+        ->assertOk()
+        ->assertSee('<mark class="realce">Fórum</mark> Cível', false);
+});
+
+it('mantém o role combobox no campo, não no contêiner', function () {
+    busca_fixture();
+
+    $html = $this->get('/busca')->assertOk()->getContent();
+    $dom = new DOMDocument();
+    @$dom->loadHTML('<?xml encoding="utf-8" ?>'.$html);
+    $xpath = new DOMXPath($dom);
+    $topo = $xpath->query('//input[@id="busca-topo"]')->item(0);
+    $gaveta = $xpath->query('//input[@id="busca-gaveta"]')->item(0);
+
+    if (! $topo instanceof DOMElement || ! $gaveta instanceof DOMElement) {
+        $this->fail('Os campos de busca do topo e da gaveta precisam existir no HTML.');
+    }
+
+    /** @var DOMElement $topo */
+    /** @var DOMElement $gaveta */
+    expect($topo->getAttribute('role'))->toBe('combobox')
+        ->and($topo->getAttribute('aria-expanded'))->toBe('false')
+        ->and($topo->getAttribute('aria-controls'))->toBe('busca-topo-sugestoes')
+        ->and($gaveta)->not->toBeNull()
+        ->and($gaveta->getAttribute('role'))->toBe('combobox')
+        ->and($xpath->query('//*[@role="combobox"]')->length)->toBe(2)
+        ->and($xpath->query('//form[@role="combobox"]')->length)->toBe(0);
 });
 
 it('prepara a barra do topo e a gaveta como combobox com lista de sugestões', function () {
