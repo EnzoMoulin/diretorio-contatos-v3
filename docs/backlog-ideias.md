@@ -17,7 +17,9 @@ autoriza código agora.
 > foram fechados junto com 10 e 16, entregues nesta data. 06 e 12 são de 25/11/2026 (#42), 08 é de
 > 11/12/2026 (#75) e 10 e 16 são de 22/12/2026 (#168 e #167). 07, 11 e 15 seguem abertos. Também
 > em 22/12/2026, fora do quadro: o "x" de limpar busca/CEP (#170) e as sugestões ao vivo na barra
-> do topo e na gaveta (#171), melhorias da busca global já entregues.
+> do topo e na gaveta (#171), melhorias da busca global já entregues. Em 26/12/2026 entrou o #173
+> (busca por endereço/bairro/CEP, sugestões diversificadas entre grupos, realce do termo e buscas
+> recentes no navegador).
 
 ## Quadro
 
