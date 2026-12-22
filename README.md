@@ -17,11 +17,12 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
 
 ## Estado
 
-- **Na `main` (21/12/2026):** Laravel 13 + PHP 8.6, migrações, seeders e a API de leitura no
+- **Na `main` (22/12/2026):** Laravel 13 + PHP 8.6, migrações, seeders e a API de leitura no
   contrato da v2 (`GET /api/v1/hierarquia`, busca com léxico de sinônimos, locais, nós e contatos
-  por canal). O botão **Imprimir/Salvar PDF** de cada local imprime a ficha A4 em blocos inteira
-  em um clique; a seta ao lado abre um menu com "Todos os canais" e os canais existentes no
-  local (Telefones, WhatsApp, E-mails, Ramais), que recortam a mesma ficha via `?imprimir=`.
+  por canal). O botão **Imprimir/Salvar PDF** de cada local e o da comarca com 2+ fóruns usam o
+  mesmo controle dividido: imprimem a ficha/folha A4 inteira em um clique e a seta ao lado abre um
+  menu com "Todos os canais" e os canais existentes (Telefones, WhatsApp, E-mails, Ramais), que
+  recortam a mesma folha via `?imprimir=`.
   O primeiro número do cabeçalho conta **locais**: no recorte, os que têm aquele canal (unidades,
   setores e o próprio fórum/Sede/unidade, quando tem o canal direto); na ficha inteira, as
   unidades/setores mais o bloco direto do local. No recorte, o bloco direto do local vira
@@ -29,8 +30,11 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   esquerda e o papel à direita. A folha de `/uteis` conta serviços e números no cabeçalho.
   A ficha virou tabela por bloco (`thead` repete o título na coluna seguinte; Sede 9 → 8 páginas)
   e a comarca com 2+ fóruns ganhou folha A4 própria com os fóruns agrupados (Vitória 5, Vila
-  Velha 4, Viana 2); bloco com até 2 contatos não parte, e a troca de fórum respira 6 mm contra
-  os 3 mm da troca de setor.
+  Velha 4, Viana 2); na folha da comarca o menu recorta por canal — o cabeçalho conta `fóruns com
+  <canal>`, `unidades com <canal>` e `<canal>`, o grupo do fórum leva as contas do recorte e fóruns
+  sem o canal somem; bloco com até 2 contatos não parte, e a troca de fórum respira 6 mm contra os
+  3 mm da troca de setor. A validação de `?imprimir=` e o mapa dos canais moram em
+  `App\Support\CanaisImpressao`, compartilhados pelo local e pela comarca.
   A aba `/listas`, as quatro folhas globais `*/impressao` e as telas `/telefones`, `/whatsapp`,
   `/emails` e `/ramais` saíram do rail e do código (as telas em 18/12/2026; as folhas em
   19/12/2026); a busca inversa de um ramal ou contato é respondida pela busca global em `/busca`,
@@ -74,7 +78,7 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
 
 **Base, API e consulta pública entregues.** O `apps/web/` tem Laravel 13 + PHP 8.6, migrations,
 models, seeders, a API de leitura e as telas da Direção A. As linhas abaixo guardam a construção
-desde a fundação até 21/12/2026; quando uma linha foi superada por outra, ela mesma diz isso.
+desde a fundação até 22/12/2026; quando uma linha foi superada por outra, ela mesma diz isso.
 
 A camada de autorização por nó está versionada: `EscopoResolvido` + `DiretorioPolicy` decidem edição
 por comarca, local ou nó (`ADMIN` edita tudo; `GESTOR_COMARCA` e `EDITOR` dentro do escopo; `DEMO` só
@@ -163,6 +167,7 @@ está em `tests/e2e/` e serviu de régua para a implementação das telas da con
 | **Ficha em tabela e folha da comarca** (21/12/2026): o corpo da ficha (local, Úteis e comarca) passou a ser uma `<table class="ficha-bloco">` por bloco, com o título no `<thead>` — o Chromium repete o cabeçalho no alto de cada folha em que a tabela continua (em quebra de coluna, não) e só corta o bloco quando falta espaço; o bloco de 10 ramais da Sede não pula mais inteiro para a coluna seguinte deixando meia folha em branco. Saíram o fatiamento manual em partes com \"continua\" (dois pedaços seguidos na mesma coluna) e o `break-inside: avoid` do bloco; `.ficha-linha` virou `<tr>` com `<td class=\"ficha-celula\">` e `.ficha-linha-conteudo`, e `.ficha-lista` saiu. `break-after: avoid` no `th` joga a tabela inteira para a folha seguinte (Viana 2 → 3 páginas) e não fica; no cabeçalho de grupo (fora da tabela) é seguro. A **comarca** ganhou folha A4 própria (`section.ficha-impressao`, olho `Ficha A4 · Comarca`, números de fóruns/unidades/contatos) com botão Imprimir/Salvar PDF no `cabeca-acoes`; vale para as comarcas com 2+ fóruns (as de um fórum seguem com 302 para a página do fórum). `ObterComarca` devolve `ficha` com os blocos na ordem do catálogo, cada fórum abrindo um grupo (nome, endereço, `N unidades · N contatos`) que atravessa as duas colunas com `column-span: all`; a folha inclui o mesmo `partials/ficha-corpo.blade.php` do local. Medido em `Page.printToPDF` A4: Sede **8** (era 9), ramais da Sede 6, Fórum Cível 3, Fórum 32 3, Desembargadores 1, Úteis 1, ramais do Fórum Cível 1, Vitória 5, Vila Velha 4, Viana 2 páginas; **197 testes / 1.484 asserções** verdes, Pint `passed`, PHPStan 0, `npm run build` OK | `apps/web/resources/views/partials/ficha-corpo.blade.php`, `apps/web/resources/views/{local,comarca}.blade.php`, `apps/web/app/Actions/ObterComarca.php`, `apps/web/resources/css/app.css`, `apps/web/tests/Feature/{FichaImpressaoTest,ComarcasTest}.php` |
 | **Bloco curto não parte e cabeçalho da comarca** (21/12/2026): bloco com até 2 contatos (ou vazio) ganha `ficha-bloco--breve` no partial e `break-inside: avoid` no `app.css`; fecha a linha órfã medida na comarca de Vila Velha, pág. 4 — o título de "2ª Vara da Infância e Juventude › Serviço Social" ficava no pé da coluna esquerda e o telefone abria a direita sem cabeçalho, porque o `thead` só repete em quebra de folha, não de coluna. O `@top-left` da comarca passa a `Ramal · <comarca> · comarca`, para distinguir da ficha de local. 12 PDFs A4 regerados (`Page.printToPDF`): mesmas contagens (Sede 8, Fórum Cível 3, FOR0032 3, Unidade 1, Vitória 5, Vila Velha 4, Viana 2, Úteis 1, ramais 6/1/1, telefones 2), órfãos 0, vazamentos de UI 0; **198 testes / 1.489 asserções** verdes, Pint `passed`, PHPStan 0, `npm run build` OK | `apps/web/resources/views/partials/ficha-corpo.blade.php`, `apps/web/resources/views/comarca.blade.php`, `apps/web/resources/css/app.css`, `apps/web/tests/Feature/{FichaImpressaoTest,ComarcasTest}.php` |
 | **Troca de fórum respira mais que troca de setor** (21/12/2026): o cabeçalho `.ficha-grupo` que não abre a folha ganha `padding-top: 3mm`; somado aos 3 mm de margem do bloco anterior, a troca de fórum fica com 6 mm contra os 3 mm da troca de setor do mesmo fórum. A regra é `:not(:first-child)` e só toca a folha da comarca — local e Úteis não têm grupo. O respiro é padding, não `margin-top`: em `column-span: all` o `margin-top` (6 mm) e até `padding-top: 4mm` fizeram o Chromium jogar a folha inteira para a página seguinte (Viana 2 → 3 páginas, medido); 3 mm é o maior valor que mantém Vitória 5, Vila Velha 4 e Viana 2. PDFs A4 dos três comparados antes/depois em `Page.printToPDF`; **198 testes / 1.489 asserções** verdes, Pint `passed`, PHPStan 0, `npm run build` OK | `apps/web/resources/css/app.css` |
+| **Impressão da comarca por canal** (22/12/2026): a folha A4 da comarca ganha o mesmo controle dividido do local — botão principal imprime a folha inteira em um clique e a seta abre o menu com "Todos os canais" e só os canais existentes na comarca. `?imprimir=<canal>` recorta a folha: fóruns sem o canal somem, o bloco direto vira `<Canal> do fórum`, o grupo do fórum fica com `N unidades · N <canal>` e o cabeçalho conta `fóruns com <canal>`, `unidades com <canal>` e `<canal>`; canal ausente mostra zeros e `Nenhum <singular> nesta comarca.`. Canais, validação e autoimpressão (`partials/pedido-impressao.blade.php`) foram centralizados em `App\Support\CanaisImpressao`, usado também por `LocalController`/`local.blade.php`; `ComarcaController` monta `$canaisImpressao`/`$impressao`/`$canalImpressao`. **204 testes / 1.580 asserções** verdes (6 casos novos em `ComarcasTest`), Pint `passed`, PHPStan 0 | `apps/web/app/Support/CanaisImpressao.php`, `apps/web/resources/views/partials/pedido-impressao.blade.php`, `apps/web/app/Http/Controllers/{Comarca,Local}Controller.php`, `apps/web/resources/views/{comarca,local}.blade.php`, `apps/web/resources/views/partials/ficha-corpo.blade.php`, `apps/web/tests/Feature/ComarcasTest.php`, `README.md`, `docs/{v3-interface,plano-de-testes,auditoria-v3-vs-prototipo,medicao-do-mapa}.md` |
 | Direção visual escolhida: **A — mapa protagonista**, paleta slate + turquesa | `docs/identidade-visual.md` |
 | Blueprint de deploy e imagem Docker (nginx + php-fpm, migrations no entrypoint) | `render.yaml`, `apps/web/Dockerfile`, `apps/web/docker/producao/` |
 | CI: varredura de privacidade + DDL em Postgres 16 real | `.github/workflows/testes.yml` |
@@ -296,17 +301,19 @@ Medido contra o seed em 10/12/2026: 244 nós de primeiro nível nos 73 locais e 
 o `HAVING COUNT>0` do v2 não descarta ninguém —, e nos seis fóruns do fixture de `unidades` nome,
 ordem e totais batem item a item.
 
-### A ficha A4 do local e a impressão por canal
+### A ficha A4 do local, a folha da comarca e a impressão por canal
 
 O papel de um lugar é a **ficha em blocos** do botão "Imprimir/Salvar PDF" (`section.ficha-impressao`
 em `local.blade.php`): papel branco, cabeçalho de marca com a data local, olho em mono, título e
 contagem em Georgia, blocos por unidade/setor e rodapé com a nota de demonstração; nenhum controle
-de tela vai para o papel. Desde 19/12/2026 o botão é um controle dividido: o alvo principal chama
-`window.print()` e imprime a ficha **inteira** em um clique (como antes), e a seta ao lado abre um
-`<details>` com "Todos os canais" e só os canais que existem naquele local — **Telefones**,
+de tela vai para o papel. Desde 19/12/2026 o botão do local é um controle dividido (e desde
+22/12/2026 o da comarca também): o alvo principal chama
+`window.print()` e imprime a folha **inteira** em um clique (como antes), e a seta ao lado abre um
+`<details>` com "Todos os canais" e só os canais que existem ali — **Telefones**,
 **WhatsApp**, **E-mails** e **Ramais** — com a contagem de cada um. O link leva `?imprimir=todos`
-ou `?imprimir=<canal>`; o `LocalController` monta `$canaisImpressao` pelos totais dos blocos, valida
-o parâmetro e a view recorta a mesma ficha (título e rodapé com o canal, blocos vazios omitidos, a
+ou `?imprimir=<canal>`; `App\Support\CanaisImpressao` centraliza os canais, `LocalController` e
+`ComarcaController` montam `$canaisImpressao` pelos totais dos blocos, validam o parâmetro e a view
+recorta a mesma folha (título e rodapé com o canal, blocos vazios omitidos, a
 máscara `XXXX` preservada). Ao carregar, a página abre a impressão uma vez e o evento `afterprint`
 limpa o `?imprimir=` da URL; valor desconhecido é ignorado. O menu fecha com clique fora e Esc, com
 o foco de volta à seta; no celular o painel é `position: fixed` preso à seta e escolhe o lado com
@@ -323,6 +330,14 @@ mais a Sede) e 223 ramais; Fórum Cível `locais 16` e `locais com ramais 1` (o 
 Desembargadores `locais com ramais 30` e 38 ramais. Em bloco só de ramal, o **número sai à
 esquerda** e o papel à direita; quando o papel repete o último trecho do título do bloco, sai uma
 vez só.
+
+Na folha da comarca (22/12/2026), o mesmo controle dividido e o mesmo menu recortam a folha por
+canal: o cabeçalho conta `fóruns com <canal>` (grupos de fórum que sobraram), `unidades com <canal>`
+(raízes distintas dos blocos que sobraram; o bloco direto do fórum tem `raiz = null` e não conta
+como unidade) e `<canal>` (linhas); o grupo do fórum traz `N unidades · N <canal>`, o bloco direto
+vira `<Canal> do fórum` e fórum sem o canal não vira grupo. Canal pedido que não existe na comarca
+mostra zero nas três contas e `Nenhum <singular> nesta comarca.`; o olho e o cabeçalho de página
+levam o canal (`Ficha A4 · Comarca · Ramais`, `Ramal · Linhares · comarca · Ramais`).
 
 Até 18/12/2026 existiram as telas `/telefones`, `/whatsapp` e `/emails` (mesma listagem com o eixo
 trocado, filtros por comarca/local/nó e busca); saíram do rail e do código porque eram tabela densa
