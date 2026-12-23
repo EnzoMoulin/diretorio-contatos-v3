@@ -12,6 +12,10 @@ _Atualizado em 22/12/2026: o gate de acessibilidade mede **11 telas em dois tema
 `ramal:tema`, recarrega e confere `data-theme`) e soma **13 pares de tokens de contraste**; ver
 `docs/acessibilidade.md`._
 
+_Atualizado em 22/12/2026 (noite — #178): suíte **231 testes / 1.925 asserções** (CI do PR #180), com
+`SaudeTest` e `ObservabilidadeTest`; o job `Imagem de produção` passa a exigir 5 migrations / 19
+tabelas e sonda o `/healthz` no container._
+
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
 (`arquivo::nome`) e a invariante de banco (`db/verificar-schema.sql`) que sustenta a regra.
