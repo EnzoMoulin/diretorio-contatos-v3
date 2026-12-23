@@ -16,6 +16,11 @@ _Atualizado em 22/12/2026 (noite — #178): suíte **231 testes / 1.925 asserç�
 `SaudeTest` e `ObservabilidadeTest`; o job `Imagem de produção` passa a exigir 5 migrations / 19
 tabelas e sonda o `/healthz` no container._
 
+_Atualizado em 22/12/2026 (mapa no celular e cartão social): `tests/medicoes/celular.mjs` (manual)
+mede os cinco cenários do celular — botão ⓘ, cartão acima da folha, dica no pé/topo/borda e folha
+`cheia` → `meia` —, e `enquadramento.mjs` passa a exigir só que a legenda nasce fechada no celular.
+A suíte PHP não mudou: **231 testes / 1.925 asserções**._
+
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
 (`arquivo::nome`) e a invariante de banco (`db/verificar-schema.sql`) que sustenta a regra.
@@ -106,6 +111,7 @@ O corpus de 61 termos e as consultas medidas estão em `docs/busca.md`.
 | `window.__malha` com 78 polígonos e 9 sem comarca | `MalhaTest` (contagem contra `comarcas.codigo_ibge`) |
 | payload de `pinos`: só fórum ativo com coordenada, `aprox` pela precisão, sem Sede | `MapaPinosTest` — 3 casos |
 | pinos na tela (13 px em alvo de 44 px, zoom 10,25, espelho cartão↔pino) e clique no município do inset | `tests/medicoes/pinos.mjs` (manual; mesma regra do enquadramento) |
+| legenda no celular (botão ⓘ de 44 px, cartão 176 px acima da folha, Esc devolve foco) e primeiro toque no pino (folha `cheia` → `meia`, dica acima da folha com pan só do excesso; pino no pé, no topo e na borda direita) | `tests/medicoes/celular.mjs` (manual; viewport 390×844 com toque real via `page.touchscreen.tap`) |
 
 Geometria é medida na régua, não no Pest: ela depende de viewport e de asset compilado, e o Pest roda
 com `withoutVite()` — por desenho, o HTML sai sem CSS.

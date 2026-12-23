@@ -1397,6 +1397,12 @@ body.app {
     cursor: not-allowed;
 }
 
+/* O botão da legenda só existe no celular (media query abaixo); no desktop a
+   própria legenda está na tela e o botão não tem o que alternar. */
+.mapa-legenda-botao {
+    display: none;
+}
+
 @media (max-width: 767px) {
     /* Sem a busca, a topbar do mapa fica numa linha só: a área livre do
        enquadramento mede o que a régua espera (6,75 em 390×844). */
@@ -1549,9 +1555,66 @@ body.app {
         letter-spacing: 0.04em;
     }
 
-    .inset,
+    .inset {
+        display: none;
+    }
+
+    /* Legenda no celular: abaixo de 768 px o canto onde ela mora é da folha.
+       O botão de 44 px logo abaixo do zoom devolve a leitura dos discos e da
+       hachura; o cartão abre por cima do mapa, à direita, e o JS alterna
+       `.legenda-aberta` (nasce fechado; `hidden` fica no Blade até o JS). */
+    .mapa-legenda-botao {
+        display: grid;
+        place-items: center;
+        position: absolute;
+        z-index: 400;
+        top: 110px;
+        right: 12px;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid var(--rule);
+        border-radius: 12px;
+        background: color-mix(in srgb, var(--surface) 92%, transparent);
+        box-shadow: 0 10px 26px -20px rgb(0 0 0 / 0.8);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        color: var(--text);
+        cursor: pointer;
+    }
+
+    .mapa-legenda-botao[hidden] {
+        display: none;
+    }
+
+    .mapa-legenda-botao:hover,
+    .mapa-legenda-botao[aria-expanded="true"] {
+        color: var(--accent);
+    }
+
+    .mapa-legenda-botao:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
     .legenda {
         display: none;
+        top: 164px;
+        right: 12px;
+        bottom: auto;
+        z-index: 490;
+        max-width: min(176px, calc(100vw - 24px));
+        /* Nunca desce debaixo da folha em `meia` (44 dvh livres). */
+        max-height: calc(44dvh - 178px);
+        overflow-y: auto;
+        /* Sólido, não vidro: o cartão cobre o chip "Grande Vitória" e os
+           discos; translúcido deixava os dois vazarem por trás do texto. */
+        background: var(--surface);
+        box-shadow: 0 16px 34px -20px rgb(0 0 0 / 0.85);
+    }
+
+    .legenda.legenda-aberta {
+        display: flex;
     }
 }
 

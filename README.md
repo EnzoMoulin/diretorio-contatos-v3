@@ -74,6 +74,16 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   requisição — e `php artisan eventos:resumo --dia=AAAA-MM-DD` faz o mesmo sob demanda. Em produção
   o log é uma linha JSON por evento (`LOG_CHANNEL=json`, `LOG_LEVEL=info` no `render.yaml`).
   A contagem mora na 19ª tabela (5ª migration).
+- **Mapa no celular e cartão social, 22/12/2026:** no celular a legenda do mapa nasce fechada e abre
+  pelo botão ⓘ de 44 px, logo abaixo do zoom; fecha com Esc (devolvendo o foco), toque no mapa ou
+  primeiro toque num pino. O primeiro toque num pino com a folha `cheia` recolhe para `meia`, e a dica
+  sobe acima da folha com pan só do excesso (também quando o pino está colado no topo ou na borda
+  direita). O cartão de link (`/og.png`, 1200×630) e as meta tags `og:`/`twitter:` + `canonical`
+  saem do layout; as capturas do README estão em `docs/capturas/`, geradas por
+  `tests/capturas/capturar.mjs` e `tests/capturas/gerar-og.mjs`. **Sem mudança em Pest: 231 testes /
+  1.925 asserções**; a fatia mobile é medida por `tests/medicoes/celular.mjs` (5 cenários) e
+  `enquadramento.mjs`. Obs.: `LOG_CHANNEL=json`/`LOG_LEVEL=info` no `render.yaml` só valem no Render
+  depois de um Blueprint Sync no painel.
 - **Em aberto:** o painel Filament (item 6) segue adiado; o marco v4 (FastAPI) está fora de escopo
   pelo ADR-010.
 
@@ -190,6 +200,8 @@ está em `tests/e2e/` e serviu de régua para a implementação das telas da con
 | **Limpar recentes, sinônimos do balcão e ARIA do combobox** (22/12/2026, #174): a seção de buscas recentes ganha um botão "Limpar" (44 px, no topo, na gaveta e na paleta) que apaga a chave `diretorio:buscas-recentes`, fecha a lista ou mantém a paleta com os atalhos, devolve o foco ao campo e anuncia "Buscas recentes apagadas."; o `SinonimoSeeder` passa de 39 para 61 termos (JEC/JECs → juizado, Maria da Penha → violência mulher, FGTS e carteira de trabalho → trabalho, pensão/guarda/união estável → família, certidão/registro civil → registro, entre outros); nas sugestões, `aria-selected` acompanha a opção focada e o teste de tela garante que `role="combobox"` está nos campos, não no contêiner. **Suíte atual: 216 testes / 1.865 asserções**, CI verde | `apps/web/database/seeders/SinonimoSeeder.php`, `apps/web/resources/{js/{recentes,sugestoes-busca,paleta}.js,css/app.css}`, `apps/web/tests/Feature/{BuscaTest,BuscaTelaTest}.php` |
 | **Axe mede o tema claro de verdade e prova os 13 pares de contraste** (22/12/2026, #175): o harness grava `localStorage['ramal:tema'] = 'light'`, recarrega e confere `data-theme` no `<html>` — o `emulateMedia` sozinho media a paleta escura duas vezes —; o JSON ganha `tema_aplicado`; **13 pares de tokens** (texto ≥ 4,5:1; borda de controle e contorno da malha ≥ 3:1) entram no gate para cobrir o `color-contrast` do axe, que fica em `incompletos` nas telas com mapa. Medição local: **11 telas × 2 temas**, 0 violações A/AA e 13/13 pares aprovados nos dois temas (claro: texto/fundo 15,48:1, suave/fundo 6,20:1, acento/fundo 5,62:1, texto sobre acento 6,38:1, borda/superfície 4,70:1, malha/fundo 3,94:1). A geocodificação 70 → 73 já estava fechada desde 18/12 (`locais_geo` 73/73 em `endereco`). **Suíte sem mudança em PHP: 216 testes / 1.865 asserções** | `tests/acessibilidade/acessibilidade.mjs`, `apps/web/resources/css/app.css`, `docs/{acessibilidade,plano-v3,plano-de-testes,medicao-do-mapa}.md` |
 | **Links e assets em https atrás do proxy do Render** (22/12/2026): o Render termina o TLS no proxy e repassa HTTP ao container; sem confiar no `X-Forwarded-Proto`, o Laravel montava toda URL gerada em `http://` — os assets do `@vite`, os `href` e o `action` da busca — e o navegador bloqueava CSS e JS como mixed content: a página subia sem estilo e sem JS (foi o que o primeiro deploy mostrou). `bootstrap/app.php` passa a confiar no proxy (`trustProxies(at: '*')`) e `AppServiceProvider` força `https` quando `APP_ENV=production`; o `APP_URL` do painel é a URL com `https://`. **218 testes / 1.869 asserções verdes**, Pint `passed`, PHPStan 0 erros | `apps/web/bootstrap/app.php`, `apps/web/app/Providers/AppServiceProvider.php`, `apps/web/tests/Feature/HttpsTest.php` |
+| **Mapa no celular: legenda pelo ⓘ e toque no pino** (22/12/2026): em <768 px a legenda nasce fechada e o botão ⓘ de 44 px (`top:110px; right:12px`, alinhado ao zoom) abre o cartão sólido de 176 px (`max-height: calc(44dvh - 178px)`, rolagem própria) que cabe acima da folha; Esc fecha e devolve o foco, toque no mapa ou primeiro toque num pino também fecha. O primeiro toque num pino com a folha `cheia` recolhe para `meia` via `folha:definir`; `manterDicaVisivel` mede a dica contra a faixa livre acima da folha e faz `panBy` só do excesso (pino colado no pé, no topo ou na borda direita). `enquadramento.mjs` passa a afirmar só que a legenda nasce fechada no celular; `celular.mjs` prova a abertura e os toques com `page.touchscreen.tap` (mouse ficava pairando e abria a dica de outro pino após o pan). Medição: botão 44×44 em (378, …), cartão 176×118 com base 338 < folha 371, dica no topo 66 ≥ 64, folha cheia → meia. **Suíte inalterada: 231 testes / 1.925 asserções verdes** | `apps/web/resources/views/components/mapa.blade.php`, `apps/web/resources/css/app.css`, `apps/web/resources/js/{mapa,folha}.js`, `tests/medicoes/{celular,enquadramento}.mjs`, `docs/medicao-do-mapa.md` |
+| **Cartão social, meta tags e capturas** (22/12/2026): `apps/web/public/og.png` (1200×630) com a home real de 1440×900 no mockup de navegador, gerado por `tests/capturas/gerar-og.mjs` (fontes Fontsource em base64, sem rede); o layout ganha `description`, `canonical`, Open Graph completo (`og:image` absoluto a partir de `APP_URL`, 1200×630, `og:locale=pt_BR`) e `twitter:card=summary_large_image`. Oito capturas novas em `docs/capturas/` (seis de desktop nos dois temas, duas de celular com a legenda aberta pelo ⓘ) saem de `tests/capturas/capturar.mjs`; `README` ganha a seção *Capturas*. A meta description diz "69 comarcas e 1.802 contatos" sem "e a Sede" para não contradizer a regra da capa (`HierarquiaTest`). **Suíte inalterada: 231 testes / 1.925 asserções verdes** | `apps/web/public/og.png`, `apps/web/resources/views/layouts/consulta.blade.php`, `tests/capturas/{capturar,gerar-og}.mjs`, `docs/capturas/`, `README.md` |
 | Direção visual escolhida: **A — mapa protagonista**, paleta slate + turquesa | `docs/identidade-visual.md` |
 | Blueprint de deploy e imagem Docker (nginx + php-fpm, migrations no entrypoint) | `render.yaml`, `apps/web/Dockerfile`, `apps/web/docker/producao/` |
 | CI: varredura de privacidade + DDL em Postgres 16 real | `.github/workflows/testes.yml` |
@@ -568,6 +580,23 @@ todo PR e push — a imagem não é construída localmente (não há Docker aqui
 A primeira subida carregou as 18 tabelas, os 61 sinônimos, o seed e as 73 coordenadas pela URL
 direta do Neon (`69|73|856|1802|73`); a fumaça passou em `/up`, na capa com mapa, no `/?cep=`
 (cinco fóruns numerados), na busca, nos favoritos, em `/uteis` e nas cinco rotas de API.
+
+## Capturas
+
+Tela real do v3 no tema escuro (e a home no tema claro), geradas contra o servidor local por
+`node tests/capturas/capturar.mjs` — 1440×900 no desktop e 390×844 no celular. A demonstração usa
+dados fictícios; o cartão de link é `apps/web/public/og.png`, refeito por
+`node tests/capturas/gerar-og.mjs`.
+
+| Início | Comarca de Vitória |
+| :---: | :---: |
+| ![Home do Ramal: mapa do Espírito Santo e painel de comarcas](docs/capturas/01-inicio-1440.png) | ![Comarca de Vitória com fóruns e lista de contatos](docs/capturas/02-comarca-1440.png) |
+| **Fórum Cível** | **Busca** |
+| ![Ficha do Fórum Cível com unidades, setores e contatos](docs/capturas/03-local-1440.png) | ![Resultados da busca por "ramal"](docs/capturas/04-busca-1440.png) |
+| **Telefones úteis** | **Home no tema claro** |
+| ![Telefones úteis do Judiciário](docs/capturas/05-uteis-1440.png) | ![Home do Ramal no tema claro](docs/capturas/08-inicio-claro-1440.png) |
+| **Início no celular** | **Comarca no celular, legenda aberta** |
+| ![Home no celular com folha recolhida e mapa acima](docs/capturas/06-inicio-390.png) | ![Comarca no celular com o cartão de legenda aberto pelo botão de informação](docs/capturas/07-comarca-legenda-390.png) |
 
 ## Observabilidade
 
