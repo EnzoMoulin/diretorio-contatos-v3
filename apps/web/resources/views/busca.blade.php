@@ -61,6 +61,15 @@
                 <x-limpar-campo para="busca-q" rotulo="Limpar busca" :href="$termo !== '' ? route('busca') : null" />
                 <button type="submit">Buscar</button>
             </div>
+            {{-- O modo balcão é outro caminho de tela, não um filtro: fica
+                 logo abaixo do campo, para quem chega pela busca completa. --}}
+            <p class="busca-modo">
+                <a href="{{ route('balcao') }}">
+                    <span class="busca-modo-nome">modo balcão</span>
+                    <span>buscar e copiar telefone ou e-mail em um toque</span>
+                    <x-icone nome="chevron" />
+                </a>
+            </p>
         </form>
 
         @if ($falhou)

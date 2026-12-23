@@ -20,9 +20,10 @@
  * Uso:
  *   node acessibilidade.mjs [http://127.0.0.1:8000] [pasta-do-relatorio]
  *   PW_HEADED=1  mostra a janela
+ *   PW_BROWSER=webkit|firefox  mede no motor do Safari/iOS ou do Firefox
  */
 
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import { AxeBuilder } from '@axe-core/playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -49,6 +50,11 @@ const PAGINAS = [
   // dos contatos), então os grupos e a linha de resultado também são medidos.
   { rota: '/busca', nome: 'busca' },
   { rota: '/busca?q=atendimento', nome: 'busca-resultados' },
+  // Modo balcão (backlog 07, 23/12/2026): a tela de atendimento telefônico e
+  // seu estado com resultado. Sem mapa e com botão de copiar em cada linha
+  // copiável; a régua de 44 px vale igual.
+  { rota: '/balcao', nome: 'balcao' },
+  { rota: '/balcao?q=atendimento', nome: 'balcao-resultados' },
   // Fatia 3, passo 4: favoritos no navegador e a ficha A4 da unidade. A tela
   // de favoritos é medida no estado vazio — o CI não tem localStorage. A
   // ficha é oculta na tela, então a régua de 44 px não a alcança; ela é
@@ -84,7 +90,10 @@ const DESCOBERTA = {
 };
 
 const falhas = [];
-const relatorio = { base: BASE, gerado_em: new Date().toISOString(), paginas: [] };
+// O padrão é o Chromium do CI; `PW_BROWSER=webkit` (ou `firefox`) roda a mesma
+// régua no motor do Safari/iOS ou do Firefox, sem mexer no que o workflow mede.
+const MOTOR = { chromium, firefox, webkit }[process.env.PW_BROWSER] ?? chromium;
+const relatorio = { base: BASE, motor: process.env.PW_BROWSER || 'chromium', gerado_em: new Date().toISOString(), paginas: [] };
 
 /**
  * Pares de cor com papel semântico. O axe deixa `color-contrast` em
@@ -405,7 +414,7 @@ async function main() {
   mkdirSync(SAIDA, { recursive: true });
   let navegador;
   try {
-    navegador = await chromium.launch({ headless: !process.env.PW_HEADED });
+    navegador = await MOTOR.launch({ headless: !process.env.PW_HEADED });
     const contexto = await navegador.newContext({ viewport: { width: 1360, height: 900 } });
     const pagina = await contexto.newPage();
 

@@ -17,6 +17,11 @@ Route::get('/', InicioController::class)->name('inicio');
 // de resultado separada da busca.
 Route::get('/busca', BuscaController::class)->name('busca');
 
+// Modo balcão (backlog 07): a mesma busca, com o cursor no campo, atalho de
+// teclado numérico para ramal e cópia de telefone/e-mail direto no resultado.
+// É outro caminho de tela, não um filtro: os mesmos dados e a mesma API.
+Route::get('/balcao', [BuscaController::class, 'balcao'])->name('balcao');
+
 // Comarca e estrutura central no mesmo painel: a chave decide qual é, e o que
 // não existe no banco responde 404 (sem rota separada para a sede).
 Route::get('/comarca/{chave}', ComarcaController::class)->name('comarca');
