@@ -7,13 +7,15 @@ sai com código 1 e o PR não mergeia.
 
 *Atualizado em 22/12/2026: o axe mede o tema claro de verdade (grava `ramal:tema=light` e
 recarrega) e os 13 pares de tokens de cor entram no gate para cobrir o que o `color-contrast`
-do axe deixa em `incompletos` nas telas com mapa.*
+do axe deixa em `incompletos` nas telas com mapa. Atualizado em 23/12/2026: entram `/balcao` e
+`/balcao?q=atendimento` (13 telas × 2 temas) e `PW_BROWSER=webkit|firefox` roda a mesma régua no
+motor do Safari/iOS ou do Firefox; o WebKit 27.2 passou em 23/12/2026.*
 
 ## O que o gate mede
 
 | Verificação | Como | Onde |
 | :--- | :--- | :--- |
-| Regras A/AA do axe-core | `@axe-core/playwright` com as tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` | as 11 telas de `PAGINAS` — capa, comarca, Sede, local (Sede e fórum), ficha do contato, busca (vazia e com resultado), favoritos, úteis e município sem comarca |
+| Regras A/AA do axe-core | `@axe-core/playwright` com as tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` | as 13 telas de `PAGINAS` — capa, comarca, Sede, local (Sede e fórum), ficha do contato, busca (vazia e com resultado), **modo balcão (vazio e com resultado)**, favoritos, úteis e município sem comarca |
 | Contraste AA | regra `color-contrast` do axe nos dois temas + **13 pares de tokens** lidos do CSS computado (texto ≥ 4,5:1; bordas e malha ≥ 3:1) | idem |
 | Nome acessível | regras do axe (`link-name`, `button-name`, `label`, `aria-*`) e `label-content-name-mismatch` | idem |
 | Foco por teclado | Tab de verdade (até 80 paradas), comparando o estilo do elemento **e do pai** com o repouso — pega `:focus-within` | idem |
@@ -53,11 +55,15 @@ node acessibilidade.mjs http://127.0.0.1:8000 relatorio
 ```
 
 O segundo argumento é a pasta do relatório (padrão `relatorio/`). `PW_HEADED=1` mostra a
-janela. O JSON traz, por página e por tema (`light`/`dark`), `tema_aplicado`, as violações com
-seletor e resumo, as paradas de Tab e os alvos pequenos; no topo, `contraste_tokens` com os 13 pares
-medidos em cada tema.
+janela. `PW_BROWSER=webkit` (ou `firefox`) mede no mesmo motor do Safari/iOS (ou do Firefox);
+o padrão do CI continua Chromium. O JSON traz, por página e por tema (`light`/`dark`),
+`tema_aplicado`, as violações com seletor e resumo, as paradas de Tab e os alvos pequenos; no topo,
+`motor` e `contraste_tokens` com os 13 pares medidos em cada tema.
 
-`npm ci` e `npx playwright install chromium` são os únicos pré-requisitos; o resto é Node 22.
+`npm ci` e `npx playwright install chromium` são os únicos pré-requisitos; o resto é Node 22. Para
+`PW_BROWSER=webkit`, instale também `npx playwright install webkit` e as bibliotecas de sistema que
+o Playwright pedir (no Ubuntu 24.04: `libgstreamer-plugins-bad1.0-0`, `libavif16`, `libgav1-1` e
+`libyuv0`).
 
 ## Medição de 22/12/2026 — tema claro e contraste
 
@@ -69,6 +75,16 @@ acento **6,38:1**, borda de controle sobre superfície **4,70:1** e contorno da 
 **3,94:1**. Nenhuma correção de contraste foi necessária; a falha era de medição — o loop anterior
 usava `emulateMedia` e media a paleta escura duas vezes. A suíte Pest não mudou: **216 testes / 1.865
 asserções**.
+
+## Medição de 23/12/2026 — modo balcão e WebKit
+
+`node acessibilidade.mjs http://127.0.0.1:8000 relatorio` (Chromium) e `PW_BROWSER=webkit node
+acessibilidade.mjs http://127.0.0.1:8000 relatorio` (WebKit 27.2) → **ACESSIBILIDADE OK** em **13
+telas × 2 temas** nos dois motores: 0 violações A/AA, 13/13 pares de tokens nos dois temas e 0
+alvos abaixo de 44 px. A entrada do modo balcão revelou e fechou duas falhas reais de contraste:
+`.busca-pagina-morta` perdia contraste com `opacity: 0.55` (2,38:1 no claro e 2,98:1 no escuro) e
+`.balcao-meta > mark` ficava em 4,02:1 no escuro; a primeira saiu da opacidade e a segunda usa o
+tom cheio de texto (`--text`). A suíte Pest foi a **239 testes / 1.987 asserções** com o `BalcaoTest`.
 
 ## No CI
 

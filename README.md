@@ -82,8 +82,17 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   saem do layout; as capturas do README estão em `docs/capturas/`, geradas por
   `tests/capturas/capturar.mjs` e `tests/capturas/gerar-og.mjs`. **Sem mudança em Pest: 231 testes /
   1.925 asserções**; a fatia mobile é medida por `tests/medicoes/celular.mjs` (5 cenários) e
-  `enquadramento.mjs`. Obs.: `LOG_CHANNEL=json`/`LOG_LEVEL=info` no `render.yaml` só valem no Render
-  depois de um Blueprint Sync no painel.
+  `enquadramento.mjs`. `LOG_CHANNEL=json`/`LOG_LEVEL=info` foram conferidos no painel do Render em
+  23/12/2026.
+- **Modo balcão (ideia 07), 23/12/2026:** `/balcao` é o caminho de quem atende telefone: o campo
+  nasce focado e selecionado (`autofocus` + `ligarBalcao()`), a mesma consulta de `Buscar` volta
+  com contatos e telefones úteis primeiro e cada telefone/e-mail tem botão de copiar de 44 px fora
+  do link da ficha; `?campo=ramal` pede teclado numérico (`inputmode="numeric"`), sem JS o campo e
+  o Enter continuam funcionando, e a busca completa ganhou o link "modo balcão" no formulário.
+  Valores mascarados (`X`) são copiados como aparecem na tela. **Suíte: 239 testes / 1.987
+  asserções**; `acessibilidade.mjs` cobre `/balcao` e `/balcao?q=atendimento` (13 telas × 2 temas)
+  e aceita `PW_BROWSER=webkit` para medir no motor do Safari/iOS — rodou verde no WebKit 27.2 em
+  23/12/2026.
 - **Em aberto:** o painel Filament (item 6) segue adiado; o marco v4 (FastAPI) está fora de escopo
   pelo ADR-010.
 
@@ -94,6 +103,7 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
 | Autorização por escopo e gestão de acesso | `apps/web/app/Escopo/`, `apps/web/app/Policies/DiretorioPolicy.php`, `apps/web/app/Actions/ConcederAcesso.php`, `apps/web/tests/Feature/EscopoTest.php` |
 | Leitura com filtros, paginação e contagem por canal | `apps/web/app/Actions/ListarContatos.php`, `apps/web/tests/Feature/ContatosTest.php` |
 | Busca com sinônimos e a tela de resultados | `apps/web/app/Actions/Buscar.php`, `apps/web/resources/views/busca.blade.php`, `apps/web/tests/Feature/BuscaTest.php`, `apps/web/tests/Feature/BuscaTelaTest.php` |
+| Modo balcão (ideia 07): foco no campo e cópia em um toque | `apps/web/app/Http/Controllers/BuscaController.php`, `apps/web/resources/views/balcao.blade.php`, `apps/web/resources/views/components/linha-balcao.blade.php`, `apps/web/tests/Feature/BalcaoTest.php` |
 | Malha do mapa e a contagem de "sem comarca" | `apps/web/resources/malha/`, `apps/web/resources/js/mapa.js`, `apps/web/tests/Feature/MalhaTest.php` |
 | Modelo de dados e invariantes | `db/schema.sql`, `db/README.md` |
 | Observabilidade barata: `/healthz`, contagem por rota e resumo diário | `apps/web/app/Observabilidade/`, `apps/web/app/Http/Middleware/RegistrarEvento.php`, `apps/web/tests/Feature/SaudeTest.php`, `apps/web/tests/Feature/ObservabilidadeTest.php` |
@@ -459,8 +469,19 @@ expansão vazia antes de o `CHECK` do banco derrubar o `migrate --seed`.
   desempate na tela.
 - A tabela fala de linhas do banco, não de telas. A tela agrupa por **tipo** e corta em 20; agrupar
   contatos por unidade dentro do resultado é leitura da página do local, não da busca.
-- A busca da tela não compõe com filtros de comarca, local ou ano: o recorte é o do termo. Paginação
-  do resultado também não entrou — nenhum caso de uso pediu mais de 20 de uma vez.
+- A busca da tela não compõe com filtros de comarca, local ou ano: o recorte é o do termo. A tela
+  pagina de 20 em 20 com `?pagina=` desde 16/12/2026 (#125); a API segue no teto de 20.
+
+### Modo balcão (`/balcao`, ideia 07)
+
+A tela de quem atende o telefone: mesma consulta e mesmos dados de `/busca`, outra ordem e outra
+prioridade. O campo chega focado e selecionado — de novo ao voltar pelo `pageshow` do bfcache — e
+`?campo=ramal` troca o teclado para numérico. Contatos e telefones úteis vêm primeiro; cada linha
+copiável tem o botão ao lado do valor, fora do link da ficha, e a linha sem cópia guarda a seta de
+destino. `/balcao` sem parâmetro abre com sugestões; o link "Busca geral" volta para a busca
+completa, que ganhou a entrada "modo balcão" dentro do formulário. Sem JS o formulário continua
+enviando `?q=` e o botão de copiar é o mesmo `copiar.js` de sempre. Valores da demonstração com `X`
+continuam copiáveis: o que está na tela é o que o botão copia, como na ficha do contato.
 
 ## Fluxo de contribuição
 
