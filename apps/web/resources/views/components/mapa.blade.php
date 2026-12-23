@@ -35,7 +35,7 @@
      usam a mesma fórmula do JS (`ajustarLegenda`) e as contagens vêm do banco,
      não de constante. A nota vem do JS (window.__malha), não de texto escrito
      à mão. --}}
-<div class="legenda" data-mapa="legenda" role="group" aria-labelledby="legenda-titulo">
+<div class="legenda" id="legenda-contatos" data-mapa="legenda" role="group" aria-labelledby="legenda-titulo">
     <span class="legenda-rotulo" id="legenda-titulo">Contatos por comarca</span>
     <div class="legenda-itens">
         @foreach ($legenda as $contatos)
@@ -83,6 +83,21 @@
         </svg>
     </button>
 </div>
+
+{{-- Legenda no celular: no desktop ela mora no canto de baixo, mas abaixo de
+     768 px o canto é da folha e ela sai de cena pela media query. O botão de
+     44 px logo abaixo do zoom devolve a leitura dos discos e da hachura; nasce
+     `hidden` e `mapa.js` o mostra (sem JS a folha já cobre a legenda). --}}
+<button class="mapa-legenda-botao" type="button" data-mapa="legenda-botao"
+        aria-controls="legenda-contatos" aria-expanded="false"
+        aria-label="Mostrar legenda do mapa" hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v6" />
+        <path d="M12 7.5h.01" />
+    </svg>
+</button>
 
 <p class="mapa-credito">Fonte: IBGE — malha municipal, UF 32</p>
 

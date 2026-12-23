@@ -205,6 +205,98 @@ const elDados = document.getElementById('malha-dados');
 const movel = () => window.matchMedia('(max-width: 767px)').matches;
 
 /**
+ * Legenda no celular (refinamento da fatia 2): abaixo de 768 px o canto da
+ * legenda é da folha. O botão de 44 px abaixo do zoom a alterna; `hidden`
+ * nasce no Blade para o botão não aparecer sem JS. Escape fecha e devolve o
+ * foco ao botão — o cartão não é modal, o mapa continua legível ao lado.
+ */
+function fecharLegendaMovel() {
+    const legenda = document.querySelector('[data-mapa="legenda"]');
+    const botao = document.querySelector('[data-mapa="legenda-botao"]');
+
+    if (!legenda || !botao) {
+        return;
+    }
+
+    legenda.classList.remove('legenda-aberta');
+    botao.setAttribute('aria-expanded', 'false');
+    botao.setAttribute('aria-label', 'Mostrar legenda do mapa');
+}
+
+function ligarLegendaMovel() {
+    const legenda = document.querySelector('[data-mapa="legenda"]');
+    const botao = document.querySelector('[data-mapa="legenda-botao"]');
+
+    if (!legenda || !botao) {
+        return;
+    }
+
+    botao.hidden = false;
+
+    botao.addEventListener('click', () => {
+        const aberta = legenda.classList.toggle('legenda-aberta');
+        botao.setAttribute('aria-expanded', String(aberta));
+        botao.setAttribute('aria-label', aberta ? 'Ocultar legenda do mapa' : 'Mostrar legenda do mapa');
+    });
+
+    document.addEventListener('keydown', (evento) => {
+        if (evento.key !== 'Escape' || !legenda.classList.contains('legenda-aberta')) {
+            return;
+        }
+
+        fecharLegendaMovel();
+        botao.focus();
+    });
+}
+
+/**
+ * No celular o primeiro toque abre a dica do pino acima dele (16 px). Com a
+ * folha em `meia`, um pino colado no pé do mapa deixa a dica inteira debaixo
+ * da folha — o toque parecia selecionar sem mostrá-la. Depois de abrir, mede a
+ * caixa contra a área livre (a folha é o limite de baixo) e desloca o mapa só
+ * o necessário: para cima se a dica passa do pé, para os lados se encosta na
+ * borda. `panBy` soma no deslocamento do conteúdo no mesmo sentido do
+ * excesso (positivo em y sobe o conteúdo).
+ */
+function manterDicaVisivel(mapa, alvo) {
+    const dica = alvo.getTooltip()?.getElement();
+
+    if (!dica) {
+        return;
+    }
+
+    const caixa = mapa.getContainer().getBoundingClientRect();
+    const painel = document.querySelector('.painel-mapa');
+    const limiteBaixo = painel
+        ? Math.min(caixa.bottom, painel.getBoundingClientRect().top)
+        : caixa.bottom;
+    const folga = 10;
+    const r = dica.getBoundingClientRect();
+    let dx = 0;
+    let dy = 0;
+
+    if (r.bottom > limiteBaixo - folga) {
+        dy = r.bottom - (limiteBaixo - folga);
+    }
+
+    if (r.top - dy < caixa.top + folga) {
+        dy = r.top - (caixa.top + folga);
+    }
+
+    if (r.right > caixa.right - folga) {
+        dx = r.right - (caixa.right - folga);
+    }
+
+    if (r.left - dx < caixa.left + folga) {
+        dx = r.left - (caixa.left + folga);
+    }
+
+    if (dx !== 0 || dy !== 0) {
+        mapa.panBy([dx, dy], { animate: true, duration: 0.25 });
+    }
+}
+
+/**
  * O IBGE inclui Trindade e Martim Vaz (lng ≈ -29,3, a 1.100 km da costa) no
  * MultiPolygon de Vitória. A janela do litoral descarta a geometria fora do
  * estado — mesma janela e mesmo critério do protótipo. O GeoJSON versionado
@@ -1082,9 +1174,19 @@ function criarPinos(mapa, pinos, ibgePorChave, porCodigo, restaurar, rota, sedeA
                 escolhido?.getElement()?.classList.remove('pino-ativo');
                 escolhido = alvo;
                 alvo.getElement()?.classList.add('pino-ativo');
+                fecharLegendaMovel();
+
+                // Folha `cheia` cobre o mapa quase todo: o primeiro toque recolhe
+                // para `meia` para a dica do pino caber acima dela.
+                if (document.documentElement.dataset.folha === 'cheia') {
+                    document.dispatchEvent(new CustomEvent('folha:definir', { detail: 'meia' }));
+                }
+
                 alvo.openTooltip();
+                manterDicaVisivel(mapa, alvo);
                 return;
             }
+
             window.location.href = `${baseRota}/${encodeURIComponent(p.chave)}`;
         });
 
@@ -1334,6 +1436,8 @@ async function iniciar() {
     if (!elMapa || !elDados) {
         throw new Error('mapa: faltou #mapa ou #malha-dados na página');
     }
+
+    ligarLegendaMovel();
 
     const { comarcas, pinos = [], foco, focoPonto = null, destaque, destaques = [], destaqueSede = false, origem, municipios, rotaComarca, rotaLocal, rotaMunicipio } = JSON.parse(elDados.textContent);
     if (!Array.isArray(comarcas)) {
@@ -1757,6 +1861,10 @@ async function iniciar() {
     });
 
     window.__mapa = mapa;
+
+    // Toque no mapa fecha a legenda do celular; o primeiro toque no pino faz o
+    // mesmo dentro de `criarPinos` (o pino não borbulha clique para o mapa).
+    mapa.on('click', fecharLegendaMovel);
 
     // Ideia 01 (#5): o ponto de partida do CEP. Fica numa pane própria, acima
     // dos discos, porque não é comarca nem contagem — é de onde a distância foi

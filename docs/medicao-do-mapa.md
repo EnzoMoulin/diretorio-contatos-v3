@@ -1001,3 +1001,26 @@ Medido em PDF A4 em 22/12/2026 (Playwright `Page.printToPDF`, `printBackground: 
   **216 testes / 1.865 asserções** com limpar recentes, sinônimos do balcão e ARIA do combobox (#174),
   sem tocar a folha A4; o menu só lista os canais existentes (Vitória oferece ramais; Vila Velha não).
 
+## 22/12/2026 (2) — celular: legenda pelo ⓘ, folha cheia recolhe e a dica fica visível
+
+Medido em Chromium 390×844 com toque real (`node tests/medicoes/celular.mjs http://127.0.0.1:8000`)
+e no enquadramento (`node tests/medicoes/enquadramento.mjs`, que agora só exige a legenda fechada
+no celular). Constantes: `COMARCA = 'MUN0001'`, folha `cheia`/`meia`, câmera `10,25`.
+
+- **Botão ⓘ de 44 px** abaixo do zoom (`top:110px; right:12px`, alinhado ao canto direito em 378):
+  nasce com a legenda fechada; abre o cartão sólido de **176×118** (4 itens), com **base 338 < folha
+  371**; Escape fecha e devolve o foco ao botão; toque no mapa ou primeiro toque num pino também
+  fecham. O cartão é opaco de propósito: translúcido deixava o chip "Grande Vitória" e os discos
+  vazarem por trás do texto.
+- **Pino a 20 px do pé do mapa, folha `meia`:** o primeiro toque abre a dica (base 329 ≤ 363) e o
+  mapa desce só o excesso, no `panBy` de `manterDicaVisivel`.
+- **Pino colado no topo:** o mapa desce e a dica fica inteira (topo 66 ≥ 64), sem entrar debaixo da
+  topbar.
+- **Pino colado na borda direita:** o mapa desliza para a esquerda até a dica terminar em 380 ≤ 382.
+- **Folha `cheia`:** o primeiro toque recolhe para `meia` (evento `folha:definir`, consumido em
+  `folha.js`) e a dica aparece (base 122 ≤ 363), sem roubar o gesto de abrir o pino.
+- **Toque de verdade:** os cenários usam `page.touchscreen.tap`; com `page.mouse.click` o cursor
+  ficava pairando e, depois do pan, outro pino passava debaixo dele e abria a própria dica.
+- **Sem mudança na suíte PHP:** 231 testes / 1.925 asserções seguem valendo; Pint `passed`, PHPStan
+  0 erros, `enquadramento.mjs` sem falhas nos dois viewports.
+
