@@ -8,9 +8,10 @@ _Atualizado com a ideia 01 (#5, PR #90): suíte **142 testes / 979 asserções**
 _**76 PASS**_ _no host (50 invariantes estruturais) e a capa com CEP — cada variação dela em_
 _`MapaPorCepTest`._
 
-_Atualizado em 22/12/2026: o gate de acessibilidade mede **11 telas em dois temas de verdade** (grava
-`ramal:tema`, recarrega e confere `data-theme`) e soma **13 pares de tokens de contraste**; ver
-`docs/acessibilidade.md`._
+_Atualizado em 23/12/2026: o gate de acessibilidade mede **13 telas em dois temas de verdade** (grava
+`ramal:tema`, recarrega e confere `data-theme`) e soma **13 pares de tokens de contraste**; entram
+`/balcao` e `/balcao?q=atendimento`. O mesmo harness aceita `PW_BROWSER=webkit` (motor do Safari/iOS)
+ou `firefox`; em 23/12/2026 rodou verde no WebKit 27.2. Ver `docs/acessibilidade.md`._
 
 _Atualizado em 22/12/2026 (noite — #178): suíte **231 testes / 1.925 asserções** (CI do PR #180), com
 `SaudeTest` e `ObservabilidadeTest`; o job `Imagem de produção` passa a exigir 5 migrations / 19
@@ -20,6 +21,10 @@ _Atualizado em 22/12/2026 (mapa no celular e cartão social): `tests/medicoes/ce
 mede os cinco cenários do celular — botão ⓘ, cartão acima da folha, dica no pé/topo/borda e folha
 `cheia` → `meia` —, e `enquadramento.mjs` passa a exigir só que a legenda nasce fechada no celular.
 A suíte PHP não mudou: **231 testes / 1.925 asserções**._
+
+_Atualizado em 23/12/2026 (modo balcão — ideia 07): `BalcaoTest` (8 casos) cobre a tela `/balcao`,
+que usa a mesma consulta de `Buscar` com contatos e telefones úteis primeiro, campo focado, cópia
+em um toque e `?campo=ramal` numérico. Suíte: **239 testes / 1.987 asserções** (23/12/2026)._
 
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
@@ -44,7 +49,7 @@ deste repositório é `.contagens`.
 | 2 | Tipos | `vendor/bin/phpstan analyse` (nível 5) | CI, todo push/PR | contrato de tipos, `mixed` não passa |
 | 3 | Feature | `php artisan test` (Pest) | CI, Postgres 16 com `migrate --seed` | rotas, actions, resources e views |
 | 4 | Blade e rotas | job `Blade e rotas (sem servidor)` | CI, todo push/PR | toda view compila e todo `route()` resolve |
-| 5 | Acessibilidade | `node tests/acessibilidade/acessibilidade.mjs` | CI, Chromium fixado em `ubuntu-24.04` | axe-core WCAG 2.1 A/AA, alvo ≥ 44 px, foco por Tab, dois temas de verdade e 13 pares de tokens de contraste |
+| 5 | Acessibilidade | `node tests/acessibilidade/acessibilidade.mjs` | CI, Chromium fixado em `ubuntu-24.04`; `PW_BROWSER=webkit\|firefox` local | axe-core WCAG 2.1 A/AA em 13 telas × 2 temas, alvo ≥ 44 px, foco por Tab, 13 pares de tokens de contraste; WebKit 27.2 medido em 23/12/2026 |
 | 6 | DDL e invariantes | `db/testar-schema.sh` | CI (Postgres 16, **sem seed**) e host (com seed) | as 50 invariantes estruturais; carga e plano só no host |
 | 7 | Privacidade | `python3 scripts/varrer_privacidade.py` | CI, todo push/PR | telefone/e-mail reais e marca institucional na árvore versionada |
 | 8 | Contrato v2 × v3 | `python3 scripts/comparar-contrato.py --v2 … --v3 …` | CI, `workflow_dispatch` | paridade campo a campo com o v2 |
@@ -79,6 +84,7 @@ Nenhuma rota de escrita existe: `/api/v1` é de leitura por decisão (ADR-010 + 
 | :--- | :--- | :--- |
 | `/` | capa = mapa + lista de comarcas na ordem do catálogo | `HierarquiaTest` (totais), `ComarcasTest` (ordem, painel, disco, legenda) |
 | `/busca` | resultados agrupados, corte em 20, expansão dita na tela | `BuscaTelaTest` — 9 casos |
+| `/balcao` | mesma consulta de `/busca` com contatos e telefones úteis primeiro, campo focado/selecionado, cópia de telefone/e-mail em um toque fora do link, `?campo=ramal` numérico, estado vazio com sugestões, paginação e mascarado não disca | `BalcaoTest` — 8 casos |
 | `/comarca/{chave}` | comarca com números, fóruns e foco do mapa; folha A4 própria com botão Imprimir/Salvar PDF e menu por canal (`?imprimir=`); 302 para o único fórum da comarca (14/12/2026); 404 para inexistente/arquivada | `ComarcasTest` — 19 casos |
 | `/local/{chave}` | fórum, sede e unidade; setor → 302 com âncora; voltar às comarcas com um só fórum e à comarca com 2+; a Sede fala `sede` (nunca "estrutura central"); o botão Imprimir/Salvar PDF e o menu de canais | `LocalTest` — 11 casos; `FichaImpressaoTest` |
 | `/contato/{chave}` | dono mais específico no título (setor, unidade ou fórum/Sede), unidade no fio da trilha, `tipo · descrição`, valor, dono no Maps, 404 para arquivado | `ContatoTest` — 11 casos |
@@ -299,6 +305,7 @@ medido no job — e o resumo na virada do dia com `CACHE_STORE=database` só se 
 | **Léxico editável** (admin de sinônimos) | não existe tela; o léxico entra pelo seeder | item 6 |
 | **Resumo diário na virada do dia no Render** (`CACHE_STORE=database`, sem tráfego à meia-noite) | o gatilho é a primeira requisição de outro dia; a suíte prova com cache em array e data viajada | conferir no log do Render depois do primeiro dia com tráfego; `php artisan eventos:resumo --dia=` lê o mesmo cálculo sob demanda |
 | **Carga e desempenho sob concorrência** | não há produção ainda | depois do deploy, com métrica real |
+| **Safari real do iPhone** | o WebKit 27.2 do Playwright (mesmo motor) passou as 13 telas × 2 temas em 23/12/2026, com `PW_BROWSER=webkit`; não houve iPhone físico | abrir no aparelho quando houver acesso; a régua é o mesmo comando |
 
 ## Fila anotada da §13 do plano (F-13 a F-17)
 

@@ -20,7 +20,8 @@ autoriza código agora.
 > 07 e 15 seguem abertos. Também em 22/12/2026, fora do quadro: o "x" de limpar busca/CEP (#170) e as
 > sugestões ao vivo na barra do topo e na gaveta (#171), melhorias da busca global já entregues. Em
 > 22/12/2026 entrou o #173 (busca por endereço/bairro/CEP, sugestões diversificadas entre grupos,
-> realce do termo e buscas recentes no navegador).
+> realce do termo e buscas recentes no navegador). Em 23/12/2026 o **07** fechou com o **modo
+> balcão** (`/balcao`); **15** segue aberto.
 
 ## Quadro
 
@@ -32,7 +33,7 @@ autoriza código agora.
 | 04 | Sinônimos e intenção na busca | v3, busca pública | busca `ILIKE` + `word_similarity` já em pé | feita em 25/11/2026 |
 | 05 | Atestado de vigência em PDF com QR | v3, depois do deploy | ideia 02 entregue | condicional |
 | 06 | Paridade de contrato v2 × v3 | v3, CI | rotas de leitura da v3 respondendo | feita em 25/11/2026 (#42) — `docs/paridade-contrato-v2.md` e comparador no CI |
-| 07 | "Modo balcão": busca em menos de 5 s | v3, busca pública | mesma etapa da ideia 01 | **fazer** |
+| 07 | "Modo balcão": busca em menos de 5 s | v3, busca pública | mesma etapa da ideia 01 | feita em 23/12/2026 — `/balcao` |
 | 08 | URL estável por chave + breadcrumb compartilhável | v3, busca pública | rotas públicas definidas | feita em 11/12/2026 (#75) — `/comarca`, `/local` e `/contato` por chave + trilha |
 | 09 | Benchmark publicado com base sintética 10× | v3/v4 | paginação implementada | condicional |
 | 10 | Paleta de comandos (Ctrl+K) | v3, polimento | busca pública fechada | feita em 22/12/2026 (#168) |
@@ -172,6 +173,15 @@ com "copiar telefone" e "copiar e-mail" a um toque, teclado numérico para ramal
 
 **Por que:** é o uso real do sistema, e ninguém desenha para ele. Barato, e conta uma história de
 produto em vez de uma história de CRUD.
+
+**Estado 23/12/2026:** fechada — `/balcao` é uma tela própria com a mesma consulta de `Buscar`
+(`BuscaController::balcao()`), sem filtro por tipo e com contatos e telefones úteis primeiro; cada
+telefone/e-mail tem botão de copiar de 44 px fora do link da ficha, o campo nasce focado e
+selecionado (`autofocus` + `ligarBalcao()`), `?campo=ramal` pede teclado numérico, o estado vazio
+traz sugestões e o link "Busca geral" volta para `/busca` (que ganhou a entrada "modo balcão" no
+formulário). Sem JS o formulário continua enviando `?q=`. Provas: `BalcaoTest` (8 casos), suíte
+239 testes / 1.987 asserções e `/balcao` + `/balcao?q=atendimento` no gate de acessibilidade
+(13 telas × 2 temas, também no WebKit).
 
 ### 08 — URL estável por chave lógica + breadcrumb (nova)
 

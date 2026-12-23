@@ -3219,7 +3219,6 @@ a.cartao-forum.espelho {
 .busca-pagina-morta {
     border-color: var(--rule);
     color: var(--text-muted);
-    opacity: 0.55;
     cursor: default;
 }
 
@@ -5121,5 +5120,625 @@ dialog.paleta::backdrop {
         margin: 0;
         font-size: 7.5pt;
         color: #666;
+    }
+}
+
+/* Modo balcão: a busca da topbar some — a tela tem a própria busca, focada
+   ao abrir — e a barra passa a ter marca à esquerda e ações à direita. No
+   desktop o grid de três colunas encolhe para duas; abaixo de 1024 o flex
+   com `margin-left:auto` nas ações já resolve. */
+.rota-balcao .busca-topo {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .rota-balcao .topbar {
+        grid-template-columns: 1fr auto;
+    }
+
+    .rota-balcao .topo-acoes {
+        grid-column: 2;
+    }
+}
+
+/* -------------------------------------------------------------- modo balcão
+   Backlog 07 (23/12/2026): tela de atendimento telefônico. Sai o mapa,
+   entra um campo grande (foco ao abrir; teclado numérico em `campo=ramal`)
+   e a linha de resultado com o botão de copiar ao lado do valor. O cartão
+   da busca usa a superfície do painel; o item copiável tem 64 px no desktop
+   e não encolhe o botão no celular (44 px de toque). */
+.area-balcao {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: calc(100vh - var(--topbar));
+    padding: clamp(22px, 4vw, 44px) 20px 64px;
+}
+
+.balcao {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    width: min(760px, 100%);
+}
+
+.balcao-cabeca {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px 24px;
+}
+
+.balcao-cabeca-texto {
+    min-width: 0;
+}
+
+.balcao-olho {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.balcao-olho::before {
+    content: "";
+    width: 18px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.65;
+}
+
+.balcao-cabeca h1 {
+    margin: 8px 0 10px;
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+}
+
+.balcao-dica {
+    max-width: 60ch;
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--text-muted);
+}
+
+.balcao-dica b {
+    font-weight: 500;
+    color: var(--text);
+}
+
+.balcao-voltar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 2px;
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--accent);
+}
+
+.balcao-voltar:hover {
+    color: var(--accent-hover);
+}
+
+.balcao-voltar svg {
+    width: 13px;
+    height: 13px;
+}
+
+.balcao-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+    border: 1px solid var(--rule);
+    border-radius: var(--raio-painel);
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    box-shadow: 0 24px 60px -44px rgb(0 0 0 / 0.85);
+}
+
+.balcao-modos {
+    display: flex;
+    align-self: flex-start;
+    gap: 3px;
+    padding: 3px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: var(--bg);
+}
+
+.balcao-modo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    text-decoration: none;
+    color: var(--text-muted);
+}
+
+.balcao-modo:hover {
+    color: var(--text);
+    background: var(--hover-bg);
+}
+
+.balcao-modo[aria-current="page"] {
+    color: var(--accent);
+    background: var(--chip-bg);
+}
+
+.balcao-rotulo {
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.balcao-campo {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.balcao-campo > svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    translate: 0 -50%;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.balcao-campo {
+    position: relative;
+}
+
+.balcao-campo input {
+    flex: 1;
+    min-width: 0;
+    height: 52px;
+    padding: 0 14px 0 42px;
+    border: 1px solid var(--control-border);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+}
+
+.balcao-campo input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.75;
+}
+
+.balcao-campo input:focus {
+    border-color: var(--accent);
+}
+
+#balcao-q::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+}
+
+.balcao-campo .campo-limpar {
+    width: 48px;
+    height: 52px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--bg);
+}
+
+.balcao-campo .campo-limpar:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--control-border));
+}
+
+.balcao-campo button {
+    flex: none;
+    height: 52px;
+    padding: 0 22px;
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.balcao-campo button:hover {
+    border-color: var(--accent-hover);
+    background: var(--accent-hover);
+}
+
+.balcao-nota-campo {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.balcao-sugestoes {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 2px;
+}
+
+.balcao-sugestoes .busca-sugestoes-rotulo {
+    margin: 0;
+}
+
+.balcao-vazio {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 2px;
+}
+
+.balcao-vazio h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.balcao-passos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.balcao-passos li {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 13px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface) 52%, transparent);
+}
+
+.balcao-passo-num {
+    font-family: var(--fonte-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+}
+
+.balcao-passos b {
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+.balcao-passos span:last-child {
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--text-muted);
+    text-wrap: pretty;
+}
+
+.balcao-exemplos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.balcao-exemplos a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-size: 12.5px;
+    text-decoration: none;
+    color: var(--text);
+}
+
+.balcao-exemplos a:hover {
+    border-color: var(--control-border);
+    background: var(--hover-bg);
+}
+
+.balcao-resumo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 18px;
+    padding: 0 2px;
+}
+
+.balcao-resumo p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-muted);
+}
+
+.balcao-resumo b {
+    font-weight: 500;
+    color: var(--text);
+}
+
+.balcao-total {
+    margin-right: 4px;
+    font-family: var(--fonte-mono);
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+}
+
+.balcao-grupos {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.balcao-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.balcao-grupo .titulo-grupo {
+    padding: 0 2px;
+}
+
+.balcao-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.balcao-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 64px;
+    padding: 8px 10px 8px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface) 64%, transparent);
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.balcao-item:hover {
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--rule));
+    background: color-mix(in srgb, var(--surface) 84%, transparent);
+}
+
+.balcao-alvo {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 2px 4px;
+    border-radius: 8px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+a.balcao-alvo:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.balcao-alvo .busca-icone {
+    width: 32px;
+    height: 32px;
+}
+
+.balcao-alvo .busca-icone svg {
+    width: 16px;
+    height: 16px;
+}
+
+.balcao-texto {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.balcao-titulo {
+    font-size: 14.5px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+}
+
+.balcao-mono {
+    font-family: var(--fonte-mono);
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+}
+
+.balcao-meta {
+    font-family: var(--fonte-mono);
+    font-size: 10.5px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+    color: var(--text-muted);
+}
+
+/* O realce do termo dentro da meta usa o mesmo fundo do resto da tela; sobre
+   ele o cinza suave cai para 4.02:1 no tema escuro — o texto sobe para o tom
+   cheio e passa dos 4,5:1. */
+.balcao-meta mark {
+    color: var(--text);
+}
+
+.balcao-copiar {
+    flex: none;
+    min-height: 44px;
+    padding: 0 12px;
+    border-color: color-mix(in srgb, var(--accent) 38%, var(--rule));
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--accent) 9%, transparent);
+    color: var(--accent);
+    font-family: var(--fonte-texto);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+.balcao-copiar:hover {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+}
+
+/* Link "modo balcão" logo abaixo do campo na busca completa. */
+.busca-modo {
+    margin: -2px 0 0;
+}
+
+.busca-modo a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 30px;
+    font-size: 11.5px;
+    text-decoration: none;
+    color: var(--text-muted);
+}
+
+.busca-modo a:hover {
+    color: var(--text);
+}
+
+.busca-modo-nome {
+    font-family: var(--fonte-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.busca-modo svg {
+    width: 12px;
+    height: 12px;
+}
+
+@media (max-width: 767px) {
+    .area-balcao {
+        padding: 20px 16px 56px;
+    }
+
+    .balcao {
+        gap: 18px;
+    }
+
+    .balcao-cabeca h1 {
+        font-size: 30px;
+    }
+
+    .balcao-voltar {
+        margin-top: -6px;
+    }
+
+    .balcao-form {
+        padding: 14px;
+    }
+
+    .balcao-modos {
+        align-self: stretch;
+    }
+
+    .balcao-modo {
+        flex: 1;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 10px;
+    }
+
+    .balcao-campo .campo-limpar {
+        width: 44px;
+    }
+
+    .balcao-campo button {
+        padding: 0 16px;
+    }
+
+    .balcao-passos {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+
+    .balcao-passos li {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 3px 8px;
+        padding: 10px 12px;
+    }
+
+    .balcao-exemplos a {
+        min-height: 44px;
+    }
+
+    .balcao-item {
+        padding: 8px 8px 8px 10px;
+    }
+
+    /* No celular a linha copiável vira duas: valor e meta usam a largura
+       inteira (o e-mail cabe sem quebrar em três) e o botão de copiar desce
+       alinhado com o texto, com 44 px de toque. A linha sem cópia segue numa
+       linha só, com a seta. */
+    .balcao-item--copia {
+        flex-wrap: wrap;
+        gap: 8px;
+        min-height: 0;
+        padding: 10px 10px 10px 12px;
+    }
+
+    .balcao-item--copia .balcao-alvo {
+        flex-basis: 100%;
+    }
+
+    .balcao-item--copia .balcao-copiar {
+        margin-left: 46px;
+    }
+
+    .balcao-copiar {
+        padding: 0 12px;
+        font-size: 12px;
+    }
+
+    .busca-modo a {
+        min-height: 44px;
     }
 }

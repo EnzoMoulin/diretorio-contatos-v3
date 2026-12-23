@@ -2,6 +2,7 @@ import Alpine from 'alpinejs';
 import { ligarPaleta } from './paleta';
 import { navegacao } from './navegacao';
 import { ligarBuscaTeclado } from './busca';
+import { ligarBalcao } from './balcao';
 import { ligarCopiar } from './copiar';
 import { ligarCompartilhar } from './compartilhar';
 import { ligarFavoritos, listaFavoritos } from './favoritos';
@@ -36,6 +37,9 @@ ligarPaleta();
 
 // ↑/↓ percorrem os resultados da busca; Esc limpa/volta ao campo.
 ligarBuscaTeclado();
+
+// Modo balcão: o campo nasce focado e com o termo selecionado.
+ligarBalcao();
 
 // Favoritos (fatia 3, passo 4): estrela delegada em toda página e a lista
 // que resolve os códigos guardados no navegador.

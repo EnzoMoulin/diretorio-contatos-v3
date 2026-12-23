@@ -8,8 +8,10 @@ build). Esta auditoria responde a duas perguntas com prova, não com impressão:
 1. **Paridade** — o que o protótipo tem e o v3 não tem.
 2. **Qual está melhor** — e em que critério, porque "melhor" só vale com critério.
 
-Data: 13/12/2026. Régua usada: o v3 rodando em `127.0.0.1:8000` e o protótipo em
-`127.0.0.1:8011` (`php -S 127.0.0.1:8011 public/index.php` dentro do wireframe).
+Data: 13/12/2026; comparação visual refeita em 23/12/2026. Régua usada: o v3 rodando em
+`127.0.0.1:8000` e o protótipo em `127.0.0.1:8011` (`cd public && php -S 127.0.0.1:8011
+../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php` dentro do wireframe,
+depois de `composer install` — ver §6).
 
 ## 1. Como medir (os números deste documento saem daqui)
 
@@ -24,7 +26,7 @@ find apps/web/resources/views -name '*.blade.php' | wc -l                       
 
 # contagem de dados (o protótipo não tem banco: lê `data/seed.json`)
 psql -c "select (select count(*) from comarcas), (select count(*) from locais), (select count(*) from contatos)"
-# 69 | 73 | 1807
+# 69 | 73 | 1802
 ```
 
 Contagem de views engana: o protótipo tem `painel/inicio.blade.php` e o v3 tem
@@ -61,8 +63,8 @@ local sai pelo botão **Imprimir/Salvar PDF** de `/local/{chave}` (`?imprimir=to
 | Listagens por canal | recorte da ficha A4 de `/local/{chave}` e da folha de `/comarca/{chave}` via `?imprimir=<canal>` (as telas saíram do rail em 18/12/2026 e as folhas globais em 19/12/2026) | não existem |
 | Ramais | na ficha do local e na folha da comarca, menu Imprimir/Salvar PDF → Ramais; a folha global `/ramais/impressao` saiu em 19/12/2026 | não existe |
 | Favoritos | JSON + estado por `aria-pressed`, sobrevive a recarregar | estrela com `localStorage` |
-| Acessibilidade | `tests/acessibilidade/acessibilidade.mjs`: as telas públicas (capa, comarca, local, busca, favoritos, úteis, município), axe A/AA, foco, alvo de 44 px | sem régua |
-| Testes | Pest 216 testes / 1.865 asserções (22/12/2026); PHPStan 0 | sem suíte |
+| Acessibilidade | `tests/acessibilidade/acessibilidade.mjs`: as telas públicas (capa, comarca, local, busca, modo balcão, favoritos, úteis, município), axe A/AA, foco, alvo de 44 px; 13 telas × 2 temas, também no WebKit | sem régua |
+| Testes | Pest 239 testes / 1.987 asserções (23/12/2026); PHPStan 0 | sem suíte |
 | Ficha e impressão | `ficha-impressao` no local, com setores abertos; folha própria da comarca, ambas com controle dividido por canal | CSS de impressão sem ficha |
 
 **Nota de 18/12/2026:** `/telefones`, `/whatsapp`, `/emails` e `/ramais` saíram do rail e do código — as
@@ -108,11 +110,11 @@ em **13/12/2026**, por marcador no código (não por memória):
 
 | Critério | Vence | Por quê |
 | --- | --- | --- |
-| Conteúdo | **v3** | 1.807 contatos com setores e canais vindos de um banco real, com seed reproduzível; o protótipo tem um JSON escrito à mão |
+| Conteúdo | **v3** | 1.802 contatos com setores e canais vindos de um banco real, com seed reproduzível; o protótipo tem um JSON escrito à mão |
 | Comportamento | **v3** | busca no servidor com sinônimos, espelho nos dois sentidos, favoritos persistentes, listagens por canal e impressão — nada disso existe no protótipo |
 | Design | **v3** (empate no vocabulário) | a linguagem visual é a mesma — o v3 nasceu dela. O v3 ganha onde o protótipo não tinha estados: brasão da Sede legível sobre o disco, realce do painel, dica com contagem no município, `Ctrl K` |
 | Acessibilidade | **v3** | medida: 0 violações A/AA em claro e escuro, foco visível, alvo de 44 px no celular. O protótipo não tem régua nenhuma |
-| Engenharia | **v3** | 162 testes, PHPStan 0, CI, build do Vite. O protótipo é um esqueleto com `POST /entrar` sem validação |
+| Engenharia | **v3** | 239 testes, PHPStan 0, CI, build do Vite. O protótipo é um esqueleto com `POST /entrar` sem validação |
 
 **O v3 está melhor que o protótipo.** Isso **não** é o mesmo que "pronto para deploy": o
 deploy (item 7) tem checklist próprio em `~/Documentos/Hermes/handoffs/CHECKLIST-deploy-v3.md`
@@ -127,10 +129,16 @@ enquadramento) — volta a ser "não pronto". A auditoria não é um atestado: �
 
 ## 6. Registro
 
+- 23/12/2026 — **comparação visual com o protótipo rodando refeita.** O `php -S 127.0.0.1:8011
+  public/index.php` da raiz do wireframe servia o CSS do Vite como HTML (o front controller
+  respondia a tudo), por isso a captura em branco; com `composer install` e `cd public && php -S
+  127.0.0.1:8011 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php` o CSS
+  e as rotas respondem 200. Cinco telas — home, comarca `MUN0001`, local `FOR0001`, busca por
+  `ramal` e úteis — fotografadas nos dois lados em 1440×900: mesma paleta, fontes, grade de duas
+  colunas, rail e mapa. As diferenças são decisões do v3 (rail de quatro destinos, Sede em página
+  própria, dados reais e acessibilidade medida) e nenhuma tela do protótipo falta no v3; o modo
+  balcão (`/balcao`, ideia 07) é tela nova do v3, fora do protótipo.
 - 22/12/2026 — impressão da comarca por canal: `CanaisImpressao`, menu e `?imprimir=` compartilhados
   com o local; registrado em `README.md`, `docs/v3-interface.md` (item 28) e `docs/plano-de-testes.md`.
 - 13/12/2026 — criado, com a segunda passada da Sede (endereço oficial, brasão, disco → painel,
   contagem no município, resumo, rail, logo, `Ctrl K`), registrada em `docs/medicao-do-mapa.md`.
-- A comparação visual com o protótipo rodando continua **pendente**: o `php -S` do wireframe
-  não serviu o CSS do Vite (captura em branco). A comparação desta auditoria é por rota e
-  marcador; a visual, quando refeita, usa `npm run dev` ou `npm run build` dentro do wireframe.
