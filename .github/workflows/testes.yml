@@ -164,9 +164,15 @@ jobs:
           resto=${medido#*|}
           tabelas=${resto%%|*}
           baseline=${resto#*|}
-          test "$migrations" = "4"
-          test "$tabelas" -ge 18
+          test "$migrations" = "5"
+          test "$tabelas" -ge 19
           test "$baseline" = "t"
+      - name: /healthz responde com o banco vivo, sem commit fixado no CI
+        run: |
+          set -euo pipefail
+          resposta=$(curl -fsS http://127.0.0.1:10000/healthz)
+          echo "$resposta"
+          echo "$resposta" | jq -e '.ok == true and .banco.ok == true and (.banco.latencia_ms | type) == "number" and .commit == null'
       - name: O léxico de sinônimos entra pela semente do entrypoint
         run: |
           set -euo pipefail

@@ -56,6 +56,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Commit no ar
+    |--------------------------------------------------------------------------
+    |
+    | Commit exibido no `/healthz` (#178). No Render vem de RENDER_GIT_COMMIT
+    | (variável que o próprio Render injeta no serviço); APP_COMMIT serve para
+    | fixar localmente. Sem nenhum dos dois, o campo sai `null`.
+    |
+    */
+
+    'commit' => env('APP_COMMIT', env('RENDER_GIT_COMMIT')),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |
