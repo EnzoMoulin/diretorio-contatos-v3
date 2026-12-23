@@ -43,6 +43,31 @@
          "Perto de mim"); o Referer não leva caminho para fora. --}}
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>@yield('titulo', 'Ramal · contatos do Judiciário do Espírito Santo')</title>
+    @php
+        $ramalBase = rtrim((string) config('app.url'), '/');
+        $ramalDescricao = 'Ramal — contatos do Judiciário do Espírito Santo: 69 comarcas e 1.802 contatos, com busca por nome, CEP e mapa vetorial. Demo somente leitura, com dados fictícios.';
+    @endphp
+    <meta name="description" content="{{ $ramalDescricao }}">
+    {{-- Cartão de link (LinkedIn, WhatsApp, X): o crawler não resolve caminho
+         relativo, então og:image sai absoluto a partir de APP_URL (em produção,
+         https://diretorio-contatos-v3.onrender.com). O PNG é 1200×630, servido
+         de /og.png; o cartão de 22/12/2026 traz a home de verdade no mockup. --}}
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ramal">
+    <meta property="og:title" content="@yield('titulo', 'Ramal · contatos do Judiciário do Espírito Santo')">
+    <meta property="og:description" content="{{ $ramalDescricao }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ $ramalBase }}/og.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Ramal: o mapa do Espírito Santo com as comarcas e a lista de contatos do Judiciário">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('titulo', 'Ramal · contatos do Judiciário do Espírito Santo')">
+    <meta name="twitter:description" content="{{ $ramalDescricao }}">
+    <meta name="twitter:image" content="{{ $ramalBase }}/og.png">
     {{-- Ícone da aba (16/12/2026): a marca da topbar (o R com o ponto do ramal)
          em tinta escura sobre o bloco teal do acento, o mesmo par `--on-accent`
          / `--accent`. O SVG é o preferido dos browsers (e não herda

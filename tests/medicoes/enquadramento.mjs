@@ -226,10 +226,12 @@ for (const c of CENARIOS) {
         }
     }
 
-    // A legenda é do desktop e mora no lado oposto ao recorte, no mesmo pé.
+    // No desktop a legenda mora no lado oposto ao recorte, no mesmo pé; no
+    // celular ela nasce fechada e só o toque no botão ⓘ abre (quem mede isso é
+    // `tests/medicoes/celular.mjs`).
     if (movel) {
-        if (m.legenda) falha('legenda visível no celular (o mobile não tem legenda nesta fatia)');
-        else ok('sem legenda no celular, como manda a fatia');
+        if (m.legenda) falha('legenda visível no celular sem toque no botão ⓘ (deve nascer fechada)');
+        else ok('legenda fechada no celular; o botão ⓘ abre (medido em celular.mjs)');
     } else if (!m.legenda) {
         falha('legenda ausente no desktop');
     } else {

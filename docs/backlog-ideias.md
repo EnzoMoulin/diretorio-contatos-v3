@@ -15,11 +15,12 @@ autoriza código agora.
 
 > **Conferência de 22/12/2026:** 06, 08 e 12 já estavam entregues e apareciam como "fazer" no quadro;
 > foram fechados junto com 10 e 16, entregues nesta data. 06 e 12 são de 25/11/2026 (#42), 08 é de
-> 11/12/2026 (#75) e 10 e 16 são de 22/12/2026 (#168 e #167). 07, 11 e 15 seguem abertos. Também
-> em 22/12/2026, fora do quadro: o "x" de limpar busca/CEP (#170) e as sugestões ao vivo na barra
-> do topo e na gaveta (#171), melhorias da busca global já entregues. Em 22/12/2026 entrou o #173
-> (busca por endereço/bairro/CEP, sugestões diversificadas entre grupos, realce do termo e buscas
-> recentes no navegador).
+> 11/12/2026 (#75) e 10 e 16 são de 22/12/2026 (#168 e #167). Na mesma data, à noite, o **11** fechou
+> com a #178 (observabilidade barata: `/healthz`, tabela `eventos`, resumo diário e log em JSON).
+> 07 e 15 seguem abertos. Também em 22/12/2026, fora do quadro: o "x" de limpar busca/CEP (#170) e as
+> sugestões ao vivo na barra do topo e na gaveta (#171), melhorias da busca global já entregues. Em
+> 22/12/2026 entrou o #173 (busca por endereço/bairro/CEP, sugestões diversificadas entre grupos,
+> realce do termo e buscas recentes no navegador).
 
 ## Quadro
 
@@ -35,7 +36,7 @@ autoriza código agora.
 | 08 | URL estável por chave + breadcrumb compartilhável | v3, busca pública | rotas públicas definidas | feita em 11/12/2026 (#75) — `/comarca`, `/local` e `/contato` por chave + trilha |
 | 09 | Benchmark publicado com base sintética 10× | v3/v4 | paginação implementada | condicional |
 | 10 | Paleta de comandos (Ctrl+K) | v3, polimento | busca pública fechada | feita em 22/12/2026 (#168) |
-| 11 | Observabilidade barata (`/healthz`, eventos, log) | v3, deploy | primeiro deploy no ar | **fazer** |
+| 11 | Observabilidade barata (`/healthz`, eventos, log) | v3, deploy | primeiro deploy no ar | feita em 22/12/2026 (#178) |
 | 12 | Acessibilidade como gate de CI | v3, CI | CI da v3 existir | feita em 25/11/2026 (#42) — `docs/acessibilidade.md` e `tests/acessibilidade` no CI |
 | 13 | Contrato de API documentado (OpenAPI + coleção) | v4 | v4 com rotas | condicional |
 | 15 | Idade do dado na unidade (“mais recente: ofício de março/2024 · há 2 anos”) | v3, painel | export do seed (D-3) e selo no contato (F-2) | **fazer** |
@@ -215,6 +216,17 @@ contagem por rota e erro, e um resumo diário impresso no log.
 
 **Por que:** no free tier não há APM. Três arquivos dão o que um entrevistador quer ouvir sobre
 operação, e é o que permite dizer "sei o que está quebrado" em vez de "acho que está no ar".
+
+**Estado 22/12/2026:** fechado em 22/12/2026 (#178), com o deploy no ar. `GET /healthz` responde
+`ok`, `commit` (7 caracteres; `RENDER_GIT_COMMIT` no Render, `APP_COMMIT` local) e `banco` com
+`select 1` cronometrado — 503 quando o banco não responde, fora do grupo `web` (sem sessão) e sem
+tocar no `/up`. Cada requisição vira uma linha agregada em `eventos` (dia, método, padrão de rota,
+status, contagem), gravada no `terminate`; a primeira requisição de outro dia imprime o
+`resumo diario` no log (total, erros, erros de servidor, top 5 rotas) — no Render free não há cron,
+daí o gatilho na requisição — e `php artisan eventos:resumo --dia=AAAA-MM-DD` faz o mesmo sob
+demanda. Em produção o log sai em JSON (`LOG_CHANNEL=json`, `LOG_LEVEL=info` no `render.yaml`).
+Prova em `SaudeTest` e `ObservabilidadeTest`; o job `Imagem de produção` confere o `/healthz` no
+container.
 
 ### 12 — Acessibilidade como gate de CI
 

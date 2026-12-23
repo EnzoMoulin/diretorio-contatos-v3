@@ -60,6 +60,15 @@ export function ligarFolha() {
         anunciar();
     };
 
+    // O mapa (outro bundle) pede a folha em `meia` pelo evento quando o primeiro
+    // toque no pino acontece com a folha `cheia` — a dica não cabe nos 12 dvh
+    // que sobram do mapa. O estado continua aqui, com o mesmo `definir`.
+    document.addEventListener('folha:definir', (evento) => {
+        if (ALTURAS.includes(evento.detail)) {
+            definir(evento.detail);
+        }
+    });
+
     // Toque/clique: sobe um degrau; no topo, volta para a recolhida.
     puxador.addEventListener('click', () => {
         const proxima = ALTURAS[(ALTURAS.indexOf(altura) + 1) % ALTURAS.length];

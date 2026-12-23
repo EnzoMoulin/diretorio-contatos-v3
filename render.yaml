@@ -31,10 +31,12 @@ services:
         sync: false
       - key: APP_KEY
         sync: false
+      # Log em JSON por linha, canal `json` do Laravel (#178); nível info para o
+      # `resumo diario` do `eventos` aparecer — em warning ele seria descartado.
       - key: LOG_CHANNEL
-        value: stderr
+        value: json
       - key: LOG_LEVEL
-        value: warning
+        value: info
       - key: DB_CONNECTION
         value: pgsql
       - key: DB_URL

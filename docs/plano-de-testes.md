@@ -12,6 +12,15 @@ _Atualizado em 22/12/2026: o gate de acessibilidade mede **11 telas em dois tema
 `ramal:tema`, recarrega e confere `data-theme`) e soma **13 pares de tokens de contraste**; ver
 `docs/acessibilidade.md`._
 
+_Atualizado em 22/12/2026 (noite — #178): suíte **231 testes / 1.925 asserções** (CI do PR #180), com
+`SaudeTest` e `ObservabilidadeTest`; o job `Imagem de produção` passa a exigir 5 migrations / 19
+tabelas e sonda o `/healthz` no container._
+
+_Atualizado em 22/12/2026 (mapa no celular e cartão social): `tests/medicoes/celular.mjs` (manual)
+mede os cinco cenários do celular — botão ⓘ, cartão acima da folha, dica no pé/topo/borda e folha
+`cheia` → `meia` —, e `enquadramento.mjs` passa a exigir só que a legenda nasce fechada no celular.
+A suíte PHP não mudou: **231 testes / 1.925 asserções**._
+
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
 (`arquivo::nome`) e a invariante de banco (`db/verificar-schema.sql`) que sustenta a regra.
@@ -102,6 +111,7 @@ O corpus de 61 termos e as consultas medidas estão em `docs/busca.md`.
 | `window.__malha` com 78 polígonos e 9 sem comarca | `MalhaTest` (contagem contra `comarcas.codigo_ibge`) |
 | payload de `pinos`: só fórum ativo com coordenada, `aprox` pela precisão, sem Sede | `MapaPinosTest` — 3 casos |
 | pinos na tela (13 px em alvo de 44 px, zoom 10,25, espelho cartão↔pino) e clique no município do inset | `tests/medicoes/pinos.mjs` (manual; mesma regra do enquadramento) |
+| legenda no celular (botão ⓘ de 44 px, cartão 176 px acima da folha, Esc devolve foco) e primeiro toque no pino (folha `cheia` → `meia`, dica acima da folha com pan só do excesso; pino no pé, no topo e na borda direita) | `tests/medicoes/celular.mjs` (manual; viewport 390×844 com toque real via `page.touchscreen.tap`) |
 
 Geometria é medida na régua, não no Pest: ela depende de viewport e de asset compilado, e o Pest roda
 com `withoutVite()` — por desenho, o HTML sai sem CSS.
@@ -236,7 +246,8 @@ de prometer rua. Remedido em 18/12/2026: 73 de 73 locais com coordenada, os 73 e
 | Requisito | Prova |
 | :--- | :--- |
 | o Dockerfile constrói com contexto na raiz e o DDL entra na imagem | job `Imagem de produção` |
-| `migrate --force` cria as 18 tabelas num Postgres vazio | mesmo job (mede `migrations` = 4 e as 18 tabelas) |
+| `migrate --force` cria as 19 tabelas num Postgres vazio | mesmo job (mede `migrations` = 5 e as 19 tabelas) |
+| `GET /healthz` responde 200 com `ok`, `banco.ok`, `latencia_ms` numérico e `commit` nulo (sem `RENDER_GIT_COMMIT` no job) | mesmo job (último passo, `jq -e`) |
 | o léxico de sinônimos entra no boot (61 termos) | mesmo job (mede a expansão de um termo) |
 | `/up` não toca no banco | mesmo job (`/up` responde com o banco recém-subido) |
 | toda URL gerada sai em `https://` atrás do proxy do Render (assets do `@vite`, `href`, `action`) | `HttpsTest` — 2 casos: `X-Forwarded-Proto: https` confiado (`trustProxies`) e `forceScheme` com `APP_ENV=production` |
@@ -256,6 +267,24 @@ em 11/12/2026 e fechou a mesma linha de conferência.
 | SHA citado em doc existe no `origin` | `verificar-shas-citados.py` (job) |
 | exemplo de telefone em formulário é isento (`3333-00NN`) | o job de privacidade varre `.github/` também |
 
+### 10. Observabilidade barata (item 11, #178)
+
+| Requisito | Prova |
+| :--- | :--- |
+| `/healthz` responde 200 com `ok`, `banco.ok`, `latencia_ms` e commit de 7 caracteres; `Cache-Control: no-store`; sem cookie de sessão | `SaudeTest` — 2 casos (forma e `no-store`) |
+| `/healthz` responde 503 com `ok: false` quando o banco não responde | `SaudeTest` (`BancoVivo` trocado no container) |
+| `/healthz` e `/up` não entram no `eventos`; o `/up` continua 200 sem tocar no banco | `SaudeTest` + job `Imagem de produção` |
+| contagem por padrão de rota (`local/{chave}`), nunca o caminho concreto; soma no mesmo registro do dia | `ObservabilidadeTest` — 2 casos |
+| 404 conta como `(sem rota)` com status 404 | `ObservabilidadeTest` |
+| resumo do dia: total, erros (≥400), erros de servidor (≥500), `por_status` e top 5 rotas ordenadas | `ObservabilidadeTest` (`ResumoDiario::doDia`) |
+| resumo impresso no log na primeira requisição de outro dia, uma vez só (marcador em cache) | `ObservabilidadeTest` (data viajada + `Log::spy`) |
+| `php artisan eventos:resumo --dia=` imprime console e log; recusa data inválida; dia vazio diz "nenhuma requisição" | `ObservabilidadeTest` — 3 casos |
+| canal `json` emite uma linha JSON por evento, com `message`, `level_name` e `context` | `ObservabilidadeTest` (stream temporário + `JsonFormatter`) |
+
+Em produção o `render.yaml` fixa `LOG_CHANNEL=json` e `LOG_LEVEL=info`; a prova de que a linha sai
+formatada no stderr do container é o mesmo par canal+formatter do teste acima, não um `docker logs`
+medido no job — e o resumo na virada do dia com `CACHE_STORE=database` só se mede no Render.
+
 ## O que não é provado
 
 | Lacuna | Por que | Gatilho para fechar |
@@ -268,6 +297,7 @@ em 11/12/2026 e fechou a mesma linha de conferência.
 | **Contraste em cima do mapa** | o `color-contrast` do axe fica em `incompletos` quando o texto é sobreposto pelo mapa ou imagem; os 13 pares cobrem a paleta declarada, não cada pixel do Leaflet | revisão manual nos dois temas; texto novo dentro do mapa entra com o par medido |
 | **`unidade_id` e `contatos_q` no contrato** | o v2 resolve por id interno e o `q` dele lê `nome`/`cargo`, colunas que o modelo não tem | diferença declarada em `docs/paridade-contrato-v2.md`; não é lacuna de teste |
 | **Léxico editável** (admin de sinônimos) | não existe tela; o léxico entra pelo seeder | item 6 |
+| **Resumo diário na virada do dia no Render** (`CACHE_STORE=database`, sem tráfego à meia-noite) | o gatilho é a primeira requisição de outro dia; a suíte prova com cache em array e data viajada | conferir no log do Render depois do primeiro dia com tráfego; `php artisan eventos:resumo --dia=` lê o mesmo cálculo sob demanda |
 | **Carga e desempenho sob concorrência** | não há produção ainda | depois do deploy, com métrica real |
 
 ## Fila anotada da §13 do plano (F-13 a F-17)
