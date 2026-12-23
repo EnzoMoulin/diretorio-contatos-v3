@@ -7,9 +7,11 @@ de DDL do app: o baseline não copia o schema para PHP, ele executa `db/schema.s
 
 | Migration | O que cria | Depende de |
 | :--- | :--- | :--- |
-| `0001_01_01_000000_criar_baseline_do_diretorio.php` | as 7 tabelas de `db/schema.sql` (comarcas, locais, nós, contatos, telefones úteis, histórico e o agregado do expurgo), funções, índices e triggers | das extensões `pg_trgm`/`unaccent`, criadas pelo próprio baseline |
+| `0001_01_01_000000_criar_baseline_do_diretorio.php` | as 9 tabelas de `db/schema.sql` (comarcas, locais, locais_geo, nós, contatos, telefones úteis, sinônimos, histórico e o agregado do expurgo), funções, índices e triggers | das extensões `pg_trgm`/`unaccent`, criadas pelo próprio baseline |
 | `0001_01_01_000001_criar_identidade_e_escopo.php` | `usuarios`, `password_reset_tokens`, `acessos`, `pedidos`, `auditoria` | do `marca_atualizacao()` do baseline |
 | `0001_01_01_000002_criar_sessoes_e_cache.php` | `sessions`, `cache`, `cache_locks` | de `usuarios` (FK de `sessions.user_id`) |
+| `0001_01_01_000003_aplicar_locais_geo.php` | reaplica o `db/schema.sql` idempotente (banco anterior à ideia 01 ganha `locais_geo`; banco novo não sente diferença) | do baseline |
+| `0001_01_01_000004_criar_eventos.php` | `eventos` — contagem diária por rota e status (#178, observabilidade barata); `down()` derruba só ela | nenhuma |
 
 A ordem importa: `sessions` tem FK para `usuarios`, e as duas migrations de app usam a função de
 trigger criada no baseline. Não renomeie os arquivos para mudar a ordem — o timestamp do nome é o que
@@ -41,7 +43,7 @@ isso resolve para a raiz do repositório, tanto no host quanto no container (`/a
 
 O teste mínimo, num banco vazio e descartável:
 
-1. `migrate` → 18 tabelas em `public`: `migrations` + 9 do baseline + 8 do app.
+1. `migrate` → 19 tabelas em `public`: `migrations` + 9 do baseline + 9 do app.
 2. `historico` tem `entidade_chave`, `antes` e `depois`; **não** tem `contato_chave`, `contato_rotulo`
    nem `detalhe`.
 3. `sessions.user_id` tem FK para `usuarios`; `usuarios` e `pedidos` têm o trigger

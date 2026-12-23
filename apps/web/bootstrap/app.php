@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\SaudeController;
+use App\Http\Middleware\RegistrarEvento;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -11,6 +14,13 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: function (): void {
+            // `/healthz` (#178) é sonda de operação, não página: registrado fora
+            // do grupo `web` (sem sessão, cookie ou CSRF) e do `api` (sem
+            // throttle) — um monitor não deve criar linha em `sessions` nem
+            // esbarrar em limite de taxa.
+            Route::get('/healthz', SaudeController::class)->name('saude');
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // O Render termina o TLS no proxy e repassa HTTP para o container. Sem
@@ -20,6 +30,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // JS. `at: '*'` vale aqui porque o container só recebe tráfego do proxy
         // do Render (a origem não é exposta).
         $middleware->trustProxies(at: '*');
+
+        // Contagem diária por rota e status (#178). Roda no `terminate`, depois
+        // da resposta; `/up` e `/healthz` ficam de fora (`RegistroDeEventos`).
+        $middleware->append(RegistrarEvento::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

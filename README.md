@@ -60,9 +60,20 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   página (`UTEIS`).
 - **No ar (22/12/2026):** [diretorio-contatos-v3.onrender.com](https://diretorio-contatos-v3.onrender.com/)
   — Render free (Oregon, Docker) com o banco no **Neon** free (Postgres 18, us-west-2). O primeiro
-  deploy rodou migrations (4), o léxico de 61 sinônimos, o seed (69 comarcas · 73 locais · 856 nós ·
+  deploy rodou migrations (4 na subida; 5 desde a #178), o léxico de 61 sinônimos, o seed (69 comarcas · 73 locais · 856 nós ·
   1.802 contatos) e as 73 coordenadas; a instância dorme sem tráfego, então o primeiro acesso
   leva ~1 min. O runbook ficou abaixo, como registro.
+- **Observabilidade barata (item 11, #178), 22/12/2026:** `GET /healthz` (fora do grupo `web`: sem
+  sessão, sem cookie, sem CSRF) responde `ok`, `commit` de 7 caracteres (`RENDER_GIT_COMMIT` no
+  Render; `APP_COMMIT` local) e `banco` com `select 1` cronometrado — 503 quando o banco não
+  responde; o `/up` continua sendo só o processo vivo (healthCheckPath do Render). Cada requisição
+  vira uma linha agregada em `eventos` (dia, método, padrão de rota como `local/{chave}`, status,
+  contagem), gravada no `terminate`, depois da resposta; `/up` e `/healthz` ficam de fora e nada de
+  IP ou caminho concreto entra. A primeira requisição de outro dia imprime o `resumo diario` no log
+  (total, erros, erros de servidor, top 5 rotas) — no Render free não há cron, daí o gatilho na
+  requisição — e `php artisan eventos:resumo --dia=AAAA-MM-DD` faz o mesmo sob demanda. Em produção
+  o log é uma linha JSON por evento (`LOG_CHANNEL=json`, `LOG_LEVEL=info` no `render.yaml`).
+  A contagem mora na 19ª tabela (5ª migration).
 - **Em aberto:** o painel Filament (item 6) segue adiado; o marco v4 (FastAPI) está fora de escopo
   pelo ADR-010.
 
@@ -75,6 +86,7 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
 | Busca com sinônimos e a tela de resultados | `apps/web/app/Actions/Buscar.php`, `apps/web/resources/views/busca.blade.php`, `apps/web/tests/Feature/BuscaTest.php`, `apps/web/tests/Feature/BuscaTelaTest.php` |
 | Malha do mapa e a contagem de "sem comarca" | `apps/web/resources/malha/`, `apps/web/resources/js/mapa.js`, `apps/web/tests/Feature/MalhaTest.php` |
 | Modelo de dados e invariantes | `db/schema.sql`, `db/README.md` |
+| Observabilidade barata: `/healthz`, contagem por rota e resumo diário | `apps/web/app/Observabilidade/`, `apps/web/app/Http/Middleware/RegistrarEvento.php`, `apps/web/tests/Feature/SaudeTest.php`, `apps/web/tests/Feature/ObservabilidadeTest.php` |
 | CI | `.github/workflows/laravel.yml` (Pint, Larastan, Pest e acessibilidade) e `testes.yml` (privacidade, DDL em Postgres 16 e contrato v2 × v3 sob demanda) |
 
 ## Status em detalhe
@@ -515,11 +527,13 @@ todo PR e push — a imagem não é construída localmente (não há Docker aqui
 2. **Render**: New → Blueprint → este repositório. Preencher no painel só o que não vai
    para o repositório: `APP_URL` (a URL pública do serviço, com `https://`), `APP_KEY`
    (`echo "base64:$(openssl rand -base64 32)"`) e `DB_URL` (a do Neon). `render.yaml`
-   já fixa `APP_ENV=production`, `APP_DEBUG=false`, `LOG_CHANNEL=stderr`, fila `sync` e
-   o health check em `/up`.
+   já fixa `APP_ENV=production`, `APP_DEBUG=false`, `LOG_CHANNEL=json`, `LOG_LEVEL=info`, fila `sync`
+   e o health check em `/up`. O log em JSON é o canal `json` do `config/logging.php`
+   (`JsonFormatter` no `php://stderr`, #178).
 3. **Primeiro deploy**: o `entrypoint.sh` roda `config:cache`, `migrate --force` e a
    semente do léxico de sinônimos antes de abrir a porta, então o banco vazio nasce com as
-   **18 tabelas** (9 do DDL + 8 de identidade/sessões + `migrations`) e com os 61 termos de
+   **19 tabelas** (9 do DDL + 9 do app — identidade/escopo, `sessions`/`cache` e `eventos` — +
+   `migrations`) e com os 61 termos de
    `sinonimos`. O `/up` não toca no banco: se o Neon cair, o
    serviço não entra em reinício em cascata. No wake do free tier o `migrate --force` e o
    `db:seed` rodam de novo e são no-op.
@@ -554,6 +568,25 @@ todo PR e push — a imagem não é construída localmente (não há Docker aqui
 A primeira subida carregou as 18 tabelas, os 61 sinônimos, o seed e as 73 coordenadas pela URL
 direta do Neon (`69|73|856|1802|73`); a fumaça passou em `/up`, na capa com mapa, no `/?cep=`
 (cinco fóruns numerados), na busca, nos favoritos, em `/uteis` e nas cinco rotas de API.
+
+## Observabilidade
+
+Duas perguntas baratas — **o app está de pé, com banco, e qual commit está no ar?** e **o que ele
+respondeu ontem?** — respondidas sem APM, dentro do Render free e do Neon free (#178, item 11 do
+backlog).
+
+| Peça | O que faz |
+| :--- | :--- |
+| `GET /healthz` | `SaudeController` + `BancoVivo`: um `select 1` cronometrado; 200 com `{"ok":true,"commit":"…","banco":{"ok":true,"latencia_ms":…},"hora":"…"}` ou 503 com `ok: false`; `Cache-Control: no-store`. `commit` são os 7 primeiros caracteres de `RENDER_GIT_COMMIT` (injetada pelo Render) ou `APP_COMMIT` (local), `null` sem os dois. Registrado fora do grupo `web` (sem sessão, cookie ou CSRF) e sem throttle — um monitor não cria linha em `sessions`. O `/up` continua sem tocar no banco: é o `healthCheckPath`, e reinício em cascata com o Neon fora seria pior que um 503 no `/healthz`. |
+| `eventos` (tabela) | `(dia, metodo, rota, status, contagem)` com PK composta; uma linha por combinação, somada com `INSERT … ON CONFLICT DO UPDATE` no `terminate` do middleware global `RegistrarEvento` — depois da resposta, então não soma latência. `rota` é o padrão da rota (`local/{chave}`) ou `(sem rota)` no 404, nunca o caminho concreto, a query string ou o IP; `/up` e `/healthz` não entram. O dia é UTC (timezone do app). |
+| `resumo diario` | `ResumoDiario::seVirouODia()`: a primeira requisição de um dia diferente do marcador em cache (`eventos.ultimo-dia`, `CACHE_STORE=database`) resume o dia anterior e o imprime com `Log::info('resumo diario', [...])` — `total`, `erros` (status ≥ 400), `erros_servidor` (≥ 500), `por_status` e as 5 rotas com mais requisições. No Render free não há cron; o gatilho é a requisição. |
+| `php artisan eventos:resumo [--dia=AAAA-MM-DD]` | o mesmo resumo sob demanda (padrão: ontem), no console e no log; data fora de `AAAA-MM-DD` sai com código 1. |
+| canal `json` | `config/logging.php`: `StreamHandler` em `php://stderr` + `JsonFormatter`; o `render.yaml` usa `LOG_CHANNEL=json` e `LOG_LEVEL=info` (em `warning`, o `resumo diario` seria descartado). |
+
+Provas: `SaudeTest` (4 casos), `ObservabilidadeTest` (9 casos) e o passo `/healthz` do job
+`Imagem de produção`; a matriz completa está em `docs/plano-de-testes.md` §10. Limites declarados:
+o resumo na virada do dia com `CACHE_STORE=database` só se mede no Render, e a tabela não purga —
+com uma linha por rota e status por dia, são dezenas de linhas diárias.
 
 ## Documentos
 
