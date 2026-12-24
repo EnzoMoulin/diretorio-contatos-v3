@@ -21,6 +21,33 @@ final class DiretorioPolicy
     {
     }
 
+    /**
+     * Entrada no painel (`/admin`): usuário ativo, de qualquer papel. O que
+     * cada papel enxerga e escreve continua nas regras abaixo e no escopo.
+     */
+    public function viewAny(Usuario $usuario): bool
+    {
+        return $usuario->ativo && in_array($usuario->papel, Usuario::PAPEIS, true);
+    }
+
+    /**
+     * O catálogo nasce do seed; o painel edita e arquiva, não cria nem apaga.
+     */
+    public function create(Usuario $usuario): bool
+    {
+        return false;
+    }
+
+    public function update(Usuario $usuario, Comarca|Local|No|Contato $alvo): bool
+    {
+        return $this->editar($usuario, $alvo);
+    }
+
+    public function delete(Usuario $usuario, Comarca|Local|No|Contato $alvo): bool
+    {
+        return false;
+    }
+
     public function editar(Usuario $usuario, Comarca|Local|No|Contato $alvo): bool
     {
         $escopo = $this->escopos->para($usuario);

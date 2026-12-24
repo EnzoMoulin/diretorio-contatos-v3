@@ -56,7 +56,15 @@ PULAR_DIR = {".git", "node_modules", "__pycache__", "backups", "dist", "build",
 # projeto; storage/framework guarda view compilada, artefato de execução.
 PULAR_ARQUIVO = {"composer.lock", "package-lock.json", "pnpm-lock.yaml",
                  "yarn.lock"}
-PULAR_TRECHO = os.path.join("storage", "framework")
+PULAR_TRECHO = (
+    os.path.join("storage", "framework"),
+    # Asset publicado pelo `filament:upgrade` a partir do vendor (gitignored,
+    # como `public/build`): CSS/JS minificado e fonte carregam números e
+    # e-mails de mantenedor que não são dado do projeto.
+    os.path.join("public", "css", "filament"),
+    os.path.join("public", "js", "filament"),
+    os.path.join("public", "fonts", "filament"),
+)
 PULAR_EXT = {".png", ".jpg", ".jpeg", ".gif", ".mp4", ".pdf", ".ico",
              ".woff", ".woff2", ".db", ".sqlite", ".zip", ".pyc", ".xlsx",
              ".ndjson", ".docx", ".pptx", ".otf", ".ttf", ".map"}
@@ -194,7 +202,7 @@ def listar_alvos(caminho):
     alvos = []
     for base, dirs, arquivos in os.walk(caminho):
         dirs[:] = sorted(d for d in dirs if d not in PULAR_DIR)
-        if PULAR_TRECHO in base:
+        if any(trecho in base for trecho in PULAR_TRECHO):
             continue
         for nome in arquivos:
             if nome in PULAR_ARQUIVO:

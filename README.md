@@ -89,17 +89,24 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   com contatos e telefones úteis primeiro e cada telefone/e-mail tem botão de copiar de 44 px fora
   do link da ficha; `?campo=ramal` pede teclado numérico (`inputmode="numeric"`), sem JS o campo e
   o Enter continuam funcionando, e a busca completa ganhou o link "modo balcão" no formulário.
-  Valores mascarados (`X`) são copiados como aparecem na tela. **Suíte: 239 testes / 1.987
+  Valores mascarados (`X`) são copiados como aparecem na tela. **Suíte: 248 testes / 2.017
   asserções**; `acessibilidade.mjs` cobre `/balcao` e `/balcao?q=atendimento` (13 telas × 2 temas)
   e aceita `PW_BROWSER=webkit` para medir no motor do Safari/iOS — rodou verde no WebKit 27.2 em
   23/12/2026.
-- **Em aberto:** o painel Filament (item 6) segue adiado; o marco v4 (FastAPI) está fora de escopo
-  pelo ADR-010.
+- **Backoffice `/admin` (item 6, 24/12/2026):** Filament 5 no mesmo Laravel, login pelo model
+  `Usuario` (e-mail/senha; só `ativo` entra; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR`
+  pelo escopo) e o primeiro Resource, **Comarcas** (lista com busca e filtro de arquivamento,
+  edição sem criar nem apagar). A exceção de advisory do `openspout`
+  (`PKSA-fzw3-cjhk-3239`) está no ADR-011, com saída na issue #184; o painel não expõe
+  importação/exportação de planilha. **Suíte: 248 testes / 2.017 asserções**.
+- **Em aberto:** o item 6 segue em andamento (faltam Locais, Nós, Contatos, Úteis,
+  Controle/Conferência e o histórico); o marco v4 (FastAPI) está fora de escopo pelo ADR-010.
 
 ## O que olhar no código
 
 | Para ver | Comece por |
 | :--- | :--- |
+| Painel `/admin` (Filament 5) | `apps/web/app/Providers/Filament/AdminPanelProvider.php`, `apps/web/app/Filament/Resources/Comarcas/`, `apps/web/tests/Feature/PainelAdminTest.php`, `docs/adr-011-filament-5-e-excecao-openspout.md` |
 | Autorização por escopo e gestão de acesso | `apps/web/app/Escopo/`, `apps/web/app/Policies/DiretorioPolicy.php`, `apps/web/app/Actions/ConcederAcesso.php`, `apps/web/tests/Feature/EscopoTest.php` |
 | Leitura com filtros, paginação e contagem por canal | `apps/web/app/Actions/ListarContatos.php`, `apps/web/tests/Feature/ContatosTest.php` |
 | Busca com sinônimos e a tela de resultados | `apps/web/app/Actions/Buscar.php`, `apps/web/resources/views/busca.blade.php`, `apps/web/tests/Feature/BuscaTest.php`, `apps/web/tests/Feature/BuscaTelaTest.php` |
@@ -113,7 +120,7 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
 
 **Base, API e consulta pública entregues.** O `apps/web/` tem Laravel 13 + PHP 8.6, migrations,
 models, seeders, a API de leitura e as telas da Direção A. As linhas abaixo guardam a construção
-desde a fundação até 22/12/2026; quando uma linha foi superada por outra, ela mesma diz isso.
+desde a fundação até 24/12/2026; quando uma linha foi superada por outra, ela mesma diz isso.
 
 A camada de autorização por nó está versionada: `EscopoResolvido` + `DiretorioPolicy` decidem edição
 por comarca, local ou nó (`ADMIN` edita tudo; `GESTOR_COMARCA` e `EDITOR` dentro do escopo; `DEMO` só
@@ -128,7 +135,7 @@ está em `tests/e2e/` e serviu de régua para a implementação das telas da con
 
 | Já feito | Onde |
 | :--- | :--- |
-| Decisão de stack: **Laravel 13 + Postgres (Neon), um serviço Docker no Render free**; TALL instalado (Vite 8 + Tailwind 4 + Alpine 3), Filament adiado (ver *Stack*) | `docs/arquitetura-v3.md` |
+| Decisão de stack: **Laravel 13 + Postgres (Neon), um serviço Docker no Render free**; TALL instalado (Vite 8 + Tailwind 4 + Alpine 3), Filament 5 no `/admin` desde 24/12/2026 (ADR-011) | `docs/arquitetura-v3.md`, `docs/adr-011-filament-5-e-excecao-openspout.md` |
 | DDL completo e idempotente do banco `db_diretorio`, com invariantes e expurgo LGPD | `db/schema.sql`, `db/README.md` |
 | **Migrations da camada de banco**: baseline que executa o `schema.sql`, identidade/escopo (`usuarios`, `acessos`, `pedidos`, `auditoria`) e sessions/cache do framework | `apps/web/database/migrations`, `apps/web/database/README.md` |
 | **Esqueleto Laravel 13 em `apps/web/`**: models, factories sintéticas, seeders (seed mascarado da v2 por caminho), action + resource + controller da primeira leitura, capa em Blade | `apps/web/`, `apps/web/README.md` |
@@ -212,6 +219,7 @@ está em `tests/e2e/` e serviu de régua para a implementação das telas da con
 | **Links e assets em https atrás do proxy do Render** (22/12/2026): o Render termina o TLS no proxy e repassa HTTP ao container; sem confiar no `X-Forwarded-Proto`, o Laravel montava toda URL gerada em `http://` — os assets do `@vite`, os `href` e o `action` da busca — e o navegador bloqueava CSS e JS como mixed content: a página subia sem estilo e sem JS (foi o que o primeiro deploy mostrou). `bootstrap/app.php` passa a confiar no proxy (`trustProxies(at: '*')`) e `AppServiceProvider` força `https` quando `APP_ENV=production`; o `APP_URL` do painel é a URL com `https://`. **218 testes / 1.869 asserções verdes**, Pint `passed`, PHPStan 0 erros | `apps/web/bootstrap/app.php`, `apps/web/app/Providers/AppServiceProvider.php`, `apps/web/tests/Feature/HttpsTest.php` |
 | **Mapa no celular: legenda pelo ⓘ e toque no pino** (22/12/2026): em <768 px a legenda nasce fechada e o botão ⓘ de 44 px (`top:110px; right:12px`, alinhado ao zoom) abre o cartão sólido de 176 px (`max-height: calc(44dvh - 178px)`, rolagem própria) que cabe acima da folha; Esc fecha e devolve o foco, toque no mapa ou primeiro toque num pino também fecha. O primeiro toque num pino com a folha `cheia` recolhe para `meia` via `folha:definir`; `manterDicaVisivel` mede a dica contra a faixa livre acima da folha e faz `panBy` só do excesso (pino colado no pé, no topo ou na borda direita). `enquadramento.mjs` passa a afirmar só que a legenda nasce fechada no celular; `celular.mjs` prova a abertura e os toques com `page.touchscreen.tap` (mouse ficava pairando e abria a dica de outro pino após o pan). Medição: botão 44×44 em (378, …), cartão 176×118 com base 338 < folha 371, dica no topo 66 ≥ 64, folha cheia → meia. **Suíte inalterada: 231 testes / 1.925 asserções verdes** | `apps/web/resources/views/components/mapa.blade.php`, `apps/web/resources/css/app.css`, `apps/web/resources/js/{mapa,folha}.js`, `tests/medicoes/{celular,enquadramento}.mjs`, `docs/medicao-do-mapa.md` |
 | **Cartão social, meta tags e capturas** (22/12/2026): `apps/web/public/og.png` (1200×630) com a home real de 1440×900 no mockup de navegador, gerado por `tests/capturas/gerar-og.mjs` (fontes Fontsource em base64, sem rede); o layout ganha `description`, `canonical`, Open Graph completo (`og:image` absoluto a partir de `APP_URL`, 1200×630, `og:locale=pt_BR`) e `twitter:card=summary_large_image`. Oito capturas novas em `docs/capturas/` (seis de desktop nos dois temas, duas de celular com a legenda aberta pelo ⓘ) saem de `tests/capturas/capturar.mjs`; `README` ganha a seção *Capturas*. A meta description diz "69 comarcas e 1.802 contatos" sem "e a Sede" para não contradizer a regra da capa (`HierarquiaTest`). **Suíte inalterada: 231 testes / 1.925 asserções verdes** | `apps/web/public/og.png`, `apps/web/resources/views/layouts/consulta.blade.php`, `tests/capturas/{capturar,gerar-og}.mjs`, `docs/capturas/`, `README.md` |
+| **Backoffice `/admin` com Filament 5 e exceção de advisory do openspout** (24/12/2026, #179): `composer require filament/filament:"^5.0"` com uma única exceção em `config.policy.advisories.ignore-id` (`PKSA-fzw3-cjhk-3239`, DoS de memória em ODS/XLSX do `openspout` 4.33, alcançável só por `filament/actions` atrás do login; o painel não expõe import/export de planilha; saída na #184, ADR-011). Login do `/admin` pelo model `Usuario` (e-mail/senha; só `ativo` entra; `DEMO` lê, `ADMIN` escreve, gestor/editor pelo escopo) e o Resource **Comarcas** (listagem com busca e filtro de arquivamento, edição sem criar nem apagar, consulta filtrada por `ResolvedorDeEscopo`). `composer audit` segue limpo; **248 testes / 2.017 asserções** verdes, Pint `passed`, PHPStan 0, privacidade 0 | `apps/web/composer.json`, `apps/web/app/Providers/Filament/AdminPanelProvider.php`, `apps/web/app/Filament/Resources/Comarcas/`, `apps/web/app/Models/Usuario.php`, `apps/web/app/Policies/DiretorioPolicy.php`, `apps/web/tests/Feature/{PainelAdminTest,AdminExcecaoTest}.php`, `docs/adr-011-filament-5-e-excecao-openspout.md` |
 | Direção visual escolhida: **A — mapa protagonista**, paleta slate + turquesa | `docs/identidade-visual.md` |
 | Blueprint de deploy e imagem Docker (nginx + php-fpm, migrations no entrypoint) | `render.yaml`, `apps/web/Dockerfile`, `apps/web/docker/producao/` |
 | CI: varredura de privacidade + DDL em Postgres 16 real | `.github/workflows/testes.yml` |
@@ -241,9 +249,10 @@ está em `tests/e2e/` e serviu de régua para a implementação das telas da con
 - **Laravel 13 / PHP 8.6** no runtime, no CI e na imagem (o `composer.json` mantém o piso `^8.4`)
   serve HTML e JSON do mesmo processo (Blade e `/api/v1`).
 - O front é **Vite 8 + Tailwind 4 + Alpine 3**, instalado na fatia 1 da consulta; as telas usam a
-  moldura da Direção A e os tokens do `app.css`, sem CDN. O **Filament** do backoffice continua
-  adiado (item 6): não há `livewire`/`filament` no `composer.lock`, e o admin será decidido quando
-  chegar a vez dele. É o que fecha a lacuna de Laravel no portfólio sem construir dois backends.
+  moldura da Direção A e os tokens do `app.css`, sem CDN. O **Filament 5** do backoffice entrou no
+  `/admin` em 24/12/2026 (ADR-011), no mesmo Laravel; a exceção de advisory do `openspout` está
+  registrada lá e a saída é a issue #184. É o que fecha a lacuna de Laravel no portfólio sem
+  construir dois backends.
 - **Postgres no Neon free**, fora do Render: o Postgres free do Render expira em 30 dias e o
   demo quebraria sozinho.
 - **FastAPI na v4, fora de escopo** (ADR-010): a especificação fica congelada; só entra com medição que justifique — importação com
