@@ -60,7 +60,7 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   página (`UTEIS`).
 - **No ar (22/12/2026):** [diretorio-contatos-v3.onrender.com](https://diretorio-contatos-v3.onrender.com/)
   — Render free (Oregon, Docker) com o banco no **Neon** free (Postgres 18, us-west-2). O primeiro
-  deploy rodou migrations (4 na subida; 5 desde a #178), o léxico de 61 sinônimos, o seed (69 comarcas · 73 locais · 856 nós ·
+  deploy rodou migrations (4 na subida; 5 desde a #178; a 6ª, da Conferência, entra no próximo deploy), o léxico de 61 sinônimos, o seed (69 comarcas · 73 locais · 856 nós ·
   1.802 contatos) e as 73 coordenadas; a instância dorme sem tráfego, então o primeiro acesso
   leva ~1 min. O runbook ficou abaixo, como registro.
 - **Observabilidade barata (item 11, #178), 22/12/2026:** `GET /healthz` (fora do grupo `web`: sem
