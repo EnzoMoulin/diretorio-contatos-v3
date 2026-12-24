@@ -22,9 +22,24 @@ mede os cinco cenários do celular — botão ⓘ, cartão acima da folha, dica 
 `cheia` → `meia` —, e `enquadramento.mjs` passa a exigir só que a legenda nasce fechada no celular.
 A suíte PHP não mudou: **231 testes / 1.925 asserções**._
 
-_Atualizado em 23/12/2026 (modo balcão — ideia 07): `BalcaoTest` (8 casos) cobre a tela `/balcao`,
-que usa a mesma consulta de `Buscar` com contatos e telefones úteis primeiro, campo focado, cópia
-em um toque e `?campo=ramal` numérico. Suíte: **239 testes / 1.987 asserções** (23/12/2026)._
+_Atualizado em 24/12/2026 (painel `/admin` — item 6): `PainelAdminTest` (8 casos) cobre login,
+`canAccessPanel`, bloqueio de inativo, listagem/edição de Comarcas e a Policy; `PainelLocaisTest`
+(9 casos) cobre a listagem, o escopo do gestor, o demo somente leitura, a edição com validação de
+nome repetido na comarca, o vazio no lugar de nulo, o filtro por comarca, a ficha de leitura e as
+rotas ausentes de criar/apagar; `PainelNosTest` (11 casos) cobre a listagem, o escopo do gestor,
+o demo somente leitura, a edição com validação de nome repetido entre irmãos do mesmo local, o
+mesmo nome permitido em outro pai ou local, local e pai só leitura, os filtros por local e tipo e
+as rotas ausentes de criar/apagar; `PainelContatosTest` (15 casos) cobre a listagem, o escopo do
+gestor e o do editor restrito a um nó, o demo somente leitura, a edição com validação do valor
+pela regra do CHECK (8 a 13 dígitos ou máscara com X; e-mail com @ e domínio), o vazio no lugar de
+nulo, a procedência regravada só quando valor ou tipo muda, a busca e os filtros por local e tipo
+e as rotas ausentes de criar/apagar; `PainelUteisTest` (12 casos) cobre a listagem global
+(escopo total), o gestor de comarca e o editor de nó abrindo a lista vazia e sem edição, o demo
+somente leitura, a edição com validação do valor, a procedência regravada só quando valor ou tipo
+muda, a chave e a procedência na ficha, a busca e o filtro por tipo e as rotas ausentes de
+criar/apagar; `AdminExcecaoTest`
+(1 caso, várias asserções) trava a exceção de advisory do `openspout`. Modo balcão (`BalcaoTest`,
+8 casos) segue coberto. Suíte: **295 testes / 2.295 asserções** (24/12/2026)._
 
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
@@ -158,9 +173,11 @@ inversa de um ramal ou contato ("quem é o ramal 1234?") não tem folha global: 
 | criar/trocar papel/desativar e revogar acesso deixam retrato em `auditoria` | `EscopoTest` (2 casos) |
 | a mesma regra vale na consulta de contatos | `EscopoTest`: "aplica o mesmo escopo na consulta de contatos" |
 
-Hoje a Policy é provada **sem HTTP**: não existe tela de gestão. Quando o admin (item 6) entrar, cada
-tela de escrita herda a Policy e passa a exigir teste de rota — a paridade dos 36 casos do v2 está
-mapeada em `docs/paridade-testes-v2.md`.
+Desde 24/12/2026 existe o `/admin` com login e os Resources de Comarcas, Locais, Nós, Contatos e Úteis: a Policy ganhou
+`viewAny`/`create`/`update`/`delete`, `PainelAdminTest` cobre rota e escopo do primeiro Resource e
+`PainelLocaisTest`, `PainelNosTest`, `PainelContatosTest` e `PainelUteisTest` fazem o mesmo para Locais, Nós, Contatos e Úteis (contra Postgres, nunca SQLite — F-14). Cada novo
+Resource herda a Policy e exige o mesmo teste; a
+paridade dos 36 casos do v2 está mapeada em `docs/paridade-testes-v2.md`.
 
 ### 7. Banco: as 50 invariantes estruturais
 
@@ -295,14 +312,14 @@ medido no job — e o resumo na virada do dia com `CACHE_STORE=database` só se 
 
 | Lacuna | Por que | Gatilho para fechar |
 | :--- | :--- | :--- |
-| **Escrita** (criar, editar, arquivar, excluir, aprovar pedido) | não existe rota de escrita; a Policy é provada sem HTTP | item 6 (admin) — cada tela herda a Policy e exige teste de rota contra Postgres, nunca SQLite (F-14) |
+| **Escrita (demais telas)** (criar, editar, arquivar, excluir, aprovar pedido) | o `/admin` já edita Comarcas, Locais, Nós, Contatos e Úteis (sem criar/apagar); o resto do item 6 (Controle/Conferência e histórico) ainda não tem tela | item 6 — cada tela herda a Policy e exige teste de rota contra Postgres, nunca SQLite (F-14) |
 | **Invariantes de carga no CI** | dependem do seed do v2, que mora no repositório irmão | rodar `db/testar-schema.sh` com `SEED_JSON` antes de release (hoje feito à mão: 76 PASS) |
 | **Geometria do mapa** (enquadramento, discos, legenda, inset) | depende de viewport, CSS compilado e `window.__malha`; o Pest roda `withoutVite()` | já existe a régua (`tests/medicoes/`); virar gate quando o e2e do mapa tiver alvo versionado |
 | **Fumaça de console (`pageerror === 0`)** | `tests/e2e/fumaca.js` mede o protótipo, que é gitignored | no dia em que a rota com `#mapa` existir no `apps/web`, o mesmo script aponta para a URL do app |
 | **Ficha A4 impressa** | é `<section>` oculta; a régua de 44 px não a alcança | provada por Pest (HTML inteiro) e por PDF medido à mão |
 | **Contraste em cima do mapa** | o `color-contrast` do axe fica em `incompletos` quando o texto é sobreposto pelo mapa ou imagem; os 13 pares cobrem a paleta declarada, não cada pixel do Leaflet | revisão manual nos dois temas; texto novo dentro do mapa entra com o par medido |
 | **`unidade_id` e `contatos_q` no contrato** | o v2 resolve por id interno e o `q` dele lê `nome`/`cargo`, colunas que o modelo não tem | diferença declarada em `docs/paridade-contrato-v2.md`; não é lacuna de teste |
-| **Léxico editável** (admin de sinônimos) | não existe tela; o léxico entra pelo seeder | item 6 |
+| **Léxico editável** (admin de sinônimos) | não existe tela; o léxico entra pelo seeder | item 6 (Resources restantes) |
 | **Resumo diário na virada do dia no Render** (`CACHE_STORE=database`, sem tráfego à meia-noite) | o gatilho é a primeira requisição de outro dia; a suíte prova com cache em array e data viajada | conferir no log do Render depois do primeiro dia com tráfego; `php artisan eventos:resumo --dia=` lê o mesmo cálculo sob demanda |
 | **Carga e desempenho sob concorrência** | não há produção ainda | depois do deploy, com métrica real |
 | **Safari real do iPhone** | o WebKit 27.2 do Playwright (mesmo motor) passou as 13 telas × 2 temas em 23/12/2026, com `PW_BROWSER=webkit`; não houve iPhone físico | abrir no aparelho quando houver acesso; a régua é o mesmo comando |
@@ -315,10 +332,10 @@ A §13 do `docs/plano-v3.md` listou cinco testes a escrever quando a primeira ro
 | # | Teste | Estado |
 | :-- | :--- | :--- |
 | F-13 | payload por rota contra `docs/paridade/esperado.json` | **coberto em parte**: `HierarquiaTest` afirma o shape da hierarquia; as demais rotas são afirmadas por comportamento, não por fixture |
-| F-14 | escrita contra Postgres no CI | **aberto**: não há escrita (item 6) |
-| F-15 | portar os 9 testes de procedência do v2 | **coberto em parte**: selo e aviso provados por `ContatoTest`/`UteisTest`; edição manual não existe |
+| F-14 | escrita contra Postgres no CI | **coberto em parte**: `/admin` edita Comarcas, Locais, Nós, Contatos e Úteis contra Postgres em `PainelAdminTest`, `PainelLocaisTest`, `PainelNosTest`, `PainelContatosTest` e `PainelUteisTest`; faltam os demais Resources |
+| F-15 | portar os 9 testes de procedência do v2 | **coberto em parte**: selo e aviso provados por `ContatoTest`/`UteisTest`; a edição de contato e de telefone útil pelo `/admin` grava `fonte = edição manual` com a data de hoje, como no v2 (`PainelContatosTest`, `PainelUteisTest`); herança e casos do v2 ainda por portar |
 | F-16 | smoke de console (Playwright) | **aberto**: a sonda manual existe, o gate não |
-| F-17 | RBAC e escopo | **coberto nos 12 casos sem HTTP**; falta a camada de rota, que nasce com o admin |
+| F-17 | RBAC e escopo | **coberto nos 12 casos sem HTTP e nas rotas do `/admin` de Comarcas, Locais, Nós, Contatos e Úteis** (login, escopo, edição; Úteis só com escopo total); falta repetir para os próximos Resources |
 
 ## Regras de manutenção
 

@@ -8,6 +8,7 @@ use App\Models\Comarca;
 use App\Models\Contato;
 use App\Models\Local;
 use App\Models\No;
+use App\Models\TelefoneUtil;
 use App\Models\Usuario;
 
 /**
@@ -21,14 +22,41 @@ final class DiretorioPolicy
     {
     }
 
-    public function editar(Usuario $usuario, Comarca|Local|No|Contato $alvo): bool
+    /**
+     * Entrada no painel (`/admin`): usuário ativo, de qualquer papel. O que
+     * cada papel enxerga e escreve continua nas regras abaixo e no escopo.
+     */
+    public function viewAny(Usuario $usuario): bool
+    {
+        return $usuario->ativo && in_array($usuario->papel, Usuario::PAPEIS, true);
+    }
+
+    /**
+     * O catálogo nasce do seed; o painel edita e arquiva, não cria nem apaga.
+     */
+    public function create(Usuario $usuario): bool
+    {
+        return false;
+    }
+
+    public function update(Usuario $usuario, Comarca|Local|No|Contato|TelefoneUtil $alvo): bool
+    {
+        return $this->editar($usuario, $alvo);
+    }
+
+    public function delete(Usuario $usuario, Comarca|Local|No|Contato|TelefoneUtil $alvo): bool
+    {
+        return false;
+    }
+
+    public function editar(Usuario $usuario, Comarca|Local|No|Contato|TelefoneUtil $alvo): bool
     {
         $escopo = $this->escopos->para($usuario);
 
         return $escopo->escreve && $this->cobre($escopo, $alvo);
     }
 
-    public function ver(Usuario $usuario, Comarca|Local|No|Contato $alvo): bool
+    public function ver(Usuario $usuario, Comarca|Local|No|Contato|TelefoneUtil $alvo): bool
     {
         $escopo = $this->escopos->para($usuario);
 
@@ -39,8 +67,12 @@ final class DiretorioPolicy
         return $this->cobre($escopo, $alvo);
     }
 
-    private function cobre(EscopoResolvido $escopo, Comarca|Local|No|Contato $alvo): bool
+    private function cobre(EscopoResolvido $escopo, Comarca|Local|No|Contato|TelefoneUtil $alvo): bool
     {
+        if ($alvo instanceof TelefoneUtil) {
+            return $escopo->tudo;
+        }
+
         if ($alvo instanceof Comarca) {
             return $escopo->cobreComarca((int) $alvo->id);
         }

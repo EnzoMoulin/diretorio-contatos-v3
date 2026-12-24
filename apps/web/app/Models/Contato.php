@@ -24,6 +24,18 @@ class Contato extends Model
     /** @use HasFactory<\Database\Factories\ContatoFactory> */
     use HasFactory;
 
+    /** Rótulos dos canais que o CHECK de `contatos.tipo` aceita. */
+    public const TIPOS = [
+        'Telefone' => 'Telefone',
+        'WhatsApp' => 'WhatsApp',
+        'Ramal' => 'Ramal',
+        'E-mail' => 'E-mail',
+        'Fax' => 'Fax',
+    ];
+
+    /** Canais que guardam número (o CHECK de `contatos.valor` os valida). */
+    public const TIPOS_NUMERICOS = ['Telefone', 'WhatsApp', 'Ramal', 'Fax'];
+
     protected $table = 'contatos';
 
     public $timestamps = false;

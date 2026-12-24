@@ -1,0 +1,100 @@
+<?php
+
+use App\Actions\ConcederAcesso;
+use App\Filament\Resources\Comarcas\ComarcaResource;
+use App\Models\Comarca;
+use App\Models\Usuario;
+use Filament\Auth\Pages\Login;
+use Filament\Facades\Filament;
+use Livewire\Livewire;
+
+it('manda visitante para o login do painel', function () {
+    $this->get('/admin')->assertRedirect('/admin/login');
+    $this->get('/admin/login')->assertOk();
+});
+
+it('só deixa entrar no painel quem está ativo', function () {
+    $painel = Filament::getPanel('admin');
+    $ativo = Usuario::factory()->admin()->create();
+    $inativo = Usuario::factory()->admin()->inativo()->create();
+
+    expect($ativo->canAccessPanel($painel))->toBeTrue()
+        ->and($inativo->canAccessPanel($painel))->toBeFalse();
+});
+
+it('nega o painel ao usuário inativo mesmo com sessão aberta', function () {
+    $inativo = Usuario::factory()->admin()->inativo()->create();
+
+    $this->actingAs($inativo)->get('/admin')->assertForbidden();
+});
+
+it('entra no painel com e-mail e senha do Usuario', function () {
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    $admin = Usuario::factory()->admin()->create();
+
+    Livewire::test(Login::class)
+        ->fillForm([
+            'email' => $admin->email,
+            'password' => 'password',
+        ])
+        ->call('authenticate')
+        ->assertHasNoFormErrors();
+
+    $this->assertAuthenticated();
+});
+
+it('não entra no painel com usuário inativo', function () {
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    $inativo = Usuario::factory()->admin()->inativo()->create();
+
+    Livewire::test(Login::class)
+        ->fillForm([
+            'email' => $inativo->email,
+            'password' => 'password',
+        ])
+        ->call('authenticate')
+        ->assertHasFormErrors();
+
+    $this->assertGuest();
+});
+
+it('abre a listagem de comarcas para o admin', function () {
+    $vitoria = Comarca::factory()->create(['chave' => 'MUN0001', 'nome' => 'Vitória']);
+    $admin = Usuario::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->get('/admin/comarcas')
+        ->assertOk()
+        ->assertSee($vitoria->nome);
+});
+
+it('limita comarca visível e editável ao escopo do gestor', function () {
+    $vitoria = Comarca::factory()->create(['chave' => 'MUN0001', 'nome' => 'Vitória']);
+    $vilaVelha = Comarca::factory()->create(['chave' => 'MUN0002', 'nome' => 'Vila Velha']);
+    $gestor = Usuario::factory()->gestor()->create();
+
+    app(ConcederAcesso::class)->executar($gestor, 'comarca', 'MUN0001', $gestor);
+
+    $this->actingAs($gestor);
+
+    expect(ComarcaResource::getEloquentQuery()->pluck('chave')->all())->toBe(['MUN0001'])
+        ->and(ComarcaResource::canEdit($vitoria))->toBeTrue()
+        ->and(ComarcaResource::canEdit($vilaVelha))->toBeFalse();
+
+    $this->get('/admin/comarcas')
+        ->assertOk()
+        ->assertSee('Vitória')
+        ->assertDontSee('Vila Velha');
+});
+
+it('deixa o demo ver o painel sem editar nem criar', function () {
+    $comarca = Comarca::factory()->create();
+    $demo = Usuario::factory()->demo()->create();
+
+    $this->actingAs($demo);
+
+    expect(ComarcaResource::canViewAny())->toBeTrue()
+        ->and(ComarcaResource::canEdit($comarca))->toBeFalse()
+        ->and(ComarcaResource::canCreate())->toBeFalse()
+        ->and(ComarcaResource::canDelete($comarca))->toBeFalse();
+});

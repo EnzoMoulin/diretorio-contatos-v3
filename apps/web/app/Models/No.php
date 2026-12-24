@@ -25,6 +25,22 @@ class No extends Model
     /** @use HasFactory<\Database\Factories\NoFactory> */
     use HasFactory;
 
+    /** Rótulos dos tipos que o seed usa; o filtro e o formulário leem daqui. */
+    public const TIPOS = [
+        'UNIDADE' => 'Unidade',
+        'SETOR' => 'Setor',
+        'VARA' => 'Vara',
+        'JUIZADO' => 'Juizado',
+        'SECRETARIA' => 'Secretaria',
+        'SECAO' => 'Seção',
+        'ASSESSORIA' => 'Assessoria',
+        'ESCOLA' => 'Escola',
+        'OUVIDORIA' => 'Ouvidoria',
+        'COORDENADORIA' => 'Coordenadoria',
+        'GABINETE' => 'Gabinete',
+        'COMISSAO' => 'Comissão',
+    ];
+
     protected $table = 'nos';
 
     public $timestamps = false;
