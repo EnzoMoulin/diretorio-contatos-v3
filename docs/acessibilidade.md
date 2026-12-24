@@ -85,7 +85,7 @@ alvos abaixo de 44 px. A entrada do modo balcão revelou e fechou duas falhas re
 `.busca-pagina-morta` perdia contraste com `opacity: 0.55` (2,38:1 no claro e 2,98:1 no escuro) e
 `.balcao-meta > mark` ficava em 4,02:1 no escuro; a primeira saiu da opacidade e a segunda usa o
 tom cheio de texto (`--text`). A suíte Pest foi a **239 testes / 1.987 asserções** com o `BalcaoTest`
-(hoje **257 / 2.070** com o painel `/admin`, 24/12/2026).
+(hoje **268 / 2.131** com o painel `/admin`, 24/12/2026).
 
 ## No CI
 
