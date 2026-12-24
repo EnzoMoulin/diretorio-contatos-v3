@@ -89,33 +89,37 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   com contatos e telefones úteis primeiro e cada telefone/e-mail tem botão de copiar de 44 px fora
   do link da ficha; `?campo=ramal` pede teclado numérico (`inputmode="numeric"`), sem JS o campo e
   o Enter continuam funcionando, e a busca completa ganhou o link "modo balcão" no formulário.
-  Valores mascarados (`X`) são copiados como aparecem na tela. **Suíte: 283 testes / 2.225
+  Valores mascarados (`X`) são copiados como aparecem na tela. **Suíte: 295 testes / 2.295
   asserções**; `acessibilidade.mjs` cobre `/balcao` e `/balcao?q=atendimento` (13 telas × 2 temas)
   e aceita `PW_BROWSER=webkit` para medir no motor do Safari/iOS — rodou verde no WebKit 27.2 em
   23/12/2026.
 - **Backoffice `/admin` (item 6, 24/12/2026):** Filament 5 no mesmo Laravel, login pelo model
   `Usuario` (e-mail/senha; só `ativo` entra; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR`
-  pelo escopo) e quatro Resources: **Comarcas** (lista com busca e filtro de arquivamento, edição
+  pelo escopo) e cinco Resources: **Comarcas** (lista com busca e filtro de arquivamento, edição
   sem criar nem apagar), **Locais** (fórum ou Sede; lista com busca, filtros de comarca, tipo e
   arquivamento, edição de nome, endereço, CEP, e-mail, observação e ordem — tudo filtrado pelo
   escopo), **Nós** (lista com busca, filtros de local, tipo e arquivamento, edição de nome, tipo,
   endereço, CEP, observação e ordem — chave, origem, local e nó pai só de leitura, nome único
-  entre irmãos do mesmo local —, também filtrado pelo escopo) e **Contatos** (lista com busca e
+  entre irmãos do mesmo local —, também filtrado pelo escopo), **Contatos** (lista com busca e
   filtros de local e tipo; edição de tipo, descrição, valor e ordem — chave, local, nó e
   procedência só leitura; o `valor` segue a regra do CHECK da tabela e mudar valor ou tipo regrava
-  `fonte` como `edição manual` com a data de hoje, como no v2 —, filtrado pelo escopo). A exceção
+  `fonte` como `edição manual` com a data de hoje, como no v2 —, filtrado pelo escopo) e **Úteis**
+  (catálogo global: lista com busca e filtro de tipo; edição de nome do serviço, tipo, valor e
+  ordem — chave e procedência só leitura; o `valor` segue a mesma regra numérica e mudar valor ou
+  tipo regrava a procedência como no v2; só o escopo total vê, então gestor e editor abrem a
+  lista vazia). A exceção
   de advisory do `openspout`
   (`PKSA-fzw3-cjhk-3239`) está no ADR-011, com saída
-  na issue #184; o painel não expõe importação/exportação de planilha. **Suíte: 283 testes / 2.225
+  na issue #184; o painel não expõe importação/exportação de planilha. **Suíte: 295 testes / 2.295
   asserções**.
-- **Em aberto:** o item 6 segue em andamento (faltam Úteis,
+- **Em aberto:** o item 6 segue em andamento (faltam
   Controle/Conferência e o histórico); o marco v4 (FastAPI) está fora de escopo pelo ADR-010.
 
 ## O que olhar no código
 
 | Para ver | Comece por |
 | :--- | :--- |
-| Painel `/admin` (Filament 5) | `apps/web/app/Providers/Filament/AdminPanelProvider.php`, `apps/web/app/Filament/Resources/{Comarcas,Locais,Nos,Contatos}/`, `apps/web/tests/Feature/{PainelAdminTest,PainelLocaisTest,PainelNosTest,PainelContatosTest}.php`, `docs/adr-011-filament-5-e-excecao-openspout.md` |
+| Painel `/admin` (Filament 5) | `apps/web/app/Providers/Filament/AdminPanelProvider.php`, `apps/web/app/Filament/Resources/{Comarcas,Locais,Nos,Contatos,Uteis}/`, `apps/web/tests/Feature/{PainelAdminTest,PainelLocaisTest,PainelNosTest,PainelContatosTest,PainelUteisTest}.php`, `docs/adr-011-filament-5-e-excecao-openspout.md` |
 | Autorização por escopo e gestão de acesso | `apps/web/app/Escopo/`, `apps/web/app/Policies/DiretorioPolicy.php`, `apps/web/app/Actions/ConcederAcesso.php`, `apps/web/tests/Feature/EscopoTest.php` |
 | Leitura com filtros, paginação e contagem por canal | `apps/web/app/Actions/ListarContatos.php`, `apps/web/tests/Feature/ContatosTest.php` |
 | Busca com sinônimos e a tela de resultados | `apps/web/app/Actions/Buscar.php`, `apps/web/resources/views/busca.blade.php`, `apps/web/tests/Feature/BuscaTest.php`, `apps/web/tests/Feature/BuscaTelaTest.php` |
@@ -232,6 +236,7 @@ está em `tests/e2e/` e serviu de régua para a implementação das telas da con
 | **Resource de Locais no `/admin`** (24/12/2026, #179): segundo Resource do Filament, ao lado de Comarcas — listagem com busca e filtros de comarca, tipo e arquivamento; edição de nome, endereço, CEP, e-mail, observação e ordem (`ordem_num`/`ordem_idx`), condicionada à Policy (`update` aplica `editar` e o escopo); sem rotas de criar nem de apagar. `nome` é único por comarca entre os não arquivados (o `Unique` ignora o próprio registro e compara `comarca_id` nulo para a Sede); campos opcionais gravam `''`, nunca nulo. `chave`, `tipo` e comarca aparecem só como leitura. **Suíte: 257 testes / 2.070 asserções** verdes (+9 casos em `PainelLocaisTest`), Pint `passed`, PHPStan 0 | `apps/web/app/Filament/Resources/Locais/`, `apps/web/tests/Feature/PainelLocaisTest.php`, `docs/plano-v3.md`, `docs/plano-de-testes.md`, `apps/web/README.md` |
 | **Resource de Nós no `/admin`** (24/12/2026, #179): terceiro Resource do Filament, ao lado de Comarcas e Locais — listagem com busca e filtros de local, tipo e arquivamento; edição de nome, tipo, endereço, CEP, observação e ordem (`ordem_num`/`ordem_idx`) — chave, origem, local e nó pai só leitura; sem rotas de criar nem de apagar. `nome` é único entre irmãos do mesmo local entre os não arquivados (o `Unique` ignora o próprio registro e compara `pai_id` nulo para a raiz); campos opcionais gravam `''`, nunca nulo; consulta filtrada por `$escopo->nos`. Os flags legados `selecionavel` e `virtual` ficam fora do formulário (o v3 não os usa). **Suíte: 268 testes / 2.131 asserções** verdes (+11 casos em `PainelNosTest`), Pint `passed`, PHPStan 0 | `apps/web/app/Filament/Resources/Nos/`, `apps/web/tests/Feature/PainelNosTest.php`, `apps/web/app/Models/No.php`, `docs/plano-v3.md`, `docs/plano-de-testes.md`, `apps/web/README.md` |
 | **Resource de Contatos no `/admin`** (24/12/2026, #179): quarto Resource do Filament, ao lado de Comarcas, Locais e Nós — listagem com busca e filtros de local e tipo; edição de tipo, descrição, valor e ordem (`ordem_num`/`ordem_idx`), com chave, local, nó e procedência só leitura; sem rotas de criar nem de apagar. O `valor` é validado pela regra do CHECK de `contatos` (8 a 13 dígitos ou máscara com X em Telefone/WhatsApp/Ramal/Fax; e-mail com @ e domínio). Mudar o valor ou o tipo regrava `fonte` como `edição manual` e `vigente_desde` para hoje, como a edição do v2; mudar só descrição ou ordem preserva a procedência. A consulta usa `visiveisPor` (ADMIN/DEMO tudo; gestor/editor pelos locais e nós do escopo). **Suíte: 283 testes / 2.225 asserções** verdes (+15 casos em `PainelContatosTest`), Pint `passed`, PHPStan 0 | `apps/web/app/Filament/Resources/Contatos/`, `apps/web/tests/Feature/PainelContatosTest.php`, `apps/web/app/Models/Contato.php`, `docs/plano-v3.md`, `docs/plano-de-testes.md`, `apps/web/README.md` |
+| **Resource de Úteis no `/admin`** (24/12/2026, #179): quinto Resource do Filament, ao lado de Comarcas, Locais, Nós e Contatos — listagem com busca (serviço, valor, chave) e filtro de tipo; edição de nome do serviço, tipo, valor e ordem (`ordem_idx`), com chave e procedência só leitura; sem rotas de criar nem de apagar. O formulário só oferece os tipos do admin do v2 (`Telefone`, `WhatsApp`, em `TelefoneUtil::TIPOS`) e valida o `valor` pela regra numérica do `contatos` (8 a 13 dígitos ou máscara com X), embora `telefones_uteis` só exija `nome`/chave preenchidos. Mudar o valor ou o tipo regrava `fonte` como `edição manual` e `vigente_desde` para hoje, como na edição do v2; mudar só nome ou ordem preserva a procedência. Úteis são globais: a consulta só libera com escopo total (ADMIN e DEMO), então gestor e editor abrem a tela com a lista vazia e recebem 404 na edição, como a Policy (`ver`/`editar` cobrem `TelefoneUtil` só com `$escopo->tudo`). Suíte: 295 testes / 2.295 asserções verdes (+12 casos em `PainelUteisTest`), Pint `passed`, PHPStan 0 | `apps/web/app/Filament/Resources/Uteis/`, `apps/web/tests/Feature/PainelUteisTest.php`, `apps/web/app/Models/TelefoneUtil.php`, `apps/web/app/Policies/DiretorioPolicy.php`, `apps/web/app/Providers/AppServiceProvider.php`, `docs/plano-v3.md`, `docs/plano-de-testes.md`, `apps/web/README.md` |
 | Direção visual escolhida: **A — mapa protagonista**, paleta slate + turquesa | `docs/identidade-visual.md` |
 | Blueprint de deploy e imagem Docker (nginx + php-fpm, migrations no entrypoint) | `render.yaml`, `apps/web/Dockerfile`, `apps/web/docker/producao/` |
 | CI: varredura de privacidade + DDL em Postgres 16 real | `.github/workflows/testes.yml` |

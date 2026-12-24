@@ -33,9 +33,13 @@ as rotas ausentes de criar/apagar; `PainelContatosTest` (15 casos) cobre a lista
 gestor e o do editor restrito a um nó, o demo somente leitura, a edição com validação do valor
 pela regra do CHECK (8 a 13 dígitos ou máscara com X; e-mail com @ e domínio), o vazio no lugar de
 nulo, a procedência regravada só quando valor ou tipo muda, a busca e os filtros por local e tipo
-e as rotas ausentes de criar/apagar; `AdminExcecaoTest`
+e as rotas ausentes de criar/apagar; `PainelUteisTest` (12 casos) cobre a listagem global
+(escopo total), o gestor de comarca e o editor de nó abrindo a lista vazia e sem edição, o demo
+somente leitura, a edição com validação do valor, a procedência regravada só quando valor ou tipo
+muda, a chave e a procedência na ficha, a busca e o filtro por tipo e as rotas ausentes de
+criar/apagar; `AdminExcecaoTest`
 (1 caso, várias asserções) trava a exceção de advisory do `openspout`. Modo balcão (`BalcaoTest`,
-8 casos) segue coberto. Suíte: **283 testes / 2.225 asserções** (24/12/2026)._
+8 casos) segue coberto. Suíte: **295 testes / 2.295 asserções** (24/12/2026)._
 
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
@@ -169,9 +173,9 @@ inversa de um ramal ou contato ("quem é o ramal 1234?") não tem folha global: 
 | criar/trocar papel/desativar e revogar acesso deixam retrato em `auditoria` | `EscopoTest` (2 casos) |
 | a mesma regra vale na consulta de contatos | `EscopoTest`: "aplica o mesmo escopo na consulta de contatos" |
 
-Desde 24/12/2026 existe o `/admin` com login e os Resources de Comarcas, Locais, Nós e Contatos: a Policy ganhou
+Desde 24/12/2026 existe o `/admin` com login e os Resources de Comarcas, Locais, Nós, Contatos e Úteis: a Policy ganhou
 `viewAny`/`create`/`update`/`delete`, `PainelAdminTest` cobre rota e escopo do primeiro Resource e
-`PainelLocaisTest`, `PainelNosTest` e `PainelContatosTest` fazem o mesmo para Locais, Nós e Contatos (contra Postgres, nunca SQLite — F-14). Cada novo
+`PainelLocaisTest`, `PainelNosTest`, `PainelContatosTest` e `PainelUteisTest` fazem o mesmo para Locais, Nós, Contatos e Úteis (contra Postgres, nunca SQLite — F-14). Cada novo
 Resource herda a Policy e exige o mesmo teste; a
 paridade dos 36 casos do v2 está mapeada em `docs/paridade-testes-v2.md`.
 
@@ -308,7 +312,7 @@ medido no job — e o resumo na virada do dia com `CACHE_STORE=database` só se 
 
 | Lacuna | Por que | Gatilho para fechar |
 | :--- | :--- | :--- |
-| **Escrita (demais telas)** (criar, editar, arquivar, excluir, aprovar pedido) | o `/admin` já edita Comarcas, Locais, Nós e Contatos (sem criar/apagar); Úteis e o resto do item 6 ainda não têm tela | item 6 — cada tela herda a Policy e exige teste de rota contra Postgres, nunca SQLite (F-14) |
+| **Escrita (demais telas)** (criar, editar, arquivar, excluir, aprovar pedido) | o `/admin` já edita Comarcas, Locais, Nós, Contatos e Úteis (sem criar/apagar); o resto do item 6 (Controle/Conferência e histórico) ainda não tem tela | item 6 — cada tela herda a Policy e exige teste de rota contra Postgres, nunca SQLite (F-14) |
 | **Invariantes de carga no CI** | dependem do seed do v2, que mora no repositório irmão | rodar `db/testar-schema.sh` com `SEED_JSON` antes de release (hoje feito à mão: 76 PASS) |
 | **Geometria do mapa** (enquadramento, discos, legenda, inset) | depende de viewport, CSS compilado e `window.__malha`; o Pest roda `withoutVite()` | já existe a régua (`tests/medicoes/`); virar gate quando o e2e do mapa tiver alvo versionado |
 | **Fumaça de console (`pageerror === 0`)** | `tests/e2e/fumaca.js` mede o protótipo, que é gitignored | no dia em que a rota com `#mapa` existir no `apps/web`, o mesmo script aponta para a URL do app |
@@ -328,10 +332,10 @@ A §13 do `docs/plano-v3.md` listou cinco testes a escrever quando a primeira ro
 | # | Teste | Estado |
 | :-- | :--- | :--- |
 | F-13 | payload por rota contra `docs/paridade/esperado.json` | **coberto em parte**: `HierarquiaTest` afirma o shape da hierarquia; as demais rotas são afirmadas por comportamento, não por fixture |
-| F-14 | escrita contra Postgres no CI | **coberto em parte**: `/admin` edita Comarcas, Locais, Nós e Contatos contra Postgres em `PainelAdminTest`, `PainelLocaisTest`, `PainelNosTest` e `PainelContatosTest`; faltam os demais Resources |
-| F-15 | portar os 9 testes de procedência do v2 | **coberto em parte**: selo e aviso provados por `ContatoTest`/`UteisTest`; a edição de contato pelo `/admin` grava `fonte = edição manual` com a data de hoje, como no v2 (`PainelContatosTest`); herança e casos do v2 ainda por portar |
+| F-14 | escrita contra Postgres no CI | **coberto em parte**: `/admin` edita Comarcas, Locais, Nós, Contatos e Úteis contra Postgres em `PainelAdminTest`, `PainelLocaisTest`, `PainelNosTest`, `PainelContatosTest` e `PainelUteisTest`; faltam os demais Resources |
+| F-15 | portar os 9 testes de procedência do v2 | **coberto em parte**: selo e aviso provados por `ContatoTest`/`UteisTest`; a edição de contato e de telefone útil pelo `/admin` grava `fonte = edição manual` com a data de hoje, como no v2 (`PainelContatosTest`, `PainelUteisTest`); herança e casos do v2 ainda por portar |
 | F-16 | smoke de console (Playwright) | **aberto**: a sonda manual existe, o gate não |
-| F-17 | RBAC e escopo | **coberto nos 12 casos sem HTTP e nas rotas do `/admin` de Comarcas, Locais, Nós e Contatos** (login, escopo, edição); falta repetir para os próximos Resources |
+| F-17 | RBAC e escopo | **coberto nos 12 casos sem HTTP e nas rotas do `/admin` de Comarcas, Locais, Nós, Contatos e Úteis** (login, escopo, edição; Úteis só com escopo total); falta repetir para os próximos Resources |
 
 ## Regras de manutenção
 

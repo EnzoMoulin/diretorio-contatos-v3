@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Filament\Resources\Uteis;
+
+use App\Escopo\ResolvedorDeEscopo;
+use App\Filament\Resources\Uteis\Pages\EditUtil;
+use App\Filament\Resources\Uteis\Pages\ListUteis;
+use App\Filament\Resources\Uteis\Schemas\UtilForm;
+use App\Filament\Resources\Uteis\Tables\UteisTable;
+use App\Models\TelefoneUtil;
+use App\Models\Usuario;
+use BackedEnum;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+
+class UtilResource extends Resource
+{
+    protected static ?string $slug = 'uteis';
+
+    protected static ?string $model = TelefoneUtil::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoneArrowUpRight;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Contatos';
+
+    protected static ?string $modelLabel = 'telefone útil';
+
+    protected static ?string $pluralModelLabel = 'telefones úteis';
+
+    protected static ?int $navigationSort = 2;
+
+    public static function form(Schema $schema): Schema
+    {
+        return UtilForm::configure($schema);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return UteisTable::configure($table);
+    }
+
+    /**
+     * Úteis são globais (não pertencem a comarca, local ou nó): só o escopo
+     * total (ADMIN e DEMO) cobre a lista, como em `ver`/`editar` da Policy.
+     * Gestor e editor abrem a tela com a lista vazia.
+     *
+     * @return Builder<TelefoneUtil>
+     */
+    public static function getEloquentQuery(): Builder
+    {
+        /** @var Builder<TelefoneUtil> $query */
+        $query = parent::getEloquentQuery();
+        $usuario = auth()->user();
+
+        if (! $usuario instanceof Usuario) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        $escopo = app(ResolvedorDeEscopo::class)->para($usuario);
+
+        if ($escopo->tudo) {
+            return $query;
+        }
+
+        return $query->whereRaw('1 = 0');
+    }
+
+    public static function getRelations(): array
+    {
+        return [];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListUteis::route('/'),
+            'edit' => EditUtil::route('/{record}/edit'),
+        ];
+    }
+}
