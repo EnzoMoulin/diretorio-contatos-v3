@@ -35,8 +35,8 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
 - `GET /up` — health check do Laravel (usado pelo Render).
 - `GET /admin` — backoffice Filament 5 (ADR-011): login pelo model `Usuario` (e-mail/senha; só
   `ativo` entra; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR` pelo escopo) e os Resources
-  de **Comarcas**, **Locais** e **Nós** (listar/buscar/filtrar e editar; sem criar nem apagar;
-  consulta filtrada pelo escopo). Sem import/export de planilha.
+  de **Comarcas**, **Locais**, **Nós** e **Contatos** (listar/buscar/filtrar e editar; sem criar
+  nem apagar; consulta filtrada pelo escopo). Sem import/export de planilha.
 - `GET /api/v1/hierarquia`, `GET /api/v1/busca?q=&limite=`, `GET /api/v1/locais?comarca=&tipo=`,
   `GET /api/v1/locais/{chave}/nos` e `GET /api/v1/contatos` — API de leitura no contrato do v2;
   `docs/paridade-contrato-v2.md` registra as duas lacunas declaradas.
