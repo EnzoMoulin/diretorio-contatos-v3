@@ -37,9 +37,15 @@ e as rotas ausentes de criar/apagar; `PainelUteisTest` (12 casos) cobre a listag
 (escopo total), o gestor de comarca e o editor de nó abrindo a lista vazia e sem edição, o demo
 somente leitura, a edição com validação do valor, a procedência regravada só quando valor ou tipo
 muda, a chave e a procedência na ficha, a busca e o filtro por tipo e as rotas ausentes de
-criar/apagar; `AdminExcecaoTest`
+criar/apagar; `PainelConferenciaTest` (8 casos) cobre a fila de conferência na ordem canônica
+(nunca conferidos primeiro, `vigente_desde` mais antigo depois), a visão do demo sem a ação, a
+ação `✓ Conferir` gravando `conferido_em`/`conferido_por` e `historico.acao = conferir` e o
+bloqueio fora do escopo; `PainelHistoricoTest` (7 casos) cobre a página Histórico com a trilha da
+edição, o recorte antes/depois só dos campos mudados, salvar sem mudança não gravando nada, cada
+Resource gravando a própria entidade, os filtros por entidade e ação, a leitura pelo demo e o
+bloqueio sem sessão; `AdminExcecaoTest`
 (1 caso, várias asserções) trava a exceção de advisory do `openspout`. Modo balcão (`BalcaoTest`,
-8 casos) segue coberto. Suíte: **295 testes / 2.295 asserções** (24/12/2026)._
+8 casos) segue coberto. Suíte: **310 testes / 2.407 asserções** (24/12/2026)._
 
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda

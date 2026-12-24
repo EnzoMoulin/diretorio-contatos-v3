@@ -230,6 +230,8 @@ CREATE TABLE IF NOT EXISTS contatos (
   ordem_idx      INTEGER NOT NULL DEFAULT 0,
   fonte          TEXT NOT NULL DEFAULT '',      -- arquivo de origem: qual documento trouxe este valor
   vigente_desde  DATE,                          -- data do documento de origem
+  conferido_em   TIMESTAMPTZ,                   -- "✓ Conferi": quando alguém confirmou que ainda vale; NULL = nunca
+  conferido_por  TEXT NOT NULL DEFAULT '',      -- quem conferiu (nome de exibição no painel)
   criado_em      TIMESTAMPTZ NOT NULL DEFAULT now(),
   atualizado_em  TIMESTAMPTZ NOT NULL DEFAULT now(),
   -- derivadas: o que a busca usa; nunca escrever nelas
@@ -259,8 +261,19 @@ COMMENT ON COLUMN contatos.fonte IS
   'Documento de origem (nome do arquivo). O v2 guardava "Contato provisório — validar vigência." em observação livre: texto não filtra, não expira e não se audita.';
 COMMENT ON COLUMN contatos.vigente_desde IS
   'Data do documento que trouxe o valor. Ofício da fonte = março de 2024; catálogo = junho e agosto de 2026. A tela marca "confirmar vigência" a partir daqui.';
+COMMENT ON COLUMN contatos.conferido_em IS
+  'Quando alguém confirmou que o dado continua valendo hoje. Conferir não é editar: valor, fonte e vigente_desde ficam como estão; a auditoria da ação fica em historico (acao = conferir).';
+COMMENT ON COLUMN contatos.conferido_por IS
+  'Nome de exibição de quem conferiu. Vazio enquanto conferido_em for NULL.';
 COMMENT ON COLUMN contatos.busca_digitos IS
   'Só dígitos. Tolera as quatro grafias do catálogo: (27) 9XXXX-XXXX, (27) 9XXXXXXXX, (27) 3XXXXXXX, (27) 9XXXX.XXXX.';
+
+-- Colunas da conferência em banco que nasceu antes delas: o CREATE TABLE IF
+-- NOT EXISTS acima não altera tabela existente, então o acréscimo é explícito
+-- e idempotente — o mesmo arquivo serve a banco novo (no-op) e a banco em uso.
+ALTER TABLE contatos ADD COLUMN IF NOT EXISTS conferido_em TIMESTAMPTZ;
+ALTER TABLE contatos ADD COLUMN IF NOT EXISTS conferido_por TEXT NOT NULL DEFAULT '';
+
 
 CREATE INDEX IF NOT EXISTS ix_contatos_local
   ON contatos (local_id, no_id, ordem_num, ordem_idx);
@@ -283,6 +296,11 @@ CREATE INDEX IF NOT EXISTS ix_contatos_busca_dig
 CREATE INDEX IF NOT EXISTS ix_contatos_fonte
   ON contatos (fonte, vigente_desde)
   WHERE fonte <> '';
+
+-- fila da Conferência: nunca conferidos na frente, depois o conferido há mais
+-- tempo; dentro do mesmo bloco, o documento mais antigo primeiro
+CREATE INDEX IF NOT EXISTS ix_contatos_conferencia
+  ON contatos (conferido_em NULLS FIRST, vigente_desde NULLS LAST);
 
 -- -----------------------------------------------------------------------------
 -- 6. telefones_uteis — os 11 UTL0001 do seed (Central de ajuda, SAC, etc.)
@@ -340,7 +358,7 @@ COMMENT ON COLUMN sinonimos.expansao IS
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS historico (
   id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  acao            TEXT NOT NULL,                  -- criar | atualizar | remover | arquivar | restaurar | importar | expurgar
+  acao            TEXT NOT NULL,                  -- criar | atualizar | remover | arquivar | restaurar | importar | expurgar | conferir
   entidade        TEXT NOT NULL DEFAULT 'contato' CHECK (entidade IN ('contato', 'no', 'local', 'comarca', 'util')),
   entidade_chave  TEXT NOT NULL DEFAULT '',       -- chave lógica; vazio quando a ação não aponta uma linha (expurgar)
   antes           JSONB,                          -- estado antes da ação; NULL em criar/importar
