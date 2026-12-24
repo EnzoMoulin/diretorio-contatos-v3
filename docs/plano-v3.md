@@ -389,12 +389,14 @@ usuários, papéis), e "Voltar para a consulta".
 
 **Estado em 24/12/2026:** o `/admin` entrou com Filament 5 no mesmo Laravel (ADR-011): login pelo
 model `Usuario` (e-mail/senha, só `ativo`; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR`
-pelo escopo) e dois Resources: **Comarcas** — listagem com busca e filtro de arquivamento, edição
-sem criar nem apagar, consulta filtrada pelo escopo — e **Locais** (fórum ou Sede), com listagem,
+pelo escopo) e três Resources: **Comarcas** — listagem com busca e filtro de arquivamento, edição
+sem criar nem apagar, consulta filtrada pelo escopo —, **Locais** (fórum ou Sede), com listagem,
 busca, filtros de comarca, tipo e arquivamento e edição de nome, endereço, CEP, e-mail, observação
-e ordem; nome único por comarca entre os não arquivados, chave/tipo/comarca só leitura. As regras
-1–4 acima valem para os
-próximos Resources; faltam Nós, Contatos, Úteis, Controle/Conferência e o histórico. A
+e ordem; nome único por comarca entre os não arquivados, chave/tipo/comarca só leitura — e
+**Nós** (unidades e setores do local), com listagem, busca, filtros de local, tipo e arquivamento
+e edição de nome, tipo, endereço, CEP, observação e ordem; nome único entre irmãos do mesmo local
+entre os não arquivados, chave/origem/local/pai só leitura. As regras 1–4 acima valem para os
+próximos Resources; faltam Contatos, Úteis, Controle/Conferência e o histórico. A
 exceção de advisory do `openspout` (`PKSA-fzw3-cjhk-3239`, DoS de memória em ODS/XLSX atrás do
 login, sem import/export de planilha exposto) está no ADR-011, com saída na #184.
 
@@ -569,7 +571,7 @@ implementa.
 | 3 | Policies de escopo por nó + testes de Policy sem HTTP | paridade dos 36 casos do v2 em `docs/paridade-testes-v2.md`; `ADMIN` ∨ escopo (`GESTOR_COMARCA`/`EDITOR`), `DEMO` só lê; nenhum teste depende de rota do Filament |
 | 4 | API `/api/v1` só leitura + testes de contrato | rotas do contrato respondendo |
 | 5 | **Issue #75** — consulta pública: topbar, rail, mapa, painel, 7 estados, celular, tema escuro e claro (stack da consulta: **Blade + Alpine**, decidido em 10/12/2026; o protótipo é Blade + Alpine) | estados 1–7 navegáveis com dado real; os dois temas medidos |
-| 6 | Admin Filament: CRUD, pedidos, aprovação, histórico — **em andamento desde 24/12/2026** (`/admin` + login + Comarcas + Locais) | editar contato muda o histórico |
+| 6 | Admin Filament: CRUD, pedidos, aprovação, histórico — **em andamento desde 24/12/2026** (`/admin` + login + Comarcas + Locais + Nós) | editar contato muda o histórico |
 | 7 | Deploy Render + Neon, README com quadro de estado, ADR-010 | URL viva e `/up` sem banco |
 
 O item 3 não porta o `test_regras` inteiro: dos 20 casos, 3 são de escopo, 7 são do fluxo de pedidos
