@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use Database\Factories\UsuarioFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasName;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -16,7 +19,7 @@ use Illuminate\Notifications\Notifiable;
  * @property string $papel
  * @property bool $ativo
  */
-class Usuario extends Authenticatable
+class Usuario extends Authenticatable implements FilamentUser, HasName
 {
     /** @use HasFactory<UsuarioFactory> */
     use HasFactory;
@@ -66,6 +69,23 @@ class Usuario extends Authenticatable
     public function getAuthPasswordName(): string
     {
         return 'senha';
+    }
+
+    /**
+     * Só usuário ativo entra no painel `/admin`. O papel decide o que pode
+     * fazer lá dentro (Policy + escopo): `DEMO` entra e só lê.
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->ativo && in_array($this->papel, self::PAPEIS, true);
+    }
+
+    /**
+     * Nome exibido no topo do painel: o usuário não tem coluna `name`.
+     */
+    public function getFilamentName(): string
+    {
+        return $this->nome;
     }
 
     public function ehAdmin(): bool
