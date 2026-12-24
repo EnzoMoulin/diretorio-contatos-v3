@@ -406,7 +406,12 @@ valor e ordem; chave e procedência só leitura; o formulário só oferece `Tele
 a procedência como na edição do v2; como o catálogo não pertence a comarca, local ou nó, só o
 escopo total (ADMIN/DEMO) vê a lista — gestor e editor abrem vazia e recebem 404 na edição.
 As regras 1–4 acima valem para os
-próximos Resources; faltam Controle/Conferência e o histórico. A
+próximos Resources. O grupo **Controle** já tem a **Conferência** (`/admin/conferencia`, fila de
+reconferência na ordem do v2 — `conferido_em` nulo primeiro, `vigente_desde` mais antigo depois —,
+com a ação `✓ Conferir` que grava `conferido_em`/`conferido_por` e `acao = conferir` no
+`historico`) e o **Histórico** (`/admin/historico`, trilha do dado com autor, ação e o recorte
+antes/depois, 180 dias); toda edição dos cinco Resources grava `acao = atualizar` pelo trait
+`RegistraAlteracaoNoHistorico`. Faltam pedidos e aprovação. A
 exceção de advisory do `openspout` (`PKSA-fzw3-cjhk-3239`, DoS de memória em ODS/XLSX atrás do
 login, sem import/export de planilha exposto) está no ADR-011, com saída na #184.
 
@@ -581,7 +586,7 @@ implementa.
 | 3 | Policies de escopo por nó + testes de Policy sem HTTP | paridade dos 36 casos do v2 em `docs/paridade-testes-v2.md`; `ADMIN` ∨ escopo (`GESTOR_COMARCA`/`EDITOR`), `DEMO` só lê; nenhum teste depende de rota do Filament |
 | 4 | API `/api/v1` só leitura + testes de contrato | rotas do contrato respondendo |
 | 5 | **Issue #75** — consulta pública: topbar, rail, mapa, painel, 7 estados, celular, tema escuro e claro (stack da consulta: **Blade + Alpine**, decidido em 10/12/2026; o protótipo é Blade + Alpine) | estados 1–7 navegáveis com dado real; os dois temas medidos |
-| 6 | Admin Filament: CRUD, pedidos, aprovação, histórico — **em andamento desde 24/12/2026** (`/admin` + login + Comarcas + Locais + Nós + Contatos) | editar contato muda o histórico |
+| 6 | Admin Filament: CRUD, pedidos, aprovação, histórico — **em andamento desde 24/12/2026** (`/admin` + login + Comarcas + Locais + Nós + Contatos + Úteis + Conferência + Histórico; restam pedidos e aprovação) | editar contato muda o histórico — **cumprido** (`RegistraAlteracaoNoHistorico` + `PainelHistoricoTest`) |
 | 7 | Deploy Render + Neon, README com quadro de estado, ADR-010 | URL viva e `/up` sem banco |
 
 O item 3 não porta o `test_regras` inteiro: dos 20 casos, 3 são de escopo, 7 são do fluxo de pedidos

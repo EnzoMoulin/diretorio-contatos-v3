@@ -14,7 +14,7 @@ _Atualizado em 23/12/2026: o gate de acessibilidade mede **13 telas em dois tema
 ou `firefox`; em 23/12/2026 rodou verde no WebKit 27.2. Ver `docs/acessibilidade.md`._
 
 _Atualizado em 22/12/2026 (noite — #178): suíte **231 testes / 1.925 asserções** (CI do PR #180), com
-`SaudeTest` e `ObservabilidadeTest`; o job `Imagem de produção` passa a exigir 5 migrations / 19
+`SaudeTest` e `ObservabilidadeTest`; o job `Imagem de produção` passa a exigir 6 migrations / 19
 tabelas e sonda o `/healthz` no container._
 
 _Atualizado em 22/12/2026 (mapa no celular e cartão social): `tests/medicoes/celular.mjs` (manual)
@@ -37,9 +37,15 @@ e as rotas ausentes de criar/apagar; `PainelUteisTest` (12 casos) cobre a listag
 (escopo total), o gestor de comarca e o editor de nó abrindo a lista vazia e sem edição, o demo
 somente leitura, a edição com validação do valor, a procedência regravada só quando valor ou tipo
 muda, a chave e a procedência na ficha, a busca e o filtro por tipo e as rotas ausentes de
-criar/apagar; `AdminExcecaoTest`
+criar/apagar; `PainelConferenciaTest` (8 casos) cobre a fila de conferência na ordem canônica
+(nunca conferidos primeiro, `vigente_desde` mais antigo depois), a visão do demo sem a ação, a
+ação `✓ Conferir` gravando `conferido_em`/`conferido_por` e `historico.acao = conferir` e o
+bloqueio fora do escopo; `PainelHistoricoTest` (7 casos) cobre a página Histórico com a trilha da
+edição, o recorte antes/depois só dos campos mudados, salvar sem mudança não gravando nada, cada
+Resource gravando a própria entidade, os filtros por entidade e ação, a leitura pelo demo e o
+bloqueio sem sessão; `AdminExcecaoTest`
 (1 caso, várias asserções) trava a exceção de advisory do `openspout`. Modo balcão (`BalcaoTest`,
-8 casos) segue coberto. Suíte: **295 testes / 2.295 asserções** (24/12/2026)._
+8 casos) segue coberto. Suíte: **310 testes / 2.407 asserções** (24/12/2026)._
 
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
@@ -269,7 +275,7 @@ de prometer rua. Remedido em 18/12/2026: 73 de 73 locais com coordenada, os 73 e
 | Requisito | Prova |
 | :--- | :--- |
 | o Dockerfile constrói com contexto na raiz e o DDL entra na imagem | job `Imagem de produção` |
-| `migrate --force` cria as 19 tabelas num Postgres vazio | mesmo job (mede `migrations` = 5 e as 19 tabelas) |
+| `migrate --force` cria as 19 tabelas num Postgres vazio | mesmo job (mede `migrations` = 6 e as 19 tabelas) |
 | `GET /healthz` responde 200 com `ok`, `banco.ok`, `latencia_ms` numérico e `commit` nulo (sem `RENDER_GIT_COMMIT` no job) | mesmo job (último passo, `jq -e`) |
 | o léxico de sinônimos entra no boot (61 termos) | mesmo job (mede a expansão de um termo) |
 | `/up` não toca no banco | mesmo job (`/up` responde com o banco recém-subido) |

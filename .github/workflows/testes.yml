@@ -164,7 +164,7 @@ jobs:
           resto=${medido#*|}
           tabelas=${resto%%|*}
           baseline=${resto#*|}
-          test "$migrations" = "5"
+          test "$migrations" = "6"
           test "$tabelas" -ge 19
           test "$baseline" = "t"
       - name: /healthz responde com o banco vivo, sem commit fixado no CI
