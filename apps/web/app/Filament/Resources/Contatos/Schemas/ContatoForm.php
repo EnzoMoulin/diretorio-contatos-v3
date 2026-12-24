@@ -45,7 +45,7 @@ class ContatoForm
                             ->label('Valor')
                             ->required()
                             ->maxLength(255)
-                            ->helperText('Número: 8 a 13 dígitos ou máscara com X; e-mail precisa de @ e domínio.')
+                            ->helperText('Telefone/WhatsApp/Ramal/Fax: 8 a 13 dígitos ou máscara com X; e-mail precisa de arroba e domínio.')
                             ->dehydrateStateUsing(static fn (?string $state): string => trim((string) $state))
                             ->rule(static function (Get $get): Closure {
                                 return static function (string $attribute, mixed $value, Closure $fail) use ($get): void {
@@ -58,7 +58,7 @@ class ContatoForm
 
                                     if ($tipo === 'E-mail') {
                                         if (preg_match('/^[^@\s]+@[^@\s]+\.[^@\s]+$/u', $valor) !== 1) {
-                                            $fail('Informe um e-mail no formato nome@dominio.extensão.');
+                                            $fail('Informe um e-mail válido, com arroba e domínio.');
                                         }
 
                                         return;
