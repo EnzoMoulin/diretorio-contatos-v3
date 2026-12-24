@@ -29,6 +29,19 @@ class TelefoneUtil extends Model
      */
     public const PREFIXO_GRUPO = 'UTEIS-';
 
+    /**
+     * Tipos que o formulário do painel oferece — os mesmos dois do admin do
+     * v2. O `tipo` da tabela é texto livre no schema (`telefones_uteis` não
+     * tem CHECK de tipo), mas o catálogo do seed só usa `Telefone` e o
+     * formulário fecha para não inventar canal fora desta lista.
+     *
+     * @var array<string, string>
+     */
+    public const TIPOS = [
+        'Telefone' => 'Telefone',
+        'WhatsApp' => 'WhatsApp',
+    ];
+
     public static function chaveDoGrupo(string $nome): string
     {
         return self::PREFIXO_GRUPO.Str::upper(Str::slug($nome, '-'));

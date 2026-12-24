@@ -389,18 +389,24 @@ usuários, papéis), e "Voltar para a consulta".
 
 **Estado em 24/12/2026:** o `/admin` entrou com Filament 5 no mesmo Laravel (ADR-011): login pelo
 model `Usuario` (e-mail/senha, só `ativo`; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR`
-pelo escopo) e quatro Resources: **Comarcas** — listagem com busca e filtro de arquivamento, edição
+pelo escopo) e cinco Resources: **Comarcas** — listagem com busca e filtro de arquivamento, edição
 sem criar nem apagar, consulta filtrada pelo escopo —, **Locais** (fórum ou Sede), com listagem,
 busca, filtros de comarca, tipo e arquivamento e edição de nome, endereço, CEP, e-mail, observação
 e ordem; nome único por comarca entre os não arquivados, chave/tipo/comarca só leitura —,
 **Nós** (unidades e setores do local), com listagem, busca, filtros de local, tipo e arquivamento
 e edição de nome, tipo, endereço, CEP, observação e ordem; nome único entre irmãos do mesmo local
-entre os não arquivados, chave/origem/local/pai só leitura — e
+entre os não arquivados, chave/origem/local/pai só leitura —,
 **Contatos**, com listagem, busca, filtros de local e tipo e edição de tipo, descrição, valor e
 ordem; chave/local/nó/procedência só leitura; o `valor` segue o CHECK da tabela (8 a 13 dígitos ou
 máscara com X; e-mail com @ e domínio) e mudar valor ou tipo regrava `fonte` como `edição manual`
-com a data de hoje, como no v2. As regras 1–4 acima valem para os
-próximos Resources; faltam Úteis, Controle/Conferência e o histórico. A
+com a data de hoje, como no v2 — e
+**Úteis** (catálogo global), com listagem, busca, filtro de tipo e edição de nome do serviço, tipo,
+valor e ordem; chave e procedência só leitura; o formulário só oferece `Telefone` e `WhatsApp`
+(os tipos do admin do v2) e valida o valor pela mesma regra numérica; mudar valor ou tipo regrava
+a procedência como na edição do v2; como o catálogo não pertence a comarca, local ou nó, só o
+escopo total (ADMIN/DEMO) vê a lista — gestor e editor abrem vazia e recebem 404 na edição.
+As regras 1–4 acima valem para os
+próximos Resources; faltam Controle/Conferência e o histórico. A
 exceção de advisory do `openspout` (`PKSA-fzw3-cjhk-3239`, DoS de memória em ODS/XLSX atrás do
 login, sem import/export de planilha exposto) está no ADR-011, com saída na #184.
 
