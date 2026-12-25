@@ -7,6 +7,7 @@ use App\Models\Comarca;
 use App\Models\Contato;
 use App\Models\Local;
 use App\Models\No;
+use App\Models\Pedido;
 use App\Models\TelefoneUtil;
 use App\Policies\DiretorioPolicy;
 use Illuminate\Database\Eloquent\Model;
@@ -43,7 +44,7 @@ class AppServiceProvider extends ServiceProvider
         // fillable, e qualquer chave descartada por engano vira exceção.
         Model::preventSilentlyDiscardingAttributes();
 
-        foreach ([Comarca::class, Local::class, No::class, Contato::class, TelefoneUtil::class] as $modelo) {
+        foreach ([Comarca::class, Local::class, No::class, Contato::class, TelefoneUtil::class, Pedido::class] as $modelo) {
             Gate::policy($modelo, DiretorioPolicy::class);
         }
     }

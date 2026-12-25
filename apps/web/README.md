@@ -38,14 +38,17 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
   de **Comarcas**, **Locais**, **Nós**, **Contatos** e **Úteis** (listar/buscar/filtrar e editar;
   sem criar nem apagar; consulta filtrada pelo escopo — e Úteis é global, então só ADMIN e DEMO a
   veem) e, no grupo **Controle**, **Conferência** (`/admin/conferencia`: fila de reconferência com
-  a ação `✓ Conferir`, que grava `conferido_em`/`conferido_por` e o histórico) e **Histórico**
+  a ação `✓ Conferir`, que grava `conferido_em`/`conferido_por` e o histórico), **Histórico**
   (`/admin/historico`: trilha do dado com autor, ação e antes/depois; toda edição dos Resources
-  grava ali). Sem import/export de planilha.
+  grava ali) e **Pedidos** (`/admin/pedidos`: fila de pedidos de acesso com **Aprovar** — vincula o
+  usuário do e-mail e concede o escopo pedido — e **Recusar** com motivo obrigatório, só para ADMIN
+  ativo; o demo lê). Sem import/export de planilha.
 - `GET /api/v1/hierarquia`, `GET /api/v1/busca?q=&limite=`, `GET /api/v1/locais?comarca=&tipo=`,
   `GET /api/v1/locais/{chave}/nos` e `GET /api/v1/contatos` — API de leitura no contrato do v2;
   `docs/paridade-contrato-v2.md` registra as duas lacunas declaradas.
-- `php artisan migrate --seed` — cria o administrador e carrega o seed mascarado do v2 quando ele
-  existe; sem o arquivo, gera um conjunto sintético.
+- `php artisan migrate --seed` — cria o administrador, carrega o seed mascarado do v2 quando ele
+  existe (sem o arquivo, gera um conjunto sintético) e cria dois pedidos sintéticos da demo quando
+  `pedidos` está vazia (`PedidoSeeder`).
 
 ## Subir com Sail
 
