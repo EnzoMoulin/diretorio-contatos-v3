@@ -59,7 +59,7 @@ migra para pytest/Cypress: a suíte dele fica onde está (`diretorio-contatos-v2
 **Regra de honestidade dos números:** contagem que vai para README sai de `.contagens` +
 `scripts/verificar-contagens.py` (job `Contagens citadas`), e contagem de teste sai do log do CI, nunca
 de estimativa. O texto da #10 citava "66 invariantes" e `scripts/contagens.json` — os dois eram do
-tempo da preparação; hoje são **50 invariantes estruturais** (+ idempotência do DDL) e o manifesto
+tempo da preparação; hoje são **50 invariantes estruturais** (+ idempotência do DDL + reaplicação em banco antigo, 52 PASS no total) e o manifesto
 deste repositório é `.contagens`.
 
 ## Camadas e onde cada uma roda
@@ -71,7 +71,7 @@ deste repositório é `.contagens`.
 | 3 | Feature | `php artisan test` (Pest) | CI, Postgres 16 com `migrate --seed` | rotas, actions, resources e views |
 | 4 | Blade e rotas | job `Blade e rotas (sem servidor)` | CI, todo push/PR | toda view compila e todo `route()` resolve |
 | 5 | Acessibilidade | `node tests/acessibilidade/acessibilidade.mjs` | CI, Chromium fixado em `ubuntu-24.04`; `PW_BROWSER=webkit\|firefox` local | axe-core WCAG 2.1 A/AA em 13 telas × 2 temas, alvo ≥ 44 px, foco por Tab, 13 pares de tokens de contraste; WebKit 27.2 medido em 23/12/2026 |
-| 6 | DDL e invariantes | `db/testar-schema.sh` | CI (Postgres 16, **sem seed**) e host (com seed) | as 50 invariantes estruturais; carga e plano só no host |
+| 6 | DDL e invariantes | `db/testar-schema.sh` | CI (Postgres 16, **sem seed**) e host (com seed) | as 50 invariantes estruturais, a idempotência e a reaplicação em banco anterior à conferência (sem `conferido_em`/`conferido_por`/`ix_contatos_conferencia`); carga e plano só no host |
 | 7 | Privacidade | `python3 scripts/varrer_privacidade.py` | CI, todo push/PR | telefone/e-mail reais e marca institucional na árvore versionada |
 | 8 | Contrato v2 × v3 | `python3 scripts/comparar-contrato.py --v2 … --v3 …` | CI, `workflow_dispatch` | paridade campo a campo com o v2 |
 | 9 | Imagem de produção | `docker build` + `docker run` contra Postgres vazio | CI, todo push/PR | Dockerfile, baseline, entrypoint, `/up` e segundo start |
