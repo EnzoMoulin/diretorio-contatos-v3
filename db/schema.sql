@@ -253,6 +253,15 @@ CREATE TABLE IF NOT EXISTS contatos (
   CONSTRAINT contato_chave_formato CHECK (chave ~ '^C[0-9]{6}$|^CONT-[0-9A-HJKMNP-TV-Z]{26}$')
 );
 
+-- Colunas da conferência em banco que nasceu antes delas: o CREATE TABLE IF
+-- NOT EXISTS acima não altera tabela existente, então o acréscimo é explícito
+-- e idempotente — o mesmo arquivo serve a banco novo (no-op) e a banco em uso.
+-- Vem antes dos COMMENT ON COLUMN: comentar coluna que ainda não existe falha
+-- com "column \"conferido_em\" of relation \"contatos\" does not exist" no banco
+-- antigo (foi o que derrubou o deploy de 25/12/2026 na migration 000005).
+ALTER TABLE contatos ADD COLUMN IF NOT EXISTS conferido_em TIMESTAMPTZ;
+ALTER TABLE contatos ADD COLUMN IF NOT EXISTS conferido_por TEXT NOT NULL DEFAULT '';
+
 COMMENT ON TABLE contatos IS
   '1.802 contatos do seed. O local é obrigatório; o nó é opcional (contato do local = bloco de abertura do catálogo). Não existe setor virtual: "contato do local" é no_id NULL.';
 COMMENT ON COLUMN contatos.descricao IS
@@ -267,13 +276,6 @@ COMMENT ON COLUMN contatos.conferido_por IS
   'Nome de exibição de quem conferiu. Vazio enquanto conferido_em for NULL.';
 COMMENT ON COLUMN contatos.busca_digitos IS
   'Só dígitos. Tolera as quatro grafias do catálogo: (27) 9XXXX-XXXX, (27) 9XXXXXXXX, (27) 3XXXXXXX, (27) 9XXXX.XXXX.';
-
--- Colunas da conferência em banco que nasceu antes delas: o CREATE TABLE IF
--- NOT EXISTS acima não altera tabela existente, então o acréscimo é explícito
--- e idempotente — o mesmo arquivo serve a banco novo (no-op) e a banco em uso.
-ALTER TABLE contatos ADD COLUMN IF NOT EXISTS conferido_em TIMESTAMPTZ;
-ALTER TABLE contatos ADD COLUMN IF NOT EXISTS conferido_por TEXT NOT NULL DEFAULT '';
-
 
 CREATE INDEX IF NOT EXISTS ix_contatos_local
   ON contatos (local_id, no_id, ordem_num, ordem_idx);
