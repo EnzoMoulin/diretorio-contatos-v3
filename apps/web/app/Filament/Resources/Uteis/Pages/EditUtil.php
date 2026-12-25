@@ -2,20 +2,48 @@
 
 namespace App\Filament\Resources\Uteis\Pages;
 
+use App\Actions\RemoverUtil;
 use App\Filament\Concerns\RegistraAlteracaoNoHistorico;
+use App\Filament\Concerns\SalvaNoTopo;
 use App\Filament\Resources\Uteis\UtilResource;
 use App\Models\TelefoneUtil;
+use App\Models\Usuario;
+use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditUtil extends EditRecord
 {
     use RegistraAlteracaoNoHistorico;
+    use SalvaNoTopo;
 
     protected static string $resource = UtilResource::class;
 
     protected function getHeaderActions(): array
     {
-        return [];
+        return [
+            $this->acaoSalvarNoTopo(),
+            DeleteAction::make()
+                ->label('Remover telefone útil')
+                ->modalHeading(static fn (TelefoneUtil $record): string => sprintf('Remover %s — %s?', $record->chave, $record->nome))
+                ->modalDescription(static fn (TelefoneUtil $record): string => sprintf(
+                    'O telefone %s (%s) sai do catálogo de Úteis e não volta; o histórico guarda o retrato do que foi apagado.',
+                    $record->valor,
+                    $record->tipo,
+                ))
+                ->modalSubmitActionLabel('Remover')
+                ->using(static function (TelefoneUtil $record): bool {
+                    $ator = auth()->user();
+
+                    if (! $ator instanceof Usuario) {
+                        return false;
+                    }
+
+                    app(RemoverUtil::class)->executar($record, $ator);
+
+                    return true;
+                })
+                ->successRedirectUrl(UtilResource::getUrl('index')),
+        ];
     }
 
     protected function entidadeDoHistorico(): string

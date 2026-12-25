@@ -35,9 +35,13 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
 - `GET /up` — health check do Laravel (usado pelo Render).
 - `GET /admin` — backoffice Filament 5 (ADR-011): login pelo model `Usuario` (e-mail/senha; só
   `ativo` entra; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR` pelo escopo) e os Resources
-  de **Comarcas**, **Locais**, **Nós**, **Contatos** e **Úteis** (listar/buscar/filtrar e editar;
-  sem criar nem apagar; consulta filtrada pelo escopo — e Úteis é global, então só ADMIN e DEMO a
-  veem) e, no grupo **Controle**, **Conferência** (`/admin/conferencia`: fila de reconferência com
+  de **Comarcas**, **Locais**, **Nós**, **Contatos** e **Úteis** — listar/buscar/filtrar e editar,
+  consulta filtrada pelo escopo; Comarcas, Locais e Nós sem criar nem apagar, enquanto **Contatos**
+  e **Úteis** têm **Novo** e **Remover** (chave sequencial `C######`/`UTL####`, procedência
+  `criação manual`, `historico.acao = criar`/`remover`; o `delete` sai só para quem editaria, e
+  Úteis é global, então só o escopo total cria e apaga — o demo lê) —, e o **Salvar** dos
+  formulários longos fica fixo no rodapé e repetido no topo; no grupo **Controle**, **Conferência**
+  (`/admin/conferencia`: fila de reconferência com
   a ação `✓ Conferir`, que grava `conferido_em`/`conferido_por` e o histórico), **Histórico**
   (`/admin/historico`: trilha do dado com autor, ação e antes/depois; toda edição dos Resources
   grava ali) e **Pedidos** (`/admin/pedidos`: fila de pedidos de acesso com **Aprovar** — vincula o

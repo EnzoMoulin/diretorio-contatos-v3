@@ -47,6 +47,21 @@ class TelefoneUtil extends Model
         return self::PREFIXO_GRUPO.Str::upper(Str::slug($nome, '-'));
     }
 
+    /**
+     * Próxima chave sequencial no formato do v2 (`UTL0001`): o maior número
+     * já usado + 1, independente de telefones removidos. Quem chama segura o
+     * advisory lock da chave dentro da transação.
+     */
+    public static function proximaChave(): string
+    {
+        $linha = static::query()
+            ->where('chave', '~', '^UTL[0-9]{4}$')
+            ->selectRaw('coalesce(max(substring(chave from 4)::int), 0) as maior')
+            ->first();
+
+        return sprintf('UTL%04d', (int) ($linha?->getAttribute('maior') ?? 0) + 1);
+    }
+
     protected $table = 'telefones_uteis';
 
     public $timestamps = false;

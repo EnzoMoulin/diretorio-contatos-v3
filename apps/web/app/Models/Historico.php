@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -21,6 +22,9 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Historico extends Model
 {
+    /** Chave interna e carimbos de tempo não são conteúdo do dado e ficam fora do retrato. */
+    public const CAMPOS_FORA_DO_RETRATO = ['id', 'criado_em', 'atualizado_em'];
+
     protected $table = 'historico';
 
     public $timestamps = false;
@@ -60,6 +64,33 @@ class Historico extends Model
         };
 
         return sprintf('usr_%05d:%s', $usuario->id, $papel);
+    }
+
+    /**
+     * Retrato legível dos atributos do model para `antes`/`depois`: datas
+     * viram `Y-m-d` e o resto sai como o cast entrega (bool, int, float,
+     * string). O mesmo retrato serve à edição (só os campos que mudaram), à
+     * criação (`depois` inteiro) e à remoção (`antes` inteiro).
+     *
+     * @return array<string, mixed>
+     */
+    public static function retrato(Model $model): array
+    {
+        $retrato = [];
+
+        foreach (array_keys($model->getAttributes()) as $campo) {
+            if (in_array($campo, self::CAMPOS_FORA_DO_RETRATO, true)) {
+                continue;
+            }
+
+            $valor = $model->getAttribute($campo);
+
+            $retrato[$campo] = $valor instanceof DateTimeInterface
+                ? $valor->format('Y-m-d')
+                : $valor;
+        }
+
+        return $retrato;
     }
 
     /**

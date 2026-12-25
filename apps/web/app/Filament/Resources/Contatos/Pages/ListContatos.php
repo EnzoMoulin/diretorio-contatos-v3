@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\Contatos\Pages;
 
 use App\Filament\Resources\Contatos\ContatoResource;
+use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Support\Icons\Heroicon;
 
 class ListContatos extends ListRecords
 {
@@ -11,6 +13,12 @@ class ListContatos extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [];
+        return [
+            Action::make('novo')
+                ->label('Novo contato')
+                ->icon(Heroicon::OutlinedPlus)
+                ->url(ContatoResource::getUrl('create'))
+                ->visible(static fn (): bool => ContatoResource::canCreate()),
+        ];
     }
 }

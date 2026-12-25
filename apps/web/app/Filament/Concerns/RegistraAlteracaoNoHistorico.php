@@ -4,7 +4,6 @@ namespace App\Filament\Concerns;
 
 use App\Models\Historico;
 use App\Models\Usuario;
-use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -15,9 +14,6 @@ use Illuminate\Database\Eloquent\Model;
  */
 trait RegistraAlteracaoNoHistorico
 {
-    /** Carimbo de tempo não é conteúdo do dado e não entra no retrato. */
-    private const CAMPOS_IGNORADOS = ['criado_em', 'atualizado_em'];
-
     /** Entidade do `historico` que esta página edita: contato, no, local, comarca ou util. */
     abstract protected function entidadeDoHistorico(): string;
 
@@ -26,11 +22,11 @@ trait RegistraAlteracaoNoHistorico
      */
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
-        $antes = $this->retratoDoModel($record);
+        $antes = Historico::retrato($record);
 
         $atualizado = parent::handleRecordUpdate($record, $data);
 
-        $mudancas = array_diff_key($atualizado->getChanges(), array_flip(self::CAMPOS_IGNORADOS));
+        $mudancas = array_diff_key($atualizado->getChanges(), array_flip(Historico::CAMPOS_FORA_DO_RETRATO));
         $chave = $atualizado->getAttribute('chave');
 
         if ($mudancas === [] || ! is_string($chave) || $chave === '') {
@@ -40,7 +36,7 @@ trait RegistraAlteracaoNoHistorico
         $ator = auth()->user();
 
         if ($ator instanceof Usuario) {
-            $depois = $this->retratoDoModel($atualizado);
+            $depois = Historico::retrato($atualizado);
 
             Historico::registrar(
                 $ator,
@@ -53,26 +49,5 @@ trait RegistraAlteracaoNoHistorico
         }
 
         return $atualizado;
-    }
-
-    /**
-     * Retrato legível dos atributos do model: datas viram `Y-m-d` e o resto
-     * sai como o cast entrega (bool, int, float, string).
-     *
-     * @return array<string, mixed>
-     */
-    private function retratoDoModel(Model $model): array
-    {
-        $retrato = [];
-
-        foreach (array_keys($model->getAttributes()) as $campo) {
-            $valor = $model->getAttribute($campo);
-
-            $retrato[$campo] = $valor instanceof DateTimeInterface
-                ? $valor->format('Y-m-d')
-                : $valor;
-        }
-
-        return $retrato;
     }
 }

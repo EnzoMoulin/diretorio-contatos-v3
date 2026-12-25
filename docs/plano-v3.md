@@ -420,9 +420,11 @@ liga a conta — e **Recusar** — motivo obrigatório, até 500 caracteres, gra
 ativo decide (`DiretorioPolicy::decidir`: o demo lê e as ações ficam desabilitadas), pedido já
 decidido não se decide de novo e cada decisão deixa `auditoria` (`pedido.aprovado`/`pedido.recusado`)
 além do rastro de `usuario.criado`/`acesso.concedido`. Os dois pedidos sintéticos da demo sobem pelo
-`PedidoSeeder` (só com `pedidos` vazia; também no entrypoint), decisão de 11/12/2026. Faltam a
-revisão dos formulários longos, a paridade dos casos de escrita do v2 e a tela de
-Usuários/papéis. A
+`PedidoSeeder` (só com `pedidos` vazia; também no entrypoint), decisão de 11/12/2026. Em 25/12/2026 os formulários longos ganharam o **Salvar** fixo no rodapé e repetido no topo, e os
+casos de escrita do v2 entraram em **Contatos** e **Úteis** (criar com chave sequencial, procedência
+`criação manual` e `acao = criar`; remover com confirmação nomeando o que se apaga, `acao = remover`
+e retrato em `antes`; escopo na Policy por `criarContato`/`criarUtil` e `delete`; Comarcas, Locais e
+Nós seguem sem criar nem apagar). Falta a tela de Usuários/papéis. A
 exceção de advisory do `openspout` (`PKSA-fzw3-cjhk-3239`, DoS de memória em ODS/XLSX atrás do
 login, sem import/export de planilha exposto) está no ADR-011, com saída na #184.
 
@@ -597,7 +599,7 @@ implementa.
 | 3 | Policies de escopo por nó + testes de Policy sem HTTP | paridade dos 36 casos do v2 em `docs/paridade-testes-v2.md`; `ADMIN` ∨ escopo (`GESTOR_COMARCA`/`EDITOR`), `DEMO` só lê; nenhum teste depende de rota do Filament |
 | 4 | API `/api/v1` só leitura + testes de contrato | rotas do contrato respondendo |
 | 5 | **Issue #75** — consulta pública: topbar, rail, mapa, painel, 7 estados, celular, tema escuro e claro (stack da consulta: **Blade + Alpine**, decidido em 10/12/2026; o protótipo é Blade + Alpine) | estados 1–7 navegáveis com dado real; os dois temas medidos |
-| 6 | Admin Filament: CRUD, pedidos, aprovação, histórico — **em andamento desde 24/12/2026** (`/admin` + login + Comarcas + Locais + Nós + Contatos + Úteis + Conferência + Histórico + Pedidos; restam a revisão dos formulários longos, a paridade dos casos de escrita do v2 e a tela de Usuários) | editar contato muda o histórico — **cumprido** (`RegistraAlteracaoNoHistorico` + `PainelHistoricoTest`) |
+| 6 | Admin Filament: CRUD, pedidos, aprovação, histórico — **em andamento desde 24/12/2026** (`/admin` + login + Comarcas + Locais + Nós + Contatos + Úteis + Conferência + Histórico + Pedidos; formulários longos e escrita de Contatos/Úteis desde 25/12/2026; resta a tela de Usuários/papéis) | editar contato muda o histórico — **cumprido** (`RegistraAlteracaoNoHistorico` + `PainelHistoricoTest`) |
 | 7 | Deploy Render + Neon, README com quadro de estado, ADR-010 | URL viva e `/up` sem banco |
 
 O item 3 não porta o `test_regras` inteiro: dos 20 casos, 3 são de escopo, 7 são do fluxo de pedidos
