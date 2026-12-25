@@ -2,17 +2,25 @@
 
 namespace App\Filament\Resources\Uteis\Pages;
 
+use App\Filament\Concerns\RegistraAlteracaoNoHistorico;
 use App\Filament\Resources\Uteis\UtilResource;
 use App\Models\TelefoneUtil;
 use Filament\Resources\Pages\EditRecord;
 
 class EditUtil extends EditRecord
 {
+    use RegistraAlteracaoNoHistorico;
+
     protected static string $resource = UtilResource::class;
 
     protected function getHeaderActions(): array
     {
         return [];
+    }
+
+    protected function entidadeDoHistorico(): string
+    {
+        return 'util';
     }
 
     /**

@@ -16,12 +16,18 @@ use App\Models\No;
  */
 function destaque_fixture(): void
 {
+    // `endereco` fixo: o `streetAddress()` do Faker podia sortear "Vitória" e
+    // o local de Serra casava com `q=vitoria` pelo endereço (a busca lê
+    // nome + endereço + CEP desde 22/12), acendendo 3205002 sem ele estar no
+    // resultado. Endereço neutro mantém o recorte nas chaves que o teste mede.
+    $endereco = 'Rua A, 1';
+
     $vitoria = Comarca::factory()->create(['nome' => 'Vitória', 'codigo_ibge' => '3205309']);
-    $forumVitoria = Local::factory()->create(['nome' => 'Fórum Cível', 'comarca_id' => $vitoria->id]);
+    $forumVitoria = Local::factory()->create(['nome' => 'Fórum Cível', 'comarca_id' => $vitoria->id, 'endereco' => $endereco]);
     No::factory()->create(['local_id' => $forumVitoria->id, 'nome' => 'Cartório de Notas', 'ordem_num' => 1]);
 
     $serra = Comarca::factory()->create(['nome' => 'Serra', 'codigo_ibge' => '3205002']);
-    $forumSerra = Local::factory()->create(['nome' => 'Fórum de Serra', 'comarca_id' => $serra->id]);
+    $forumSerra = Local::factory()->create(['nome' => 'Fórum de Serra', 'comarca_id' => $serra->id, 'endereco' => $endereco]);
     Contato::factory()->create([
         'local_id' => $forumSerra->id,
         'descricao' => 'Cartório de Registro',
@@ -30,10 +36,10 @@ function destaque_fixture(): void
 
     // De fora: tem fórum, mas nada com o termo da busca.
     $cariacica = Comarca::factory()->create(['nome' => 'Cariacica', 'codigo_ibge' => '3201308']);
-    $forumCariacica = Local::factory()->create(['nome' => 'Fórum de Cariacica', 'comarca_id' => $cariacica->id]);
+    $forumCariacica = Local::factory()->create(['nome' => 'Fórum de Cariacica', 'comarca_id' => $cariacica->id, 'endereco' => $endereco]);
     No::factory()->create(['local_id' => $forumCariacica->id, 'nome' => 'Vara Cível', 'ordem_num' => 1]);
 
-    $sede = Local::factory()->sede()->create();
+    $sede = Local::factory()->sede()->create(['endereco' => $endereco]);
     No::factory()->create(['local_id' => $sede->id, 'nome' => 'Cartório da Presidência', 'ordem_num' => 1]);
 }
 

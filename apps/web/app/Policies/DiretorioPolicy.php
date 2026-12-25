@@ -56,6 +56,15 @@ final class DiretorioPolicy
         return $escopo->escreve && $this->cobre($escopo, $alvo);
     }
 
+    /**
+     * "✓ Conferi" usa a mesma regra da edição: papel que escreve e escopo que
+     * cobre o contato. O demo lê tudo, mas não escreve — então não confere.
+     */
+    public function conferir(Usuario $usuario, Contato $alvo): bool
+    {
+        return $this->editar($usuario, $alvo);
+    }
+
     public function ver(Usuario $usuario, Comarca|Local|No|Contato|TelefoneUtil $alvo): bool
     {
         $escopo = $this->escopos->para($usuario);

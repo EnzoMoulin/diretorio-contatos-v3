@@ -13,14 +13,14 @@ saíram do baseline em 25/11/2026.
 | Arquivo | Papel |
 | :--- | :--- |
 | `schema.sql` | DDL completo e idempotente: extensões, `norm_texto`/`so_digitos`, 9 tabelas (8 de dado + `historico_mensal`, o agregado do expurgo), índices, `CHECK`s, triggers. |
-| `verificar-schema.sql` | 51 invariantes estruturais (50 do arquivo + a idempotência do `schema.sql`): o que cada `CHECK` deve recusar e aceitar. |
+| `verificar-schema.sql` | 50 invariantes estruturais: o que cada `CHECK` deve recusar e aceitar (a idempotência e a reaplicação em banco antigo são provadas pelo `testar-schema.sh`, 52 PASS no total). |
 | `carregar-seed.py` | Emite o SQL de carga do `seed_mascarado.json` do v2. Andaime de teste, não o ingestão oficial. |
 | `geocodificar.py` | Resolve os 73 locais do seed para lat/lon (Nominatim por endereço, BrasilAPI pelo centro do município) e grava CSV **fora do git**, em `~/Emprego/Projetos/dados/locais-geo.csv`. Retomável: só consulta o que falta. |
 | `carregar-geo.py` | Leva o CSV a `locais_geo`, idempotente em `local_id` (roda duas vezes, atualiza as mesmas linhas). |
 | `verificar-carga.sql` | 21 invariantes sobre a base carregada (volumes, vínculos, profundidade, procedência, busca e endereço oficial da Sede). |
 | `verificar-plano.sql` | 5 invariantes de **plano**: prova que o índice GIN serve a `busca_texto ILIKE norm_texto(...)` e que `lower(unaccent(valor))` não usa índice nenhum. |
 | `medir-limiar.sql` | Mede `similarity`/`word_similarity` no vocabulário real e mostra de onde sai o `similarity_threshold` do motor. Não é invariante: é medição, com tabela na tela. |
-| `testar-schema.sh` | Cria `<base>_teste`, aplica o DDL duas vezes, roda tudo e apaga o banco. |
+| `testar-schema.sh` | Cria `<base>_teste`, aplica o DDL duas vezes, simula o banco anterior à conferência (sem `conferido_em`/`conferido_por`/`ix_contatos_conferencia`) e reaplica o DDL, roda tudo e apaga o banco. |
 | `expurgar-historico.sql` | Retenção de 180 dias: agrega em `historico_mensal` e apaga as linhas cruas, na mesma transação. `-v dias=N` muda o prazo; rodar de novo não faz nada (medido: 150 → 0). |
 
 ## Rodar

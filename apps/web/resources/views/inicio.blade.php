@@ -187,11 +187,24 @@
                            @if ($comarca['codigo_ibge'] !== '') data-ibge="{{ $comarca['codigo_ibge'] }}" @endif>
                             <span class="linha-texto">
                                 <span class="linha-nome">{{ $comarca['nome'] }}</span>
-                                <span class="linha-meta">
-                                    {{ $comarca['foruns'] }} {{ $comarca['foruns'] === 1 ? 'fórum' : 'fóruns' }}
-                                    <span aria-hidden="true">·</span>
-                                    {{ $comarca['unidades'] }} {{ $comarca['unidades'] === 1 ? 'unidade' : 'unidades' }}
-                                </span>
+                                @if ($comarca['foruns'] > 0 || $comarca['unidades'] > 0)
+                                    {{-- Zero some do resumo (25/12): "1 fórum · 0 unidades"
+                                         lia como comarca vazia ao lado de 9 contatos, e a
+                                         ficha já conta os contatos do fórum quando não há
+                                         unidade. Zero só se escreve quando é a resposta
+                                         (busca sem resultado, lista vazia). --}}
+                                    <span class="linha-meta">
+                                        @if ($comarca['foruns'] > 0)
+                                            {{ $comarca['foruns'] }} {{ $comarca['foruns'] === 1 ? 'fórum' : 'fóruns' }}
+                                        @endif
+                                        @if ($comarca['foruns'] > 0 && $comarca['unidades'] > 0)
+                                            <span aria-hidden="true">·</span>
+                                        @endif
+                                        @if ($comarca['unidades'] > 0)
+                                            {{ $comarca['unidades'] }} {{ $comarca['unidades'] === 1 ? 'unidade' : 'unidades' }}
+                                        @endif
+                                    </span>
+                                @endif
                             </span>
                             <span class="linha-contagem">
                                 <span class="sr-only">contatos: </span>{{ $comarca['contatos'] }}

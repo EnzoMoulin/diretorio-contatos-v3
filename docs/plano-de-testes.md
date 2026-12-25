@@ -14,7 +14,7 @@ _Atualizado em 23/12/2026: o gate de acessibilidade mede **13 telas em dois tema
 ou `firefox`; em 23/12/2026 rodou verde no WebKit 27.2. Ver `docs/acessibilidade.md`._
 
 _Atualizado em 22/12/2026 (noite — #178): suíte **231 testes / 1.925 asserções** (CI do PR #180), com
-`SaudeTest` e `ObservabilidadeTest`; o job `Imagem de produção` passa a exigir 5 migrations / 19
+`SaudeTest` e `ObservabilidadeTest`; o job `Imagem de produção` passa a exigir 6 migrations / 19
 tabelas e sonda o `/healthz` no container._
 
 _Atualizado em 22/12/2026 (mapa no celular e cartão social): `tests/medicoes/celular.mjs` (manual)
@@ -37,9 +37,15 @@ e as rotas ausentes de criar/apagar; `PainelUteisTest` (12 casos) cobre a listag
 (escopo total), o gestor de comarca e o editor de nó abrindo a lista vazia e sem edição, o demo
 somente leitura, a edição com validação do valor, a procedência regravada só quando valor ou tipo
 muda, a chave e a procedência na ficha, a busca e o filtro por tipo e as rotas ausentes de
-criar/apagar; `AdminExcecaoTest`
+criar/apagar; `PainelConferenciaTest` (8 casos) cobre a fila de conferência na ordem canônica
+(nunca conferidos primeiro, `vigente_desde` mais antigo depois), a visão do demo sem a ação, a
+ação `✓ Conferir` gravando `conferido_em`/`conferido_por` e `historico.acao = conferir` e o
+bloqueio fora do escopo; `PainelHistoricoTest` (7 casos) cobre a página Histórico com a trilha da
+edição, o recorte antes/depois só dos campos mudados, salvar sem mudança não gravando nada, cada
+Resource gravando a própria entidade, os filtros por entidade e ação, a leitura pelo demo e o
+bloqueio sem sessão; `AdminExcecaoTest`
 (1 caso, várias asserções) trava a exceção de advisory do `openspout`. Modo balcão (`BalcaoTest`,
-8 casos) segue coberto. Suíte: **295 testes / 2.295 asserções** (24/12/2026)._
+8 casos) segue coberto. Suíte: **310 testes / 2.407 asserções** (24/12/2026)._
 
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
@@ -53,7 +59,7 @@ migra para pytest/Cypress: a suíte dele fica onde está (`diretorio-contatos-v2
 **Regra de honestidade dos números:** contagem que vai para README sai de `.contagens` +
 `scripts/verificar-contagens.py` (job `Contagens citadas`), e contagem de teste sai do log do CI, nunca
 de estimativa. O texto da #10 citava "66 invariantes" e `scripts/contagens.json` — os dois eram do
-tempo da preparação; hoje são **50 invariantes estruturais** (+ idempotência do DDL) e o manifesto
+tempo da preparação; hoje são **50 invariantes estruturais** (+ idempotência do DDL + reaplicação em banco antigo, 52 PASS no total) e o manifesto
 deste repositório é `.contagens`.
 
 ## Camadas e onde cada uma roda
@@ -65,7 +71,7 @@ deste repositório é `.contagens`.
 | 3 | Feature | `php artisan test` (Pest) | CI, Postgres 16 com `migrate --seed` | rotas, actions, resources e views |
 | 4 | Blade e rotas | job `Blade e rotas (sem servidor)` | CI, todo push/PR | toda view compila e todo `route()` resolve |
 | 5 | Acessibilidade | `node tests/acessibilidade/acessibilidade.mjs` | CI, Chromium fixado em `ubuntu-24.04`; `PW_BROWSER=webkit\|firefox` local | axe-core WCAG 2.1 A/AA em 13 telas × 2 temas, alvo ≥ 44 px, foco por Tab, 13 pares de tokens de contraste; WebKit 27.2 medido em 23/12/2026 |
-| 6 | DDL e invariantes | `db/testar-schema.sh` | CI (Postgres 16, **sem seed**) e host (com seed) | as 50 invariantes estruturais; carga e plano só no host |
+| 6 | DDL e invariantes | `db/testar-schema.sh` | CI (Postgres 16, **sem seed**) e host (com seed) | as 50 invariantes estruturais, a idempotência e a reaplicação em banco anterior à conferência (sem `conferido_em`/`conferido_por`/`ix_contatos_conferencia`); carga e plano só no host |
 | 7 | Privacidade | `python3 scripts/varrer_privacidade.py` | CI, todo push/PR | telefone/e-mail reais e marca institucional na árvore versionada |
 | 8 | Contrato v2 × v3 | `python3 scripts/comparar-contrato.py --v2 … --v3 …` | CI, `workflow_dispatch` | paridade campo a campo com o v2 |
 | 9 | Imagem de produção | `docker build` + `docker run` contra Postgres vazio | CI, todo push/PR | Dockerfile, baseline, entrypoint, `/up` e segundo start |
@@ -269,7 +275,7 @@ de prometer rua. Remedido em 18/12/2026: 73 de 73 locais com coordenada, os 73 e
 | Requisito | Prova |
 | :--- | :--- |
 | o Dockerfile constrói com contexto na raiz e o DDL entra na imagem | job `Imagem de produção` |
-| `migrate --force` cria as 19 tabelas num Postgres vazio | mesmo job (mede `migrations` = 5 e as 19 tabelas) |
+| `migrate --force` cria as 19 tabelas num Postgres vazio | mesmo job (mede `migrations` = 6 e as 19 tabelas) |
 | `GET /healthz` responde 200 com `ok`, `banco.ok`, `latencia_ms` numérico e `commit` nulo (sem `RENDER_GIT_COMMIT` no job) | mesmo job (último passo, `jq -e`) |
 | o léxico de sinônimos entra no boot (61 termos) | mesmo job (mede a expansão de um termo) |
 | `/up` não toca no banco | mesmo job (`/up` responde com o banco recém-subido) |

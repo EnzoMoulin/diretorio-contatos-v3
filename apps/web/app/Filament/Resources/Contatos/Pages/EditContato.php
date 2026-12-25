@@ -2,17 +2,25 @@
 
 namespace App\Filament\Resources\Contatos\Pages;
 
+use App\Filament\Concerns\RegistraAlteracaoNoHistorico;
 use App\Filament\Resources\Contatos\ContatoResource;
 use App\Models\Contato;
 use Filament\Resources\Pages\EditRecord;
 
 class EditContato extends EditRecord
 {
+    use RegistraAlteracaoNoHistorico;
+
     protected static string $resource = ContatoResource::class;
 
     protected function getHeaderActions(): array
     {
         return [];
+    }
+
+    protected function entidadeDoHistorico(): string
+    {
+        return 'contato';
     }
 
     /**

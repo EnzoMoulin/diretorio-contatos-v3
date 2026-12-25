@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $valor
  * @property string $fonte
  * @property \Illuminate\Support\Carbon|null $vigente_desde
+ * @property \Illuminate\Support\Carbon|null $conferido_em
+ * @property string $conferido_por
  */
 class Contato extends Model
 {
@@ -48,6 +50,7 @@ class Contato extends Model
             'ordem_num' => 'float',
             'ordem_idx' => 'integer',
             'vigente_desde' => 'date',
+            'conferido_em' => 'datetime',
             'criado_em' => 'datetime',
             'atualizado_em' => 'datetime',
         ];

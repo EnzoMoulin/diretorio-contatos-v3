@@ -158,6 +158,29 @@ it('conta fórum, unidade e contato com a régua do painel', function () {
         ->assertSee('Linhares');
 });
 
+it('não escreve contagem zerada no resumo da linha do painel (25/12)', function () {
+    // Como as comarcas da região Norte: um fórum, contatos pendurados nele e
+    // nenhuma unidade. O resumo dizia "1 fórum · 0 unidades" ao lado dos
+    // contatos — lia como comarca vazia. Zero no resumo não se escreve; a
+    // ausência do termo já diz que aquele nível não existe ali.
+    $comarca = Comarca::factory()->create([
+        'nome' => 'Jaguaré', 'codigo_ibge' => '3203056', 'ordem_num' => 1,
+    ]);
+    $forum = Local::factory()->create([
+        'nome' => 'Fórum Desembargador Rômulo Finamori', 'tipo' => 'FORUM',
+        'comarca_id' => $comarca->id, 'ordem_num' => 1,
+    ]);
+    Contato::factory()->count(9)->create(['local_id' => $forum->id, 'no_id' => null]);
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    // Sem unidade, a linha termina em "1 fórum" — nada de "·" sobrando.
+    expect((bool) preg_match('/<span class="linha-meta">\s*1 fórum\s*<\/span>/', $html))->toBeTrue()
+        ->and($html)->not->toContain('0 unidades')
+        ->and($html)->not->toContain('0 fóruns')
+        ->and($html)->toContain('contatos: </span>9');
+});
+
 it('nomeia a coluna de contatos e conta as comarcas no rótulo da seção', function () {
     // 13/12: o número à direita não dizia do que era, e "Grande Vitória · 7"
     // deixava a unidade implícita. O rótulo da coluna e a palavra no fim da
