@@ -384,7 +384,7 @@ Adota a tela de gestão das referências, com quatro correções:
 4. Nada de nome real, badge inventado ou histórico fictício: autor é "demonstração", e a trilha sai do
    histórico real do seed.
 
-Grupos de navegação: Estrutura (comarcas, locais, nós), Contatos (canais, úteis), Controle (histórico,
+Grupos de navegação: Estrutura (comarcas, locais, nós), Contatos (canais, úteis), Controle (conferência, histórico, pedidos,
 usuários, papéis), e "Voltar para a consulta".
 
 **Estado em 24/12/2026:** o `/admin` entrou com Filament 5 no mesmo Laravel (ADR-011): login pelo
@@ -411,7 +411,18 @@ reconferência na ordem do v2 — `conferido_em` nulo primeiro, `vigente_desde` 
 com a ação `✓ Conferir` que grava `conferido_em`/`conferido_por` e `acao = conferir` no
 `historico`) e o **Histórico** (`/admin/historico`, trilha do dado com autor, ação e o recorte
 antes/depois, 180 dias); toda edição dos cinco Resources grava `acao = atualizar` pelo trait
-`RegistraAlteracaoNoHistorico`. Faltam pedidos e aprovação. A
+`RegistraAlteracaoNoHistorico`. A página **Pedidos** (`/admin/pedidos`) é a fila de pedidos de acesso:
+abre nos pendentes (filtros de situação e nível), lista solicitante com e-mail, nível, alvo, motivo,
+decisão (autor e data) e motivo da recusa, e traz **Aprovar** — vincula o pedido ao usuário do
+e-mail (pelo `usuario_id` quando o e-mail confere; sem conta, cria um `EDITOR` ativo com senha
+aleatória) e concede o escopo pedido por `ConcederAcesso`; pedido sem `alvo_chave` (acesso amplo) só
+liga a conta — e **Recusar** — motivo obrigatório, até 500 caracteres, gravado no pedido; só o ADMIN
+ativo decide (`DiretorioPolicy::decidir`: o demo lê e as ações ficam desabilitadas), pedido já
+decidido não se decide de novo e cada decisão deixa `auditoria` (`pedido.aprovado`/`pedido.recusado`)
+além do rastro de `usuario.criado`/`acesso.concedido`. Os dois pedidos sintéticos da demo sobem pelo
+`PedidoSeeder` (só com `pedidos` vazia; também no entrypoint), decisão de 11/12/2026. Faltam a
+revisão dos formulários longos, a paridade dos casos de escrita do v2 e a tela de
+Usuários/papéis. A
 exceção de advisory do `openspout` (`PKSA-fzw3-cjhk-3239`, DoS de memória em ODS/XLSX atrás do
 login, sem import/export de planilha exposto) está no ADR-011, com saída na #184.
 
@@ -586,7 +597,7 @@ implementa.
 | 3 | Policies de escopo por nó + testes de Policy sem HTTP | paridade dos 36 casos do v2 em `docs/paridade-testes-v2.md`; `ADMIN` ∨ escopo (`GESTOR_COMARCA`/`EDITOR`), `DEMO` só lê; nenhum teste depende de rota do Filament |
 | 4 | API `/api/v1` só leitura + testes de contrato | rotas do contrato respondendo |
 | 5 | **Issue #75** — consulta pública: topbar, rail, mapa, painel, 7 estados, celular, tema escuro e claro (stack da consulta: **Blade + Alpine**, decidido em 10/12/2026; o protótipo é Blade + Alpine) | estados 1–7 navegáveis com dado real; os dois temas medidos |
-| 6 | Admin Filament: CRUD, pedidos, aprovação, histórico — **em andamento desde 24/12/2026** (`/admin` + login + Comarcas + Locais + Nós + Contatos + Úteis + Conferência + Histórico; restam pedidos e aprovação) | editar contato muda o histórico — **cumprido** (`RegistraAlteracaoNoHistorico` + `PainelHistoricoTest`) |
+| 6 | Admin Filament: CRUD, pedidos, aprovação, histórico — **em andamento desde 24/12/2026** (`/admin` + login + Comarcas + Locais + Nós + Contatos + Úteis + Conferência + Histórico + Pedidos; restam a revisão dos formulários longos, a paridade dos casos de escrita do v2 e a tela de Usuários) | editar contato muda o histórico — **cumprido** (`RegistraAlteracaoNoHistorico` + `PainelHistoricoTest`) |
 | 7 | Deploy Render + Neon, README com quadro de estado, ADR-010 | URL viva e `/up` sem banco |
 
 O item 3 não porta o `test_regras` inteiro: dos 20 casos, 3 são de escopo, 7 são do fluxo de pedidos

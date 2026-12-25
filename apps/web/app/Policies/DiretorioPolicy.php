@@ -8,6 +8,7 @@ use App\Models\Comarca;
 use App\Models\Contato;
 use App\Models\Local;
 use App\Models\No;
+use App\Models\Pedido;
 use App\Models\TelefoneUtil;
 use App\Models\Usuario;
 
@@ -63,6 +64,16 @@ final class DiretorioPolicy
     public function conferir(Usuario $usuario, Contato $alvo): bool
     {
         return $this->editar($usuario, $alvo);
+    }
+
+    /**
+     * Decidir pedido (aprovar ou recusar) é do ADMIN ativo, e só dele: o
+     * gestor e o editor vivem do escopo dado, não concedem escopo; o demo lê
+     * a fila e não decide.
+     */
+    public function decidir(Usuario $usuario, Pedido $pedido): bool
+    {
+        return $usuario->ativo && $usuario->ehAdmin();
     }
 
     public function ver(Usuario $usuario, Comarca|Local|No|Contato|TelefoneUtil $alvo): bool

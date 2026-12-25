@@ -35,6 +35,11 @@ php artisan migrate --force
 # O seeder é idempotente — `updateOrCreate` por `termo`, sem tocar nas tabelas.
 php artisan db:seed --class=SinonimoSeeder --force
 
+# Pedidos sintéticos da demo (decisão de 11/12/2026): a fila de Pedidos do
+# admin não nasce vazia. O seeder só grava com `pedidos` vazia; sem comarca ou
+# local no banco ele não faz nada.
+php artisan db:seed --class=PedidoSeeder --force
+
 [ -L public/storage ] || php artisan storage:link || true
 
 php-fpm -D

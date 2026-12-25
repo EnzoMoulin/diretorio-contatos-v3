@@ -47,6 +47,17 @@ bloqueio sem sessão; `AdminExcecaoTest`
 (1 caso, várias asserções) trava a exceção de advisory do `openspout`. Modo balcão (`BalcaoTest`,
 8 casos) segue coberto. Suíte: **310 testes / 2.407 asserções** (24/12/2026)._
 
+_Atualizado em 25/12/2026 (Pedidos e aprovação — #179): `PainelPedidosTest` (10 casos) cobre a fila
+com o filtro padrão de pendentes e o progresso no subheading, os filtros de situação e nível, a
+aprovação de pedido de usuário já cadastrado (pelo `usuario_id`) concedendo o escopo por
+`ConcederAcesso` com `auditoria` e ações desabilitadas depois, a aprovação de e-mail sem conta
+criando um `EDITOR` ativo com senha aleatória (e-mail em caixa alta normalizado), o pedido sem
+alvo (acesso amplo, sem escopo), o alvo inexistente que desfaz a transação, a recusa com motivo
+obrigatório e o motivo normalizado, o demo e o gestor vendo a fila com as ações desabilitadas (e
+`AuthorizationException` nas Actions), a recusa de decidir duas vezes e o bloqueio sem sessão;
+`PedidoSeederTest` (2 casos) cobre os dois pedidos sintéticos da demo, a idempotência e o banco
+vazio. Suíte: **323 testes / 2.523 asserções** (25/12/2026)._
+
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
 (`arquivo::nome`) e a invariante de banco (`db/verificar-schema.sql`) que sustenta a regra.

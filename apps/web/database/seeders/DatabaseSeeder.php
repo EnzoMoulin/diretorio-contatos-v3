@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             UsuarioSeeder::class,
             SinonimoSeeder::class,
             DiretorioSeeder::class,
+            PedidoSeeder::class,
         ]);
     }
 }
