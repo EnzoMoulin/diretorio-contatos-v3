@@ -28,6 +28,22 @@ class Usuario extends Authenticatable implements FilamentUser, HasName
 
     public const PAPEIS = ['ADMIN', 'GESTOR_COMARCA', 'EDITOR', 'DEMO'];
 
+    /** Rótulo de cada papel no painel, na ordem em que o seletor os oferece. */
+    public const PAPEIS_ROTULOS = [
+        'ADMIN' => 'Administrador',
+        'GESTOR_COMARCA' => 'Gestor de comarca',
+        'EDITOR' => 'Editor',
+        'DEMO' => 'Demonstração',
+    ];
+
+    /** O que cada papel faz no `/admin` — texto de apoio do seletor de papel. */
+    public const PAPEIS_DESCRICAO = [
+        'ADMIN' => 'Acesso total: o diretório inteiro, pedidos, usuários e papéis.',
+        'GESTOR_COMARCA' => 'Edita o diretório dentro das comarcas concedidas.',
+        'EDITOR' => 'Edita o diretório dentro dos locais e nós concedidos.',
+        'DEMO' => 'Lê o painel inteiro; não escreve.',
+    ];
+
     public const CREATED_AT = 'criado_em';
 
     public const UPDATED_AT = 'atualizado_em';
@@ -37,7 +53,8 @@ class Usuario extends Authenticatable implements FilamentUser, HasName
     /**
      * `papel` e `ativo` ficam fora do fillable de propósito: só Actions
      * (`CriarUsuario`, `AlterarPapel`, `DefinirAtivo`) os alteram, para que
-     * nenhum request consiga escalar privilégio por mass assignment.
+     * nenhum request consiga escalar privilégio por mass assignment. A senha
+     * também só muda por Action (`DefinirSenha`, `CriarUsuario`).
      */
     protected $fillable = [
         'nome',

@@ -424,7 +424,16 @@ além do rastro de `usuario.criado`/`acesso.concedido`. Os dois pedidos sintéti
 casos de escrita do v2 entraram em **Contatos** e **Úteis** (criar com chave sequencial, procedência
 `criação manual` e `acao = criar`; remover com confirmação nomeando o que se apaga, `acao = remover`
 e retrato em `antes`; escopo na Policy por `criarContato`/`criarUtil` e `delete`; Comarcas, Locais e
-Nós seguem sem criar nem apagar). Falta a tela de Usuários/papéis. A
+Nós seguem sem criar nem apagar). O **Controle** ganhou também a tela de **Usuários**
+(`/admin/usuarios`): lista com busca por nome ou e-mail, filtros de papel e situação e contador de
+contas no subtítulo; **Novo usuário** (`CriarUsuario`, com `ativo` opcional) e, na edição, nome,
+e-mail (minúsculas, único sem caixa), papel, situação e **Nova senha** opcional (`DefinirSenha`),
+sem apagar — a conta sai de circulação por **Ativo**; papel e situação da própria conta ficam
+travados no formulário e no handler, `AlterarPapel`/`DefinirAtivo` recusam rebaixar ou desativar o
+último ADMIN ativo, erro de domínio vira erro de campo na edição e cada passo grava `auditoria`
+(`usuario.criado`/`usuario.atualizado`/`usuario.papel_alterado`/`usuario.ativo_alterado`/
+`usuario.senha_definida`, nunca a senha ou o hash); `UsuarioPolicy` própria: qualquer usuário ativo
+lê, só ADMIN ativo cria e edita. Com isso o checklist do item 6 fica completo. A
 exceção de advisory do `openspout` (`PKSA-fzw3-cjhk-3239`, DoS de memória em ODS/XLSX atrás do
 login, sem import/export de planilha exposto) está no ADR-011, com saída na #184.
 
@@ -599,7 +608,7 @@ implementa.
 | 3 | Policies de escopo por nó + testes de Policy sem HTTP | paridade dos 36 casos do v2 em `docs/paridade-testes-v2.md`; `ADMIN` ∨ escopo (`GESTOR_COMARCA`/`EDITOR`), `DEMO` só lê; nenhum teste depende de rota do Filament |
 | 4 | API `/api/v1` só leitura + testes de contrato | rotas do contrato respondendo |
 | 5 | **Issue #75** — consulta pública: topbar, rail, mapa, painel, 7 estados, celular, tema escuro e claro (stack da consulta: **Blade + Alpine**, decidido em 10/12/2026; o protótipo é Blade + Alpine) | estados 1–7 navegáveis com dado real; os dois temas medidos |
-| 6 | Admin Filament: CRUD, pedidos, aprovação, histórico — **em andamento desde 24/12/2026** (`/admin` + login + Comarcas + Locais + Nós + Contatos + Úteis + Conferência + Histórico + Pedidos; formulários longos e escrita de Contatos/Úteis desde 25/12/2026; resta a tela de Usuários/papéis) | editar contato muda o histórico — **cumprido** (`RegistraAlteracaoNoHistorico` + `PainelHistoricoTest`) |
+| 6 | Admin Filament: CRUD, pedidos, aprovação, histórico — **entregue em 25/12/2026** (`/admin` + login + Comarcas + Locais + Nós + Contatos + Úteis + Usuários + Conferência + Histórico + Pedidos; formulários longos e escrita de Contatos/Úteis desde 25/12/2026; sem criar/apagar em Comarcas, Locais, Nós e Usuários) | editar contato muda o histórico — **cumprido** (`RegistraAlteracaoNoHistorico` + `PainelHistoricoTest`) |
 | 7 | Deploy Render + Neon, README com quadro de estado, ADR-010 | URL viva e `/up` sem banco |
 
 O item 3 não porta o `test_regras` inteiro: dos 20 casos, 3 são de escopo, 7 são do fluxo de pedidos
