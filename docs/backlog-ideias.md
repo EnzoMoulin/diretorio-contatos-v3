@@ -328,8 +328,9 @@ unidade, no local e na Sede; a ficha impressa leva `.ficha-idade` abaixo do ende
 por canal ela conta só os contatos que a folha imprime. A unidade soma os contatos próprios e os dos
 setores; sem documento nenhum, a frase é a do backlog; quando há datas diferentes entra `· documentos
 desde DD/MM/AAAA`; quando falta cobertura, `· N de M contatos com documento`. Na base de
-demonstração: 286 contatos da Sede (catálogo de 28/08/2026), 43 do Fórum Criminal (ofício de
-01/03/2024) e 1.473 sem documento. Suíte **378 testes / 2.781 asserções** (+26), PHPStan 0.
+demonstração: 286 contatos da Sede (catálogo de 28/08/2026), 41 do Fórum Criminal e 2 do Fórum
+Cível (ofício de 01/03/2024) e 1.473 sem documento. Suíte **378 testes / 2.781 asserções** (+26),
+PHPStan 0.
 
 ### 16 — Copiar a unidade como texto (nova, 16/11/2026)
 
