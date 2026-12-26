@@ -80,6 +80,11 @@ handler, a guarda do último ADMIN ativo em `AlterarPapel`/`DefinirAtivo`, os li
 lista sem **Novo usuário** nem edição (403 em criar/editar) e o gestor negado, e a rota sem sessão.
 Suíte: **347 testes / 2.695 asserções** (25/12/2026)._
 
+_Atualizado em 26/12/2026 (filtro `q=` da listagem): `ContatosTest` ganhou "filtra por nome do lugar
+e exige todas as palavras" (comarca, local, nó e o pai do nó, duas palavras em AND). Suíte:
+**348 testes / 2.703 asserções** (26/12/2026); a consulta virou uma só, com os nomes distintos
+normalizados uma vez — números em `docs/benchmark.md`, Otimização (c)._
+
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
 (`arquivo::nome`) e a invariante de banco (`db/verificar-schema.sql`) que sustenta a regra.
@@ -126,7 +131,7 @@ O contrato é o do v2, congelado em `docs/paridade/esperado.json` e explicado em
 | :--- | :--- | :--- |
 | `GET /api/v1/hierarquia` | formato do v2 (comarcas → locais → nós, chaves lógicas) | `HierarquiaTest` — 3 casos: contrato, legenda do mapa, totais da capa |
 | `GET /api/v1/busca` | ideia 04: vocabulário do cidadão cai no termo canônico | `BuscaTest` — 9 casos + dataset do léxico; `SinonimoSeederTest` no unitário |
-| `GET /api/v1/contatos` | listagem por canal com filtros do v2 (`tipo`, `comarca`, `local`, `no`, `q`) | `ContatosTest` — 7 casos + dataset dos cinco tipos |
+| `GET /api/v1/contatos` | listagem por canal com filtros do v2 (`tipo`, `comarca`, `local`, `no`, `q`) | `ContatosTest` — 8 casos + dataset dos cinco tipos |
 | `GET /api/v1/locais` | mapa nome→chave que o comparador consome | `LocaisTest` — 6 casos, 2 datasets (comarca e tipo) |
 | `GET /api/v1/locais/{chave}/nos` | nós de 1º nível ativos, `contatos` por subárvore, `contatos_sem_no` | `NosDoLocalTest` — 5 casos, 1 dataset de chaves inválidas |
 
