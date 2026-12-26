@@ -218,10 +218,10 @@ rota o usa** (`idx_scan = 0`); o custo das telas a 10× está no `word_similarit
 `/busca`) e numa agregação `WITH RECURSIVE arvore` (~1,17 s em `/local` e `/comarca`), não na
 paginação (página 2 ≈ página 1). Nenhuma otimização foi feita neste item.
 
-**Atualização 26/12/2026:** o candidato (a) foi entregue — `Buscar` passou a usar `%>` com
-`SET LOCAL` do limiar e o `ix_contatos_busca_trgm` (ver `docs/benchmark.md`, seção *Otimização
-(a)*); o candidato (b), o `WITH RECURSIVE arvore` de ~1,17 s que domina `/`, `/busca`, `/local` e
-`/comarca`, segue aberto.
+**Atualização 26/12/2026:** os candidatos (a) e (b) foram entregues — `Buscar` passou a usar `%>`
+com `SET LOCAL` do limiar e o `ix_contatos_busca_trgm`, e `ListarComarcas::comarcas` deixou de
+fazer as subconsultas correlacionadas por local (ver `docs/benchmark.md`, seções *Otimização (a)*
+e *(b)*); o candidato (c), o filtro `q=` da listagem da API, segue aberto.
 
 ### 10 — Paleta de comandos (Ctrl+K)
 

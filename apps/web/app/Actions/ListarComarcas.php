@@ -117,14 +117,33 @@ final class ListarComarcas
     private function comarcas(): array
     {
         $sql = self::CTE_ARVORE."\n".<<<'SQL'
+            , unidades_por_local AS (
+                SELECT n.local_id, count(*) AS unidades
+                  FROM nos n
+                 WHERE n.arquivado_em IS NULL AND n.pai_id IS NULL
+                 GROUP BY n.local_id
+            )
+            , contatos_por_local AS (
+                -- Uma passada por contato, não uma subconsulta por local: o
+                -- `IN (SELECT a.id FROM arvore ...)` correlacionado varria a
+                -- árvore inteira (8.560 nós no 10×) uma vez por local. Aqui o
+                -- array de ids ativos de cada local sai uma vez da `arvore` e
+                -- o `ANY` fica O(1) por contato.
+                SELECT ct.local_id,
+                       count(*) FILTER (WHERE ct.no_id IS NULL OR ct.no_id = ANY(ids.ids)) AS contatos
+                  FROM contatos ct
+                  LEFT JOIN (SELECT local_id, array_agg(id) AS ids
+                               FROM arvore GROUP BY local_id) ids
+                         ON ids.local_id = ct.local_id
+                 GROUP BY ct.local_id
+            )
             , por_local AS (
                 SELECT l.id AS local_id, l.comarca_id, l.tipo,
-                       (SELECT count(*) FROM nos n
-                         WHERE n.local_id = l.id AND n.arquivado_em IS NULL AND n.pai_id IS NULL) AS unidades,
-                       (SELECT count(*) FROM contatos ct
-                         WHERE ct.local_id = l.id
-                           AND (ct.no_id IS NULL OR ct.no_id IN (SELECT a.id FROM arvore a WHERE a.local_id = l.id))) AS contatos
+                       coalesce(u.unidades, 0) AS unidades,
+                       coalesce(ct.contatos, 0) AS contatos
                   FROM locais l
+                  LEFT JOIN unidades_por_local u ON u.local_id = l.id
+                  LEFT JOIN contatos_por_local ct ON ct.local_id = l.id
                  WHERE l.arquivado_em IS NULL
             )
             -- Uma coordenada por comarca: a do fórum de menor ordem. A Sede não
