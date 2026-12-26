@@ -435,7 +435,9 @@ travados no formulário e no handler, `AlterarPapel`/`DefinirAtivo` recusam reba
 `usuario.senha_definida`, nunca a senha ou o hash); `UsuarioPolicy` própria: qualquer usuário ativo
 lê, só ADMIN ativo cria e edita. Com isso o checklist do item 6 fica completo. A
 exceção de advisory do `openspout` (`PKSA-fzw3-cjhk-3239`, DoS de memória em ODS/XLSX atrás do
-login, sem import/export de planilha exposto) está no ADR-011, com saída na #184.
+login, sem import/export de planilha exposto) foi removida em 26/12/2026 (#184): o openspout 4.33.1
+corrigiu o advisory no 4.x, o lock subiu e o `composer audit` está limpo sem `ignore-id` (ADR-011,
+revisado).
 
 A **Conferência** mostra a fila inteira ao admin; a ação `conferir` só habilita dentro do escopo
 (decisão de 26/11). O `v3.0` não tem `POST /entrar`: o login é `/admin` do Filament; o teste do demo é

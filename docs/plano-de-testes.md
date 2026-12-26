@@ -43,8 +43,9 @@ ação `✓ Conferir` gravando `conferido_em`/`conferido_por` e `historico.acao 
 bloqueio fora do escopo; `PainelHistoricoTest` (7 casos) cobre a página Histórico com a trilha da
 edição, o recorte antes/depois só dos campos mudados, salvar sem mudança não gravando nada, cada
 Resource gravando a própria entidade, os filtros por entidade e ação, a leitura pelo demo e o
-bloqueio sem sessão; `AdminExcecaoTest`
-(1 caso, várias asserções) trava a exceção de advisory do `openspout`. Modo balcão (`BalcaoTest`,
+bloqueio sem sessão; `PainelSemPlanilhaTest`
+(1 caso, várias asserções) trava o painel sem importação/exportação de planilha e o `composer.json`
+sem advisory ignorado (a exceção do `openspout` saiu em 26/12/2026, #184). Modo balcão (`BalcaoTest`,
 8 casos) segue coberto. Suíte: **310 testes / 2.407 asserções** (24/12/2026)._
 
 _Atualizado em 25/12/2026 (Pedidos e aprovação — #179): `PainelPedidosTest` (10 casos) cobre a fila
@@ -84,6 +85,11 @@ _Atualizado em 26/12/2026 (filtro `q=` da listagem): `ContatosTest` ganhou "filt
 e exige todas as palavras" (comarca, local, nó e o pai do nó, duas palavras em AND). Suíte:
 **348 testes / 2.703 asserções** (26/12/2026); a consulta virou uma só, com os nomes distintos
 normalizados uma vez — números em `docs/benchmark.md`, Otimização (c)._
+
+_Atualizado em 26/12/2026 (#184 — exceção do openspout): `PainelSemPlanilhaTest` substitui o
+`AdminExcecaoTest` e passa a exigir `composer.json` sem `ignore-id` (a exceção saiu com o openspout
+4.33.1) além de manter o painel sem `ImportAction`/`ExportAction`. Suíte inalterada em **348 testes
+/ 2.703 asserções**; `composer audit` limpo._
 
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
