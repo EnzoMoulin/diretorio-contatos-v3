@@ -1,6 +1,6 @@
 <?php
 
-it('mantém a exceção de advisory restrita ao openspout e nenhum import de planilha no painel', function () {
+it('mantém o painel sem importação/exportação de planilha e o composer.json sem advisory ignorado', function () {
     $composer = json_decode((string) file_get_contents(base_path('composer.json')), true, flags: JSON_THROW_ON_ERROR);
 
     expect($composer)->toBeArray();
@@ -8,7 +8,7 @@ it('mantém a exceção de advisory restrita ao openspout e nenhum import de pla
     $ignorados = $composer['config']['policy']['advisories']['ignore-id'] ?? [];
 
     expect($ignorados)->toBeArray()
-        ->and(array_keys($ignorados))->toBe(['PKSA-fzw3-cjhk-3239']);
+        ->and(array_keys($ignorados))->toBe([]);
 
     $fontes = '';
     $arquivos = new RecursiveIteratorIterator(
