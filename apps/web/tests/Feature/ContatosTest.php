@@ -186,6 +186,23 @@ it('busca sem acento e por dígito', function () {
         ->and($porDigito['itens'][0]['valor'])->toBe('(27) 3333-0002');
 });
 
+it('filtra por nome do lugar e exige todas as palavras', function () {
+    contatos_fixture();
+
+    // A busca do `q` também olha os nomes de lugar: comarca, local, nó e o pai
+    // do nó (o contato do cartório sai pelo nome da vara).
+    $porComarca = $this->getJson('/api/v1/contatos?q=vitoria')->assertOk()->json();
+    $porLocal = $this->getJson('/api/v1/contatos?q=forum')->assertOk()->json();
+    $porNo = $this->getJson('/api/v1/contatos?q=vara')->assertOk()->json();
+    $duasPalavras = $this->getJson('/api/v1/contatos?q=forum+gabinete')->assertOk()->json();
+
+    expect($porComarca['total'])->toBe(4)
+        ->and($porLocal['total'])->toBe(4)
+        ->and($porNo['total'])->toBe(3)
+        // Duas palavras valem AND: só os dois contatos do gabinete ficam.
+        ->and($duasPalavras['total'])->toBe(2);
+});
+
 it('pagina a lista e mantém o total do recorte', function () {
     contatos_fixture();
 

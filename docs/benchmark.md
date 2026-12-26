@@ -68,8 +68,9 @@ hoje** (achado 1).
    requisições (medidas + aquecimento), `pg_stat_user_indexes.idx_scan` ficou em **0** para
    `ix_contatos_busca_trgm` e para `ix_contatos_busca_dig`. As colunas com/sem índice andam dentro
    da dispersão, como esperado. O `Buscar` calcula `word_similarity` sobre um texto derivado em CTE
-   (não usa `ILIKE` na coluna indexada); `/api/v1/contatos?q=` também filtra sobre o texto derivado.
-   O índice só aparece quando a consulta usa `busca_texto ILIKE …` — como faz o `medir-busca.sql`.
+   (não usa `ILIKE` na coluna indexada); `/api/v1/contatos?q=` também filtrava sobre o texto
+   derivado — a Otimização (c), abaixo, resolveu isso. O índice só aparece quando a consulta usa
+   `busca_texto ILIKE …` — como faz o `medir-busca.sql`.
 2. **O custo das telas de busca não está no ranking nem no tamanho da página.** `/busca?q=vara`
    custa ~1,47 s; a página 2 custa o mesmo (~1,44 s com índice; ~1,50 s sem), então a paginação está
    implementada mas não é o gargalo. `/api/v1/busca` responde em ~210 ms. O log do Postgres
@@ -84,13 +85,16 @@ hoje** (achado 1).
    somam menos de 40 ms. É a conta que domina o tempo de `/`, `/busca`, `/local` e `/comarca` na
    base 10× (resolvida na *Otimização (b)*, abaixo).
 4. **Paginação da API e filtros ficam bem abaixo das telas**: listagem paginada ~135 ms, filtro de
-   texto ~279 ms, nós do local ~99 ms — todas abaixo de 300 ms no servidor de desenvolvimento.
+   texto ~279 ms, nós do local ~99 ms — todas abaixo de 300 ms no servidor de desenvolvimento
+   (medidos antes da Otimização (c): hoje a listagem fica em ~114 ms com ou sem `q=secretaria`).
 
 Nenhuma otimização foi feita neste item: o benchmark só mede. Candidatos, em ordem de impacto
 (para decisão separada, não viram issue sozinhos): (a) fazer a busca usar o índice que já existe
 — **feito em 26/12/2026, ver a seção seguinte**; (b) trocar a agregação de contagens por
 local/comarca por uma consulta só ou cachear por request — **feito em 26/12/2026, ver a seção
-seguinte**; (c) revisar o filtro `q=` da listagem da API, que paga `word_similarity` sem índice.
+seguinte**; (c) revisar o filtro `q=` da listagem da API, que parecia pagar `word_similarity` sem
+índice — **feito em 26/12/2026, ver a seção seguinte**: a listagem não chamava `word_similarity`;
+normalizava o texto derivado linha a linha, três vezes por requisição.
 
 ## Otimização (a) — a busca passa a usar o índice GIN (26/12/2026)
 
@@ -102,7 +106,7 @@ conexão do pool) e é o operador que o `gin_trgm_ops` indexa; com a condição 
 planejador a empurra para cada braço do `UNION ALL` e usa `ix_contatos_busca_trgm` no braço de
 `contatos`. O `LIKE` mantém o trecho literal que a comparação antiga também aceitava. Semântica
 conferida por contagem (`secretaria` 804, `vara` 2.246, `contadoria` 3.374 linhas, iguais às da
-consulta antiga) e pela suíte (347 testes / 2.695 asserções).
+consulta antiga) e pela suíte (347 testes / 2.695 asserções na época).
 
 Medido na mesma base 10× e no mesmo servidor embutido:
 
@@ -145,6 +149,51 @@ boot do cliente) — e deixou de aparecer no log de 40 ms. O `EXPLAIN ANALYZE` d
 0,31 s, mas o `ANALYZE` instrumenta nó a nó e infla planos com CTE recursiva; a régua adotada é o
 tempo de parede. Depois desta rodada, `/`, `/local` e `/comarca` não têm nenhuma consulta acima de
 40 ms; só o `WITH trechos` da busca (~75–80 ms, Otimização (a)) ainda aparece no log.
+
+## Otimização (c) — o filtro `q=` da listagem normaliza por nome, não por linha (26/12/2026)
+
+A premissa do candidato não se confirmou: `ListarContatos` não chamava `word_similarity`. O filtro
+`q=` montava `alvo = norm_texto(descricao || valor || nome do nó || nome do pai || nome do local ||
+nome da comarca)` para cada uma das 18.020 linhas, comparava por `LIKE '%termo%'` e rodava esse
+recorte **três vezes por requisição** — contagem, totais por canal e página eram três consultas
+independentes.
+
+A consulta agora é uma só, e o texto é resolvido uma vez por nome:
+
+- CTE `MATERIALIZED` com os nomes distintos de `nos`, `locais` e `comarcas` (910 na base 10×),
+  `norm_texto` aplicado a esses 910 em vez de a 18.020 × 6 colunas; cada palavra do `q` vira o
+  conjunto de ids de local e de nó que casam pelo próprio nome ou pelo nome do pai/comarca
+  (`locais_casam`, `nos_casam`);
+- no contato o `WHERE` testa só `busca_texto LIKE ?` / `busca_digitos LIKE ?` e a pertinência a
+  esses conjuntos (`ct.local_id IN (…)`, `ct.no_id IN (…)`). `q` continua sendo filtro de texto,
+  não busca: semelhança e ranking seguem em `GET /api/v1/busca`;
+- `total`, `totais` e `itens` saem na mesma consulta, e o recorte intermediário (`filtrados`)
+  carrega só id, tipo, chave e colunas de ordem — comarca, local, nó e setor só são juntados para as
+  50 linhas da página. Sem `q` o CTE é `NOT MATERIALIZED` e o planejador refaz os planos separados
+  com os mesmos filtros de escopo.
+
+O comportamento foi conferido contra o JSON de antes em 20 URLs (filtros `tipo`, `comarca`, `local`,
+`no`, `q`, página 2, `por_pagina=200&pagina=3`, `q` vazio, termo sem resultado): idêntico campo a
+campo. `ContatosTest` ganhou 1 caso (comarca, local, nó e o pai do nó, duas palavras em AND) e a
+suíte fecha em **348 testes / 2.703 asserções**.
+
+Medido na base 10× com `tipo=Telefone&pagina=2` (tempo de banco pelo log de consultas do Laravel,
+mediana de 9 execuções; resultados idênticos antes e depois):
+
+| Recorte | Antes (3 consultas) | Depois (1 consulta) |
+| :--- | ---: | ---: |
+| sem `q` | 34,7 ms | 16,6 ms |
+| `q=secretaria` | 176,7 ms | 19,4 ms |
+| `q=vitoria` | 173,7 ms | 16,8 ms |
+| `q=vara civel` | 244,6 ms | 45,1 ms |
+
+No HTTP (servidor embutido, 20 repetições do `benchmark.py`): `/api/v1/contatos?tipo=Telefone&
+q=secretaria` caiu de 307,4 para 113,7 ms de p50, e a listagem sem `q` de 132,6 para 113,7 ms — o
+filtro de texto deixou de acrescentar tempo de banco visível. `q=vitoria` fica em ~16 ms de banco
+e `q=vara` em ~39 ms (a mediana de 40 repetições no HTTP é ~144 ms de p50 contra ~113 ms sem `q`):
+`vara` casa 4 nomes e, por subárvore, 7.930 dos 8.560 nós, então é o pior caso natural de termo
+comum. O p95 do servidor embutido oscila (250–280 ms no `q=secretaria` por picos isolados); a régua
+aqui é o p50 e o tempo de banco.
 
 ## Reproduzir
 
