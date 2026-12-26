@@ -120,6 +120,27 @@ em números, ramais, contadores e rótulos pequenos, as duas auto-hospedadas por
 briefing da interface proíbe Google Fonts. Space Grotesk tem figuras tabulares; em 11–12 px caixa-alta
 com tracking ela fica ruidosa, e é por isso que o rótulo pequeno fica na mono.
 
+### Entrada do painel (`/admin/login`) — 26/12/2026
+
+O login do Filament veste a mesma identidade em duas colunas: à esquerda a marca sobre `#0B1220`
+(símbolo R com o ponto do ramal em `#2DD4BF`, chamada "O contato certo, na comarca certa.") e, no
+pé, a malha municipal do ES em SVG (`apps/web/public/malha-es.svg`, gerado de
+`resources/malha/uf32-municipios.geojson` só com anéis externos de área ≥ 20 — tira as ilhas
+distantes de Vitória como o `semIlhasLonge()` do mapa); à direita o cartão de 424 px, a mesma
+largura do painel da consulta, com os tokens do `app.css`: no escuro `#EAFBFF`/`#8CA3B6` sobre
+`#111C2E` (16,06 / 6,53), acento `#2DD4BF` com texto `#0B1220` (10,06), erro `#FF8A80` (7,48) e
+borda de controle `#55708A` (3,31 ≥ 3:1 de UI); no claro `#101A24`/`#455B70` sobre `#FFFFFF`
+(17,57 / 7,04), acento `#0B6B62` com branco (6,38), erro `#B3261E` (6,54) e borda `#5E7690` (4,70).
+O alternador grava o mesmo `ramal:tema` do site (o tema viaja entre a consulta e o painel) e a
+página respeita `prefers-reduced-motion`. No celular a marca vira faixa no topo (símbolo, nome e
+selo), o cartão ocupa a largura e o rodapé centraliza — zero overflow em 390×844. Acessibilidade:
+`<h1>` "Entrar no painel", rótulos associados, `aria-invalid`/`aria-describedby` nos campos, erro de
+credenciais em `role="alert"` no topo do formulário (sem pintar de vermelho um campo só),
+mostrar/ocultar senha com `aria-pressed`, link "pular para o formulário", foco visível de 2 px e
+alvos ≥ 44 px. No painel inteiro as fontes do site chegam pelo tema Vite do Filament (`theme.css`
+aponta as variáveis do Filament para Space Grotesk e JetBrains Mono; `admin.js` carrega os cortes do
+Fontsource) — por isso o login combina com a tela que abre depois dele.
+
 ### Proposta 1 — disco de densidade por comarca
 
 O polígono chapado não informa nada. As quatro comarcas de maior volume (Vitória 166, Cariacica 137,

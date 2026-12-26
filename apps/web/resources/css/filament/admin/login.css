@@ -1,0 +1,704 @@
+/* ------------------------------------------------------------------------
+   Entrada do painel (/admin/login) com a identidade do Ramal — Direção A.
+   Os tokens repetem os valores de resources/css/app.css (medidos em WCAG
+   2.1 AA) para a tela ficar igual ao site público mesmo fora do layout dele.
+   O tema é o mesmo do site (`ramal:tema` no localStorage), gravado no
+   <html> como `data-ramal-tema`; o alternador daqui escreve a mesma chave,
+   então a escolha feita na consulta vale no painel (e vice-versa).
+   Tudo fica sob `.ramal-login` para não encostar no resto do Filament.
+   ------------------------------------------------------------------------ */
+
+.ramal-login {
+    --rl-bg: #0b1220;
+    --rl-surface: #111c2e;
+    --rl-campo: #0b1220;
+    --rl-text: #eafbff;
+    --rl-muted: #8ca3b6;
+    --rl-accent: #2dd4bf;
+    --rl-accent-hover: #5eead4;
+    --rl-on-accent: #0b1220;
+    --rl-rule: #1e2d44;
+    --rl-control-border: #55708a;
+    --rl-danger: #ff8a80;
+    --rl-danger-bg: rgb(255 138 128 / 0.12);
+    --rl-focus: #2dd4bf;
+
+    position: relative;
+    display: flex;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: clip;
+    background: var(--rl-bg);
+    color: var(--rl-text);
+    font-family: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Tema claro: os mesmos pares do app.css (texto 15,5:1; acento 5,6:1;
+   branco sobre o acento 6,4:1; borda de controle 4,7:1). */
+html[data-ramal-tema="light"] .ramal-login {
+    --rl-bg: #edf1f5;
+    --rl-surface: #ffffff;
+    --rl-campo: #f7f9fb;
+    --rl-text: #101a24;
+    --rl-muted: #455b70;
+    --rl-accent: #0b6b62;
+    --rl-accent-hover: #0a5a52;
+    --rl-on-accent: #ffffff;
+    --rl-rule: #c9d5e1;
+    --rl-control-border: #5e7690;
+    --rl-danger: #b3261e;
+    --rl-danger-bg: rgb(179 38 30 / 0.08);
+    --rl-focus: #0b6b62;
+}
+
+/* O body do Filament atrás da tela (existe no overscroll do celular). */
+body:has(.ramal-login),
+body.fi-body:has(.ramal-login) {
+    background: #0b1220;
+}
+
+html[data-ramal-tema="light"] body:has(.ramal-login),
+html[data-ramal-tema="light"] body.fi-body:has(.ramal-login) {
+    background: #edf1f5;
+}
+
+.ramal-login *,
+.ramal-login *::before,
+.ramal-login *::after {
+    box-sizing: border-box;
+}
+
+.ramal-login a {
+    color: inherit;
+}
+
+.ramal-login :where(a, button, input):focus-visible {
+    outline: 2px solid var(--rl-focus);
+    outline-offset: 2px;
+}
+
+/* Link "pular": fora da tela até receber foco de teclado. */
+.rl-pular {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 20;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--rl-accent);
+    color: var(--rl-on-accent) !important;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-160%);
+    transition: transform 0.15s ease;
+}
+
+.rl-pular:focus-visible {
+    transform: translateY(0);
+}
+
+/* --------------------------------------------------------------- moldura */
+
+.rl-moldura {
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+/* ----------------------------------------------------------------- marca */
+
+.rl-marca {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 44px clamp(28px, 4vw, 56px) 40px;
+    overflow: hidden;
+    border-right: 1px solid #1e2d44;
+    background:
+        radial-gradient(760px 540px at 86% 8%, rgb(45 212 191 / 0.17), transparent 62%),
+        radial-gradient(620px 460px at 0% 100%, rgb(45 212 191 / 0.08), transparent 70%),
+        #0b1220;
+    color: #eafbff;
+}
+
+/* Grade de pontos do mapa, apagando para fora do canto superior esquerdo. */
+.rl-marca::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgb(234 251 255 / 0.1) 1px, transparent 1px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(640px 460px at 24% 16%, #000 0%, transparent 78%);
+    mask-image: radial-gradient(640px 460px at 24% 16%, #000 0%, transparent 78%);
+    pointer-events: none;
+}
+
+.rl-marca > * {
+    position: relative;
+    z-index: 1;
+}
+
+.rl-marca-topo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.rl-simbolo {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 12px;
+    background: #2dd4bf;
+    color: #0b1220;
+}
+
+.rl-marca-nome {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.rl-marca-nome b {
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+}
+
+.rl-selo {
+    padding: 4px 9px;
+    border: 1px solid rgb(45 212 191 / 0.4);
+    border-radius: 999px;
+    color: #2dd4bf;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.rl-marca-corpo {
+    margin-top: auto;
+    padding-top: clamp(32px, 6vh, 72px);
+}
+
+.rl-olho {
+    margin: 0 0 12px;
+    color: var(--rl-accent);
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+/* O painel da marca é sempre escuro; o olho usa o acento fixo do escuro. */
+.rl-marca .rl-olho {
+    color: #2dd4bf;
+}
+
+.rl-chamada {
+    margin: 0;
+    color: #eafbff;
+    font-size: clamp(34px, 3.5vw, 54px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.03;
+    text-wrap: balance;
+}
+
+.rl-chamada span {
+    color: #2dd4bf;
+}
+
+.rl-linha {
+    max-width: 44ch;
+    margin: 18px 0 0;
+    color: #8ca3b6;
+    font-size: 15.5px;
+    line-height: 1.55;
+}
+
+.rl-mapa {
+    display: flex;
+    flex-direction: column;
+    margin: auto 0 0;
+    padding-top: 40px;
+}
+
+.rl-mapa img {
+    width: min(100%, 620px);
+    height: auto;
+}
+
+.rl-mapa figcaption {
+    margin-top: 12px;
+    color: var(--rl-muted);
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------- acesso */
+
+.rl-acesso {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(24px, 3.4vw, 44px);
+    background:
+        radial-gradient(560px 420px at 100% 0%, color-mix(in srgb, var(--rl-accent) 9%, transparent), transparent 70%),
+        var(--rl-bg);
+    color: var(--rl-text);
+}
+
+.rl-tema {
+    position: absolute;
+    top: clamp(16px, 2.2vw, 24px);
+    right: clamp(16px, 2.2vw, 24px);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--rl-rule);
+    border-radius: 11px;
+    background: var(--rl-surface);
+    color: var(--rl-text);
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.rl-tema:hover {
+    border-color: var(--rl-accent);
+    color: var(--rl-accent);
+}
+
+/* No escuro o sol (vai para o claro); no claro a lua (volta para o escuro). */
+.rl-tema .rl-icone-lua {
+    display: none;
+}
+
+html[data-ramal-tema="light"] .rl-tema .rl-icone-sol {
+    display: none;
+}
+
+html[data-ramal-tema="light"] .rl-tema .rl-icone-lua {
+    display: block;
+}
+
+.rl-form-caixa {
+    width: 100%;
+    max-width: 424px;
+    /* O par cartão + rodapé fica centralizado no painel inteiro: o auto de
+       cima empurra o cartão para baixo, o de baixo fecha o grupo com o pé. */
+    margin: auto auto 0;
+    padding: clamp(26px, 2.6vw, 34px);
+    border: 1px solid var(--rl-rule);
+    border-radius: 20px;
+    background: var(--rl-surface);
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.32);
+}
+
+html[data-ramal-tema="light"] .rl-form-caixa {
+    box-shadow: 0 24px 60px rgb(15 23 42 / 0.1);
+}
+
+.rl-cabeca {
+    margin-bottom: 24px;
+}
+
+.rl-acesso .rl-olho {
+    margin-bottom: 10px;
+}
+
+.rl-cabeca h1 {
+    margin: 0;
+    color: var(--rl-text);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+}
+
+.rl-sub {
+    margin: 10px 0 0;
+    color: var(--rl-muted);
+    font-size: 14.5px;
+    line-height: 1.5;
+}
+
+/* ------------------------------------------------------------- formulário */
+
+.rl-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.rl-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.rl-rotulo {
+    color: var(--rl-muted);
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+.rl-entrada {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.rl-entrada-icone {
+    position: absolute;
+    left: 14px;
+    width: 18px;
+    height: 18px;
+    color: var(--rl-muted);
+    pointer-events: none;
+}
+
+.rl-input {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px 0 42px;
+    border: 1px solid var(--rl-control-border);
+    border-radius: 12px;
+    background: var(--rl-campo);
+    color: var(--rl-text);
+    font: inherit;
+    font-size: 15px;
+    appearance: none;
+    transition: border-color 0.15s ease;
+}
+
+.rl-input::placeholder {
+    color: var(--rl-muted);
+    opacity: 0.9;
+}
+
+.rl-input:hover {
+    border-color: var(--rl-muted);
+}
+
+.rl-input:focus-visible {
+    border-color: var(--rl-accent);
+}
+
+.rl-input-senha {
+    padding-right: 50px;
+}
+
+/* Autofill do Chrome: mantém o campo no tema em vez do amarelo padrão. */
+.rl-input:-webkit-autofill,
+.rl-input:-webkit-autofill:hover,
+.rl-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--rl-text);
+    caret-color: var(--rl-text);
+    box-shadow: 0 0 0 1000px var(--rl-campo) inset;
+    transition: background-color 9999s ease;
+}
+
+.rl-ver {
+    position: absolute;
+    right: 5px;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--rl-muted);
+    cursor: pointer;
+    transition: color 0.15s ease, background 0.15s ease;
+}
+
+.rl-ver:hover {
+    background: color-mix(in srgb, var(--rl-text) 8%, transparent);
+    color: var(--rl-text);
+}
+
+.rl-ver .rl-olho-fechado {
+    display: none;
+}
+
+.rl-ver[aria-pressed="true"] .rl-olho-aberto {
+    display: none;
+}
+
+.rl-ver[aria-pressed="true"] .rl-olho-fechado {
+    display: block;
+}
+
+.rl-erro {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    padding: 9px 11px;
+    border: 1px solid color-mix(in srgb, var(--rl-danger) 35%, transparent);
+    border-radius: 10px;
+    background: var(--rl-danger-bg);
+    color: var(--rl-danger);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.rl-erro svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    margin-top: 1px;
+}
+
+/* Alerta geral (credenciais): fala pelos dois campos de uma vez. */
+.rl-erro-geral {
+    font-size: 13.5px;
+}
+
+.rl-campo-erro .rl-input {
+    border-color: var(--rl-danger);
+}
+
+.rl-campo-erro .rl-entrada-icone {
+    color: var(--rl-danger);
+}
+
+.rl-dica {
+    margin: 2px 0 0;
+    color: var(--rl-muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+/* Caixa "Lembrar de mim": o input real fica invisível (mas focável) e a
+   marca desenhada é o span ao lado — o :checked/:focus-visible falam com ele. */
+.rl-caixa {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 10px;
+    min-height: 44px;
+    margin-top: -6px;
+    color: var(--rl-text);
+    font-size: 14px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.rl-check {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+}
+
+.rl-caixa-marca {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    flex: none;
+    border: 1.5px solid var(--rl-control-border);
+    border-radius: 6px;
+    background: var(--rl-campo);
+    color: transparent;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.rl-check:checked + .rl-caixa-marca {
+    border-color: var(--rl-accent);
+    background: var(--rl-accent);
+    color: var(--rl-on-accent);
+}
+
+.rl-check:focus-visible + .rl-caixa-marca {
+    outline: 2px solid var(--rl-focus);
+    outline-offset: 2px;
+}
+
+.rl-enviar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 2px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 12px;
+    background: var(--rl-accent);
+    color: var(--rl-on-accent);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.rl-enviar:hover {
+    background: var(--rl-accent-hover);
+}
+
+.rl-enviar:active {
+    transform: translateY(1px);
+}
+
+.rl-enviar:disabled {
+    opacity: 0.72;
+    cursor: progress;
+}
+
+.rl-seta {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.15s ease;
+}
+
+.rl-enviar:hover .rl-seta {
+    transform: translateX(3px);
+}
+
+.rl-girando {
+    width: 18px;
+    height: 18px;
+    animation: rl-girar 0.8s linear infinite;
+}
+
+@keyframes rl-girar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ------------------------------------------------------------------- pé */
+
+.rl-pe {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+    max-width: 424px;
+    margin: 22px auto auto;
+    color: var(--rl-muted);
+    text-align: center;
+}
+
+.rl-voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--rl-text);
+    font-size: 13.5px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.rl-voltar svg {
+    width: 16px;
+    height: 16px;
+}
+
+.rl-voltar:hover {
+    color: var(--rl-accent);
+}
+
+.rl-demo {
+    margin: 0;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+    text-transform: uppercase;
+}
+
+/* -------------------------------------------------------------- celular */
+
+@media (max-width: 960px) {
+    .rl-moldura {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+    }
+
+    /* A marca vira faixa no topo: símbolo e nome, sem a chamada nem o mapa. */
+    .rl-marca {
+        padding: 18px 20px;
+        border-right: none;
+        border-bottom: 1px solid #1e2d44;
+    }
+
+    .rl-marca::before {
+        -webkit-mask-image: radial-gradient(320px 200px at 12% 40%, #000, transparent 80%);
+        mask-image: radial-gradient(320px 200px at 12% 40%, #000, transparent 80%);
+    }
+
+    .rl-marca-corpo,
+    .rl-mapa {
+        display: none;
+    }
+
+    .rl-simbolo {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+    }
+
+    .rl-marca-nome b {
+        font-size: 19px;
+    }
+
+    .rl-acesso {
+        min-height: 0;
+        padding: 20px 20px 24px;
+    }
+
+    /* Espaço para o alternador (44 px no canto) antes do cartão. */
+    .rl-form-caixa {
+        max-width: 440px;
+        margin: 62px auto 20px;
+        padding: 26px 22px;
+    }
+
+    .rl-pe {
+        max-width: 440px;
+        margin: 0 auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ramal-login *,
+    .ramal-login *::before,
+    .ramal-login *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

@@ -86,6 +86,7 @@ COPY db/schema.sql /db/schema.sql
 RUN mkdir -p storage/framework/cache/data storage/framework/sessions \
              storage/framework/views storage/logs bootstrap/cache \
     && php artisan package:discover --ansi \
+    && php artisan filament:assets --ansi \
     && chown -R www-data:www-data storage bootstrap/cache
 
 ENV APP_ENV=production \

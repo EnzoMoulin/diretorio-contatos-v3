@@ -1,0 +1,15 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import './login.css';
+
+@source '../../../../app/Filament/**/*.php';
+@source '../../../../resources/views/filament/**/*.blade.php';
+
+/* A dupla tipográfica do Ramal (Space Grotesk + JetBrains Mono) chega pelo
+   `admin.js` (Fontsource, sem CDN) e vale para todo o painel. O seletor
+   `html.fi` vence, por especificidade, o `:root` inline que o layout do
+   Filament injeta depois do tema; o Inter local que o Filament ainda carrega
+   fica sem uso. */
+html.fi {
+    --font-family: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-family-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}

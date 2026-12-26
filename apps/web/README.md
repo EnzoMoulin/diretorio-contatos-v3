@@ -34,7 +34,9 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
   serviço na moldura das listas — o painel da tela sai de cena no print.
 - `GET /up` — health check do Laravel (usado pelo Render).
 - `GET /admin` — backoffice Filament 5 (ADR-011): login pelo model `Usuario` (e-mail/senha; só
-  `ativo` entra; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR` pelo escopo) e os Resources
+  `ativo` entra; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR` pelo escopo), com a
+  entrada `/admin/login` na identidade da Direção A (`App\Filament\Auth\Login`, views em
+  `resources/views/filament/auth/`, tema Vite em `resources/css/filament/admin/`), e os Resources
   de **Comarcas**, **Locais**, **Nós**, **Contatos**, **Úteis** e **Usuários** — listar/buscar/filtrar e editar,
   consulta filtrada pelo escopo; Comarcas, Locais e Nós sem criar nem apagar, enquanto **Contatos**
   e **Úteis** têm **Novo** e **Remover** (chave sequencial `C######`/`UTL####`, procedência
@@ -90,6 +92,14 @@ e o mapa é vetorial puro — sem tile externo, sem requisição a terceiro.
 No GeoJSON do IBGE, Vitória é um `MultiPolygon` que inclui **Trindade e Martim Vaz** (lng ≈ -29,3).
 O arquivo versionado fica íntegro; o desenho corta a geometria fora da janela do litoral
 (`semIlhasLonge()` em `mapa.js`, mesma janela do protótipo) para o enquadramento medir o continente.
+
+O painel tem duas entradas próprias no mesmo `npm run build`: `resources/css/filament/admin/theme.css`
+(o CSS do Filament via `@import` + o `login.css` da entrada) e `resources/js/filament/admin.js` (as
+fontes Fontsource do site — Space Grotesk e JetBrains Mono, sem CDN), ligadas pelo `viteTheme()` do
+`AdminPanelProvider`. Os assets publicados do Filament (`public/css/filament/`, `public/js/filament/`,
+`public/fonts/filament/`) não são versionados: rode `php artisan filament:assets` uma vez no ambiente
+local; a imagem já roda no build (sem eles o `/admin/login` fica sem CSS e o Livewire não responde).
+O `render.yaml` fixa `APP_LOCALE=pt_BR` porque a imagem não leva `.env` e o painel sairia em inglês.
 
 O administrador é criado com `ADMIN_EMAIL`. Se `ADMIN_SENHA` estiver vazio, o
 seeder gera uma senha aleatória e a imprime **uma única vez** no terminal; copie
@@ -155,7 +165,8 @@ O `Dockerfile` embute nginx + php-fpm e é o runtime do Render (`render.yaml`
 aponta para `apps/web/`). O entrypoint roda `config:cache`, `migrate --force` e
 a semente do léxico de sinônimos (`db:seed --class=SinonimoSeeder`) antes de
 abrir a porta; é o que substitui o pre-deploy command, que não existe no free
-tier. As variáveis obrigatórias são `APP_KEY`, `APP_URL` (a URL pública, com
+tier. O build da imagem roda também `php artisan filament:assets` (publica o CSS,
+o JS e as fontes do Filament) e o `render.yaml` fixa `APP_LOCALE=pt_BR`. As variáveis obrigatórias são `APP_KEY`, `APP_URL` (a URL pública, com
 `https://`) e `DB_URL`. **Atrás do proxy do Render o app confia no
 `X-Forwarded-Proto`** (`trustProxies(at: '*')` em `bootstrap/app.php`) e força
 `https` com `APP_ENV=production` (`AppServiceProvider`): sem isso as URLs
