@@ -142,11 +142,12 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   pedido recebe senha), `AlterarPapel` e `DefinirAtivo`, que recusam rebaixar ou desativar o último
   ADMIN ativo; papel e situação da própria conta ficam travados no formulário e no handler, e erro
   de domínio vira erro de campo na edição (`usuario.criado`/`usuario.atualizado`/
-  `usuario.papel_alterado`/`usuario.ativo_alterado`/`usuario.senha_definida`). A exceção
-  de advisory do `openspout`
-  (`PKSA-fzw3-cjhk-3239`) está no ADR-011, com saída
-  na issue #184; o painel não expõe importação/exportação de planilha. **Suíte: 348 testes / 2.703
-  asserções** (+11 em `PainelUsuariosTest`; +1 em `ContatosTest`, filtro `q=`).
+  `usuario.papel_alterado`/`usuario.ativo_alterado`/`usuario.senha_definida`). A exceção de
+  advisory do `openspout` (`PKSA-fzw3-cjhk-3239`) saiu em 26/12/2026 (#184): o openspout 4.33.1
+  corrigiu o advisory no 4.x, o lock foi atualizado e o `composer audit` está limpo sem `ignore-id`
+  (ADR-011, que segue valendo para o Filament 5); o painel continua sem importação/exportação de
+  planilha. **Suíte: 348 testes / 2.703 asserções** (+11 em `PainelUsuariosTest`; +1 em
+  `ContatosTest`, filtro `q=`).
 - **Em aberto:** o checklist do item 6 (issue #179) está completo desde 25/12/2026 (o último bloco
   foi a tela de Usuários/papéis e a definição de senha); o marco v4 (FastAPI) está fora de escopo
   pelo ADR-010.
@@ -155,7 +156,7 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
 
 | Para ver | Comece por |
 | :--- | :--- |
-| Painel `/admin` (Filament 5) | `apps/web/app/Providers/Filament/AdminPanelProvider.php`, `apps/web/app/Filament/Resources/{Comarcas,Locais,Nos,Contatos,Uteis,Usuarios}/`, `apps/web/app/Filament/Pages/{Conferencia,Historico,Pedidos}.php`, `apps/web/tests/Feature/{PainelAdminTest,PainelLocaisTest,PainelNosTest,PainelContatosTest,PainelUteisTest,PainelUsuariosTest,PainelConferenciaTest,PainelHistoricoTest,PainelPedidosTest}.php`, `docs/adr-011-filament-5-e-excecao-openspout.md` |
+| Painel `/admin` (Filament 5) | `apps/web/app/Providers/Filament/AdminPanelProvider.php`, `apps/web/app/Filament/Resources/{Comarcas,Locais,Nos,Contatos,Uteis,Usuarios}/`, `apps/web/app/Filament/Pages/{Conferencia,Historico,Pedidos}.php`, `apps/web/tests/Feature/{PainelAdminTest,PainelLocaisTest,PainelNosTest,PainelContatosTest,PainelUteisTest,PainelUsuariosTest,PainelConferenciaTest,PainelHistoricoTest,PainelPedidosTest,PainelSemPlanilhaTest}.php`, `docs/adr-011-filament-5-e-excecao-openspout.md` |
 | Autorização por escopo e gestão de acesso | `apps/web/app/Escopo/`, `apps/web/app/Policies/{DiretorioPolicy,UsuarioPolicy}.php`, `apps/web/app/Actions/{ConcederAcesso,AprovarPedido,RecusarPedido,DefinirSenha}.php`, `apps/web/tests/Feature/{EscopoTest,PainelUsuariosTest}.php` |
 | Leitura com filtros, paginação e contagem por canal | `apps/web/app/Actions/ListarContatos.php`, `apps/web/tests/Feature/ContatosTest.php` |
 | Busca com sinônimos e a tela de resultados | `apps/web/app/Actions/Buscar.php`, `apps/web/resources/views/busca.blade.php`, `apps/web/tests/Feature/BuscaTest.php`, `apps/web/tests/Feature/BuscaTelaTest.php` |
@@ -285,6 +286,7 @@ está em `tests/e2e/` e serviu de régua para a implementação das telas da con
 | **Agregação por comarca sem subconsulta correlacionada** (26/12/2026): `ListarComarcas::comarcas` trocou as duas subconsultas por local (`count` de unidades e o `IN (SELECT a.id FROM arvore …)`, que relia a árvore inteira 721 vezes) por duas agregações únicas (`unidades_por_local` e `contatos_por_local` com `array_agg(id)` + `ANY`); resultado idêntico linha a linha (690 comarcas). Na base 10× as rotas com mapa caíram de ~1,4–1,6 s para ~0,21–0,32 s (`/`, `/busca`, `/local`, `/comarca`) e a consulta deixou de passar dos 40 ms no log — candidato (b) do benchmark | `apps/web/app/Actions/ListarComarcas.php`, `docs/benchmark.md`, `docs/backlog-ideias.md` |
 | **Filtro `q=` da listagem normaliza por nome e devolve tudo numa consulta** (26/12/2026): `ListarContatos` deixou de montar `alvo = norm_texto(…)` linha a linha nas três consultas da listagem (contagem, totais, página) — os nomes distintos de nós, locais e comarcas (910 na base 10×) são normalizados uma vez em CTE materializada e cada palavra do `q` vira o conjunto de ids de local e nó que casam pelo próprio nome ou pelo nome do pai/comarca; o contato testa só `busca_texto`/`busca_digitos` e a pertinência. O recorte intermediário leva só id, tipo, chave e ordem, com nome de lugar juntado só para as 50 linhas da página. Na base 10× (`tipo=Telefone`), banco de 176,7 ms para 19,4 ms em `q=secretaria` e de 34,7 para 16,6 ms sem `q`; HTTP p50 307 → 114 ms (igual à listagem sem filtro); mesmo JSON em 20 URLs; suíte **348 testes / 2.703 asserções** (+1 em `ContatosTest`) | `apps/web/app/Actions/ListarContatos.php`, `apps/web/tests/Feature/ContatosTest.php`, `docs/benchmark.md`, `docs/backlog-ideias.md`, `docs/plano-de-testes.md` |
 | **Índices de expressão em `comarcas`, `locais` e `nos`, fechando o benchmark** (26/12/2026): `db/schema.sql` ganhou três índices GIN trigram sobre as expressões que o `WITH trechos` do `Buscar` compara — `ix_comarcas_nome_trgm` em `norm_texto(nome)`, `ix_locais_busca_trgm` em `norm_texto(nome || ' ' || coalesce(endereco,'') || ' ' || coalesce(cep,''))` e `ix_nos_nome_trgm` em `norm_texto(nome)` — e a migration `000006` reaplica o baseline (o `down()` derruba só os três). Na base 10×: o `WITH trechos` no log caiu de p50 **77,5 → 17,8 ms** em `secretaria` (mín. 73,3 / máx. 85,0 → 16,8 / 20,0) e de **71,8 → 26,6 ms** em `vara` (69,7 / 89,3 → 25,5 / 29,8), n=21 por termo; `/api/v1/busca?q=secretaria` p50 **191 → 125 ms** (`q=vara` 192 → 147, servidor embutido, n=15); `idx_scan` dos três **84** após `pg_stat_reset()` + 42 requisições (2 por requisição: `%>` e `LIKE`; `ix_contatos_busca_trgm` também 84); `secretaria` com JSON byte a byte idêntico e `vara` com mesmo total (2.246) e mesma composição de página (20 nós "Vara Criminal 2", pontuação 1), mas 18 das 20 chaves mudam: 720 nós homônimos empatam em pontuação e rótulo e o `ORDER BY pontuacao DESC, rotulo` não desempata por chave, então a escolha segue o plano (estável no mesmo plano: 3 requisições, mesmo SHA-256) — empate pré-existente, não regressão. `db/verificar-plano.sql` subiu a **7 invariantes** (os três existem/válidos + `WITH trechos` os usa; na base 1× o filtro `arquivado_em IS NULL` prefere índices parciais menores, por isso o invariante desliga seqscan/indexscan/indexonlyscan e testa a expressão) e `db/testar-schema.sh` com seed dá **80 PASS**; suíte segue **348 testes / 2.703 asserções** (CI de imagem passa a exigir 7 migrations) | `db/schema.sql`, `apps/web/database/migrations/0001_01_01_000006_aplicar_indices_de_expressao.php`, `db/verificar-plano.sql`, `docs/benchmark.md`, `docs/backlog-ideias.md`, `docs/plano-de-testes.md`, `README.md`, `.github/workflows/testes.yml` |
+| **Exceção do advisory do openspout removida** (26/12/2026, #184): o `openspout` 4.33.1 (24/12/2026) corrigiu o `PKSA-fzw3-cjhk-3239` no 4.x — o GHSA passou a cobrir `>=3.4.0,<=4.33.0` e `>=5.0.0,<=5.16.0` —, então o lock subiu de 4.33.0 para 4.33.1 sem esperar release do Filament e a entrada `config.policy.advisories.ignore-id` saiu de `apps/web/composer.json`; no mesmo `composer update` entraram `eloquent-power-joins` 4.4.1 e `nesbot/carbon` 3.17.0 (dois advisories novos que o `composer audit` acusou depois do bump). O `PainelSemPlanilhaTest` substitui o `AdminExcecaoTest`: guarda o painel sem `ImportAction`/`ExportAction` e o `composer.json` sem `ignore-id`. ADR-011 revisado em 26/12/2026. `composer audit` limpo; **348 testes / 2.703 asserções**; Pint `passed`, PHPStan 0 | `apps/web/composer.json`, `apps/web/composer.lock`, `apps/web/tests/Feature/PainelSemPlanilhaTest.php`, `docs/adr-011-filament-5-e-excecao-openspout.md`, `README.md`, `docs/{plano-v3,plano-de-testes}.md` |
 | Direção visual escolhida: **A — mapa protagonista**, paleta slate + turquesa | `docs/identidade-visual.md` |
 | Blueprint de deploy e imagem Docker (nginx + php-fpm, migrations no entrypoint) | `render.yaml`, `apps/web/Dockerfile`, `apps/web/docker/producao/` |
 | CI: varredura de privacidade + DDL em Postgres 16 real | `.github/workflows/testes.yml` |
@@ -315,9 +317,9 @@ está em `tests/e2e/` e serviu de régua para a implementação das telas da con
   serve HTML e JSON do mesmo processo (Blade e `/api/v1`).
 - O front é **Vite 8 + Tailwind 4 + Alpine 3**, instalado na fatia 1 da consulta; as telas usam a
   moldura da Direção A e os tokens do `app.css`, sem CDN. O **Filament 5** do backoffice entrou no
-  `/admin` em 24/12/2026 (ADR-011), no mesmo Laravel; a exceção de advisory do `openspout` está
-  registrada lá e a saída é a issue #184. É o que fecha a lacuna de Laravel no portfólio sem
-  construir dois backends.
+  `/admin` em 24/12/2026 (ADR-011), no mesmo Laravel; a exceção de advisory do `openspout` foi
+  removida em 26/12/2026 (#184) com o patch 4.33.1, e o `composer audit` segue limpo sem
+  `ignore-id`. É o que fecha a lacuna de Laravel no portfólio sem construir dois backends.
 - **Postgres no Neon free**, fora do Render: o Postgres free do Render expira em 30 dias e o
   demo quebraria sozinho.
 - **FastAPI na v4, fora de escopo** (ADR-010): a especificação fica congelada; só entra com medição que justifique — importação com

@@ -79,13 +79,6 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
-        },
-        "policy": {
-            "advisories": {
-                "ignore-id": {
-                    "PKSA-fzw3-cjhk-3239": "openspout 4.33 (ODS/XLSX) só via filament/actions atrás do login; sem import de planilha exposto até o bump >5.16 (ADR-011)"
-                }
-            }
         }
     },
     "minimum-stability": "stable",
