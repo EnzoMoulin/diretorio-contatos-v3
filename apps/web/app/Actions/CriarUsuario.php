@@ -8,7 +8,9 @@ use DomainException;
 
 /**
  * Criar usuário é Action porque `papel` e `ativo` não são fillable. A senha
- * entra em texto e é hasheada pelo cast do model.
+ * entra em texto e é hasheada pelo cast do model; o e-mail é normalizado em
+ * minúsculas. `ativo` nasce verdadeiro, a menos que a tela de Usuários peça
+ * criar já inativo.
  */
 final class CriarUsuario
 {
@@ -18,6 +20,7 @@ final class CriarUsuario
         string $senha,
         string $papel = 'EDITOR',
         ?Usuario $ator = null,
+        bool $ativo = true,
     ): Usuario {
         $papel = strtoupper(trim($papel));
 
@@ -27,12 +30,12 @@ final class CriarUsuario
 
         $usuario = new Usuario();
         $usuario->fill([
-            'nome' => $nome,
-            'email' => $email,
+            'nome' => trim($nome),
+            'email' => mb_strtolower(trim($email)),
             'senha' => $senha,
         ]);
         $usuario->papel = $papel;
-        $usuario->ativo = true;
+        $usuario->ativo = $ativo;
         $usuario->save();
 
         Auditoria::registrar(

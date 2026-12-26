@@ -85,9 +85,9 @@ final class AprovarPedido
 
     private function criarUsuario(Pedido $pedido, Usuario $ator): Usuario
     {
-        // Ainda não há tela de Usuários para definir a senha: a conta nasce
-        // com senha aleatória e inutilizável, como no v2 (lá a conta só nascia
-        // pelo OAuth). O próximo bloco do Controle define a senha.
+        // A conta nasce com senha aleatória e inutilizável, como no v2 (lá a
+        // conta só nascia pelo OAuth): o ADMIN define a senha depois na tela de
+        // Usuários, pela Action `DefinirSenha`.
         return app(CriarUsuario::class)->executar(
             nome: $pedido->nome,
             email: mb_strtolower(trim($pedido->email)),

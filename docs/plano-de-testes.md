@@ -69,6 +69,17 @@ nó obrigado a escolher nó do seu escopo, o demo e o gestor sem criar nem apaga
 de `PainelContatosTest` e `PainelUteisTest` viraram os de acesso (admin 200, demo 403). Suíte:
 **336 testes / 2.597 asserções** (25/12/2026)._
 
+_Atualizado em 25/12/2026 (Usuários e papéis — #179): `PainelUsuariosTest` (11 casos) cobre a lista
+de usuários do admin com papel, situação e contador no subtítulo, os filtros de papel e situação, a
+criação pelo painel com senha inicial, papel e `auditoria` (e criar já inativo), a recusa de e-mail
+repetido em qualquer caixa e de senha curta no formulário, a edição de nome, e-mail, papel, situação
+e nova senha de outro usuário com os quatro eventos de `auditoria` (a senha entra só como
+`['senha' => 'definida']`), a própria conta com papel e situação desabilitados e ignorados no
+handler, a guarda do último ADMIN ativo em `AlterarPapel`/`DefinirAtivo`, os limites de
+`DefinirSenha` (8 caracteres, 72 bytes) e o e-mail repetido em `AtualizarUsuario`, o demo vendo a
+lista sem **Novo usuário** nem edição (403 em criar/editar) e o gestor negado, e a rota sem sessão.
+Suíte: **347 testes / 2.695 asserções** (25/12/2026)._
+
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
 (`arquivo::nome`) e a invariante de banco (`db/verificar-schema.sql`) que sustenta a regra.
@@ -206,6 +217,10 @@ Desde 24/12/2026 existe o `/admin` com login e os Resources de Comarcas, Locais,
 `PainelLocaisTest`, `PainelNosTest`, `PainelContatosTest` e `PainelUteisTest` fazem o mesmo para Locais, Nós, Contatos e Úteis (contra Postgres, nunca SQLite — F-14). Cada novo
 Resource herda a Policy e exige o mesmo teste; a
 paridade dos 36 casos do v2 está mapeada em `docs/paridade-testes-v2.md`.
+Desde 25/12/2026 o Resource **Usuários** (`/admin/usuarios`) tem Policy própria,
+`UsuarioPolicy` — qualquer usuário ativo lê, só ADMIN ativo cria e edita, `delete` não existe (a
+conta sai de circulação por `DefinirAtivo`) —, e `PainelUsuariosTest` (11 casos) cobre lista,
+filtros, criação, edição, senha, a guarda do último ADMIN ativo e o bloqueio de demo e gestor.
 
 ### 7. Banco: as 50 invariantes estruturais
 
@@ -340,7 +355,7 @@ medido no job — e o resumo na virada do dia com `CACHE_STORE=database` só se 
 
 | Lacuna | Por que | Gatilho para fechar |
 | :--- | :--- | :--- |
-| **Escrita (demais telas)** (criar, editar, arquivar, excluir, aprovar pedido) | o `/admin` já edita Comarcas, Locais, Nós, Contatos e Úteis (sem criar/apagar); o resto do item 6 (Controle/Conferência e histórico) ainda não tem tela | item 6 — cada tela herda a Policy e exige teste de rota contra Postgres, nunca SQLite (F-14) |
+| **Escrita (demais telas)** (arquivar, excluir, editar sinônimo) | o `/admin` já edita Comarcas, Locais, Nós, Contatos, Úteis e Usuários, cria e remove Contatos/Úteis, decide Pedidos, confere e define senha, tudo testado contra Postgres (F-14); arquivamento, exclusão de estrutura e o léxico de sinônimos ainda não têm tela | item 6 — cada tela herda a Policy e exige teste de rota contra Postgres, nunca SQLite (F-14) |
 | **Invariantes de carga no CI** | dependem do seed do v2, que mora no repositório irmão | rodar `db/testar-schema.sh` com `SEED_JSON` antes de release (hoje feito à mão: 76 PASS) |
 | **Geometria do mapa** (enquadramento, discos, legenda, inset) | depende de viewport, CSS compilado e `window.__malha`; o Pest roda `withoutVite()` | já existe a régua (`tests/medicoes/`); virar gate quando o e2e do mapa tiver alvo versionado |
 | **Fumaça de console (`pageerror === 0`)** | `tests/e2e/fumaca.js` mede o protótipo, que é gitignored | no dia em que a rota com `#mapa` existir no `apps/web`, o mesmo script aponta para a URL do app |
@@ -360,10 +375,10 @@ A §13 do `docs/plano-v3.md` listou cinco testes a escrever quando a primeira ro
 | # | Teste | Estado |
 | :-- | :--- | :--- |
 | F-13 | payload por rota contra `docs/paridade/esperado.json` | **coberto em parte**: `HierarquiaTest` afirma o shape da hierarquia; as demais rotas são afirmadas por comportamento, não por fixture |
-| F-14 | escrita contra Postgres no CI | **coberto em parte**: `/admin` edita Comarcas, Locais, Nós, Contatos e Úteis contra Postgres em `PainelAdminTest`, `PainelLocaisTest`, `PainelNosTest`, `PainelContatosTest` e `PainelUteisTest`; faltam os demais Resources |
+| F-14 | escrita contra Postgres no CI | **coberto em parte**: `/admin` edita Comarcas, Locais, Nós, Contatos, Úteis e Usuários contra Postgres em `PainelAdminTest`, `PainelLocaisTest`, `PainelNosTest`, `PainelContatosTest`, `PainelUteisTest` e `PainelUsuariosTest`; faltam as telas que não existem (arquivar/excluir estrutura, léxico) |
 | F-15 | portar os 9 testes de procedência do v2 | **coberto em parte**: selo e aviso provados por `ContatoTest`/`UteisTest`; a edição de contato e de telefone útil pelo `/admin` grava `fonte = edição manual` com a data de hoje, como no v2 (`PainelContatosTest`, `PainelUteisTest`); herança e casos do v2 ainda por portar |
 | F-16 | smoke de console (Playwright) | **aberto**: a sonda manual existe, o gate não |
-| F-17 | RBAC e escopo | **coberto nos 12 casos sem HTTP e nas rotas do `/admin` de Comarcas, Locais, Nós, Contatos e Úteis** (login, escopo, edição; Úteis só com escopo total); falta repetir para os próximos Resources |
+| F-17 | RBAC e escopo | **coberto nos 12 casos sem HTTP e nas rotas do `/admin` de Comarcas, Locais, Nós, Contatos, Úteis e Usuários** (login, escopo, edição; Úteis só com escopo total; Usuários com `UsuarioPolicy` própria); falta repetir para telas futuras |
 
 ## Regras de manutenção
 
