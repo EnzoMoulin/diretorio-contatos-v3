@@ -26,9 +26,9 @@ final class TextoDoLocal
      *     endereco: string,
      *     cep: string,
      *     email: string,
-     *     contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>,
-     *     setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>,
-     *     ficha: list<array{titulo: string, raiz: string|null, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>
+     *     contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>,
+     *     setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>}>,
+     *     ficha: list<array{titulo: string, raiz: string|null, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>}>
      * }  $local
      */
     public static function montar(array $local): string
@@ -62,7 +62,7 @@ final class TextoDoLocal
     }
 
     /**
-     * @return list<array{titulo: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>
+     * @return list<array{titulo: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>}>
      */
     private static function blocos(array $local): array
     {
@@ -92,7 +92,7 @@ final class TextoDoLocal
     }
 
     /**
-     * @param  list<array{chave: string, tipo: string, valor: string, descricao: string}>  $contatos
+     * @param  list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>  $contatos
      * @return list<string>
      */
     private static function linhasDeContatos(array $contatos, string $titulo): array

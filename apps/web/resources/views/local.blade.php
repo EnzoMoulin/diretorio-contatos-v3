@@ -36,6 +36,17 @@
         // Texto puro do local (item 16): nome, endereço e todos os canais na
         // ordem da ficha, para colar em WhatsApp, e-mail ou ofício.
         $textoCopia = \App\Support\TextoDoLocal::montar($local);
+
+        // Idade do dado na unidade (ideia 15 do backlog): a linha abaixo dos
+        // números olha o conjunto que a página inteira mostra — os contatos
+        // do local mais a subárvore de cada unidade/setor, ou os da unidade e
+        // de seus setores. `$local['ficha']` já traz todos os contatos do
+        // local, com os campos de procedência.
+        $linhaIdade = \App\Support\Procedencia::linha(\App\Support\Procedencia::resumo(
+            $local['tipo'] === 'unidade'
+                ? array_merge($local['contatos'], ...array_column($local['setores'], 'contatos'))
+                : array_merge(...array_column($local['ficha'], 'contatos')),
+        ));
     @endphp
 
     <x-mapa :comarcas="$mapa"
@@ -180,6 +191,15 @@
                 <dd>{{ number_format($local['numeros']['contatos'], 0, ',', '.') }}</dd>
             </div>
         </dl>
+
+        {{-- Idade do dado na unidade (ideia 15): a resposta a "este número
+             está atual?" fica abaixo dos números, em 11 px — o documento de
+             origem mais recente, sua data e a idade; sem nenhum documento,
+             diz isso. Na ficha impressa a mesma linha abre a coluna da
+             identidade. --}}
+        @if ($linhaIdade !== null)
+            <p class="local-idade">{{ $linhaIdade }}</p>
+        @endif
 
         @if ($local['endereco'] !== '' || $local['email'] !== '')
             <div class="bloco-local">
@@ -462,6 +482,15 @@
                 $olhoFicha = $local['tipo'] === 'unidade'
                     ? 'Unidade'
                     : ($local['rotulo'] === 'fórum' ? 'Fórum' : 'Sede');
+
+                // Idade do dado na ficha (ideia 15): a linha é a mesma do
+                // painel; no recorte por canal, ela olha só os contatos que
+                // a folha imprime.
+                $linhaIdadeFicha = $canalImpressao === null
+                    ? $linhaIdade
+                    : \App\Support\Procedencia::linha(\App\Support\Procedencia::resumo(
+                        array_merge(...array_column($blocos, 'contatos')),
+                    ));
             @endphp
 
             <header class="ficha-topo">
@@ -485,6 +514,9 @@
                         <p class="ficha-endereco">
                             {{ $local['endereco'] }}@if ($local['cep'] !== '') · CEP {{ $local['cep'] }}@endif
                         </p>
+                    @endif
+                    @if ($linhaIdadeFicha !== null)
+                        <p class="ficha-idade">{{ $linhaIdadeFicha }}</p>
                     @endif
                 </div>
 

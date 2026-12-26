@@ -864,6 +864,17 @@ body.app {
     color: var(--text-muted);
 }
 
+/* Idade do dado na unidade (ideia 15 do backlog, 26/12/2026): a linha de
+   11 px logo abaixo dos números, colada a eles (o gap do painel é 16 px;
+   a margem negativa de 8 deixa o respiro em 8), com o documento de origem
+   mais recente e a idade — ou "Sem documento de origem registrado". */
+.local-idade {
+    margin: -8px 0 0;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
 .painel-fonte {
     margin: 0;
     font-size: 11px;
@@ -4719,6 +4730,7 @@ dialog.paleta::backdrop {
     .linha-util .botao-copiar,
     .util-grupo-cabeca .favorito-botao,
     .numeros-mapa,
+    .local-idade,
     .mapa-chip,
     .bloco-local,
     .bloco-contatos,
@@ -4865,6 +4877,15 @@ dialog.paleta::backdrop {
     .ficha-endereco {
         margin: 0;
         font-size: 8pt;
+        line-height: 1.4;
+        color: #333;
+    }
+
+    /* Idade do dado na ficha (ideia 15 do backlog): a mesma linha do painel,
+       em sócio menor do endereço, logo abaixo dele. */
+    .ficha-idade {
+        margin: 1.5mm 0 0;
+        font-size: 7.5pt;
         line-height: 1.4;
         color: #333;
     }
