@@ -82,15 +82,15 @@ hoje** (achado 1).
    Postgres registrou, por requisição de `/local/FOR0001`, **uma única consulta lenta (~1,17 s)**:
    a agregação de contagens por local/comarca com `WITH RECURSIVE arvore`. As demais consultas
    somam menos de 40 ms. É a conta que domina o tempo de `/`, `/busca`, `/local` e `/comarca` na
-   base 10×.
+   base 10× (resolvida na *Otimização (b)*, abaixo).
 4. **Paginação da API e filtros ficam bem abaixo das telas**: listagem paginada ~135 ms, filtro de
    texto ~279 ms, nós do local ~99 ms — todas abaixo de 300 ms no servidor de desenvolvimento.
 
 Nenhuma otimização foi feita neste item: o benchmark só mede. Candidatos, em ordem de impacto
 (para decisão separada, não viram issue sozinhos): (a) fazer a busca usar o índice que já existe
 — **feito em 26/12/2026, ver a seção seguinte**; (b) trocar a agregação de contagens por
-local/comarca por uma consulta só ou cachear por request; (c) revisar o filtro `q=` da listagem da
-API, que paga `word_similarity` sem índice.
+local/comarca por uma consulta só ou cachear por request — **feito em 26/12/2026, ver a seção
+seguinte**; (c) revisar o filtro `q=` da listagem da API, que paga `word_similarity` sem índice.
 
 ## Otimização (a) — a busca passa a usar o índice GIN (26/12/2026)
 
@@ -119,6 +119,32 @@ trigrama): num teste exploratório na base descartável, três índices de expre
 (`nos(norm_texto(nome))`, `locais(norm_texto(nome || ' ' || coalesce(endereco,'') || ' ' ||
 coalesce(cep,'')))`, `comarcas(norm_texto(nome))`, todos `gin_trgm_ops`) levaram o `WITH trechos`
 a ~48 ms e `/api/v1/busca` a ~118 ms; ficaram fora por mudarem schema e contagem de DDL.
+
+## Otimização (b) — a agregação por comarca deixa de ser correlacionada (26/12/2026)
+
+`ListarComarcas::comarcas` trocou as duas subconsultas correlacionadas de `por_local` (uma por
+local — 721 na base 10× — e, dentro da de contatos, o `IN (SELECT a.id FROM arvore a WHERE
+a.local_id = l.id)`, que relia a árvore inteira de 8.560 nós uma vez por local) por duas
+agregações únicas: `unidades_por_local` (uma passada em `nos`) e `contatos_por_local` (o
+`array_agg(id)` por local dos nós ativos e `count(*) FILTER (WHERE no_id IS NULL OR no_id =
+ANY(ids))`). O `WITH RECURSIVE arvore` continua igual, e o resultado foi conferido linha a linha:
+690 comarcas idênticas às da consulta antiga. `estruturaCentral` não mudou — com um local só, a
+consulta da Sede custa ~13 ms.
+
+Medido na base 10× e no mesmo servidor embutido (p50 de 5 requisições, todas 200):
+
+| Rota | Antes | Depois |
+| :--- | ---: | ---: |
+| `/` | ~1,44 s | ~0,27 s |
+| `/busca?q=secretaria` | ~1,5–1,6 s | ~0,32 s |
+| `/local/FOR0001` | ~1,36 s | ~0,21 s |
+| `/comarca/MUN0001` | ~1,39 s | ~0,25 s |
+
+A consulta sozinha caiu de 1,17–1,23 s para 55–65 ms no tempo de parede do `psql` (que inclui o
+boot do cliente) — e deixou de aparecer no log de 40 ms. O `EXPLAIN ANALYZE` dela marca 1,35 s →
+0,31 s, mas o `ANALYZE` instrumenta nó a nó e infla planos com CTE recursiva; a régua adotada é o
+tempo de parede. Depois desta rodada, `/`, `/local` e `/comarca` não têm nenhuma consulta acima de
+40 ms; só o `WITH trechos` da busca (~75–80 ms, Otimização (a)) ainda aparece no log.
 
 ## Reproduzir
 
