@@ -98,6 +98,11 @@ COMMENT ON TABLE comarcas IS
 COMMENT ON COLUMN comarcas.chave IS
   'Chave lógica imutável. Nunca expor `id`: o motor e o Laravel falam por chave.';
 
+-- busca textual (4.5): `Buscar::consultar` casa o braço `comarcas` por norm_texto(nome);
+-- o índice de expressão tem de repetir a expressão inteira, senão o GIN não é usado.
+CREATE INDEX IF NOT EXISTS ix_comarcas_nome_trgm
+  ON comarcas USING gin (norm_texto(nome) gin_trgm_ops);
+
 -- -----------------------------------------------------------------------------
 -- 3. locais — nível de ancoragem da árvore: fórum (tem comarca) ou Sede (não tem)
 -- -----------------------------------------------------------------------------
@@ -144,6 +149,11 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_locais_nome
 CREATE INDEX IF NOT EXISTS ix_locais_comarca
   ON locais (comarca_id, ordem_num, ordem_idx)
   WHERE arquivado_em IS NULL;
+
+-- busca textual (4.5): expressão do braço `locais` do `WITH trechos` (nome + endereço + CEP
+-- normalizados, com os mesmos coalesce do Buscar::consultar).
+CREATE INDEX IF NOT EXISTS ix_locais_busca_trgm
+  ON locais USING gin (norm_texto(nome || ' ' || coalesce(endereco, '') || ' ' || coalesce(cep, '')) gin_trgm_ops);
 
 -- -----------------------------------------------------------------------------
 -- 3b. locais_geo — coordenada do local, derivada do CEP e do endereço (ideia 01)
@@ -214,6 +224,10 @@ CREATE INDEX IF NOT EXISTS ix_nos_pai
 CREATE UNIQUE INDEX IF NOT EXISTS ux_nos_nome_irmao
   ON nos (local_id, coalesce(pai_id, 0), nome)
   WHERE arquivado_em IS NULL;
+
+-- busca textual (4.5): expressão do braço `nos` do `WITH trechos` (norm_texto(nome)).
+CREATE INDEX IF NOT EXISTS ix_nos_nome_trgm
+  ON nos USING gin (norm_texto(nome) gin_trgm_ops);
 
 -- -----------------------------------------------------------------------------
 -- 5. contatos — n contatos por local ou por nó; o vínculo de local é obrigatório

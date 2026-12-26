@@ -93,8 +93,10 @@ Nenhuma otimização foi feita neste item: o benchmark só mede. Candidatos, em 
 — **feito em 26/12/2026, ver a seção seguinte**; (b) trocar a agregação de contagens por
 local/comarca por uma consulta só ou cachear por request — **feito em 26/12/2026, ver a seção
 seguinte**; (c) revisar o filtro `q=` da listagem da API, que parecia pagar `word_similarity` sem
-índice — **feito em 26/12/2026, ver a seção seguinte**: a listagem não chamava `word_similarity`;
-normalizava o texto derivado linha a linha, três vezes por requisição.
+index — **feito em 26/12/2026, ver a seção seguinte**: a listagem não chamava `word_similarity`;
+normalizava o texto derivado linha a linha, três vezes por requisição; (d) criar índices de
+expressão nos braços `nos`, `locais` e `comarcas`, que ainda varrem a tabela inteira — **feito em
+26/12/2026, ver a última seção: fecha o benchmark**.
 
 ## Otimização (a) — a busca passa a usar o índice GIN (26/12/2026)
 
@@ -122,7 +124,8 @@ No HTTP o servidor embutido tem ruído de ±100 ms: `/api/v1/busca?q=secretaria`
 trigrama): num teste exploratório na base descartável, três índices de expressão
 (`nos(norm_texto(nome))`, `locais(norm_texto(nome || ' ' || coalesce(endereco,'') || ' ' ||
 coalesce(cep,'')))`, `comarcas(norm_texto(nome))`, todos `gin_trgm_ops`) levaram o `WITH trechos`
-a ~48 ms e `/api/v1/busca` a ~118 ms; ficaram fora por mudarem schema e contagem de DDL.
+a ~48 ms e `/api/v1/busca` a ~118 ms; ficaram fora por mudarem schema e contagem de DDL. **Foram
+implementados na Otimização (d), abaixo, em 26/12/2026.**
 
 ## Otimização (b) — a agregação por comarca deixa de ser correlacionada (26/12/2026)
 
@@ -195,6 +198,57 @@ e `q=vara` em ~39 ms (a mediana de 40 repetições no HTTP é ~144 ms de p50 con
 comum. O p95 do servidor embutido oscila (250–280 ms no `q=secretaria` por picos isolados); a régua
 aqui é o p50 e o tempo de banco.
 
+## Otimização (d) — índices de expressão em `comarcas`, `locais` e `nos` (26/12/2026)
+
+O `WITH trechos` do `Buscar` casa cada braço de nome por uma expressão: `norm_texto(nome)` em
+`comarcas`, `norm_texto(nome || ' ' || coalesce(endereco, '') || ' ' || coalesce(cep, ''))` em
+`locais` e `norm_texto(nome)` em `nos`. Um índice de expressão só serve à consulta se repetir a
+expressão **inteira**, caractere por caractere; o `db/schema.sql` passou a criar os três índices
+GIN trigram correspondentes (todos `gin_trgm_ops`; na base 10× ocupam 72 kB, 208 kB e 296 kB):
+
+| Índice | Tabela e expressão |
+| :--- | :--- |
+| `ix_comarcas_nome_trgm` | `comarcas (norm_texto(nome))` |
+| `ix_locais_busca_trgm` | `locais (norm_texto(nome \|\| ' ' \|\| coalesce(endereco, '') \|\| ' ' \|\| coalesce(cep, '')))` |
+| `ix_nos_nome_trgm` | `nos (norm_texto(nome))` |
+
+Para o banco que já existia, a migration
+`0001_01_01_000006_aplicar_indices_de_expressao.php` reaplica o baseline (o `up()` é o
+`db/schema.sql` inteiro, idempotente; o `down()` derruba só os três). O `db/verificar-plano.sql`
+subiu de 5 para 7 invariantes: os três existem, são GIN trigram e válidos; e o `WITH trechos` na
+forma do `Buscar` os usa. Na base 1× (69 comarcas, 73 locais, 856 nós) os índices parciais
+existentes (`comarcas_nome_key`, `ix_locais_comarca`, `ux_nos_nome_irmao`) cobrem o
+`arquivado_em IS NULL` e o planejador prefere o índice menor ao GIN; por isso o invariante desliga
+`seqscan`, `indexscan` e `indexonlyscan` e testa a condição sem esse filtro — é a mesma expressão
+indexada que o `Buscar` usa. Na base 10× o `WITH trechos` inteiro escolhe os três GIN sozinho
+(`Bitmap Index Scan`, dois por braço: `%>` e `LIKE`).
+
+Medido na mesma base 10× e no mesmo servidor embutido, com `log_min_duration_statement = 1` durante
+as 42 requisições da medição HTTP (21 por termo: 6 de aquecimento + 15 amostras) para ler a duração
+do `WITH trechos` no log:
+
+| O que | Antes (sem os três) | Depois (com os três) |
+| :--- | ---: | ---: |
+| `WITH trechos`, `q=secretaria` — p50 no log (mín–máx, n=21) | 77,5 ms (73,3–85,0) | 17,8 ms (16,8–20,0) |
+| `WITH trechos`, `q=vara` — p50 no log (mín–máx, n=21) | 71,8 ms (69,7–89,3) | 26,6 ms (25,5–29,8) |
+| `GET /api/v1/busca?q=secretaria&limite=20` — HTTP p50 (p95, n=15) | 190,9 ms (213,7) | 124,9 ms (203,0) |
+| `GET /api/v1/busca?q=vara&limite=20` — HTTP p50 (p95, n=15) | 191,7 ms (225,8) | 146,5 ms (170,3) |
+| `idx_scan` dos três após `pg_stat_reset()` + 42 requisições | — (não existiam) | 84 em cada (2 por requisição: `%>` e `LIKE`; `ix_contatos_busca_trgm` também 84) |
+
+A página de `secretaria` é idêntica byte a byte antes e depois (sha256 `9fe4c8d398edace8…`, 4.616
+bytes: 20 contatos com pontuação 1 e rótulos distintos). A de `vara` mantém o total (2.246) e a
+composição — 20 nós "Vara Criminal 2" com pontuação 1 —, mas 18 das 20 chaves mudam: há 720 nós
+homônimos empatados em pontuação e rótulo, e o `ORDER BY pontuacao DESC, rotulo` do `Buscar`
+(também o `usort` por `[pontuacao, rotulo]`) não desempata por `chave`; a escolha entre os empatados
+segue o plano (três requisições seguidas no mesmo plano devolveram o mesmo SHA-256). É um empate que
+já existia antes dos índices, não uma mudança de resultado; desempatar por `chave` fica como ajuste
+de ordenação, se for desejado.
+
+Com isso os quatro candidatos estão entregues e o benchmark fecha. O piso de ~113 ms do servidor
+embutido é o boot do Laravel por requisição (a listagem sem `q` custa ~16 ms de banco), não a
+consulta; e o `/busca?q=` deixou de ser candidato na Otimização (b) (~0,21–0,32 s nas rotas com
+mapa, na época).
+
 ## Reproduzir
 
 ```bash
@@ -212,6 +266,10 @@ cd apps/web/public && DB_DATABASE=diretorio_bench APP_URL=http://127.0.0.1:8011 
 python3 scripts/benchmark.py --base http://127.0.0.1:8011 --repeticoes 20
 psql -d diretorio_bench -v termo=secretaria -v repeticoes=30 -v indice=1 -f db/medir-busca.sql
 psql -d diretorio_bench -v termo=contadoria -v repeticoes=30 -v indice=0 -f db/medir-busca.sql
+
+# (d) índices de expressão: aplicar o baseline (idempotente) e conferir uso/validade
+psql -d diretorio_bench -1 -v ON_ERROR_STOP=1 -f db/schema.sql
+psql -d diretorio_bench -v ON_ERROR_STOP=1 -f db/verificar-plano.sql | grep -E "PASS|FALHOU"
 ```
 
 O `benchmark.py` sai com erro se alguma rota responder fora de 200. O `medir-busca.sql` pode ser

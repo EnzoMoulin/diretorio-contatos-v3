@@ -12,6 +12,8 @@ de DDL do app: o baseline não copia o schema para PHP, ele executa `db/schema.s
 | `0001_01_01_000002_criar_sessoes_e_cache.php` | `sessions`, `cache`, `cache_locks` | de `usuarios` (FK de `sessions.user_id`) |
 | `0001_01_01_000003_aplicar_locais_geo.php` | reaplica o `db/schema.sql` idempotente (banco anterior à ideia 01 ganha `locais_geo`; banco novo não sente diferença) | do baseline |
 | `0001_01_01_000004_criar_eventos.php` | `eventos` — contagem diária por rota e status (#178, observabilidade barata); `down()` derruba só ela | nenhuma |
+| `0001_01_01_000005_adicionar_conferencia.php` | reaplica o baseline — banco anterior à conferência ganha `conferido_em`/`conferido_por` e `ix_contatos_conferencia`; `down()` derruba só os dois | do baseline |
+| `0001_01_01_000006_aplicar_indices_de_expressao.php` | reaplica o baseline — banco anterior aos índices de expressão ganha `ix_comarcas_nome_trgm`, `ix_locais_busca_trgm` e `ix_nos_nome_trgm`; `down()` derruba só os três | do baseline |
 
 A ordem importa: `sessions` tem FK para `usuarios`, e as duas migrations de app usam a função de
 trigger criada no baseline. Não renomeie os arquivos para mudar a ordem — o timestamp do nome é o que

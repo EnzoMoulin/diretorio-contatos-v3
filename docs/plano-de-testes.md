@@ -14,7 +14,7 @@ _Atualizado em 23/12/2026: o gate de acessibilidade mede **13 telas em dois tema
 ou `firefox`; em 23/12/2026 rodou verde no WebKit 27.2. Ver `docs/acessibilidade.md`._
 
 _Atualizado em 22/12/2026 (noite — #178): suíte **231 testes / 1.925 asserções** (CI do PR #180), com
-`SaudeTest` e `ObservabilidadeTest`; o job `Imagem de produção` passa a exigir 6 migrations / 19
+`SaudeTest` e `ObservabilidadeTest`; o job `Imagem de produção` passa a exigir 7 migrations / 19
 tabelas e sonda o `/healthz` no container._
 
 _Atualizado em 22/12/2026 (mapa no celular e cartão social): `tests/medicoes/celular.mjs` (manual)
@@ -286,10 +286,10 @@ coluna que importa: **a aplicação não escreve**, então quase tudo é guardad
 | 49 | coordenada sem fonte é recusada | DDL | carga de coordenada |
 | 50 | apagar local leva a coordenada junto | DDL (cascata) | excluir local |
 
-As 21 invariantes de **carga** e as 5 de **plano** também rodam em `db/testar-schema.sh`, mas só com
+As 21 invariantes de **carga** e as 7 de **plano** também rodam em `db/testar-schema.sh`, mas só com
 `SEED_JSON` — o job do CI roda sem seed, de propósito (não pendurar o CI de push na disponibilidade do
-repositório irmão). Medida de hoje no host: **77 PASS** (50 estruturais + idempotência + 21 de carga +
-5 de plano).
+repositório irmão). Medida de hoje no host: **80 PASS** (50 estruturais + idempotência + reaplicação
+em banco antigo + 21 de carga + 7 de plano).
 
 ### 7b. Capa por CEP (ideia 01, #5)
 
@@ -317,7 +317,7 @@ de prometer rua. Remedido em 18/12/2026: 73 de 73 locais com coordenada, os 73 e
 | Requisito | Prova |
 | :--- | :--- |
 | o Dockerfile constrói com contexto na raiz e o DDL entra na imagem | job `Imagem de produção` |
-| `migrate --force` cria as 19 tabelas num Postgres vazio | mesmo job (mede `migrations` = 6 e as 19 tabelas) |
+| `migrate --force` cria as 19 tabelas num Postgres vazio | mesmo job (mede `migrations` = 7 e as 19 tabelas) |
 | `GET /healthz` responde 200 com `ok`, `banco.ok`, `latencia_ms` numérico e `commit` nulo (sem `RENDER_GIT_COMMIT` no job) | mesmo job (último passo, `jq -e`) |
 | o léxico de sinônimos entra no boot (61 termos) | mesmo job (mede a expansão de um termo) |
 | `/up` não toca no banco | mesmo job (`/up` responde com o banco recém-subido) |
@@ -361,7 +361,7 @@ medido no job — e o resumo na virada do dia com `CACHE_STORE=database` só se 
 | Lacuna | Por que | Gatilho para fechar |
 | :--- | :--- | :--- |
 | **Escrita (demais telas)** (arquivar, excluir, editar sinônimo) | o `/admin` já edita Comarcas, Locais, Nós, Contatos, Úteis e Usuários, cria e remove Contatos/Úteis, decide Pedidos, confere e define senha, tudo testado contra Postgres (F-14); arquivamento, exclusão de estrutura e o léxico de sinônimos ainda não têm tela | item 6 — cada tela herda a Policy e exige teste de rota contra Postgres, nunca SQLite (F-14) |
-| **Invariantes de carga no CI** | dependem do seed do v2, que mora no repositório irmão | rodar `db/testar-schema.sh` com `SEED_JSON` antes de release (hoje feito à mão: 76 PASS) |
+| **Invariantes de carga no CI** | dependem do seed do v2, que mora no repositório irmão | rodar `db/testar-schema.sh` com `SEED_JSON` antes de release (hoje feito à mão: 80 PASS no host) |
 | **Geometria do mapa** (enquadramento, discos, legenda, inset) | depende de viewport, CSS compilado e `window.__malha`; o Pest roda `withoutVite()` | já existe a régua (`tests/medicoes/`); virar gate quando o e2e do mapa tiver alvo versionado |
 | **Fumaça de console (`pageerror === 0`)** | `tests/e2e/fumaca.js` mede o protótipo, que é gitignored | no dia em que a rota com `#mapa` existir no `apps/web`, o mesmo script aponta para a URL do app |
 | **Ficha A4 impressa** | é `<section>` oculta; a régua de 44 px não a alcança | provada por Pest (HTML inteiro) e por PDF medido à mão |
