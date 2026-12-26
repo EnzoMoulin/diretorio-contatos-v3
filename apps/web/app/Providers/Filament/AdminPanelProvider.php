@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\Login;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -28,9 +29,17 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(Login::class)
             ->brandName('Ramal · gestão')
             ->favicon(asset('favicon.svg'))
+            // Tema próprio (Vite + Tailwind 4): o CSS do Filament mais a
+            // entrada do painel com a identidade do Ramal e a dupla tipográfica
+            // do site. Os assets do Filament (app.css, livewire, Inter local)
+            // saem de `php artisan filament:assets` no build da imagem.
+            ->viteTheme([
+                'resources/css/filament/admin/theme.css',
+                'resources/js/filament/admin.js',
+            ])
             ->colors([
                 'primary' => Color::Teal,
             ])
