@@ -23,6 +23,11 @@ autoriza código agora.
 > realce do termo e buscas recentes no navegador). Em 23/12/2026 o **07** fechou com o **modo
 > balcão** (`/balcao`); **15** segue aberto.
 
+> **Fechamento de 26/12/2026:** o **09** saiu de "condicional" (gatilho da paginação cumprido em
+> 22/12/2026) e está feito — `docs/benchmark.md`, com gerador, roteiro e números medidos. Com isso
+> o único item com veredito **fazer** da v3 é o **15** (idade do dado; ainda sem gatilho, D-3), e
+> seguem condicionais 02, 05, 13, 17 e 21; 03 e 19 estão fora da v3 (v4 congelada / pós-v3).
+
 ## Quadro
 
 | # | Ideia | Fase | Gatilho | Veredito |
@@ -35,7 +40,7 @@ autoriza código agora.
 | 06 | Paridade de contrato v2 × v3 | v3, CI | rotas de leitura da v3 respondendo | feita em 25/11/2026 (#42) — `docs/paridade-contrato-v2.md` e comparador no CI |
 | 07 | "Modo balcão": busca em menos de 5 s | v3, busca pública | mesma etapa da ideia 01 | feita em 23/12/2026 — `/balcao` |
 | 08 | URL estável por chave + breadcrumb compartilhável | v3, busca pública | rotas públicas definidas | feita em 11/12/2026 (#75) — `/comarca`, `/local` e `/contato` por chave + trilha |
-| 09 | Benchmark publicado com base sintética 10× | v3/v4 | paginação implementada | condicional |
+| 09 | Benchmark publicado com base sintética 10× | v3/v4 | paginação implementada | feita em 26/12/2026 (#197) — `docs/benchmark.md` (gerador, p50/p95 por rota com/sem índice e a consulta canônica) |
 | 10 | Paleta de comandos (Ctrl+K) | v3, polimento | busca pública fechada | feita em 22/12/2026 (#168) |
 | 11 | Observabilidade barata (`/healthz`, eventos, log) | v3, deploy | primeiro deploy no ar | feita em 22/12/2026 (#178) |
 | 12 | Acessibilidade como gate de CI | v3, CI | CI da v3 existir | feita em 25/11/2026 (#42) — `docs/acessibilidade.md` e `tests/acessibilidade` no CI |
@@ -204,6 +209,14 @@ números no README: p50/p95 por rota, antes e depois do índice.
 **Por que:** é a forma honesta de falar de performance sem inventar número, e prova que paginação e
 índice GIN servem para algo. Condicional: só depois de paginação implementada, senão mede o que não
 existe.
+
+**Estado 26/12/2026:** feita — `db/gerar-base-sintetica.py` (stdlib, semente fixa, escala N; 10× =
+18.020 contatos), `scripts/benchmark.py` (p50/p95 nas 8 rotas, com e sem `ix_contatos_busca_trgm`),
+`db/medir-busca.sql` (consulta canônica) e `docs/benchmark.md` com os números e o roteiro. O que a
+medição mostrou: o GIN cai de ~7,3 ms para ~0,9–1,3 ms no p50 da consulta canônica, mas **nenhuma
+rota o usa** (`idx_scan = 0`); o custo das telas a 10× está no `word_similarity` (~1,4 s em
+`/busca`) e numa agregação `WITH RECURSIVE arvore` (~1,17 s em `/local` e `/comarca`), não na
+paginação (página 2 ≈ página 1). Nenhuma otimização foi feita neste item.
 
 ### 10 — Paleta de comandos (Ctrl+K)
 

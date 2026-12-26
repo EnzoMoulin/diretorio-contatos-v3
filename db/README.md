@@ -20,6 +20,8 @@ saíram do baseline em 25/11/2026.
 | `verificar-carga.sql` | 21 invariantes sobre a base carregada (volumes, vínculos, profundidade, procedência, busca e endereço oficial da Sede). |
 | `verificar-plano.sql` | 5 invariantes de **plano**: prova que o índice GIN serve a `busca_texto ILIKE norm_texto(...)` e que `lower(unaccent(valor))` não usa índice nenhum. |
 | `medir-limiar.sql` | Mede `similarity`/`word_similarity` no vocabulário real e mostra de onde sai o `similarity_threshold` do motor. Não é invariante: é medição, com tabela na tela. |
+| `gerar-base-sintetica.py` | Gera o seed sintético determinístico em escala N (escala 1 = contagens do seed do v2; escala 10 = 18.020 contatos, 8.560 nós, 690 comarcas + Sede, 720 fóruns, 110 úteis). Nada é copiado do seed real: comarcas são municípios do ES, o resto é rótulo inventado e valor mascarado com `X`; a mesma semente gera o mesmo arquivo. |
+| `medir-busca.sql` | Mede a consulta canônica trigram (a mesma de `verificar-plano.sql`) com e sem `ix_contatos_busca_trgm` — o `-v indice=0` derruba o índice dentro da transação e desfaz no `ROLLBACK`. Tabela p50/p95; ver `docs/benchmark.md`. |
 | `testar-schema.sh` | Cria `<base>_teste`, aplica o DDL duas vezes, simula o banco anterior à conferência (sem `conferido_em`/`conferido_por`/`ix_contatos_conferencia`) e reaplica o DDL, roda tudo e apaga o banco. |
 | `expurgar-historico.sql` | Retenção de 180 dias: agrega em `historico_mensal` e apaga as linhas cruas, na mesma transação. `-v dias=N` muda o prazo; rodar de novo não faz nada (medido: 150 → 0). |
 
