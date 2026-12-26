@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Uteis;
 
 use App\Escopo\ResolvedorDeEscopo;
+use App\Filament\Resources\Uteis\Pages\CreateUtil;
 use App\Filament\Resources\Uteis\Pages\EditUtil;
 use App\Filament\Resources\Uteis\Pages\ListUteis;
 use App\Filament\Resources\Uteis\Schemas\UtilForm;
@@ -14,6 +15,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Builder;
 
 class UtilResource extends Resource
@@ -68,6 +70,15 @@ class UtilResource extends Resource
         return $query->whereRaw('1 = 0');
     }
 
+    /**
+     * Só o escopo total cria telefone útil (`criarUtil` da Policy): o `create`
+     * genérico segue `false`, como para a estrutura.
+     */
+    public static function getCreateAuthorizationResponse(): Response
+    {
+        return static::getAuthorizationResponse('criarUtil');
+    }
+
     public static function getRelations(): array
     {
         return [];
@@ -77,6 +88,7 @@ class UtilResource extends Resource
     {
         return [
             'index' => ListUteis::route('/'),
+            'create' => CreateUtil::route('/create'),
             'edit' => EditUtil::route('/{record}/edit'),
         ];
     }

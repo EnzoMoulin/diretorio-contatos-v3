@@ -40,7 +40,7 @@ Cinco rotas. Quatro são a **Gestão** (`GET /entrar`, `POST /entrar`, `GET /rec
 
 | Item | Balde | Situação |
 | --- | --- | --- |
-| Gestão: login, reconfirmar, sair | **Em andamento (24/12/2026)** | O item 6 do plano é Filament e entrou pelo `/admin` com login do `Usuario` e os Resources de Comarcas, Locais, Nós, Contatos e Úteis (ADR-011); o v3 tirou o item "Gestão · em breve" do rail em 16/12/2026 e a Gestão real é o `/admin` do Filament. O protótipo tem um `POST /entrar` **sem validação** — não é referência de qualidade, é referência de fluxo |
+| Gestão: login, reconfirmar, sair | **Resolvido (25/12/2026)** | O item 6 do plano é Filament e entrou pelo `/admin` com login do `Usuario` e os Resources de Comarcas, Locais, Nós, Contatos, Úteis e Usuários e as páginas Conferência, Histórico e Pedidos (ADR-011); o v3 tirou o item "Gestão · em breve" do rail em 16/12/2026 e a Gestão real é o `/admin` do Filament. O protótipo tem um `POST /entrar` **sem validação** — não é referência de qualidade, é referência de fluxo |
 | `GET /geo/es-municipios.geojson` | **Mecanismo trocado** | O demo servia a malha por rota porque não tinha pipeline de assets. O v3 publica pelo Vite (`resources/assets/uf32-municipios.geojson`, no build) — a rota não precisa existir |
 
 Nada mais. As telas do protótipo — capa, busca, comarca, local, contato, favoritos,

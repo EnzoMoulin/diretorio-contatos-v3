@@ -21,7 +21,8 @@ class UtilForm
                     ->components([
                         TextEntry::make('chave')
                             ->label('Chave')
-                            ->copyable(),
+                            ->copyable()
+                            ->visibleOn('edit'),
                         TextInput::make('nome')
                             ->label('Serviço')
                             ->required()
@@ -70,6 +71,7 @@ class UtilForm
                     ]),
                 Section::make('Procedência')
                     ->description('Alterar o valor ou o tipo regrava a procedência como "edição manual" com a data de hoje.')
+                    ->visibleOn('edit')
                     ->components([
                         TextEntry::make('fonte')
                             ->label('Fonte')

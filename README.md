@@ -95,7 +95,7 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   23/12/2026.
 - **Backoffice `/admin` (item 6, 24/12/2026):** Filament 5 no mesmo Laravel, login pelo model
   `Usuario` (e-mail/senha; só `ativo` entra; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR`
-  pelo escopo) e cinco Resources: **Comarcas** (lista com busca e filtro de arquivamento, edição
+  pelo escopo) e seis Resources: **Comarcas** (lista com busca e filtro de arquivamento, edição
   sem criar nem apagar), **Locais** (fórum ou Sede; lista com busca, filtros de comarca, tipo e
   arquivamento, edição de nome, endereço, CEP, e-mail, observação e ordem — tudo filtrado pelo
   escopo), **Nós** (lista com busca, filtros de local, tipo e arquivamento, edição de nome, tipo,
@@ -107,25 +107,56 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   (catálogo global: lista com busca e filtro de tipo; edição de nome do serviço, tipo, valor e
   ordem — chave e procedência só leitura; o `valor` segue a mesma regra numérica e mudar valor ou
   tipo regrava a procedência como no v2; só o escopo total vê, então gestor e editor abrem a
-  lista vazia). No grupo **Controle**, a **Conferência** (`/admin/conferencia`) mostra a fila de
+  lista vazia) e **Usuários** (`/admin/usuarios`: lista com busca por nome ou e-mail, filtros de
+  papel e situação e contador de contas no subtítulo, criação com senha inicial e edição de nome,
+  e-mail, papel, situação e nova senha, sem apagar — a conta sai de circulação por **Ativo**;
+  `UsuarioPolicy` própria: qualquer usuário ativo lê, só ADMIN ativo cria e edita). Desde 25/12/2026,
+  **Contatos** e **Úteis** têm também **Novo** e **Remover**: o cadastro passa
+  por Action de domínio (`CriarContato`/`CriarUtil`) e gera chave sequencial (`C######`/`UTL####`
+  pelo maior + 1 sob advisory lock), procedência `criação manual` com a data de hoje, conferência
+  vazia e `historico.acao = criar`; a remoção (`RemoverContato`/`RemoverUtil`) grava `acao = remover`
+  com o retrato do apagado em `antes`; a Policy expõe `criarContato` (o escopo cobre o local ou o nó)
+  e `criarUtil` (catálogo global: só escopo total), e o `delete` sai para quem editaria o registro —
+  Comarcas, Locais e Nós seguem sem criar nem apagar. No formulário de contato a seção **Onde fica**
+  (criação) oferece só locais e nós do escopo e obriga o nó para quem não cobre o local. Nos cinco
+  formulários de edição o **Salvar** fica fixo no rodapé e repetido no topo da página. No grupo
+  **Controle**, a **Conferência** (`/admin/conferencia`) mostra a fila de
   reconferência — nunca conferidos primeiro, depois o `vigente_desde` mais antigo — e a ação
   `✓ Conferir` grava `conferido_em`/`conferido_por` e registra `acao = conferir` no histórico,
   habilitada pela Policy (`conferir` = `editar`); o **Histórico** (`/admin/historico`) lista as
   mudanças do dado com autor, ação, entidade e o recorte antes/depois, filtráveis por entidade e
-  ação — toda edição dos cinco Resources grava `acao = atualizar` ali. A exceção
+  ação — toda edição dos cinco Resources grava `acao = atualizar` ali. O **Pedidos** (`/admin/pedidos`)
+  é a fila de pedidos de acesso: abre nos pendentes (filtro de situação e de nível), mostra
+  solicitante com e-mail, nível, alvo, motivo e decisão (autor e data) e traz duas ações por linha,
+  desabilitadas para quem não é ADMIN ativo (`DiretorioPolicy::decidir`): **Aprovar** — vincula o
+  pedido ao usuário do e-mail (pelo `usuario_id` quando o e-mail confere; sem conta, cria um
+  `EDITOR` ativo com senha aleatória) e concede o escopo pedido por `ConcederAcesso`; pedido sem
+  `alvo_chave` só liga a conta — e **Recusar** — exige motivo (até 500 caracteres), que fica no
+  pedido. Cada decisão grava `auditoria` (`pedido.aprovado`/`pedido.recusado`), além do rastro de
+  `usuario.criado` e `acesso.concedido`, e pedido já decidido não se decide de novo. Os pedidos
+  sintéticos da demo entram pelo `PedidoSeeder`, só com a tabela vazia, rodado no entrypoint como o
+  de sinônimos. A tela de **Usuários** fecha a gestão de acesso: cada passo em Action de domínio com
+  `auditoria` — `CriarUsuario` (senha de 8 a 72 bytes, `papel` e `ativo` fora do mass assignment),
+  `AtualizarUsuario` (nome até 120, e-mail em minúsculas e único sem caixa), `DefinirSenha` (grava
+  só `['senha' => 'definida']`, nunca o valor ou o hash; é como a conta nascida na aprovação de um
+  pedido recebe senha), `AlterarPapel` e `DefinirAtivo`, que recusam rebaixar ou desativar o último
+  ADMIN ativo; papel e situação da própria conta ficam travados no formulário e no handler, e erro
+  de domínio vira erro de campo na edição (`usuario.criado`/`usuario.atualizado`/
+  `usuario.papel_alterado`/`usuario.ativo_alterado`/`usuario.senha_definida`). A exceção
   de advisory do `openspout`
   (`PKSA-fzw3-cjhk-3239`) está no ADR-011, com saída
-  na issue #184; o painel não expõe importação/exportação de planilha. **Suíte: 310 testes / 2.407
-  asserções**.
-- **Em aberto:** o item 6 segue em andamento (faltam pedidos e aprovação); o marco v4 (FastAPI)
-  está fora de escopo pelo ADR-010.
+  na issue #184; o painel não expõe importação/exportação de planilha. **Suíte: 347 testes / 2.695
+  asserções** (+11 em `PainelUsuariosTest`).
+- **Em aberto:** o checklist do item 6 (issue #179) está completo desde 25/12/2026 (o último bloco
+  foi a tela de Usuários/papéis e a definição de senha); o marco v4 (FastAPI) está fora de escopo
+  pelo ADR-010.
 
 ## O que olhar no código
 
 | Para ver | Comece por |
 | :--- | :--- |
-| Painel `/admin` (Filament 5) | `apps/web/app/Providers/Filament/AdminPanelProvider.php`, `apps/web/app/Filament/Resources/{Comarcas,Locais,Nos,Contatos,Uteis}/`, `apps/web/tests/Feature/{PainelAdminTest,PainelLocaisTest,PainelNosTest,PainelContatosTest,PainelUteisTest}.php`, `docs/adr-011-filament-5-e-excecao-openspout.md` |
-| Autorização por escopo e gestão de acesso | `apps/web/app/Escopo/`, `apps/web/app/Policies/DiretorioPolicy.php`, `apps/web/app/Actions/ConcederAcesso.php`, `apps/web/tests/Feature/EscopoTest.php` |
+| Painel `/admin` (Filament 5) | `apps/web/app/Providers/Filament/AdminPanelProvider.php`, `apps/web/app/Filament/Resources/{Comarcas,Locais,Nos,Contatos,Uteis,Usuarios}/`, `apps/web/app/Filament/Pages/{Conferencia,Historico,Pedidos}.php`, `apps/web/tests/Feature/{PainelAdminTest,PainelLocaisTest,PainelNosTest,PainelContatosTest,PainelUteisTest,PainelUsuariosTest,PainelConferenciaTest,PainelHistoricoTest,PainelPedidosTest}.php`, `docs/adr-011-filament-5-e-excecao-openspout.md` |
+| Autorização por escopo e gestão de acesso | `apps/web/app/Escopo/`, `apps/web/app/Policies/{DiretorioPolicy,UsuarioPolicy}.php`, `apps/web/app/Actions/{ConcederAcesso,AprovarPedido,RecusarPedido,DefinirSenha}.php`, `apps/web/tests/Feature/{EscopoTest,PainelUsuariosTest}.php` |
 | Leitura com filtros, paginação e contagem por canal | `apps/web/app/Actions/ListarContatos.php`, `apps/web/tests/Feature/ContatosTest.php` |
 | Busca com sinônimos e a tela de resultados | `apps/web/app/Actions/Buscar.php`, `apps/web/resources/views/busca.blade.php`, `apps/web/tests/Feature/BuscaTest.php`, `apps/web/tests/Feature/BuscaTelaTest.php` |
 | Modo balcão (ideia 07): foco no campo e cópia em um toque | `apps/web/app/Http/Controllers/BuscaController.php`, `apps/web/resources/views/balcao.blade.php`, `apps/web/resources/views/components/linha-balcao.blade.php`, `apps/web/tests/Feature/BalcaoTest.php` |
@@ -246,6 +277,9 @@ está em `tests/e2e/` e serviu de régua para a implementação das telas da con
 | **Zero some do resumo da linha da comarca no painel** (25/12/2026): a linha do painel mostrava "1 fórum · 0 unidades" nas comarcas cujo fórum não tem unidade — 25 das 69 (36%, quase toda a região Norte) — ao lado de 2 a 21 contatos, o que lia como comarca vazia. Agora a linha escreve só o que existe: "1 fórum" quando não há unidade, "N fóruns · M unidades" quando há, com o "·" só entre os dois termos; contagem zerada não é escrita no resumo (zero só fala quando é a resposta, nas telas de estado vazio da busca, do balcão e de Úteis). É a mesma régua que a ficha da comarca já usava (`ficha-corpo.blade.php`: "N contatos do fórum" no lugar de "0 unidades"). Na mesma rodada, `BuscaDestaqueTest` ganhou `endereco` fixo (`Rua A, 1`) na fixture: o `streetAddress()` do Faker podia sortear "Vitória" e a busca (`q=vitoria`, que lê endereço desde 22/12) acendia Serra sem ele estar no resultado, deixando a suíte intermitente. **Suíte: 311 testes / 2.412 asserções** verdes (+1 em `ComarcasTest`), Pint `passed`, PHPStan 0 | `apps/web/resources/views/inicio.blade.php`, `apps/web/tests/Feature/{ComarcasTest,BuscaDestaqueTest}.php`, `README.md` |
 | **Schema reaplicável em banco que nasceu antes da conferência** (25/12/2026): o `db/schema.sql` reaplicado pela migration `000005` falhava num banco existente — os `COMMENT ON COLUMN contatos.conferido_em`/`conferido_por` vinham **antes** dos `ALTER TABLE … ADD COLUMN IF NOT EXISTS` que criam as colunas, e o `CREATE TABLE IF NOT EXISTS contatos` não altera tabela existente; o erro `column "conferido_em" of relation "contatos" does not exist` (SQLSTATE 42703) derrubou os deploys de 24 e 25/12 (#190 e #191, ambos `update_failed` com o build verde). Os dois `ALTER` subiram para logo depois do `CREATE TABLE contatos`, antes dos comentários; banco novo segue no-op e banco antigo ganha as colunas antes do comentário. Reproduzido no Postgres local (schema de `f18d02c` → schema novo falha antes, passa depois, 2ª aplicação idempotente) e `db/testar-schema.sh` verde (50 invariantes + idempotência) | `db/schema.sql` |
 | **Guarda de CI para o schema em banco antigo** (25/12/2026): `db/testar-schema.sh` passou a simular o banco nascido antes da conferência — derruba `conferido_em`, `conferido_por` e `ix_contatos_conferencia` e reaplica `db/schema.sql`, exigindo que as três voltem; o job `DDL e invariantes (Postgres 16)` roda o script, então a regressão do #190/#191 passa a reprovar no PR, não no deploy. Provado que o guarda pega a regressão: com os `ALTER` de volta depois dos `COMMENT ON COLUMN`, o script para com `column "conferido_em" … does not exist` (SQLSTATE 42703). **51 → 52 PASS** (50 invariantes + idempotência + banco antigo) | `db/testar-schema.sh`, `db/README.md`, `docs/plano-de-testes.md`, `README.md` |
+| **Pedidos e aprovação no `/admin`** (25/12/2026, #179): o grupo **Controle** ganhou a página **Pedidos** (`/admin/pedidos`), fila de pedidos de acesso com filtro de situação (abre em `pendente` com o progresso no subheading) e de nível, solicitante com e-mail, nível, alvo, motivo, recebido/decidido em, autor da decisão e motivo da recusa; qualquer usuário do painel vê, só o ADMIN ativo decide (`DiretorioPolicy::decidir` desabilita as ações e as Actions autorizam de novo; o demo lê). **Aprovar** confirma, vincula o pedido ao usuário do e-mail (pelo `usuario_id` quando o e-mail confere; sem conta, cria um `EDITOR` ativo com senha aleatória via `CriarUsuario`) e concede o escopo pedido por `ConcederAcesso`; pedido sem `alvo_chave` (acesso amplo) só liga a conta, sem escopo; alvo inexistente desfaz tudo (transação) e avisa. **Recusar** exige motivo (até 500 caracteres, espaços normalizados), gravado em `pedidos.motivo_recusa`; cada decisão registra `auditoria` (`pedido.aprovado`/`pedido.recusado`), além de `usuario.criado` e `acesso.concedido`, e pedido já decidido não se decide de novo. `Pedido` ganhou `HasFactory` (estados `aprovado()`/`recusado()`) e os mapas `NIVEIS`/`STATUS`; o `PedidoSeeder` cria dois pedidos sintéticos pendentes (Marina Alves/comarca e Rafael Gomes/local, e-mails `@exemplo.jus.br`) quando `pedidos` está vazia, chamado pelo `DatabaseSeeder` e pelo entrypoint. **Suíte: 311 → 323 testes / 2.412 → 2.523 asserções** verdes (+10 em `PainelPedidosTest`, +2 em `PedidoSeederTest`), Pint `passed`, PHPStan 0 | `apps/web/app/Actions/{AprovarPedido,RecusarPedido}.php`, `apps/web/app/Filament/Pages/Pedidos.php`, `apps/web/resources/views/filament/pages/pedidos.blade.php`, `apps/web/app/{Models/Pedido,Policies/DiretorioPolicy,Providers/AppServiceProvider}.php`, `apps/web/database/factories/PedidoFactory.php`, `apps/web/database/seeders/{PedidoSeeder,DatabaseSeeder}.php`, `apps/web/docker/producao/entrypoint.sh`, `apps/web/tests/Feature/{PainelPedidosTest,PedidoSeederTest}.php`, `docs/plano-v3.md`, `docs/plano-de-testes.md`, `README.md` |
+| **Escrita e formulários longos no `/admin`** (25/12/2026, #179): **Contatos** e **Úteis** ganharam **Novo** e **Remover** (Comarcas, Locais e Nós seguem sem criar nem apagar). O cadastro passa por Action de domínio (`CriarContato`, `CriarUtil`): chave sequencial `C######`/`UTL####` como maior + 1 sob `pg_advisory_xact_lock`, procedência `criação manual` com a data de hoje, conferência vazia e `historico.acao = criar`; a remoção (`RemoverContato`, `RemoverUtil`) grava `acao = remover` com o retrato do apagado em `antes` e `depois` nulo. A Policy ganhou `criarContato` (o escopo cobre o local ou o nó; ADMIN tudo) e `criarUtil` (catálogo global: só escopo total), o `delete` libera contato/útil para quem editaria (`create` da estrutura segue falso) e as páginas de criar perguntam por `getCreateAuthorizationResponse()`. A seção **Onde fica** do formulário de contato (só na criação) oferece locais e nós filtrados pelo escopo e obriga o nó para o editor que não cobre o local; chave e procedência só aparecem na edição. Nos cinco formulários de edição o **Salvar** fica fixo no rodapé (`areFormActionsSticky`) e repetido no topo (`SalvaNoTopo`, ação `salvar`), e o histórico usa `Historico::retrato()` como fonte única. **Suíte: 323 → 336 testes / 2.523 → 2.597 asserções** verdes (+13 em `PainelEscritaTest`; os dois casos de "sem rota de criar" viraram os de acesso), Pint `passed`, PHPStan 0 | `apps/web/app/Actions/{CriarContato,RemoverContato,CriarUtil,RemoverUtil}.php`, `apps/web/app/Filament/Concerns/{SalvaNoTopo,RegistraAlteracaoNoHistorico}.php`, `apps/web/app/Filament/Resources/{Contatos,Uteis}/`, `apps/web/app/Models/{Contato,TelefoneUtil,Historico}.php`, `apps/web/app/Policies/DiretorioPolicy.php`, `apps/web/tests/Feature/{PainelEscritaTest,PainelContatosTest,PainelUteisTest}.php`, `docs/plano-v3.md`, `docs/plano-de-testes.md`, `README.md` |
+| **Usuários e papéis no `/admin`** (25/12/2026, #179): sexto Resource, **Usuários** (`/admin/usuarios`, grupo Controle, sort 4), fecha o checklist do item 6 — lista com busca por nome ou e-mail e filtros de papel (`SelectFilter`) e situação (`TernaryFilter`), contador de contas no subtítulo, **Novo usuário** e edição de nome, e-mail, papel, situação e **Nova senha** opcional (em branco, a atual continua), sem apagar: a conta sai de circulação por **Ativo**. Cada passo em Action de domínio com `auditoria`: `AtualizarUsuario` (nome até 120, e-mail em minúsculas e único sem caixa, via `whereRaw('lower(email) = ?')`), `DefinirSenha` (8 a 72 bytes; grava só `['senha' => 'definida']`, nunca o valor ou o hash), `AlterarPapel` e `DefinirAtivo` (recusam rebaixar ou desativar o último ADMIN ativo) e `CriarUsuario` (agora com `ativo` opcional). Papel e situação da própria conta ficam desabilitados no formulário e o handler os ignora; erro de domínio vira erro de campo (`papel`/`ativo`/`nova_senha`) por `ValidationException` dentro da transação. `UsuarioPolicy` própria (qualquer usuário ativo lê, só ADMIN ativo cria e edita; `delete` não existe) registrada no `AppServiceProvider`. **Suíte: 336 → 347 testes / 2.597 → 2.695 asserções** verdes (+11 em `PainelUsuariosTest`), Pint `passed`, PHPStan 0 | `apps/web/app/Actions/{AtualizarUsuario,DefinirSenha,AlterarPapel,DefinirAtivo,CriarUsuario}.php`, `apps/web/app/Policies/UsuarioPolicy.php`, `apps/web/app/Filament/Resources/Usuarios/`, `apps/web/app/Models/Usuario.php`, `apps/web/app/Providers/AppServiceProvider.php`, `apps/web/tests/Feature/PainelUsuariosTest.php`, `docs/{plano-v3,plano-de-testes}.md`, `apps/web/README.md` |
 | Direção visual escolhida: **A — mapa protagonista**, paleta slate + turquesa | `docs/identidade-visual.md` |
 | Blueprint de deploy e imagem Docker (nginx + php-fpm, migrations no entrypoint) | `render.yaml`, `apps/web/Dockerfile`, `apps/web/docker/producao/` |
 | CI: varredura de privacidade + DDL em Postgres 16 real | `.github/workflows/testes.yml` |

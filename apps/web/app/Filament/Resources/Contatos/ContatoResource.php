@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Contatos;
 
 use App\Escopo\ResolvedorDeEscopo;
+use App\Filament\Resources\Contatos\Pages\CreateContato;
 use App\Filament\Resources\Contatos\Pages\EditContato;
 use App\Filament\Resources\Contatos\Pages\ListContatos;
 use App\Filament\Resources\Contatos\Schemas\ContatoForm;
@@ -14,6 +15,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Builder;
 
 class ContatoResource extends Resource
@@ -68,6 +70,16 @@ class ContatoResource extends Resource
         return $query->visiveisPor($escopo);
     }
 
+    /**
+     * O `create` da Policy segue `false` (a estrutura nasce do seed), então a
+     * pergunta "pode criar?" vai para `criarContato`: ADMIN sempre;
+     * gestor/editor com algum local ou nó no escopo.
+     */
+    public static function getCreateAuthorizationResponse(): Response
+    {
+        return static::getAuthorizationResponse('criarContato');
+    }
+
     public static function getRelations(): array
     {
         return [];
@@ -77,6 +89,7 @@ class ContatoResource extends Resource
     {
         return [
             'index' => ListContatos::route('/'),
+            'create' => CreateContato::route('/create'),
             'edit' => EditContato::route('/{record}/edit'),
         ];
     }

@@ -2,20 +2,52 @@
 
 namespace App\Filament\Resources\Contatos\Pages;
 
+use App\Actions\RemoverContato;
 use App\Filament\Concerns\RegistraAlteracaoNoHistorico;
+use App\Filament\Concerns\SalvaNoTopo;
 use App\Filament\Resources\Contatos\ContatoResource;
 use App\Models\Contato;
+use App\Models\Usuario;
+use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditContato extends EditRecord
 {
     use RegistraAlteracaoNoHistorico;
+    use SalvaNoTopo;
 
     protected static string $resource = ContatoResource::class;
 
     protected function getHeaderActions(): array
     {
-        return [];
+        return [
+            $this->acaoSalvarNoTopo(),
+            DeleteAction::make()
+                ->label('Remover contato')
+                ->modalHeading(static function (Contato $record): string {
+                    $nome = $record->descricao !== '' ? $record->descricao : $record->valor;
+
+                    return sprintf('Remover %s — %s?', $record->chave, $nome);
+                })
+                ->modalDescription(static fn (Contato $record): string => sprintf(
+                    'O contato %s (%s) sai do diretório e não volta; o histórico guarda o retrato do que foi apagado.',
+                    $record->valor,
+                    $record->tipo,
+                ))
+                ->modalSubmitActionLabel('Remover')
+                ->using(static function (Contato $record): bool {
+                    $ator = auth()->user();
+
+                    if (! $ator instanceof Usuario) {
+                        return false;
+                    }
+
+                    app(RemoverContato::class)->executar($record, $ator);
+
+                    return true;
+                })
+                ->successRedirectUrl(ContatoResource::getUrl('index')),
+        ];
     }
 
     protected function entidadeDoHistorico(): string

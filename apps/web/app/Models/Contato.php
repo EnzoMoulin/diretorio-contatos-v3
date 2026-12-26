@@ -69,6 +69,22 @@ class Contato extends Model
     }
 
     /**
+     * Próxima chave sequencial no formato do v2 (`C000001`): o maior número
+     * já usado + 1, mesmo que contatos antigos tenham sido removidos — a
+     * chave nunca reaparece. Quem chama segura o advisory lock da chave
+     * dentro da transação, para dois cadastros simultâneos não colidirem.
+     */
+    public static function proximaChave(): string
+    {
+        $linha = static::query()
+            ->where('chave', '~', '^C[0-9]{6}$')
+            ->selectRaw('coalesce(max(substring(chave from 2)::int), 0) as maior')
+            ->first();
+
+        return sprintf('C%06d', (int) ($linha?->getAttribute('maior') ?? 0) + 1);
+    }
+
+    /**
      * Ordem do catálogo do PJES, como o seed a grava: no seed o campo é `ordem`
      * (1…n em cada bloco), que a carga leva para `ordem_num`, acompanhado de
      * `ordem_idx` (a linha do catálogo) e da chave. O seed já põe o contato do

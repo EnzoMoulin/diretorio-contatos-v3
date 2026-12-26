@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -17,9 +18,26 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $status
  * @property int|null $decidido_por
  * @property \Illuminate\Support\Carbon|null $decidido_em
+ * @property \Illuminate\Support\Carbon $criado_em
+ * @property \Illuminate\Support\Carbon $atualizado_em
  */
 class Pedido extends Model
 {
+    /** @use HasFactory<\Database\Factories\PedidoFactory> */
+    use HasFactory;
+
+    public const NIVEIS = [
+        'comarca' => 'Comarca',
+        'local' => 'Local',
+        'no' => 'Nó',
+    ];
+
+    public const STATUS = [
+        'pendente' => 'Pendente',
+        'aprovado' => 'Aprovado',
+        'recusado' => 'Recusado',
+    ];
+
     public const CREATED_AT = 'criado_em';
 
     public const UPDATED_AT = 'atualizado_em';

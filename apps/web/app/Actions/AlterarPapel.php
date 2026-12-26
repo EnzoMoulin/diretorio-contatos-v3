@@ -6,6 +6,11 @@ use App\Models\Auditoria;
 use App\Models\Usuario;
 use DomainException;
 
+/**
+ * Papel decide o que o usuário faz no painel. Trocar papel é ação de ADMIN na
+ * tela de Usuários; a guarda daqui impede que o último ADMIN ativo seja
+ * rebaixado — sem ele, ninguém mais abre Usuários nem decide pedidos.
+ */
 final class AlterarPapel
 {
     public function executar(Usuario $usuario, string $papel, Usuario $ator): Usuario
@@ -22,6 +27,10 @@ final class AlterarPapel
             return $usuario;
         }
 
+        if ($anterior === 'ADMIN' && $usuario->ativo && ! $this->haOutroAdminAtivo($usuario)) {
+            throw new DomainException('O último administrador ativo não pode ser rebaixado.');
+        }
+
         $usuario->papel = $papel;
         $usuario->save();
 
@@ -35,5 +44,14 @@ final class AlterarPapel
         );
 
         return $usuario;
+    }
+
+    private function haOutroAdminAtivo(Usuario $usuario): bool
+    {
+        return Usuario::query()
+            ->whereKeyNot($usuario->getKey())
+            ->where('ativo', true)
+            ->where('papel', 'ADMIN')
+            ->exists();
     }
 }
