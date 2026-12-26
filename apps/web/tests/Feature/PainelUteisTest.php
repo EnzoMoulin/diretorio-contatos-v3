@@ -250,12 +250,14 @@ it('busca telefones úteis pelo valor na listagem', function () {
         ->assertCanNotSeeTableRecords([$outro]);
 });
 
-it('não expõe rota de criar nem de apagar telefone útil', function () {
-    $util = TelefoneUtil::factory()->create();
+it('abre a rota de criar telefone útil para o admin', function () {
     $admin = Usuario::factory()->admin()->create();
 
-    $this->actingAs($admin);
+    $this->actingAs($admin)->get('/admin/uteis/create')->assertOk();
+});
 
-    $this->get('/admin/uteis/create')->assertNotFound();
-    $this->get('/admin/uteis/'.$util->id.'/edit')->assertOk();
+it('nega a rota de criar telefone útil ao demo', function () {
+    $demo = Usuario::factory()->demo()->create();
+
+    $this->actingAs($demo)->get('/admin/uteis/create')->assertForbidden();
 });

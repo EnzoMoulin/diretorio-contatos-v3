@@ -339,12 +339,14 @@ it('busca contatos pelo valor na listagem', function () {
         ->assertCanNotSeeTableRecords([$outro]);
 });
 
-it('não expõe rota de criar nem de apagar contato', function () {
-    $contato = Contato::factory()->create();
+it('abre a rota de criar contato para o admin', function () {
     $admin = Usuario::factory()->admin()->create();
 
-    $this->actingAs($admin);
+    $this->actingAs($admin)->get('/admin/contatos/create')->assertOk();
+});
 
-    $this->get('/admin/contatos/create')->assertNotFound();
-    $this->get('/admin/contatos/'.$contato->id.'/edit')->assertOk();
+it('nega a rota de criar contato ao demo', function () {
+    $demo = Usuario::factory()->demo()->create();
+
+    $this->actingAs($demo)->get('/admin/contatos/create')->assertForbidden();
 });

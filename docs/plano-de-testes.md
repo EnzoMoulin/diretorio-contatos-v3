@@ -58,6 +58,17 @@ obrigatório e o motivo normalizado, o demo e o gestor vendo a fila com as açõ
 `PedidoSeederTest` (2 casos) cobre os dois pedidos sintéticos da demo, a idempotência e o banco
 vazio. Suíte: **323 testes / 2.523 asserções** (25/12/2026)._
 
+_Atualizado em 25/12/2026 (escrita e formulários longos — #179): `PainelEscritaTest` (11 casos)
+cobre criar contato pelo painel (chave `C%06d` seguinte ao maior, procedência `criação manual`,
+`vigente_desde` de hoje, conferência vazia e `historico.acao = criar` sem `id` no retrato),
+remover contato e útil (registro apagado, `acao = remover`, `antes` com o retrato e `depois` nulo),
+o admin abrindo `/admin/contatos/create` e `/admin/uteis/create` e o demo recebendo 403, o gestor
+criando só no local do seu escopo (fora dele a Action lança `AuthorizationException`), o editor de
+nó obrigado a escolher nó do seu escopo, o demo e o gestor sem criar nem apagar útil, e o
+`Salvar` do topo gravando com `areFormActionsSticky` verdadeiro; os casos de "sem rota de criar"
+de `PainelContatosTest` e `PainelUteisTest` viraram os de acesso (admin 200, demo 403). Suíte:
+**336 testes / 2.597 asserções** (25/12/2026)._
+
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
 (`arquivo::nome`) e a invariante de banco (`db/verificar-schema.sql`) que sustenta a regra.
