@@ -25,6 +25,10 @@ services:
         value: production
       - key: APP_DEBUG
         value: "false"
+      # Sem .env na imagem, o padrão do Laravel é en: o painel do Filament
+      # sairia em inglês. O mesmo pt_BR do .env.example local/CI.
+      - key: APP_LOCALE
+        value: pt_BR
       # A URL pública do serviço, com https:// (ex.: https://<serviço>.onrender.com).
       # O app confia no X-Forwarded-Proto do proxy e força https em produção.
       - key: APP_URL

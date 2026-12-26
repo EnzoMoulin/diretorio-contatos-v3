@@ -91,6 +91,12 @@ _Atualizado em 26/12/2026 (#184 — exceção do openspout): `PainelSemPlanilhaT
 4.33.1) além de manter o painel sem `ImportAction`/`ExportAction`. Suíte inalterada em **348 testes
 / 2.703 asserções**; `composer audit` limpo._
 
+_Atualizado em 26/12/2026 (entrada do painel): `PainelLoginTest` (4 casos) cobre a página
+`/admin/login` com a identidade nova (moldura `.ramal-login`, malha, textos, `wire:model` em
+e-mail/senha), a entrada pelo `App\Filament\Auth\Login`, o alerta de credenciais em português na
+chave `credenciais` e os campos vazios; `PainelAdminTest` passa a usar a mesma classe no lugar da
+página padrão do Filament. Suíte: **352 testes / 2.738 asserções** (26/12/2026)._
+
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
 (`arquivo::nome`) e a invariante de banco (`db/verificar-schema.sql`) que sustenta a regra.
