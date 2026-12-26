@@ -54,11 +54,11 @@ final class ObterLocal
      *     endereco: string,
      *     cep: string,
      *     email: string,
-     *     contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>,
+     *     contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>,
      *     unidades: list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>,
-     *     setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>,
+     *     setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>}>,
      *     numeros: array{unidades: int, setores: int, contatos: int},
-     *     ficha: list<array{titulo: string, raiz: string|null, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>
+     *     ficha: list<array{titulo: string, raiz: string|null, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>}>
      * }|null
      */
     public function executar(string $chave): ?array
@@ -103,7 +103,7 @@ final class ObterLocal
     }
 
     /**
-     * @return array{tipo: 'local', chave: string, nome: string, rotulo: string, comarca: array{chave: string, nome: string, ibge: string|null, foruns: int}|null, forum: null, endereco: string, cep: string, email: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>, unidades: list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>, setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>, numeros: array{unidades: int, setores: int, contatos: int}, ficha: list<array{titulo: string, raiz: string|null, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>}
+     * @return array{tipo: 'local', chave: string, nome: string, rotulo: string, comarca: array{chave: string, nome: string, ibge: string|null, foruns: int}|null, forum: null, endereco: string, cep: string, email: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>, unidades: list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>, setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>}>, numeros: array{unidades: int, setores: int, contatos: int}, ficha: list<array{titulo: string, raiz: string|null, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>}>}
      */
     private function daLocal(Local $local): array
     {
@@ -159,8 +159,8 @@ final class ObterLocal
      * modelo da unidade; unidades intermediárias sem contato direto não viram
      * cabeçalho vazio.
      *
-     * @param  list<array{chave: string, tipo: string, valor: string, descricao: string}>  $contatosLocais
-     * @return list<array{titulo: string, raiz: string|null, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>
+     * @param  list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>  $contatosLocais
+     * @return list<array{titulo: string, raiz: string|null, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>}>
      */
     private function fichaDoLocal(Local $local, array $contatosLocais): array
     {
@@ -177,7 +177,7 @@ final class ObterLocal
             )
             SELECT n.id, n.pai_id, n.chave, n.nome, n.ordem_num, n.ordem_idx,
                    ct.chave AS contato_chave, ct.tipo AS contato_tipo,
-                   ct.valor, ct.descricao
+                   ct.valor, ct.descricao, ct.fonte, ct.vigente_desde
             FROM arvore n
             LEFT JOIN contatos ct ON ct.no_id = n.id
             ORDER BY n.id,
@@ -187,7 +187,7 @@ final class ObterLocal
         /** @var list<object> $linhas */
         $linhas = DB::select($sql, [$local->id]);
 
-        /** @var array<int, array{id: int, pai_id: int|null, chave: string, nome: string, ordem_num: float|null, ordem_idx: int, filhos: list<int>, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}> $nos */
+        /** @var array<int, array{id: int, pai_id: int|null, chave: string, nome: string, ordem_num: float|null, ordem_idx: int, filhos: list<int>, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>}> $nos */
         $nos = [];
 
         foreach ($linhas as $linha) {
@@ -217,6 +217,8 @@ final class ObterLocal
                 'tipo' => (string) $campos['contato_tipo'],
                 'valor' => (string) $campos['valor'],
                 'descricao' => (string) $campos['descricao'],
+                'fonte' => (string) $campos['fonte'],
+                'vigente_desde' => $campos['vigente_desde'] === null ? null : (string) $campos['vigente_desde'],
             ];
         }
 
@@ -274,7 +276,7 @@ final class ObterLocal
     }
 
     /**
-     * @return array{tipo: 'unidade', chave: string, nome: string, rotulo: string, comarca: array{chave: string, nome: string, ibge: string|null, foruns: int}|null, forum: array{chave: string, nome: string}|null, endereco: string, cep: string, email: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>, unidades: list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>, setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>, numeros: array{unidades: int, setores: int, contatos: int}, ficha: array{}}
+     * @return array{tipo: 'unidade', chave: string, nome: string, rotulo: string, comarca: array{chave: string, nome: string, ibge: string|null, foruns: int}|null, forum: array{chave: string, nome: string}|null, endereco: string, cep: string, email: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>, unidades: list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>, setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>}>, numeros: array{unidades: int, setores: int, contatos: int}, ficha: array{}}
      */
     private function daUnidade(No $no): array
     {
@@ -347,7 +349,7 @@ final class ObterLocal
     /**
      * Contatos pendurados direto no local — o bloco sem título do catálogo.
      *
-     * @return list<array{chave: string, tipo: string, valor: string, descricao: string}>
+     * @return list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>
      */
     private function contatosDoLocal(int $localId): array
     {
@@ -355,12 +357,14 @@ final class ObterLocal
             ->where('local_id', $localId)
             ->whereNull('no_id')
             ->naOrdemDoCatalogo()
-            ->get(['chave', 'tipo', 'valor', 'descricao'])
+            ->get(['chave', 'tipo', 'valor', 'descricao', 'fonte', 'vigente_desde'])
             ->map(fn (Contato $contato): array => [
                 'chave' => $contato->chave,
                 'tipo' => $contato->tipo,
                 'valor' => $contato->valor,
                 'descricao' => (string) $contato->descricao,
+                'fonte' => (string) $contato->fonte,
+                'vigente_desde' => $contato->vigente_desde?->toDateString(),
             ])
             ->all();
     }
@@ -369,19 +373,21 @@ final class ObterLocal
      * Contatos do próprio nó (sem descer a subárvore): o que o cabeçalho da
      * unidade mostra antes das seções.
      *
-     * @return list<array{chave: string, tipo: string, valor: string, descricao: string}>
+     * @return list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>
      */
     private function contatosDoNo(int $noId): array
     {
         return Contato::query()
             ->where('no_id', $noId)
             ->naOrdemDoCatalogo()
-            ->get(['chave', 'tipo', 'valor', 'descricao'])
+            ->get(['chave', 'tipo', 'valor', 'descricao', 'fonte', 'vigente_desde'])
             ->map(fn (Contato $contato): array => [
                 'chave' => $contato->chave,
                 'tipo' => $contato->tipo,
                 'valor' => $contato->valor,
                 'descricao' => (string) $contato->descricao,
+                'fonte' => (string) $contato->fonte,
+                'vigente_desde' => $contato->vigente_desde?->toDateString(),
             ])
             ->all();
     }
@@ -391,7 +397,7 @@ final class ObterLocal
      * catálogo. Uma consulta só: a CTE desce a árvore uma vez e o LEFT JOIN
      * devolve uma linha por contato (ou uma linha nula para setor vazio).
      *
-     * @return list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string}>}>
+     * @return list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>}>
      */
     private function setores(int $noId): array
     {
@@ -408,7 +414,7 @@ final class ObterLocal
             )
             SELECT r.chave AS setor_chave, r.tipo AS setor_tipo, r.nome AS setor_nome,
                    ct.chave AS contato_chave, ct.tipo AS contato_tipo,
-                   ct.valor, ct.descricao
+                   ct.valor, ct.descricao, ct.fonte, ct.vigente_desde
             FROM nos r
             LEFT JOIN arvore a ON a.raiz_id = r.id
             LEFT JOIN contatos ct ON ct.no_id = a.id
@@ -448,6 +454,8 @@ final class ObterLocal
                 'tipo' => (string) $campos['contato_tipo'],
                 'valor' => (string) $campos['valor'],
                 'descricao' => (string) $campos['descricao'],
+                'fonte' => (string) $campos['fonte'],
+                'vigente_desde' => $campos['vigente_desde'] === null ? null : (string) $campos['vigente_desde'],
             ];
         }
 
