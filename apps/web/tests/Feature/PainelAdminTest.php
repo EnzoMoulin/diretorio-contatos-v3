@@ -1,10 +1,10 @@
 <?php
 
 use App\Actions\ConcederAcesso;
+use App\Filament\Auth\Login;
 use App\Filament\Resources\Comarcas\ComarcaResource;
 use App\Models\Comarca;
 use App\Models\Usuario;
-use Filament\Auth\Pages\Login;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 
