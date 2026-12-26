@@ -30,6 +30,16 @@ use Illuminate\Support\Str;
  *     catálogo — não pelo `ordem_num`, que numera por bloco de unidade e
  *     espalharia o WhatsApp do gabinete para o fim da lista — e nem pela data
  *     de criação.
+ *   - **O recorte intermediário é estreito e o texto é resolvido por nome.**
+ *     `filtrados` guarda só id, tipo, chave e as colunas de ordem; os nomes de
+ *     comarca, local, nó e setor só são juntados para as linhas da página.
+ *     Com `q`, os nomes distintos de nós, locais e comarcas são normalizados
+ *     uma vez em CTE materializada e cada palavra vira o conjunto de ids de
+ *     local e de nó que casam pelo próprio nome ou pelo nome do pai/comarca; o
+ *     `WHERE` do contato testa só o texto dele (`busca_texto`/`busca_digitos`)
+ *     e a pertinência a esses conjuntos, em vez de normalizar seis colunas de
+ *     cada linha da listagem. Total, contagem por canal e página saem na mesma
+ *     consulta.
  */
 final class ListarContatos
 {
@@ -46,6 +56,18 @@ final class ListarContatos
         'EMAIL' => 'E-mail',
         'FAX' => 'Fax',
     ];
+
+    /** Colunas da linha da listagem: as mesmas chaves que `itens` expõe. */
+    private const COLUNAS = <<<'SQL'
+        ct.chave, ct.tipo, ct.valor, ct.descricao, ct.fonte, ct.vigente_desde,
+        ct.ordem_num AS ordem_contato, ct.ordem_idx AS ordem_contato_idx,
+        l.chave AS local_chave, l.nome AS local_nome, l.tipo AS local_tipo,
+        l.ordem_num AS ordem_local, l.ordem_idx AS ordem_local_idx,
+        cm.chave AS comarca_chave, cm.nome AS comarca_nome,
+        coalesce(pai.nome, n.nome, l.nome) AS unidade,
+        coalesce(pai.chave, n.chave, l.chave) AS unidade_chave,
+        CASE WHEN pai.id IS NOT NULL THEN n.nome END AS setor
+    SQL;
 
     /** Rótulo canônico do tipo, ou `null` quando a forma não existe. */
     public static function rotulo(?string $tipo): ?string
@@ -89,47 +111,38 @@ final class ListarContatos
         $pagina = max(1, $pagina);
         $porPagina = $porPagina === null ? null : max(1, min(self::POR_PAGINA_MAXIMO, $porPagina));
 
-        [$core, $parametros] = $this->consulta($comarca, $local, $no);
-        [$condicaoTexto, $parametrosTexto] = $this->condicaoTexto($q);
+        [$sql, $parametros] = $this->consulta(
+            $comarca,
+            $local,
+            $no,
+            $this->termos($q),
+            $rotulo,
+            $porPagina,
+            $porPagina === null ? 0 : ($pagina - 1) * $porPagina,
+        );
+
+        /** @var array<string, mixed> $registro */
+        $registro = (array) (DB::selectOne($sql, $parametros) ?? []);
+
+        $total = (int) ($registro['total'] ?? 0);
 
         // `total` e `itens` respeitam o `tipo`; `totais` não — ele é justamente
         // a contagem por aba.
-        $onde = $condicaoTexto === '' ? [] : [$condicaoTexto];
-        $parametrosOnde = $parametrosTexto;
+        $totais = ['Telefone' => 0, 'WhatsApp' => 0, 'Ramal' => 0, 'E-mail' => 0, 'Fax' => 0];
 
-        if ($rotulo !== null) {
-            $onde[] = 'b.tipo = ?';
-            $parametrosOnde[] = $rotulo;
+        /** @var array<string, int|string> $porCanal */
+        $porCanal = json_decode((string) ($registro['totais'] ?? ''), true) ?: [];
+
+        foreach ($porCanal as $canal => $n) {
+            $totais[(string) $canal] = (int) $n;
         }
 
-        $total = $this->inteiro(
-            'SELECT count(*) AS n FROM ('.$core.') b'.$this->onde($onde),
-            array_merge($parametros, $parametrosOnde),
-        );
-
-        $totais = $this->totais($core, $parametros, $condicaoTexto, $parametrosTexto);
-
-        $sql = 'SELECT b.* FROM ('.$core.') b'.$this->onde($onde)
-            .' ORDER BY b.ordem_local NULLS LAST, b.ordem_local_idx,'
-            .' b.ordem_contato_idx, b.chave';
-
-        $parametrosSql = array_merge($parametros, $parametrosOnde);
-
-        if ($porPagina !== null) {
-            $sql .= ' LIMIT ? OFFSET ?';
-            $parametrosSql[] = $porPagina;
-            $parametrosSql[] = ($pagina - 1) * $porPagina;
-        }
-
-        /** @var list<object> $linhas */
-        $linhas = DB::select($sql, $parametrosSql);
+        /** @var list<array<string, mixed>> $linhas */
+        $linhas = json_decode((string) ($registro['itens'] ?? ''), true) ?: [];
 
         $itens = [];
 
-        foreach ($linhas as $linha) {
-            /** @var array<string, mixed> $campos */
-            $campos = (array) $linha;
-
+        foreach ($linhas as $campos) {
             $itens[] = [
                 'chave' => (string) $campos['chave'],
                 'tipo' => (string) $campos['tipo'],
@@ -168,153 +181,177 @@ final class ListarContatos
     }
 
     /**
-     * @param  list<string>  $condicoes
+     * Palavras do `q` normalizadas como no resto da busca: sem acento, em
+     * minúsculas, e só `[a-z0-9]` — o resto vira separador.
+     *
+     * @return list<string>
      */
-    private function onde(array $condicoes): string
+    private function termos(string $q): array
     {
-        return $condicoes === [] ? '' : ' WHERE '.implode(' AND ', $condicoes);
-    }
+        $normalizado = trim(preg_replace('/[^a-z0-9]+/', ' ', Str::lower(Str::ascii($q))) ?? '');
 
-    /**
-     * @param  list<mixed>  $parametros
-     */
-    private function inteiro(string $sql, array $parametros): int
-    {
-        $linha = DB::selectOne($sql, $parametros);
-
-        if ($linha === null) {
-            return 0;
+        if ($normalizado === '') {
+            return [];
         }
 
-        /** @var array<string, mixed> $campos */
-        $campos = (array) $linha;
-
-        return (int) $campos['n'];
+        return array_values(array_unique(array_filter(
+            explode(' ', $normalizado),
+            fn (string $termo): bool => $termo !== '',
+        )));
     }
 
     /**
-     * Corpo comum das três consultas: filtros de escopo, sem `tipo` — que é
-     * aplicado por fora para que os totais por canal saiam do mesmo recorte.
+     * Consulta única que devolve `total`, `totais` (JSON por canal) e `itens`
+     * (JSON da página).
      *
-     * @return array{0: string, 1: list<string>}
+     * Sem `q`, o recorte é um CTE `NOT MATERIALIZED`: o planejador repete a
+     * expansão em cada uma das três subconsultas como se fossem três queries
+     * soltas — materializar o recorte inteiro custaria mais que os planos
+     * separados. Com `q`, o recorte é materializado uma vez porque o filtro é
+     * a parte cara e não pode rodar três vezes.
+     *
+     * @param  list<string>  $termos
+     * @return array{0: string, 1: list<mixed>}
      */
-    private function consulta(?string $comarca, ?string $local, ?string $no): array
-    {
-        $condicoes = [];
+    private function consulta(
+        ?string $comarca,
+        ?string $local,
+        ?string $no,
+        array $termos,
+        ?string $rotulo,
+        ?int $porPagina,
+        int $deslocamento,
+    ): array {
+        $filtro = [];
         $parametros = [];
 
         if ($comarca !== null && $comarca !== '') {
-            $condicoes[] = 'cm.chave = ?';
+            $filtro[] = 'l.comarca_id = (SELECT id FROM comarcas WHERE chave = ?)';
             $parametros[] = $comarca;
         }
 
         if ($local !== null && $local !== '') {
-            $condicoes[] = 'l.chave = ?';
+            $filtro[] = 'l.chave = ?';
             $parametros[] = $local;
         }
 
         if ($no !== null && $no !== '') {
-            $condicoes[] = '(ct.no_id = (SELECT id FROM nos WHERE chave = ?)'
+            $filtro[] = '(ct.no_id = (SELECT id FROM nos WHERE chave = ?)'
                 .' OR ct.no_id IN (SELECT id FROM nos WHERE pai_id = (SELECT id FROM nos WHERE chave = ?)))';
             $parametros[] = $no;
             $parametros[] = $no;
         }
 
-        $sql = <<<'SQL'
-            SELECT ct.chave, ct.tipo, ct.valor, ct.descricao, ct.fonte, ct.vigente_desde,
-                   ct.ordem_num AS ordem_contato, ct.ordem_idx AS ordem_contato_idx,
-                   l.chave AS local_chave, l.nome AS local_nome, l.tipo AS local_tipo,
-                   l.ordem_num AS ordem_local, l.ordem_idx AS ordem_local_idx,
-                   cm.chave AS comarca_chave, cm.nome AS comarca_nome,
-                   coalesce(pai.nome, n.nome, l.nome) AS unidade,
-                   coalesce(pai.chave, n.chave, l.chave) AS unidade_chave,
-                   CASE WHEN pai.id IS NOT NULL THEN n.nome END AS setor,
-                   norm_texto(
-                       coalesce(ct.descricao, '') || ' ' || coalesce(ct.valor, '') || ' ' ||
-                       coalesce(n.nome, '') || ' ' || coalesce(pai.nome, '') || ' ' ||
-                       l.nome || ' ' || coalesce(cm.nome, '')
-                   ) AS alvo,
-                   ct.busca_digitos AS digitos
-              FROM contatos ct
-              JOIN locais l ON l.id = ct.local_id
-              LEFT JOIN comarcas cm ON cm.id = l.comarca_id
-              LEFT JOIN nos n ON n.id = ct.no_id
-              LEFT JOIN nos pai ON pai.id = n.pai_id
+        $colunas = self::COLUNAS;
+
+        if ($termos === []) {
+            $where = $filtro === [] ? '' : "\n             WHERE ".implode(' AND ', $filtro);
+
+            $ctes = <<<SQL
+                filtrados AS NOT MATERIALIZED (
+                    SELECT ct.id AS contato_id, ct.tipo, ct.chave,
+                           l.ordem_num AS ordem_local, l.ordem_idx AS ordem_local_idx,
+                           ct.ordem_idx AS ordem_contato_idx
+                      FROM contatos ct
+                      JOIN locais l ON l.id = ct.local_id{$where}
+                )
+                SQL;
+        } else {
+            foreach ($termos as $termo) {
+                $condicao = ['ct.busca_texto LIKE ?'];
+                $parametros[] = '%'.$termo.'%';
+
+                $digitos = preg_replace('/\D+/', '', $termo) ?? '';
+
+                if ($digitos !== '') {
+                    $condicao[] = 'ct.busca_digitos LIKE ?';
+                    $parametros[] = '%'.$digitos.'%';
+                }
+
+                $condicao[] = 'ct.local_id IN (SELECT id FROM locais_casam WHERE termo = ?)';
+                $condicao[] = 'ct.no_id IN (SELECT id FROM nos_casam WHERE termo = ?)';
+                $parametros[] = $termo;
+                $parametros[] = $termo;
+
+                $filtro[] = '('.implode(' OR ', $condicao).')';
+            }
+
+            // Os termos já são só `[a-z0-9]`: o literal de array não precisa de escape.
+            array_unshift($parametros, '{'.implode(',', $termos).'}');
+
+            $where = "\n             WHERE ".implode(' AND ', $filtro);
+
+            $ctes = <<<SQL
+                distintos AS MATERIALIZED (
+                    SELECT nome FROM nos UNION SELECT nome FROM locais UNION SELECT nome FROM comarcas
+                ),
+                nomes AS MATERIALIZED (
+                    SELECT nome, norm_texto(nome) AS normalizado FROM distintos
+                ),
+                casamentos AS MATERIALIZED (
+                    SELECT tm.termo, n.nome
+                      FROM unnest(?::text[]) AS tm(termo)
+                      JOIN nomes n ON n.normalizado LIKE '%' || tm.termo || '%'
+                ),
+                locais_casam AS MATERIALIZED (
+                    SELECT cs.termo, l.id
+                      FROM casamentos cs JOIN locais l ON l.nome = cs.nome
+                    UNION
+                    SELECT cs.termo, l.id
+                      FROM casamentos cs JOIN comarcas cm ON cm.nome = cs.nome
+                      JOIN locais l ON l.comarca_id = cm.id
+                ),
+                nos_casam AS MATERIALIZED (
+                    SELECT cs.termo, n.id
+                      FROM casamentos cs JOIN nos n ON n.nome = cs.nome
+                    UNION
+                    SELECT cs.termo, n.id
+                      FROM casamentos cs JOIN nos p ON p.nome = cs.nome
+                      JOIN nos n ON n.pai_id = p.id
+                ),
+                filtrados AS MATERIALIZED (
+                    SELECT ct.id AS contato_id, ct.tipo, ct.chave,
+                           l.ordem_num AS ordem_local, l.ordem_idx AS ordem_local_idx,
+                           ct.ordem_idx AS ordem_contato_idx
+                      FROM contatos ct
+                      JOIN locais l ON l.id = ct.local_id{$where}
+                )
+                SQL;
+        }
+
+        $porTipo = $rotulo === null ? '' : ' WHERE tipo = ?';
+        $limite = $porPagina === null ? '' : ' LIMIT ? OFFSET ?';
+
+        $sql = <<<SQL
+            WITH {$ctes}
+            SELECT
+                (SELECT count(*) FROM filtrados{$porTipo}) AS total,
+                (SELECT json_object_agg(tipo, n) FROM (SELECT tipo, count(*) AS n FROM filtrados GROUP BY tipo) t) AS totais,
+                (SELECT json_agg(x) FROM (
+                    SELECT {$colunas}
+                      FROM (
+                          SELECT * FROM filtrados{$porTipo}
+                          ORDER BY ordem_local NULLS LAST, ordem_local_idx, ordem_contato_idx, chave{$limite}
+                      ) f
+                      JOIN contatos ct ON ct.id = f.contato_id
+                      JOIN locais l ON l.id = ct.local_id
+                      LEFT JOIN comarcas cm ON cm.id = l.comarca_id
+                      LEFT JOIN nos n ON n.id = ct.no_id
+                      LEFT JOIN nos pai ON pai.id = n.pai_id
+                     ORDER BY f.ordem_local NULLS LAST, f.ordem_local_idx, f.ordem_contato_idx, f.chave
+                ) x) AS itens
             SQL;
 
-        if ($condicoes !== []) {
-            $sql .= ' WHERE '.implode(' AND ', $condicoes);
+        if ($rotulo !== null) {
+            $parametros[] = $rotulo;
+            $parametros[] = $rotulo;
+        }
+
+        if ($porPagina !== null) {
+            $parametros[] = $porPagina;
+            $parametros[] = $deslocamento;
         }
 
         return [$sql, $parametros];
-    }
-
-    /**
-     * Cada palavra da consulta tem de casar — por trecho no texto normalizado
-     * ou nos dígitos — para a linha entrar; é filtro, não pontuação, então a
-     * ordem não muda com `q`. Não usa trigrama de propósito: a normalização já
-     * resolve acento e caixa, e o trigrama trazia vizinhos que o recorte não
-     * pediu (`vitoria` casava 194 em vez dos 166 da comarca). Semelhança e
-     * ranking continuam sendo o trabalho de `GET /api/v1/busca`.
-     *
-     * @return array{0: string, 1: list<string>}
-     */
-    private function condicaoTexto(string $q): array
-    {
-        $normalizado = trim(preg_replace('/[^a-z0-9]+/', ' ', Str::lower(Str::ascii($q))) ?? '');
-
-        if ($normalizado === '') {
-            return ['', []];
-        }
-
-        $condicoes = [];
-        $parametros = [];
-
-        /** @var list<string> $termos */
-        $termos = array_values(array_unique(array_filter(explode(' ', $normalizado), fn (string $t): bool => $t !== '')));
-
-        foreach ($termos as $termo) {
-            $digitos = preg_replace('/\D+/', '', $termo) ?? '';
-
-            $condicao = 'b.alvo LIKE ?';
-            $parametros[] = '%'.$termo.'%';
-
-            if ($digitos !== '') {
-                $condicao .= ' OR b.digitos LIKE ?';
-                $parametros[] = '%'.$digitos.'%';
-            }
-
-            $condicoes[] = '('.$condicao.')';
-        }
-
-        return [implode(' AND ', $condicoes), $parametros];
-    }
-
-    /**
-     * Contagem por canal no recorte atual (sem o filtro `tipo`, que é a aba).
-     *
-     * @param  list<string>  $parametros
-     * @param  list<string>  $parametrosTexto
-     * @return array<string, int>
-     */
-    private function totais(string $core, array $parametros, string $condicaoTexto, array $parametrosTexto): array
-    {
-        $onde = $condicaoTexto === '' ? '' : ' WHERE '.$condicaoTexto;
-
-        /** @var list<object> $linhas */
-        $linhas = DB::select(
-            'SELECT b.tipo, count(*) AS n FROM ('.$core.') b'.$onde.' GROUP BY b.tipo',
-            array_merge($parametros, $parametrosTexto),
-        );
-
-        $totais = ['Telefone' => 0, 'WhatsApp' => 0, 'Ramal' => 0, 'E-mail' => 0, 'Fax' => 0];
-
-        foreach ($linhas as $linha) {
-            /** @var array<string, mixed> $campos */
-            $campos = (array) $linha;
-            $totais[(string) $campos['tipo']] = (int) $campos['n'];
-        }
-
-        return $totais;
     }
 }

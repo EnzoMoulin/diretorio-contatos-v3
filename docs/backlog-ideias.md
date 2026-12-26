@@ -218,6 +218,23 @@ rota o usa** (`idx_scan = 0`); o custo das telas a 10× está no `word_similarit
 `/busca`) e numa agregação `WITH RECURSIVE arvore` (~1,17 s em `/local` e `/comarca`), não na
 paginação (página 2 ≈ página 1). Nenhuma otimização foi feita neste item.
 
+**Atualização 26/12/2026:** os três candidatos foram entregues — `Buscar` passou a usar `%>` com
+`SET LOCAL` do limiar e o `ix_contatos_busca_trgm`; `ListarComarcas::comarcas` deixou de fazer as
+subconsultas correlacionadas por local; e `ListarContatos` deixou de normalizar o texto derivado
+linha a linha nas três consultas da listagem, passando a normalizar os nomes distintos uma vez e a
+devolver tudo numa consulta (ver `docs/benchmark.md`, seções *Otimização (a)*, *(b)* e *(c)*). A
+premissa do (c) estava errada: a listagem não chamava `word_similarity`.
+
+**Atualização 26/12/2026 (fechamento):** o último candidato, (d), entrou: o `db/schema.sql` ganhou
+os três índices de expressão (`ix_comarcas_nome_trgm`, `ix_locais_busca_trgm`, `ix_nos_nome_trgm`)
+e a migration `000006` os aplica a banco existente; o `WITH trechos` no log caiu de p50 77,5/71,8 ms
+para 17,8/26,6 ms (`secretaria`/`vara`) e `/api/v1/busca` p50 de 190,9/191,7 ms para 124,9/146,5 ms,
+com `idx_scan` 84 em cada índice após 42 requisições; a página de `secretaria` é idêntica byte a
+byte. `db/verificar-plano.sql` foi de 5 para 7 invariantes e `db/testar-schema.sh` com seed dá 80
+PASS. Ver `docs/benchmark.md`, *Otimização (d)*. Com isso os quatro candidatos (a–d) estão
+entregues; fica como ajuste de ordenação, se desejado, desempatar por `chave` em `q=vara` (720 nós
+"Vara Criminal 2" empatados mudam a escolha da página conforme o plano).
+
 ### 10 — Paleta de comandos (Ctrl+K)
 
 **O que:** sobreposição de busca rápida com navegação por teclado sobre a árvore de locais.
