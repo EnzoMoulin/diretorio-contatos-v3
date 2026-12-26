@@ -36,6 +36,12 @@ COPY apps/web/package.json apps/web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY apps/web/vite.config.js ./
 COPY apps/web/resources ./resources
+COPY apps/web/app ./app
+# O tema do painel (resources/css/filament/admin/theme.css) importa o CSS do
+# Filament em ../../../../vendor/filament/... — a etapa de assets não roda
+# composer, então só esse diretório do vendor (CSS dos nove pacotes) entra
+# aqui; resolver o @source de app/Filament exige o app/ junto.
+COPY --from=vendor /app/vendor/filament ./vendor/filament
 RUN mkdir -p public && npm run build
 
 # --------------------------------------------------------------------- runtime

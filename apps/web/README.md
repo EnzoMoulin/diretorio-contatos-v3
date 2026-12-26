@@ -96,9 +96,11 @@ O arquivo versionado fica íntegro; o desenho corta a geometria fora da janela d
 O painel tem duas entradas próprias no mesmo `npm run build`: `resources/css/filament/admin/theme.css`
 (o CSS do Filament via `@import` + o `login.css` da entrada) e `resources/js/filament/admin.js` (as
 fontes Fontsource do site — Space Grotesk e JetBrains Mono, sem CDN), ligadas pelo `viteTheme()` do
-`AdminPanelProvider`. Os assets publicados do Filament (`public/css/filament/`, `public/js/filament/`,
-`public/fonts/filament/`) não são versionados: rode `php artisan filament:assets` uma vez no ambiente
-local; a imagem já roda no build (sem eles o `/admin/login` fica sem CSS e o Livewire não responde).
+`AdminPanelProvider`. A etapa `assets` da imagem copia `vendor/filament` (o `theme.css` importa o CSS
+dos nove pacotes do vendor — a etapa não roda composer) e `app/` (o `@source` do tema). Os assets
+publicados do Filament (`public/css/filament/`, `public/js/filament/`, `public/fonts/filament/`) não
+são versionados: rode `php artisan filament:assets` uma vez no ambiente local; a imagem já roda no
+build (sem eles o `/admin/login` fica sem CSS e o Livewire não responde).
 O `render.yaml` fixa `APP_LOCALE=pt_BR` porque a imagem não leva `.env` e o painel sairia em inglês.
 
 O administrador é criado com `ADMIN_EMAIL`. Se `ADMIN_SENHA` estiver vazio, o
