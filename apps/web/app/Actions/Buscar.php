@@ -136,14 +136,34 @@ final class Buscar
      * Uma passada por frase: a linha entra se **todas** as palavras casarem por
      * trigrama (ou por trecho literal), e a pontuação é a melhor palavra.
      *
+     * Por que `alvo %> ?` e não `word_similarity(?, alvo) >= LIMIAR`: o operador
+     * `%>` é a mesma comparação (word_similarity do termo contra o texto) e é o
+     * único que o índice GIN `ix_contatos_busca_trgm` / `ix_uteis_busca_trgm`
+     * atende — a chamada da função não é indexável. O limiar do operador é o
+     * GUC `pg_trgm.word_similarity_threshold` (padrão 0,6), então a consulta
+     * roda numa transação com `SET LOCAL` no valor de LIMIAR: fica valendo só
+     * para este statement, sem vazar para a conexão do pool (Neon) nem para o
+     * próximo request. A condição de cada palavra fica no WHERE, e não numa
+     * subconsulta `NOT EXISTS`, para o planejador empurrá-la para dentro de cada
+     * braço do UNION ALL e usar o índice no braço de `contatos` — sem isso ele
+     * varre a tabela inteira e o índice fica com `idx_scan = 0`.
+     *
      * @param  list<string>  $termos
      * @return list<array{tipo: string, chave: string, rotulo: string, contexto: string|null, valor: string|null, canal: string|null, endereco: string|null, pontuacao: float}>
      */
     private function consultar(array $termos): array
     {
         $lista = implode(' ', $termos);
+        $condicoes = [];
+        $parametros = [$lista];
 
-        $linhas = DB::select(<<<'SQL'
+        foreach ($termos as $termo) {
+            $condicoes[] = '(alvo %> ? OR alvo LIKE ?)';
+            $parametros[] = $termo;
+            $parametros[] = '%'.$termo.'%';
+        }
+
+        $sql = <<<'SQL'
             WITH trechos AS (
                 SELECT 'comarca' AS tipo, c.chave, c.nome AS rotulo, ''::text AS contexto,
                        NULL::text AS valor, NULL::text AS canal, NULL::text AS endereco,
@@ -192,15 +212,19 @@ final class Buscar
                    max(word_similarity(t.termo, alvo))::float8 AS pontuacao
               FROM trechos
              CROSS JOIN unnest(string_to_array(?::text, ' ')) AS t(termo)
-             WHERE NOT EXISTS (
-                   SELECT 1
-                     FROM unnest(string_to_array(?::text, ' ')) AS z(termo)
-                    WHERE NOT (word_similarity(z.termo, alvo) >= ?
-                               OR alvo LIKE '%' || z.termo || '%')
-                   )
+             WHERE {{CONDICOES}}
              GROUP BY tipo, chave, rotulo, contexto, valor, canal, endereco
              ORDER BY pontuacao DESC, rotulo
-            SQL, [$lista, $lista, self::LIMIAR]);
+            SQL;
+
+        $sql = str_replace('{{CONDICOES}}', implode(' AND ', $condicoes), $sql);
+
+        /** @var list<object> $linhas */
+        $linhas = DB::transaction(function () use ($sql, $parametros): array {
+            DB::statement('SET LOCAL pg_trgm.word_similarity_threshold = '.self::LIMIAR);
+
+            return DB::select($sql, $parametros);
+        });
 
         $resultados = [];
 

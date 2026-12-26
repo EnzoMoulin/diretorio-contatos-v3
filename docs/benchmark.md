@@ -70,24 +70,55 @@ hoje** (achado 1).
    da dispersão, como esperado. O `Buscar` calcula `word_similarity` sobre um texto derivado em CTE
    (não usa `ILIKE` na coluna indexada); `/api/v1/contatos?q=` também filtra sobre o texto derivado.
    O índice só aparece quando a consulta usa `busca_texto ILIKE …` — como faz o `medir-busca.sql`.
-2. **O custo das telas de busca está no ranking, não no tamanho da página.** `/busca?q=vara` custa
-   ~1,47 s; a página 2 custa o mesmo (~1,44 s com índice; ~1,50 s sem), então a paginação está
-   implementada mas não é o gargalo. `/api/v1/busca` responde em ~210 ms. O gasto é o
-   `word_similarity` linha a linha sobre 18.020 contatos + 8.560 nós + locais + comarcas — a
-   consulta canônica indexada custa ~1,3 ms, três ordens de grandeza menos.
-3. **`/local` e `/comarca` têm outro gargalo, também fora do índice.** O log do Postgres
-   (`log_min_duration_statement = 40`) registrou, por requisição de `/local/FOR0001`, **uma única
-   consulta lenta (~1,17 s)**: a agregação de contagens por local/comarca com
-   `WITH RECURSIVE arvore`. As demais consultas somam menos de 40 ms. É a conta que domina o tempo
-   das duas telas na base 10×.
+2. **O custo das telas de busca não está no ranking nem no tamanho da página.** `/busca?q=vara`
+   custa ~1,47 s; a página 2 custa o mesmo (~1,44 s com índice; ~1,50 s sem), então a paginação está
+   implementada mas não é o gargalo. `/api/v1/busca` responde em ~210 ms. O log do Postgres
+   (`log_min_duration_statement = 40`) mostra que a tela gasta **duas** consultas: o `WITH trechos`
+   do `Buscar` (~105 ms — o `word_similarity` linha a linha sobre 18.020 contatos + 8.560 nós +
+   locais + comarcas) e a agregação `WITH RECURSIVE arvore` do `ListarComarcas` (~1,17 s), a mesma
+   de `/`, `/local` e `/comarca`. O ranking é ~7% do tempo da tela; a consulta canônica indexada
+   custa ~1,3 ms.
+3. **O gargalo das telas com lista de comarcas é a agregação recursiva, fora do índice.** O log do
+   Postgres registrou, por requisição de `/local/FOR0001`, **uma única consulta lenta (~1,17 s)**:
+   a agregação de contagens por local/comarca com `WITH RECURSIVE arvore`. As demais consultas
+   somam menos de 40 ms. É a conta que domina o tempo de `/`, `/busca`, `/local` e `/comarca` na
+   base 10×.
 4. **Paginação da API e filtros ficam bem abaixo das telas**: listagem paginada ~135 ms, filtro de
    texto ~279 ms, nós do local ~99 ms — todas abaixo de 300 ms no servidor de desenvolvimento.
 
 Nenhuma otimização foi feita neste item: o benchmark só mede. Candidatos, em ordem de impacto
 (para decisão separada, não viram issue sozinhos): (a) fazer a busca usar o índice que já existe
-(`ILIKE` antes do `word_similarity`, ou `word_similarity` com LIMIT); (b) trocar a agregação de
-contagens por local/comarca por uma consulta só ou cachear por request; (c) revisar o filtro
-`q=` da listagem da API, que paga `word_similarity` sem índice.
+— **feito em 26/12/2026, ver a seção seguinte**; (b) trocar a agregação de contagens por
+local/comarca por uma consulta só ou cachear por request; (c) revisar o filtro `q=` da listagem da
+API, que paga `word_similarity` sem índice.
+
+## Otimização (a) — a busca passa a usar o índice GIN (26/12/2026)
+
+`Buscar::consultar` trocou a subconsulta `NOT EXISTS (… word_similarity(z.termo, alvo) >= 0.45 …)`
+por uma condição por palavra no `WHERE` — `(alvo %> ? OR alvo LIKE ?)` — dentro de uma transação
+com `SET LOCAL pg_trgm.word_similarity_threshold = 0.45`. O `%>` é a mesma comparação de
+`word_similarity` (o limiar do operador é o GUC, por isso o `SET LOCAL`, que não vaza para a
+conexão do pool) e é o operador que o `gin_trgm_ops` indexa; com a condição no `WHERE`, o
+planejador a empurra para cada braço do `UNION ALL` e usa `ix_contatos_busca_trgm` no braço de
+`contatos`. O `LIKE` mantém o trecho literal que a comparação antiga também aceitava. Semântica
+conferida por contagem (`secretaria` 804, `vara` 2.246, `contadoria` 3.374 linhas, iguais às da
+consulta antiga) e pela suíte (347 testes / 2.695 asserções).
+
+Medido na mesma base 10× e no mesmo servidor embutido:
+
+| O que | Antes | Depois |
+| :--- | ---: | ---: |
+| `WITH trechos` no log do Postgres | 101–110 ms | 69–81 ms |
+| `idx_scan` de `ix_contatos_busca_trgm` após `pg_stat_reset()` + 15 requisições | 0 | 30 |
+
+No HTTP o servidor embutido tem ruído de ±100 ms: `/api/v1/busca?q=secretaria` ficou entre 160 e
+300 ms nas duas pontas e `/busca?q=secretaria` em ~1,5–1,6 s antes e depois, porque o
+`WITH RECURSIVE arvore` (~1,17 s) não foi tocado aqui — é o candidato (b). Os braços `nos`,
+`locais` e `comarcas` continuam sem índice (só `contatos` e `telefones_uteis` têm GIN de
+trigrama): num teste exploratório na base descartável, três índices de expressão
+(`nos(norm_texto(nome))`, `locais(norm_texto(nome || ' ' || coalesce(endereco,'') || ' ' ||
+coalesce(cep,'')))`, `comarcas(norm_texto(nome))`, todos `gin_trgm_ops`) levaram o `WITH trechos`
+a ~48 ms e `/api/v1/busca` a ~118 ms; ficaram fora por mudarem schema e contagem de DDL.
 
 ## Reproduzir
 
