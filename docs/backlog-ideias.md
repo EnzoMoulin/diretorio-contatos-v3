@@ -24,9 +24,12 @@ autoriza código agora.
 > balcão** (`/balcao`); **15** segue aberto.
 
 > **Fechamento de 26/12/2026:** o **09** saiu de "condicional" (gatilho da paginação cumprido em
-> 22/12/2026) e está feito — `docs/benchmark.md`, com gerador, roteiro e números medidos. Com isso
-> o único item com veredito **fazer** da v3 é o **15** (idade do dado; ainda sem gatilho, D-3), e
-> seguem condicionais 02, 05, 13, 17 e 21; 03 e 19 estão fora da v3 (v4 congelada / pós-v3).
+> 22/12/2026) e está feito — `docs/benchmark.md`, com gerador, roteiro e números medidos. No mesmo
+> dia, à noite, o **15** fechou: o gatilho estava cumprido (o seed exportado já traz `fonte` e
+> `vigente_desde` em 329 contatos, D-3, e o selo por contato está no ar desde o F-2) e a idade do
+> dado virou a linha de 11 px abaixo dos números — na unidade, no local e na ficha impressa. Com
+> isso não resta item com veredito **fazer** da v3 no quadro; seguem condicionais 02, 05, 13, 17 e
+> 21; 03 e 19 estão fora da v3 (v4 congelada / pós-v3).
 
 ## Quadro
 
@@ -45,7 +48,7 @@ autoriza código agora.
 | 11 | Observabilidade barata (`/healthz`, eventos, log) | v3, deploy | primeiro deploy no ar | feita em 22/12/2026 (#178) |
 | 12 | Acessibilidade como gate de CI | v3, CI | CI da v3 existir | feita em 25/11/2026 (#42) — `docs/acessibilidade.md` e `tests/acessibilidade` no CI |
 | 13 | Contrato de API documentado (OpenAPI + coleção) | v4 | v4 com rotas | condicional |
-| 15 | Idade do dado na unidade (“mais recente: ofício de março/2024 · há 2 anos”) | v3, painel | export do seed (D-3) e selo no contato (F-2) | **fazer** |
+| 15 | Idade do dado na unidade (“mais recente: ofício de março/2024 · há 2 anos”) | v3, painel | export do seed (D-3) e selo no contato (F-2) | feita em 26/12/2026 — linha de 11 px abaixo dos números e na ficha |
 | 16 | Copiar a unidade como texto (nome, endereço, canais) | v3, painel | tela de unidade fechada | feita em 22/12/2026 (#167) |
 | 17 | “Consultados hoje” em Favoritos | v3, polimento | favoritos híbridos com conta | condicional |
 | 18 | Imprimir fórum e comarca, além da unidade | v3, impressão | ficha da unidade fechada | feita em 21/12/2026 (ficha do fórum = ficha do local; folha da comarca nas de 2+ fóruns, ver README) |
@@ -316,6 +319,17 @@ ficha de cada contato. Usa `fonte` e `vigente_desde`, que o seed já tem em 329 
 trabalhando na escala da unidade.
 
 **Gatilho:** export do seed com procedência (D-3) e o selo por contato (F-2).
+
+**Estado 26/12/2026:** feita — `App\Support\Procedencia` ganhou `rotulo()` (arquivo → frase),
+`idade()` (hoje, dias, meses, anos e meses, data futura), `resumo()` e `linha()`; `ObterLocal`
+passou a carregar `fonte` e `vigente_desde` nos contatos da página (diretos, de unidade, setores e
+blocos da ficha) e `local.blade.php` põe a linha `.local-idade` (11 px) abaixo dos números, na
+unidade, no local e na Sede; a ficha impressa leva `.ficha-idade` abaixo do endereço, e no recorte
+por canal ela conta só os contatos que a folha imprime. A unidade soma os contatos próprios e os dos
+setores; sem documento nenhum, a frase é a do backlog; quando há datas diferentes entra `· documentos
+desde DD/MM/AAAA`; quando falta cobertura, `· N de M contatos com documento`. Na base de
+demonstração: 286 contatos da Sede (catálogo de 28/08/2026), 43 do Fórum Criminal (ofício de
+01/03/2024) e 1.473 sem documento. Suíte **378 testes / 2.781 asserções** (+26), PHPStan 0.
 
 ### 16 — Copiar a unidade como texto (nova, 16/11/2026)
 

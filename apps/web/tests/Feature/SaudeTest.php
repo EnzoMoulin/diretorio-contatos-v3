@@ -23,7 +23,9 @@ it('responde 200 com o banco vivo e o commit do deploy', function () {
         ->assertJsonStructure(['ok', 'commit', 'banco' => ['ok', 'latencia_ms'], 'hora']);
 
     expect($resposta->headers->get('Cache-Control'))->toContain('no-store')
-        ->and($resposta->json('banco.latencia_ms'))->toBeFloat()->toBeGreaterThanOrEqual(0)
+        // JSON não preserva a fração zero: uma resposta de 1,0 ms chega como
+        // `1` e não pode reprovar por causa do arredondamento.
+        ->and($resposta->json('banco.latencia_ms'))->toBeNumeric()->toBeGreaterThanOrEqual(0)
         ->and($resposta->headers->getCookies())->toBe([]);
 });
 

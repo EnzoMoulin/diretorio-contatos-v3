@@ -97,6 +97,17 @@ e-mail/senha), a entrada pelo `App\Filament\Auth\Login`, o alerta de credenciais
 chave `credenciais` e os campos vazios; `PainelAdminTest` passa a usar a mesma classe no lugar da
 página padrão do Filament. Suíte: **352 testes / 2.738 asserções** (26/12/2026)._
 
+_Atualizado em 26/12/2026 (idade do dado na unidade, ideia 15): `tests/Unit/ProcedenciaTest.php` (21
+casos) cobre `Procedencia::idade` (hoje, um dia, doze dias, um mês, três meses, um ano, anos e meses,
+data futura, Carbon em outro fuso), `rotulo` (ofício, catálogo da Sede, mês inválido, seed, vazio) e
+`resumo`/`linha` (frase sem documento — seed com data não conta —, mais recente com cobertura
+parcial, sem sufixo com cobertura completa, `documentos desde` com duas datas, data que não é dia
+civil, conjunto vazio); `tests/Feature/IdadeDoDadoTest.php` (5 casos) cobre a linha `.local-idade`
+abaixo dos números na unidade (somando os setores) e no local, a frase sem documento no painel e na
+ficha, `.ficha-idade` abaixo do endereço e o recorte por canal contando só o impresso, e local sem
+contato nenhum sem linha. `SaudeTest` passou a usar `toBeNumeric()` em `banco.latencia_ms` (1,0 ms
+chegava como `1` no JSON e reprovava). Suíte: **378 testes / 2.781 asserções** (26/12/2026)._
+
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
 (`arquivo::nome`) e a invariante de banco (`db/verificar-schema.sql`) que sustenta a regra.
@@ -157,7 +168,7 @@ Nenhuma rota de escrita existe: `/api/v1` é de leitura por decisão (ADR-010 + 
 | `/busca` | resultados agrupados, corte em 20, expansão dita na tela | `BuscaTelaTest` — 9 casos |
 | `/balcao` | mesma consulta de `/busca` com contatos e telefones úteis primeiro, campo focado/selecionado, cópia de telefone/e-mail em um toque fora do link, `?campo=ramal` numérico, estado vazio com sugestões, paginação e mascarado não disca | `BalcaoTest` — 8 casos |
 | `/comarca/{chave}` | comarca com números, fóruns e foco do mapa; folha A4 própria com botão Imprimir/Salvar PDF e menu por canal (`?imprimir=`); 302 para o único fórum da comarca (14/12/2026); 404 para inexistente/arquivada | `ComarcasTest` — 19 casos |
-| `/local/{chave}` | fórum, sede e unidade; setor → 302 com âncora; voltar às comarcas com um só fórum e à comarca com 2+; a Sede fala `sede` (nunca "estrutura central"); o botão Imprimir/Salvar PDF e o menu de canais | `LocalTest` — 11 casos; `FichaImpressaoTest` |
+| `/local/{chave}` | fórum, sede e unidade; setor → 302 com âncora; voltar às comarcas com um só fórum e à comarca com 2+; a Sede fala `sede` (nunca "estrutura central"); o botão Imprimir/Salvar PDF e o menu de canais; a linha da idade do dado abaixo dos números | `LocalTest` — 11 casos; `FichaImpressaoTest`; `IdadeDoDadoTest` — 5 casos |
 | `/contato/{chave}` | dono mais específico no título (setor, unidade ou fórum/Sede), unidade no fio da trilha, `tipo · descrição`, valor, dono no Maps, 404 para arquivado | `ContatoTest` — 11 casos |
 | `/favoritos` e `/favoritos/dados` | chaves de nó em `localStorage`, ordem do navegador, chave morta sai calada; `UTEIS` como favorita de lugar, sem contagem | `FavoritosTest` — 8 casos |
 | `/municipio/{ibge}` | comarca ativa → 302, arquivada não conta, 9 sem comarca → estado vazio, fora dos 78 → 404 | `MunicipioTest` — 6 casos + dataset de códigos |
