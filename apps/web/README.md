@@ -105,7 +105,9 @@ fontes Fontsource do site — Space Grotesk e JetBrains Mono, sem CDN), ligadas 
 dos nove pacotes do vendor — a etapa não roda composer) e `app/` (o `@source` do tema). Os assets
 publicados do Filament (`public/css/filament/`, `public/js/filament/`, `public/fonts/filament/`) não
 são versionados: rode `php artisan filament:assets` uma vez no ambiente local; a imagem já roda no
-build (sem eles o `/admin/login` fica sem CSS e o Livewire não responde).
+build (sem eles o `/admin/login` fica sem CSS). O JavaScript do Livewire não depende desse comando:
+ele sai por rota do Laravel (`/livewire-<hash>/livewire.min.js?id=…`) e o nginx da imagem precisa
+cair no `index.php` quando o `.js` pedido não existe em `public/` — ver **Produção**.
 O `render.yaml` fixa `APP_LOCALE=pt_BR` porque a imagem não leva `.env` e o painel sairia em inglês.
 
 O administrador é criado com `ADMIN_EMAIL`. Se `ADMIN_SENHA` estiver vazio, o
@@ -173,7 +175,14 @@ aponta para `apps/web/`). O entrypoint roda `config:cache`, `migrate --force` e
 a semente do léxico de sinônimos (`db:seed --class=SinonimoSeeder`) antes de
 abrir a porta; é o que substitui o pre-deploy command, que não existe no free
 tier. O build da imagem roda também `php artisan filament:assets` (publica o CSS,
-o JS e as fontes do Filament) e o `render.yaml` fixa `APP_LOCALE=pt_BR`. As variáveis obrigatórias são `APP_KEY`, `APP_URL` (a URL pública, com
+o JS e as fontes do Filament) e o `render.yaml` fixa `APP_LOCALE=pt_BR`. O nginx
+da imagem serve `css`/`js`/fontes/imagens com cache de 7 dias, mas quando o arquivo
+não existe em `public/` cai no `index.php` (`try_files $uri /index.php?$query_string`);
+o JavaScript do Livewire 4 é rota do Laravel (`/livewire-<hash>/livewire.min.js?id=…`),
+não arquivo em `public/`, e com `try_files … =404` nesse regex o `/admin/login`
+ficava sem Livewire — submit nativo GET com e-mail e senha na URL e o botão de
+mostrar senha (Alpine) sem funcionar. O job `imagem` do `testes.yml` busca esse
+script atravessando o nginx para não voltar. As variáveis obrigatórias são `APP_KEY`, `APP_URL` (a URL pública, com
 `https://`) e `DB_URL`. **Atrás do proxy do Render o app confia no
 `X-Forwarded-Proto`** (`trustProxies(at: '*')` em `bootstrap/app.php`) e força
 `https` com `APP_ENV=production` (`AppServiceProvider`): sem isso as URLs

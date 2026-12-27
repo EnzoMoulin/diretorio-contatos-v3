@@ -108,6 +108,14 @@ ficha, `.ficha-idade` abaixo do endereço e o recorte por canal contando só o i
 contato nenhum sem linha. `SaudeTest` passou a usar `toBeNumeric()` em `banco.latencia_ms` (1,0 ms
 chegava como `1` no JSON e reprovava). Suíte: **378 testes / 2.781 asserções** (26/12/2026)._
 
+_Atualizado em 27/12/2026 (login do `/admin` no ar e olhinho da senha): `PainelLoginTest` ganhou um
+caso que lê o `src` do JavaScript do Livewire na própria página `/admin/login` e pede a rota
+(`/livewire-<hash>/livewire.min.js`): exige 200, `content-type` JavaScript e arquivo com mais de
+50 KB (o dist sai por `response()->file()`); o formulário de login passou a `assertSee('method="post"')`
+para que, sem JS, o fallback não vire GET com a senha na URL. O caso não pega o defeito de nginx
+sozinho — o job `imagem` do `testes.yml` faz o mesmo pedido atravessando o nginx da imagem, que
+respondia 404 ao `.js` servido por rota. Suíte: **379 testes / 2.787 asserções** (27/12/2026)._
+
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
 (`arquivo::nome`) e a invariante de banco (`db/verificar-schema.sql`) que sustenta a regra.
