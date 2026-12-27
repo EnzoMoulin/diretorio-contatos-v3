@@ -70,7 +70,7 @@
                     <p class="rl-sub">Use o e-mail e a senha da sua conta de gestão.</p>
                 </header>
 
-                <form class="rl-form" id="rl-form" wire:submit="authenticate" novalidate>
+                <form class="rl-form" id="rl-form" method="post" wire:submit="authenticate" novalidate>
                     @if ($erroGeral)
                         <p class="rl-erro rl-erro-geral" id="rl-erro-geral" role="alert">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
