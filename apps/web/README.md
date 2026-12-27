@@ -59,6 +59,11 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
   existe (sem o arquivo, gera um conjunto sintético) e cria dois pedidos sintéticos da demo quando
   `pedidos` está vazia (`PedidoSeeder`).
 
+Em produção as contas não vêm do seed: o entrypoint não roda o `UsuarioSeeder` e o painel do Render
+não define `ADMIN_EMAIL`/`ADMIN_SENHA`, então a conta `ADMIN` e a conta `DEMO` foram criadas uma vez
+no Neon pela Action `CriarUsuario` (com `auditoria`). A credencial do perfil `DEMO` é publicada no
+README da raiz para o recrutador explorar o painel sem escrever; a do `ADMIN` fica fora do repositório.
+
 ## Subir com Sail
 
 ```bash
