@@ -141,6 +141,39 @@ alvos ≥ 44 px. No painel inteiro as fontes do site chegam pelo tema Vite do Fi
 aponta as variáveis do Filament para Space Grotesk e JetBrains Mono; `admin.js` carrega os cortes do
 Fontsource) — por isso o login combina com a tela que abre depois dele.
 
+### Miolo do painel (`/admin`) — 27/12/2026
+
+O login já era a consulta; o miolo continuava na escala cinza neutra e no teal do Filament. O tema
+Vite do painel (`apps/web/resources/css/filament/admin/theme.css`) passou a vestir a Direção A **por
+tokens, sem tocar em PHP e sem mudar a estrutura do Filament** — tabelas, filtros, formulários,
+relação e validação continuam como estão, porque o backoffice precisa deles; o que muda é a casca.
+O escuro é o padrão do produto mesmo com `prefers-color-scheme: light` (o `html.fi` vence o
+`:root` inline do layout com `--default-theme-mode: dark`), e o claro só entra pela escolha gravada
+em `ramal:tema` — a mesma chave da consulta. O `admin.js` copia `ramal:tema` para
+`filament:theme:mode` antes de o Alpine iniciar e grava de volta em `ramal:tema` quando o seletor do
+painel muda; a preferência viaja nos dois sentidos.
+
+Os nomes `--ramal-*` espelham o `app.css` (escuro `#0B1220`/`#111C2E`/`#1E2D44`/`#EAFBFF`/`#8CA3B6`/
+`#2DD4BF`; claro `#EDF1F5`/`#FFFFFF`/`#101A24`/`#455B70`/`#0B6B62`/`#C9D5E1`, campo
+`#0B1220`/`#F7F9FB`, controle `#55708A`/`#5E7690`) e são ligados às escalas `--gray-*` e
+`--primary-*` do Filament, o que cobre cards, tabelas, campos, badges, anéis de foco e botões de uma
+vez. Padrões da consulta que viraram classe do tema: topbar de 56 px com fio de borda, sidebar com fio
+à direita, item ativo em chip, marca R em CSS (`mask` com `currentColor`), cartões e
+tabelas de 16 px com anel de borda, título com tracking negativo, badges em pílula, campos de
+10 px com fundo do tema e borda de controle, botões neutros com a mesma borda e foco em acento, e o
+primário com o par de acento da consulta (texto escuro sobre teal no escuro; branco sobre teal fundo
+no claro). No claro, os cinzas do Filament foram escurecidos (`--gray-400 #5C7287`, `--gray-500
+#4C6378`) para auxiliar e placeholder ficarem acima de 4,5:1 sobre o cartão e sobre o campo.
+
+Contraste WCAG 2.1 medido: escuro texto/fundo 17,6 · texto/superfície 16,06 · muted/superfície 6,53 ·
+acento/superfície 9,18 · texto de botão `#0B1220` sobre `#2DD4BF` 10,06 · borda de controle sobre
+superfície 3,31; claro texto/superfície 17,57 · muted/superfície 7,04 · acento com branco 6,38 ·
+borda de controle sobre branco 4,70 · `--gray-400` sobre branco 4,99 e sobre o campo 4,72.
+Conferido no Chromium local em 1360×850 nos dois temas (login, `/admin`, `/admin/usuarios` e
+formulário de Úteis), com sincronia de tema medida nos dois sentidos (sistema claro sem storage abre
+o painel no escuro; seletor do painel → consulta; botão da consulta → painel) e zero overflow em
+390×844 nas três telas do painel.
+
 ### Proposta 1 — disco de densidade por comarca
 
 O polígono chapado não informa nada. As quatro comarcas de maior volume (Vitória 166, Cariacica 137,

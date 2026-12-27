@@ -101,8 +101,13 @@ O arquivo versionado fica íntegro; o desenho corta a geometria fora da janela d
 O painel tem duas entradas próprias no mesmo `npm run build`: `resources/css/filament/admin/theme.css`
 (o CSS do Filament via `@import` + o `login.css` da entrada) e `resources/js/filament/admin.js` (as
 fontes Fontsource do site — Space Grotesk e JetBrains Mono, sem CDN), ligadas pelo `viteTheme()` do
-`AdminPanelProvider`. A etapa `assets` da imagem copia `vendor/filament` (o `theme.css` importa o CSS
-dos nove pacotes do vendor — a etapa não roda composer) e `app/` (o `@source` do tema). Os assets
+`AdminPanelProvider`. O `theme.css` também leva os tokens da Direção A ao miolo do painel (27/12/2026):
+escuro como padrão (`html.fi` vence o `--default-theme-mode` inline do layout), claro só por
+`ramal:tema`, e o `admin.js` mantém `ramal:tema` e `filament:theme:mode` em sincronia nos dois
+sentidos — o seletor do Filament grava no site e o botão do site vale no painel; a estrutura do
+Filament não muda e nenhum PHP foi tocado. A etapa `assets` da imagem copia `vendor/filament` (o
+`theme.css` importa o CSS dos nove pacotes do vendor — a etapa não roda composer) e `app/` (o
+`@source` do tema). Os assets
 publicados do Filament (`public/css/filament/`, `public/js/filament/`, `public/fonts/filament/`) não
 são versionados: rode `php artisan filament:assets` uma vez no ambiente local; a imagem já roda no
 build (sem eles o `/admin/login` fica sem CSS). O JavaScript do Livewire não depende desse comando:
