@@ -39,9 +39,15 @@ server {
         deny all;
     }
 
+    # Estático com cache longo; o que não existe em disco cai no Laravel em vez
+    # de morrer aqui. O Livewire 4 entrega o próprio JavaScript por rota do app
+    # (`/livewire-<hash>/livewire.min.js?id=…`): com `=404` neste regex o
+    # nginx respondia 404 a esse .js (também aos módulos `…/js/{componente}.js`),
+    # o formulário de login virava submit nativo GET — com e-mail e senha na
+    # URL e no log de acesso — e o botão de mostrar senha (Alpine) não vivia.
     location ~* \.(?:css|js|mjs|woff2?|svg|png|jpe?g|webp|avif|ico)$ {
         expires 7d;
         access_log off;
-        try_files $uri =404;
+        try_files $uri /index.php?$query_string;
     }
 }

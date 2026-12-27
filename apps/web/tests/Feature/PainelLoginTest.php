@@ -20,9 +20,30 @@ it('abre a entrada do painel com a identidade do Ramal', function () {
         ->assertSee('Acesso restrito')
         ->assertSee('Mudar para o tema claro')
         ->assertSee('aria-label="Mostrar senha"', false)
+        ->assertSee('method="post"', false)
         ->assertSee('wire:submit="authenticate"', false)
         ->assertSee('wire:model="data.email"', false)
         ->assertSee('wire:model="data.password"', false);
+});
+
+it('entrega o JavaScript do Livewire que o login e o olho da senha usam', function () {
+    // Sem este script o `wire:submit` não intercepta o formulário: vira GET
+    // nativo (e-mail, senha e remember na URL) e o Alpine do olhinho não liga.
+    // A falha de produção foi o nginx responder 404 à rota `.js`; aqui se
+    // prende que a rota existe e sai como JavaScript, e o job da imagem em
+    // `testes.yml` repete a medição atravessando o nginx.
+    $html = $this->get('/admin/login')->assertOk()->getContent();
+    preg_match('/<script[^>]+src="([^"]*\/livewire-[a-z0-9]+\/livewire(?:\.min)?\.js[^"]*)"/', $html, $achado);
+
+    expect($achado[1] ?? null)->not->toBeNull('a página não referencia o JavaScript do Livewire');
+    $caminho = parse_url(html_entity_decode($achado[1]), PHP_URL_PATH);
+
+    $resposta = $this->get($caminho);
+    $resposta->assertOk();
+    expect($resposta->headers->get('content-type'))->toContain('javascript');
+    // O Livewire devolve o dist por `response()->file()` (BinaryFileResponse):
+    // o corpo não vem em `getContent()`, o tamanho sai do arquivo apontado.
+    expect($resposta->baseResponse->getFile()->getSize())->toBeGreaterThan(50000);
 });
 
 it('entra no painel pelo login do Ramal', function () {

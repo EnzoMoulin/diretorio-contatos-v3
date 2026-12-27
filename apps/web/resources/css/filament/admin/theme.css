@@ -13,3 +13,225 @@ html.fi {
     --font-family: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-family-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
+
+/* --------------------------------------------------------------------------
+   Identidade do Ramal no painel (27/12/2026)
+
+   A entrada do painel já era a da consulta; o miolo continuava com a escala
+   de cinza neutra e o teal do Filament. Aqui os tokens da Direção A entram no
+   tema do painel: as mesmas superfícies, bordas, o acento e a dupla
+   tipográfica, no escuro (padrão do produto) e no claro. O escuro continua
+   sendo o padrão mesmo com `prefers-color-scheme: light`; o claro só entra
+   pela escolha gravada em `ramal:tema`, a mesma chave da consulta (o
+   `admin.js` leva e traz a escolha; o botão de tema do Filament grava nela).
+
+   Os nomes `--ramal-*` são os tokens; as variáveis do Filament abaixo só
+   apontam para eles. Sobrescrever as escalas `--gray-*` e `--primary-*` (em
+   `html.fi`, que vence o `:root` inline do layout) cobre cards, tabelas,
+   formulários, badges, anéis de foco e botões de uma vez.
+   -------------------------------------------------------------------------- */
+html.fi {
+    /* Tema claro — espelha `[data-theme="light"]` de `resources/css/app.css`. */
+    --ramal-bg: #edf1f5;
+    --ramal-surface: #ffffff;
+    --ramal-text: #101a24;
+    --ramal-muted: #455b70;
+    --ramal-rule: #c9d5e1;
+    --ramal-control: #5e7690;
+    --ramal-chip: #d2e9e4;
+    --ramal-accent: #0b6b62;
+    --ramal-accent-hover: #0a5a52;
+    --ramal-on-accent: #ffffff;
+    --ramal-danger: #b3261e;
+    --ramal-field: #f7f9fb;
+    --ramal-radius: 16px;
+
+    color-scheme: light;
+
+    /* O escuro é o padrão do produto: o layout do Filament injeta
+       `:root { --default-theme-mode: system }` inline; `html.fi` vence. */
+    --default-theme-mode: dark;
+
+    /* Escala cinza → azul-ardósia da Direção A (claro). */
+    --gray-50: #f7f9fb;
+    --gray-100: #e6eef4;
+    --gray-200: #d6e0e9;
+    --gray-300: #c9d5e1;
+    --gray-400: #5c7287;
+    --gray-500: #4c6378;
+    --gray-600: #455b70;
+    --gray-700: #33485d;
+    --gray-800: #1d3043;
+    --gray-900: #101a24;
+    --gray-950: #101a24;
+
+    /* Acento (teal) → o par da consulta: #2dd4bf no escuro, #0b6b62 no claro. */
+    --primary-50: #e6f4f1;
+    --primary-100: #cfece6;
+    --primary-200: #a9dfd6;
+    --primary-300: #6ccfc0;
+    --primary-400: #2dd4bf;
+    --primary-500: #12897d;
+    --primary-600: #0b6b62;
+    --primary-700: #0a5a52;
+    --primary-800: #084a44;
+    --primary-900: #063a35;
+    --primary-950: #03211f;
+}
+
+html.fi.dark {
+    /* Tema escuro — espelha `:root` de `resources/css/app.css`. */
+    --ramal-bg: #0b1220;
+    --ramal-surface: #111c2e;
+    --ramal-text: #eafbff;
+    --ramal-muted: #8ca3b6;
+    --ramal-rule: #1e2d44;
+    --ramal-control: #55708a;
+    --ramal-chip: #16314a;
+    --ramal-accent: #2dd4bf;
+    --ramal-accent-hover: #5eead4;
+    --ramal-on-accent: #0b1220;
+    --ramal-danger: #ff8a80;
+    --ramal-field: #0b1220;
+
+    color-scheme: dark;
+
+    /* A escala cinza do Filament vira a rampa do fundo ao texto no escuro. */
+    --gray-50: #f4fafc;
+    --gray-100: #eafbff;
+    --gray-200: #c9dbe8;
+    --gray-300: #b0c6d6;
+    --gray-400: #8ca3b6;
+    --gray-500: #6c87a0;
+    --gray-600: #55708a;
+    --gray-700: #2c4660;
+    --gray-800: #223a52;
+    --gray-900: #111c2e;
+    --gray-950: #0b1220;
+
+    --primary-50: #effefa;
+    --primary-100: #d5faf4;
+    --primary-200: #a7f3e7;
+    --primary-300: #5eead4;
+    --primary-400: #2dd4bf;
+    --primary-500: #2dd4bf;
+    --primary-600: #2dd4bf;
+    --primary-700: #5eead4;
+    --primary-800: #0f7f72;
+    --primary-900: #0c665c;
+    --primary-950: #053f39;
+}
+
+/* Fundo e moldura ---------------------------------------------------------- */
+html.fi {
+    background-color: var(--ramal-bg);
+}
+
+.fi-body {
+    /* Topbar mais baixa, no ritmo dos 56px da consulta. */
+    --topbar-height: 3.5rem;
+
+    background-color: var(--ramal-bg);
+    color: var(--ramal-text);
+}
+
+/* A topbar da consulta é o próprio fundo com um fio de borda, não uma faixa
+   mais clara; a sidebar repete o fio à direita. */
+.fi-topbar {
+    border-bottom: 1px solid var(--ramal-rule);
+    background-color: var(--ramal-bg);
+    box-shadow: none;
+}
+
+.fi-sidebar {
+    border-right: 1px solid var(--ramal-rule);
+}
+
+/* Marca: o glifo R com o ponto do ramal, o mesmo da consulta e do login. */
+.fi-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.fi-logo::before {
+    content: '';
+    width: 1.35rem;
+    height: 1.35rem;
+    flex: none;
+    background-color: var(--ramal-accent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.4 19V4.2h4.4a4.35 4.35 0 0 1 0 8.7H6.4'/%3E%3Cpath d='M10.7 12.9 17 19'/%3E%3Ccircle cx='17.5' cy='19.5' r='2.1' fill='%23000' stroke='none'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.4 19V4.2h4.4a4.35 4.35 0 0 1 0 8.7H6.4'/%3E%3Cpath d='M10.7 12.9 17 19'/%3E%3Ccircle cx='17.5' cy='19.5' r='2.1' fill='%23000' stroke='none'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Navegação: o item ativo usa o chip da consulta (`--chip-bg`). */
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+.fi-sidebar-item.fi-sidebar-item-has-active-child-items > .fi-sidebar-item-btn {
+    background-color: var(--ramal-chip);
+}
+
+/* Cards, tabelas e cabeçalhos ---------------------------------------------- */
+.fi-section:not(.fi-section-not-contained):not(.fi-aside),
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-modal-window,
+.fi-dropdown-panel {
+    border-radius: var(--ramal-radius);
+}
+
+.fi-section:not(.fi-section-not-contained):not(.fi-aside),
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat {
+    box-shadow: 0 0 0 1px var(--ramal-rule);
+}
+
+.fi-header-heading {
+    letter-spacing: -0.02em;
+}
+
+/* Botões: 10px de raio e o par de acento da consulta (texto escuro sobre o
+   teal no escuro; branco sobre o teal fundo no claro). */
+.fi-btn {
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):not([aria-pressed]) {
+    --bg: var(--ramal-accent);
+    --hover-bg: var(--ramal-accent-hover);
+    --text: var(--ramal-on-accent);
+    --hover-text: var(--ramal-on-accent);
+    --dark-bg: var(--ramal-accent);
+    --dark-hover-bg: var(--ramal-accent-hover);
+    --dark-text: var(--ramal-on-accent);
+    --dark-hover-text: var(--ramal-on-accent);
+}
+
+/* Chips e badges: pílula, como os chips da consulta. */
+.fi-badge {
+    border-radius: 999px;
+}
+
+/* Campos ------------------------------------------------------------------ */
+/* Campos no par da consulta: fundo do tema e borda de controle (4,7:1 no
+   claro), com o mesmo raio de 10px. O anel de foco continua sendo o do
+   Filament, agora no acento do Ramal. */
+.fi-input-wrp {
+    border-radius: 10px;
+    background-color: var(--ramal-field);
+    --tw-ring-color: var(--ramal-control);
+}
+
+/* Botões neutros (sem cor de papel): a borda de controle dos campos, para o
+   contorno aparecer; no foco, o acento do Ramal. Os coloridos mantêm a cor
+   do Filament. */
+.fi-btn:not(.fi-color) {
+    --tw-ring-color: var(--ramal-control);
+}
+
+.fi-btn:not(.fi-color):focus-visible {
+    --tw-ring-color: var(--ramal-accent);
+}

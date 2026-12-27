@@ -20,7 +20,7 @@ beforeEach(function () {
 
 it('abre a lista de usuários para o admin com papel, situação e contador', function () {
     $admin = Usuario::factory()->admin()->create(['nome' => 'Ana Administradora', 'email' => 'ana@exemplo.jus.br']);
-    Usuario::factory()->gestor()->inativo()->create(['nome' => 'Bruno Gestor', 'email' => 'bruno@exemplo.jus.br']);
+    $gestor = Usuario::factory()->gestor()->inativo()->create(['nome' => 'Bruno Gestor', 'email' => 'bruno@exemplo.jus.br']);
 
     $this->actingAs($admin)
         ->get('/admin/usuarios')
@@ -32,6 +32,11 @@ it('abre a lista de usuários para o admin com papel, situação e contador', fu
         ->assertSee('Inativo')
         ->assertSee('2 usuários no total · 1 ativo')
         ->assertSee('Novo usuário');
+
+    Livewire::test(ListUsuarios::class)
+        ->searchTable('bruno@exemplo')
+        ->assertCanSeeTableRecords([$gestor])
+        ->assertCanNotSeeTableRecords([$admin]);
 });
 
 it('filtra a lista por papel e situação', function () {
@@ -197,9 +202,9 @@ it('recusa senha curta ou acima de 72 bytes e e-mail repetido nas Actions', func
         ->and($usuario->fresh()->email)->toBe('dono@exemplo.jus.br');
 });
 
-it('deixa o demo ver a lista sem criar nem editar', function () {
-    $admin = Usuario::factory()->admin()->create(['nome' => 'Ana Administradora']);
-    $demo = Usuario::factory()->demo()->create();
+it('deixa o demo ver a lista sem criar nem editar e sem ver e-mails', function () {
+    $admin = Usuario::factory()->admin()->create(['nome' => 'Ana Administradora', 'email' => 'ana@exemplo.jus.br']);
+    $demo = Usuario::factory()->demo()->create(['nome' => 'Dora Demonstração', 'email' => 'demo@exemplo.jus.br']);
 
     $this->actingAs($demo);
 
@@ -210,7 +215,17 @@ it('deixa o demo ver a lista sem criar nem editar', function () {
     $this->get('/admin/usuarios')
         ->assertOk()
         ->assertSee('Ana Administradora')
+        ->assertDontSee('ana@exemplo.jus.br')
+        ->assertDontSee('demo@exemplo.jus.br')
         ->assertDontSee('Novo usuário');
+
+    Livewire::test(ListUsuarios::class)
+        ->assertCanSeeTableRecords([$admin, $demo])
+        ->searchTable('Ana')
+        ->assertCanSeeTableRecords([$admin])
+        ->assertCanNotSeeTableRecords([$demo])
+        ->searchTable('ana@exemplo.jus.br')
+        ->assertCanNotSeeTableRecords([$admin, $demo]);
 
     $this->get('/admin/usuarios/create')->assertForbidden();
     $this->get('/admin/usuarios/'.$admin->id.'/edit')->assertForbidden();

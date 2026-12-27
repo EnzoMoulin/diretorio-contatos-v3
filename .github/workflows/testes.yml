@@ -173,6 +173,31 @@ jobs:
           resposta=$(curl -fsS http://127.0.0.1:10000/healthz)
           echo "$resposta"
           echo "$resposta" | jq -e '.ok == true and .banco.ok == true and (.banco.latencia_ms | type) == "number" and .commit == null'
+      - name: /admin/login entrega o JavaScript do Livewire através do nginx
+        run: |
+          set -euo pipefail
+          # O nginx devolvia 404 a `/livewire-<hash>/livewire.min.js` (o regex
+          # de estático capturava a rota .js do Laravel): sem Livewire, o login
+          # virava GET nativo com senha na URL e o olhinho não funcionava.
+          html=$(curl -fsS http://127.0.0.1:10000/admin/login)
+          grep -q 'wire:submit="authenticate"' <<<"$html"
+          grep -q 'method="post"' <<<"$html"
+          linha=$(grep -oE 'src="[^"]*/livewire-[a-z0-9]+/livewire(\.min)?\.js[^"]*"' <<<"$html" | sed -n '1p')
+          test -n "$linha"
+          src=$(cut -d'"' -f2 <<<"$linha")
+          # Em produção o app força https nas URLs geradas (proxy do Render); no
+          # CI o container atende HTTP puro na mesma porta, então a medição usa
+          # o mesmo caminho e query em http.
+          src=${src/https:\/\//http://}
+          echo "livewire = $src"
+          cabecalhos=$(mktemp)
+          corpo=$(mktemp)
+          codigo=$(curl -sS -D "$cabecalhos" -o "$corpo" -w '%{http_code}' "$src")
+          tamanho=$(wc -c < "$corpo")
+          echo "HTTP $codigo · $tamanho bytes · $(grep -i '^content-type:' "$cabecalhos" | tr -d '\r')"
+          test "$codigo" = "200"
+          grep -qi '^content-type: .*javascript' "$cabecalhos"
+          test "$tamanho" -gt 50000
       - name: O léxico de sinônimos entra pela semente do entrypoint
         run: |
           set -euo pipefail

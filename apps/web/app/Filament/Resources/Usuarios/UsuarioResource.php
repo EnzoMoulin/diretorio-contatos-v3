@@ -15,10 +15,11 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 
 /**
- * Tela de Usuários e papéis: a lista (busca por nome ou e-mail, filtros de
- * papel e situação), criar conta com senha inicial e, na edição, trocar
- * papel, ativar/desativar e definir nova senha. O ADMIN ativo escreve; o
- * resto do painel lê (o demo também). Apagar não existe: desativa-se a conta.
+ * Tela de Usuários e papéis: a lista (busca por nome — por e-mail também para
+ * o ADMIN; o DEMO não vê nem pesquisa e-mails), criar conta com senha inicial
+ * e, na edição, trocar papel, ativar/desativar e definir nova senha. O ADMIN
+ * ativo escreve; o resto do painel lê (o demo também). Apagar não existe:
+ * desativa-se a conta.
  */
 class UsuarioResource extends Resource
 {
