@@ -44,7 +44,8 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
   Úteis é global, então só o escopo total cria e apaga — o demo lê) e **Usuários** tem **Novo
   usuário** e edição de nome, e-mail, papel, situação e nova senha, sem apagar — a conta é
   desativada por **Ativo**; qualquer usuário ativo lê, só ADMIN ativo cria e edita
-  (`UsuarioPolicy`) —, e o **Salvar** dos
+  (`UsuarioPolicy`); na lista, o e-mail aparece e entra na busca para o ADMIN, mas fica oculto e
+  fora da busca para o DEMO —, e o **Salvar** dos
   formulários longos fica fixo no rodapé e repetido no topo; no grupo **Controle**, **Conferência**
   (`/admin/conferencia`: fila de reconferência com
   a ação `✓ Conferir`, que grava `conferido_em`/`conferido_por` e o histórico), **Histórico**

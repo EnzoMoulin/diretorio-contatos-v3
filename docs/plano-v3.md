@@ -425,7 +425,8 @@ casos de escrita do v2 entraram em **Contatos** e **Úteis** (criar com chave se
 `criação manual` e `acao = criar`; remover com confirmação nomeando o que se apaga, `acao = remover`
 e retrato em `antes`; escopo na Policy por `criarContato`/`criarUtil` e `delete`; Comarcas, Locais e
 Nós seguem sem criar nem apagar). O **Controle** ganhou também a tela de **Usuários**
-(`/admin/usuarios`): lista com busca por nome ou e-mail, filtros de papel e situação e contador de
+(`/admin/usuarios`): lista com busca por nome — por e-mail também para o ADMIN, enquanto o DEMO não
+vê nem pesquisa e-mails —, filtros de papel e situação e contador de
 contas no subtítulo; **Novo usuário** (`CriarUsuario`, com `ativo` opcional) e, na edição, nome,
 e-mail (minúsculas, único sem caixa), papel, situação e **Nova senha** opcional (`DefinirSenha`),
 sem apagar — a conta sai de circulação por **Ativo**; papel e situação da própria conta ficam

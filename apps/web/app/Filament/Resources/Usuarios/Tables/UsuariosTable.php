@@ -13,12 +13,16 @@ class UsuariosTable
 {
     public static function configure(Table $table): Table
     {
+        $podeVerEmail = self::podeVerEmail();
+
         return $table
             ->columns([
                 TextColumn::make('nome')
                     ->label('Nome')
-                    ->description(static fn (Usuario $record): string => $record->email)
-                    ->searchable(['nome', 'email'])
+                    ->description($podeVerEmail
+                        ? static fn (Usuario $record): string => $record->email
+                        : null)
+                    ->searchable($podeVerEmail ? ['nome', 'email'] : ['nome'])
                     ->sortable(),
                 TextColumn::make('papel')
                     ->label('Papel')
@@ -64,5 +68,17 @@ class UsuariosTable
             ])
             ->defaultSort('nome')
             ->emptyStateHeading('Nenhum usuário encontrado');
+    }
+
+    /**
+     * O e-mail de cada conta é dado de contato de terceiros: o ADMIN vê na
+     * lista e pesquisa por ele; o DEMO (conta aberta ao recrutador) vê só
+     * nome, papel, situação e acessos, e a busca livre não alcança e-mails.
+     */
+    private static function podeVerEmail(): bool
+    {
+        $usuario = auth()->user();
+
+        return $usuario instanceof Usuario && ! $usuario->ehDemo();
     }
 }
