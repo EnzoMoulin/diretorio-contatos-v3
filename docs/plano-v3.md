@@ -680,8 +680,9 @@ notificações.
   `/admin` e `/admin/login` entrarem em `PAGINAS` (axe + alvo de toque de 44 px), como as 16 rotas
   públicas.
 - **D-1 resolvida em 24/12/2026:** login e-mail/senha do Filament no model `Usuario` (só `ativo`
-  entra; `DEMO` lê, `ADMIN` escreve; `GESTOR_COMARCA`/`EDITOR` pelo escopo); credenciais de
-  demonstração não ficam no README. O item 6 segue em andamento.
+  entra; `DEMO` lê, `ADMIN` escreve; `GESTOR_COMARCA`/`EDITOR` pelo escopo); o item 6 fechou em
+  25/12/2026 e, desde 27/12/2026, a credencial do perfil `DEMO` é publicada no README para o
+  recrutador explorar o painel — a conta `ADMIN` segue fora do repositório.
 
 ---
 
@@ -722,7 +723,7 @@ deploy do v2.
 
 | # | Pendência | Por que não agora | Encaminhamento já pensado |
 |---|---|---|---|
-| D-1 | **Login do admin (Filament)**: e-mail/senha, OAuth ou usuário semeado; e o que o visitante vê ao clicar em "Gestão" | **Resolvida em 24/12/2026** — o item 6 entrou pelo `/admin` (login + Comarcas) | e-mail/senha do Filament no model `Usuario`: `demo` vê tudo e não escreve, `admin` escreve, `gestor`/`editor` pelo escopo; sem credencial no README |
+| D-1 | **Login do admin (Filament)**: e-mail/senha, OAuth ou usuário semeado; e o que o visitante vê ao clicar em "Gestão" | **Resolvida em 24/12/2026** — o item 6 entrou pelo `/admin` (login + Comarcas) | e-mail/senha do Filament no model `Usuario`: `demo` vê tudo e não escreve, `admin` escreve, `gestor`/`editor` pelo escopo; credencial do `DEMO` publicada no README em 27/12/2026 e a do `ADMIN` fora do repositório |
 | D-2 | **Gate de marca institucional**: teste que falhe ao achar domínio, sigla do tribunal ou nome de pessoa | é execução, não decisão de arquitetura | Pest (ou `ramal:auditar`) varrendo seed, `resources/views`, `README` e `docs/` |
 | D-3 | **Contrato do seed**: script versionado que exporta do `contatos.db` do v2 e confere números | depende do v2 estar congelado depois do deploy | 1.802 contatos · 69 comarcas + estrutura central · 444 ramais · 329 com procedência (43 + 286) · 78 municípios · 9 sem comarca |
 | D-4 | **Neon free**: conexão *pooled* e suspensão por inatividade | só morde no item 7 | usar a pooled no `DB_URL`; o estado "carregando" cobre o cold start duplo |
