@@ -185,6 +185,10 @@ jobs:
           linha=$(grep -oE 'src="[^"]*/livewire-[a-z0-9]+/livewire(\.min)?\.js[^"]*"' <<<"$html" | sed -n '1p')
           test -n "$linha"
           src=$(cut -d'"' -f2 <<<"$linha")
+          # Em produção o app força https nas URLs geradas (proxy do Render); no
+          # CI o container atende HTTP puro na mesma porta, então a medição usa
+          # o mesmo caminho e query em http.
+          src=${src/https:\/\//http://}
           echo "livewire = $src"
           cabecalhos=$(mktemp)
           corpo=$(mktemp)
