@@ -251,6 +251,8 @@ BEGIN
     $q$INSERT INTO contatos (chave, tipo, valor) VALUES ('C000903','Telefone','(27) 3333-0000')$q$, '23502');
   PERFORM _espera_erro('tipo de contato fora da lista é recusado',
     format($q$INSERT INTO contatos (chave, local_id, tipo, valor) VALUES ('C000904',%s,'Pombo','x')$q$, oid2), '23514');
+  PERFORM _espera_erro('Fax, que o catálogo do PJES não tem, é recusado',
+    format($q$INSERT INTO contatos (chave, local_id, tipo, valor) VALUES ('C000906',%s,'Fax','(27) 3333-0006')$q$, oid2), '23514');
   PERFORM _espera_erro('chave de contato duplicada é recusada',
     format($q$INSERT INTO contatos (chave, local_id, tipo, valor) VALUES ('C000001',%s,'Telefone','(27) 3333-0001')$q$, oid2), '23505');
   PERFORM _espera_ok('dois e-mails no mesmo nó com descrições diferentes convivem',

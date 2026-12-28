@@ -237,7 +237,8 @@ CREATE TABLE IF NOT EXISTS contatos (
   chave          TEXT NOT NULL UNIQUE,          -- C000001 | CONT-<ULID>
   local_id       BIGINT NOT NULL REFERENCES locais(id),
   no_id          BIGINT REFERENCES nos(id),     -- NULL = contato do local (Geral, Recepção, Telefonista…)
-  tipo           TEXT NOT NULL CHECK (tipo IN ('Telefone', 'WhatsApp', 'Ramal', 'E-mail', 'Fax')),
+  tipo           TEXT NOT NULL CONSTRAINT contatos_tipo_check
+                   CHECK (tipo IN ('Telefone', 'WhatsApp', 'Ramal', 'E-mail')),
   descricao      TEXT NOT NULL DEFAULT '',      -- Institucional | Gabinete | Cartório | Geral | Atendimento…
   valor          TEXT NOT NULL,
   ordem_num      REAL,
@@ -261,7 +262,7 @@ CREATE TABLE IF NOT EXISTS contatos (
   -- menos dois X) também é aceito: sem isso o repositório público não carrega
   -- no próprio schema.
   CONSTRAINT contato_numero_tem_digito
-    CHECK (tipo NOT IN ('Telefone', 'WhatsApp', 'Ramal', 'Fax')
+    CHECK (tipo NOT IN ('Telefone', 'WhatsApp', 'Ramal')
            OR so_digitos(valor) ~ '^[0-9]{8,13}$'
            OR (valor ~* '^[0-9x()\s.\-+]+$' AND valor ~* '[x]{2,}')),
   CONSTRAINT contato_chave_formato CHECK (chave ~ '^C[0-9]{6}$|^CONT-[0-9A-HJKMNP-TV-Z]{26}$')
@@ -275,6 +276,21 @@ CREATE TABLE IF NOT EXISTS contatos (
 -- antigo (foi o que derrubou o deploy de 25/12/2026 na migration 000005).
 ALTER TABLE contatos ADD COLUMN IF NOT EXISTS conferido_em TIMESTAMPTZ;
 ALTER TABLE contatos ADD COLUMN IF NOT EXISTS conferido_por TEXT NOT NULL DEFAULT '';
+
+-- O catálogo oficial do PJES não tem Fax (28/12/2026): o tipo sai do CHECK de
+-- `contatos.tipo` e da regra de número. O CREATE TABLE IF NOT EXISTS acima não
+-- reescreve CHECK em banco existente, então as duas restrições são refeitas de
+-- forma idempotente — como as colunas de conferência, o mesmo arquivo serve ao
+-- banco novo (recria igual) e ao banco em uso (sem Fax). Zero linhas de Fax no
+-- seed; `ADD CONSTRAINT` valida as linhas existentes e passa sem perda de dado.
+ALTER TABLE contatos DROP CONSTRAINT IF EXISTS contatos_tipo_check;
+ALTER TABLE contatos ADD CONSTRAINT contatos_tipo_check
+  CHECK (tipo IN ('Telefone', 'WhatsApp', 'Ramal', 'E-mail'));
+ALTER TABLE contatos DROP CONSTRAINT IF EXISTS contato_numero_tem_digito;
+ALTER TABLE contatos ADD CONSTRAINT contato_numero_tem_digito
+  CHECK (tipo NOT IN ('Telefone', 'WhatsApp', 'Ramal')
+         OR so_digitos(valor) ~ '^[0-9]{8,13}$'
+         OR (valor ~* '^[0-9x()\s.\-+]+$' AND valor ~* '[x]{2,}'));
 
 COMMENT ON TABLE contatos IS
   '1.802 contatos do seed. O local é obrigatório; o nó é opcional (contato do local = bloco de abertura do catálogo). Não existe setor virtual: "contato do local" é no_id NULL.';

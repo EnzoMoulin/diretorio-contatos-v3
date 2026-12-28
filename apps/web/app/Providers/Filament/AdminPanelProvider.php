@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Auth\Login;
+use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -43,6 +44,10 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Teal,
             ])
+            // O painel tem só dois temas, como a consulta (28/12/2026): o
+            // "sistema" saiu do seletor (o botão some na view do switcher) e
+            // o escuro é o padrão mesmo com o SO em claro, a regra do site.
+            ->defaultThemeMode(ThemeMode::Dark)
             ->navigationGroups([
                 'Estrutura',
                 'Contatos',

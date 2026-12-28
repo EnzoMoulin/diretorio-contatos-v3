@@ -6,6 +6,8 @@ venv/
 
 # Laravel / PHP (a v3 começa de fato aqui)
 vendor/
+# a view própria do painel fica em resources/views/vendor e é código do projeto
+!/apps/web/resources/views/vendor/
 node_modules/
 public/build/
 public/hot

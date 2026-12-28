@@ -68,6 +68,42 @@ it('abre a listagem de comarcas para o admin', function () {
         ->assertSee($vitoria->nome);
 });
 
+it('mostra na consulta o atalho de volta ao painel só para quem entra nele', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertDontSee('class="link-gestao"', false);
+
+    $inativo = Usuario::factory()->admin()->inativo()->create();
+    $this->actingAs($inativo)
+        ->get('/')
+        ->assertOk()
+        ->assertDontSee('class="link-gestao"', false);
+
+    $admin = Usuario::factory()->admin()->create();
+    $this->actingAs($admin)
+        ->get('/')
+        ->assertOk()
+        ->assertSee('class="link-gestao"', false)
+        ->assertSee('href="'.url('/admin').'"', false)
+        ->assertSee('topo-acoes--gestao', false);
+
+    $demo = Usuario::factory()->demo()->create();
+    $this->actingAs($demo)
+        ->get('/')
+        ->assertOk()
+        ->assertSee('class="link-gestao"', false);
+});
+
+it('abre o painel com dois temas e o escuro como padrão', function () {
+    $admin = Usuario::factory()->admin()->create();
+
+    $html = $this->actingAs($admin)->get('/admin')->assertOk()->getContent();
+
+    expect($html)->toContain('--default-theme-mode: dark')
+        ->and(substr_count($html, 'fi-theme-switcher-btn'))->toBe(2)
+        ->and($html)->not->toContain('theme="system"');
+});
+
 it('limita comarca visível e editável ao escopo do gestor', function () {
     $vitoria = Comarca::factory()->create(['chave' => 'MUN0001', 'nome' => 'Vitória']);
     $vilaVelha = Comarca::factory()->create(['chave' => 'MUN0002', 'nome' => 'Vila Velha']);

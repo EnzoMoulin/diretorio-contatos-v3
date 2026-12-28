@@ -32,6 +32,14 @@
         ['rotulo' => 'Úteis', 'icone' => 'uteis', 'rota' => 'uteis', 'ativo' => request()->routeIs('uteis')],
         ['rotulo' => 'Favoritos', 'icone' => 'favoritos', 'rota' => 'favoritos', 'ativo' => request()->routeIs('favoritos')],
     ];
+
+    // Volta ao painel (28/12/2026): quem está autenticado no `/admin` usa a
+    // mesma guarda `web` e, ao clicar em "Voltar para a consulta", não tinha
+    // caminho de volta. O atalho aparece só para conta ativa com acesso ao
+    // painel; visitante e conta inativa continuam vendo a consulta sem ele.
+    $usuario = auth()->user();
+    $podeGestao = $usuario instanceof \App\Models\Usuario
+        && $usuario->canAccessPanel(\Filament\Facades\Filament::getPanel('admin'));
 @endphp
 <!DOCTYPE html>
 <html lang="pt-BR" data-theme="dark">
@@ -156,7 +164,17 @@
             <kbd class="atalho-busca" aria-hidden="true">Ctrl K</kbd>
         </form>
 
-        <div class="topo-acoes">
+        <div @class(['topo-acoes', 'topo-acoes--gestao' => $podeGestao])>
+            @if ($podeGestao)
+                <a class="link-gestao" href="{{ url('/admin') }}" title="Abrir o painel de gestão">
+                    <span>Gestão</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                </a>
+            @endif
+
             <span class="selo-demo">Demonstração</span>
 
             {{-- Alternador de tema (fatia 4). `aria-pressed` diz qual tema está

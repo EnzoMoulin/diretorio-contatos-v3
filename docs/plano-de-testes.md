@@ -14,8 +14,8 @@ _Atualizado em 23/12/2026: o gate de acessibilidade mede **13 telas em dois tema
 ou `firefox`; em 23/12/2026 rodou verde no WebKit 27.2. Ver `docs/acessibilidade.md`._
 
 _Atualizado em 22/12/2026 (noite — #178): suíte **231 testes / 1.925 asserções** (CI do PR #180), com
-`SaudeTest` e `ObservabilidadeTest`; o job `Imagem de produção` passa a exigir 7 migrations / 19
-tabelas e sonda o `/healthz` no container._
+`SaudeTest` e `ObservabilidadeTest`; o job `Imagem de produção` passa a exigir as migrations
+esperadas (7 naquele momento; 8 desde a `000007`, do Fax) e 19 tabelas, e sonda o `/healthz` no container._
 
 _Atualizado em 22/12/2026 (mapa no celular e cartão social): `tests/medicoes/celular.mjs` (manual)
 mede os cinco cenários do celular — botão ⓘ, cartão acima da folha, dica no pé/topo/borda e folha
@@ -115,6 +115,14 @@ caso que lê o `src` do JavaScript do Livewire na própria página `/admin/login
 para que, sem JS, o fallback não vire GET com a senha na URL. O caso não pega o defeito de nginx
 sozinho — o job `imagem` do `testes.yml` faz o mesmo pedido atravessando o nginx da imagem, que
 respondia 404 ao `.js` servido por rota. Suíte: **379 testes / 2.797 asserções** (27/12/2026)._
+
+_Atualizado em 28/12/2026 (revisão do ADMIN na gestão): `PainelAdminTest` ganhou "mostra na consulta
+o atalho de volta ao painel só para quem entra nele" (anônimo e conta inativa não veem; ADMIN e DEMO
+veem) e "abre o painel com dois temas e o escuro como padrão" (dois botões `fi-theme-switcher-btn`
+e nenhum `theme="system"`); `PainelPedidosTest` ganhou "mostra o motivo inteiro na aba Pedidos, sem
+cortar no limite da coluna"; `ContatosTest` passou a cobrir a recusa de `fax` na API (o dataset do
+caso de tipo inválido ganhou o par `fax`) e `db/verificar-schema.sql` ganhou a invariante "Fax, que
+o catálogo do PJES não tem, é recusado" (`23514`). Suíte: **383 testes / 2.814 asserções** (28/12/2026)._
 
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
@@ -348,7 +356,7 @@ de prometer rua. Remedido em 18/12/2026: 73 de 73 locais com coordenada, os 73 e
 | Requisito | Prova |
 | :--- | :--- |
 | o Dockerfile constrói com contexto na raiz e o DDL entra na imagem | job `Imagem de produção` |
-| `migrate --force` cria as 19 tabelas num Postgres vazio | mesmo job (mede `migrations` = 7 e as 19 tabelas) |
+| `migrate --force` cria as 19 tabelas num Postgres vazio | mesmo job (mede `migrations` = 8 e as 19 tabelas) |
 | `GET /healthz` responde 200 com `ok`, `banco.ok`, `latencia_ms` numérico e `commit` nulo (sem `RENDER_GIT_COMMIT` no job) | mesmo job (último passo, `jq -e`) |
 | o léxico de sinônimos entra no boot (61 termos) | mesmo job (mede a expansão de um termo) |
 | `/up` não toca no banco | mesmo job (`/up` responde com o banco recém-subido) |
