@@ -71,27 +71,30 @@ it('abre a listagem de comarcas para o admin', function () {
 it('mostra na consulta o atalho de volta ao painel só para quem entra nele', function () {
     $this->get('/')
         ->assertOk()
-        ->assertDontSee('class="link-gestao"', false);
+        ->assertDontSee('rail-pe', false);
 
     $inativo = Usuario::factory()->admin()->inativo()->create();
     $this->actingAs($inativo)
         ->get('/')
         ->assertOk()
-        ->assertDontSee('class="link-gestao"', false);
+        ->assertDontSee('rail-pe', false);
 
     $admin = Usuario::factory()->admin()->create();
-    $this->actingAs($admin)
+    $html = $this->actingAs($admin)
         ->get('/')
         ->assertOk()
-        ->assertSee('class="link-gestao"', false)
+        ->assertSee('class="rail-item rail-pe"', false)
         ->assertSee('href="'.url('/admin').'"', false)
-        ->assertSee('topo-acoes--gestao', false);
+        ->assertDontSee('topo-acoes--gestao', false)
+        ->getContent();
+
+    expect(substr_count($html, 'class="rail-item rail-pe"'))->toBe(2);
 
     $demo = Usuario::factory()->demo()->create();
     $this->actingAs($demo)
         ->get('/')
         ->assertOk()
-        ->assertSee('class="link-gestao"', false);
+        ->assertSee('class="rail-item rail-pe"', false);
 });
 
 it('abre o painel com dois temas e o escuro como padrão', function () {

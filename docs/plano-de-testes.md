@@ -122,7 +122,7 @@ veem) e "abre o painel com dois temas e o escuro como padrão" (dois botões `fi
 e nenhum `theme="system"`); `PainelPedidosTest` ganhou "mostra o motivo inteiro na aba Pedidos, sem
 cortar no limite da coluna"; `ContatosTest` passou a cobrir a recusa de `fax` na API (o dataset do
 caso de tipo inválido ganhou o par `fax`) e `db/verificar-schema.sql` ganhou a invariante "Fax, que
-o catálogo do PJES não tem, é recusado" (`23514`). Suíte: **383 testes / 2.814 asserções** (28/12/2026)._
+o catálogo do PJES não tem, é recusado" (`23514`). Suíte: **383 testes / 2.815 asserções** (28/12/2026)._
 
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
