@@ -39,6 +39,21 @@ it('abre os Pedidos para o admin com os pendentes e o progresso no topo', functi
         ->assertDontSee('Rafael Gomes');
 });
 
+it('mostra o motivo inteiro na aba Pedidos, sem cortar no limite da coluna', function () {
+    $motivo = 'Preciso acompanhar os mutirões da comarca e o motivo termina aqui.';
+    Pedido::factory()->create([
+        'nome' => 'Pessoa com motivo longo',
+        'email' => 'motivo.longo@exemplo.jus.br',
+        'motivo' => $motivo,
+    ]);
+    $admin = Usuario::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->get('/admin/pedidos')
+        ->assertOk()
+        ->assertSee($motivo);
+});
+
 it('filtra por situação e por nível', function () {
     $pendente = Pedido::factory()->create(['nome' => 'Pessoa Pendente', 'email' => 'pendente@exemplo.jus.br']);
     $recusado = Pedido::factory()->recusado()->create([

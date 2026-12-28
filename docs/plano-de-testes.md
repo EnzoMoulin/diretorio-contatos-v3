@@ -116,6 +116,14 @@ para que, sem JS, o fallback não vire GET com a senha na URL. O caso não pega 
 sozinho — o job `imagem` do `testes.yml` faz o mesmo pedido atravessando o nginx da imagem, que
 respondia 404 ao `.js` servido por rota. Suíte: **379 testes / 2.797 asserções** (27/12/2026)._
 
+_Atualizado em 28/12/2026 (revisão do ADMIN na gestão): `PainelAdminTest` ganhou "mostra na consulta
+o atalho de volta ao painel só para quem entra nele" (anônimo e conta inativa não veem; ADMIN e DEMO
+veem) e "abre o painel com dois temas e o escuro como padrão" (dois botões `fi-theme-switcher-btn`
+e nenhum `theme="system"`); `PainelPedidosTest` ganhou "mostra o motivo inteiro na aba Pedidos, sem
+cortar no limite da coluna"; `ContatosTest` passou a cobrir a recusa de `fax` na API (o dataset do
+caso de tipo inválido ganhou o par `fax`) e `db/verificar-schema.sql` ganhou a invariante "Fax, que
+o catálogo do PJES não tem, é recusado" (`23514`). Suíte: **383 testes / 2.814 asserções** (28/12/2026)._
+
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
 (`arquivo::nome`) e a invariante de banco (`db/verificar-schema.sql`) que sustenta a regra.

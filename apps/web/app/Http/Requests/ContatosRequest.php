@@ -29,7 +29,7 @@ final class ContatosRequest extends FormRequest
                 'max:12',
                 function (string $atributo, mixed $valor, Closure $falha): void {
                     if (is_string($valor) && $valor !== '' && ListarContatos::rotulo($valor) === null) {
-                        $falha('Tipo de contato inválido: use Telefone, WhatsApp, Ramal, E-mail ou Fax.');
+                        $falha('Tipo de contato inválido: use Telefone, WhatsApp, Ramal ou E-mail.');
                     }
                 },
             ],

@@ -102,11 +102,12 @@ O arquivo versionado fica íntegro; o desenho corta a geometria fora da janela d
 O painel tem duas entradas próprias no mesmo `npm run build`: `resources/css/filament/admin/theme.css`
 (o CSS do Filament via `@import` + o `login.css` da entrada) e `resources/js/filament/admin.js` (as
 fontes Fontsource do site — Space Grotesk e JetBrains Mono, sem CDN), ligadas pelo `viteTheme()` do
-`AdminPanelProvider`. O `theme.css` também leva os tokens da Direção A ao miolo do painel (27/12/2026):
-escuro como padrão (`html.fi` vence o `--default-theme-mode` inline do layout), claro só por
-`ramal:tema`, e o `admin.js` mantém `ramal:tema` e `filament:theme:mode` em sincronia nos dois
-sentidos — o seletor do Filament grava no site e o botão do site vale no painel; a estrutura do
-Filament não muda e nenhum PHP foi tocado. A etapa `assets` da imagem copia `vendor/filament` (o
+`AdminPanelProvider`. O `theme.css` também leva os tokens da Direção A ao miolo do painel (27/12/2026): o escuro é o padrão
+via `defaultThemeMode(ThemeMode::Dark)` no `AdminPanelProvider` (28/12/2026; antes o `html.fi` do tema
+sobrepunha o `--default-theme-mode` inline do layout), o seletor tem só claro e escuro (a view própria
+tira o "sistema"; 28/12/2026) e o claro só entra por `ramal:tema`; o `admin.js` mantém `ramal:tema` e
+`filament:theme:mode` em sincronia nos dois sentidos — o seletor do Filament grava no site e o botão do
+site vale no painel; a estrutura do Filament não muda. A etapa `assets` da imagem copia `vendor/filament` (o
 `theme.css` importa o CSS dos nove pacotes do vendor — a etapa não roda composer) e `app/` (o
 `@source` do tema). Os assets
 publicados do Filament (`public/css/filament/`, `public/js/filament/`, `public/fonts/filament/`) não

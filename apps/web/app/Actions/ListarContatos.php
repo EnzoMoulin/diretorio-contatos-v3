@@ -15,7 +15,8 @@ use Illuminate\Support\Str;
  *
  * Decisões que valem registro:
  *   - **`tipo` é comparado normalizado.** `E-MAIL` e `EMAIL` caem no rótulo
- *     `E-mail` do banco; `Fax` existe no CHECK do DDL e é aceito com zero linhas.
+ *     `E-mail` do banco. O catálogo do PJES não tem `Fax`; o tipo não existe
+ *     no CHECK do DDL nem é aceito aqui (28/12/2026).
  *   - **Nó filtra a subárvore.** A profundidade máxima abaixo do local é 2, e o
  *     contato do cartório é o telefone que o balcão procura pelo nome da vara:
  *     filtrar por `UNI` inclui os filhos diretos.
@@ -54,7 +55,6 @@ final class ListarContatos
         'RAMAL' => 'Ramal',
         'E-MAIL' => 'E-mail',
         'EMAIL' => 'E-mail',
-        'FAX' => 'Fax',
     ];
 
     /** Colunas da linha da listagem: as mesmas chaves que `itens` expõe. */
@@ -128,7 +128,7 @@ final class ListarContatos
 
         // `total` e `itens` respeitam o `tipo`; `totais` não — ele é justamente
         // a contagem por aba.
-        $totais = ['Telefone' => 0, 'WhatsApp' => 0, 'Ramal' => 0, 'E-mail' => 0, 'Fax' => 0];
+        $totais = ['Telefone' => 0, 'WhatsApp' => 0, 'Ramal' => 0, 'E-mail' => 0];
 
         /** @var array<string, int|string> $porCanal */
         $porCanal = json_decode((string) ($registro['totais'] ?? ''), true) ?: [];

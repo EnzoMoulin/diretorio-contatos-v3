@@ -48,9 +48,8 @@ html.fi {
 
     color-scheme: light;
 
-    /* O escuro é o padrão do produto: o layout do Filament injeta
-       `:root { --default-theme-mode: system }` inline; `html.fi` vence. */
-    --default-theme-mode: dark;
+    /* O escuro é o padrão do produto e vem do `defaultThemeMode()` do painel
+       (28/12/2026), que o layout do Filament injeta no `:root` inline. */
 
     /* Escala cinza → azul-ardósia da Direção A (claro). */
     --gray-50: #f7f9fb;

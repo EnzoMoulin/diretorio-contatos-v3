@@ -73,7 +73,7 @@ class ContatoForm
                             ->label('Valor')
                             ->required()
                             ->maxLength(255)
-                            ->helperText('Telefone/WhatsApp/Ramal/Fax: 8 a 13 dígitos ou máscara com X; e-mail precisa de arroba e domínio.')
+                            ->helperText('Telefone/WhatsApp/Ramal: 8 a 13 dígitos ou máscara com X; e-mail precisa de arroba e domínio.')
                             ->dehydrateStateUsing(static fn (?string $state): string => trim((string) $state))
                             ->rule(static function (Get $get): Closure {
                                 return static function (string $attribute, mixed $value, Closure $fail) use ($get): void {

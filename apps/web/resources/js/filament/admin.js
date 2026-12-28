@@ -7,15 +7,17 @@ import '@fontsource/space-grotesk/latin-600.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import '@fontsource/jetbrains-mono/latin-500.css';
 
-/* Tema compartilhado com a consulta (27/12/2026)
+/* Tema compartilhado com a consulta (27/12/2026; dois estados, 28/12/2026)
 
    A consulta guarda a escolha em `localStorage['ramal:tema']` (escuro é o
    padrão; o claro só entra pela escolha gravada). O painel guarda a dele em
    `filament:theme:mode` e só aplica a classe `.dark` quando o Alpine inicia.
-   Aqui os dois viram uma coisa só: antes de o Alpine iniciar, o valor já
-   resolvido entra na chave do Filament (com o escuro como padrão, o mesmo do
-   site) e qualquer troca no seletor do painel grava também em `ramal:tema`.
-   Assim quem escolheu claro na consulta entra no painel claro e vice-versa. */
+   O seletor do painel tem só claro e escuro (a view própria tira o "sistema",
+   que num SO em modo claro repetia o claro): aqui os dois temas viram uma
+   coisa só — antes de o Alpine iniciar, o valor já resolvido entra na chave
+   do Filament, com o escuro como padrão, o mesmo do site; qualquer troca no
+   seletor do painel grava também em `ramal:tema`. Assim quem escolheu claro
+   na consulta entra no painel claro e vice-versa. */
 const CHAVE_SITE = 'ramal:tema';
 const CHAVE_PAINEL = 'filament:theme:mode';
 
@@ -43,21 +45,10 @@ const inicial = noSite === 'light' || noSite === 'dark'
 
 gravarTema(CHAVE_PAINEL, inicial);
 
-const sistemaEscuro = window.matchMedia('(prefers-color-scheme: dark)');
-
 window.addEventListener('theme-changed', (evento) => {
     const escolha = evento.detail;
-    const tema = escolha === 'system'
-        ? (sistemaEscuro.matches ? 'dark' : 'light')
-        : escolha;
 
-    if (tema === 'light' || tema === 'dark') {
-        gravarTema(CHAVE_SITE, tema);
-    }
-});
-
-sistemaEscuro.addEventListener('change', (evento) => {
-    if (lerTema(CHAVE_PAINEL) === 'system') {
-        gravarTema(CHAVE_SITE, evento.matches ? 'dark' : 'light');
+    if (escolha === 'light' || escolha === 'dark') {
+        gravarTema(CHAVE_SITE, escolha);
     }
 });
