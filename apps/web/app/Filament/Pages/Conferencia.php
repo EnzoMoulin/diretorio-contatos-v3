@@ -57,6 +57,18 @@ class Conferencia extends Page implements HasTable
 
     public function getSubheading(): string|Htmlable|null
     {
+        return self::subtitulo();
+    }
+
+    /**
+     * O progresso da Conferência na base inteira (não o da página filtrada):
+     * a fonte única do subtítulo da tela e do cartão "Conferência" do Painel
+     * de Controle.
+     *
+     * @return array{conferidos: int, com_documento: int, sem_documento: int}
+     */
+    public static function numeros(): array
+    {
         $linha = Contato::query()
             ->selectRaw(
                 'count(*) filter (where vigente_desde is not null) as com_documento,
@@ -66,11 +78,23 @@ class Conferencia extends Page implements HasTable
             ->toBase()
             ->first();
 
+        return [
+            'conferidos' => (int) $linha->conferidos,
+            'com_documento' => (int) $linha->com_documento,
+            'sem_documento' => (int) $linha->sem_documento,
+        ];
+    }
+
+    /** O subtítulo por extenso — o mesmo texto no cartão do painel. */
+    public static function subtitulo(): string
+    {
+        $numeros = self::numeros();
+
         return sprintf(
-            '%d de %d com documento conferidos · %s sem documento',
-            (int) $linha->conferidos,
-            (int) $linha->com_documento,
-            number_format((int) $linha->sem_documento, 0, ',', '.'),
+            '%s de %s com documento conferidos · %s sem documento',
+            number_format($numeros['conferidos'], 0, ',', '.'),
+            number_format($numeros['com_documento'], 0, ',', '.'),
+            number_format($numeros['sem_documento'], 0, ',', '.'),
         );
     }
 

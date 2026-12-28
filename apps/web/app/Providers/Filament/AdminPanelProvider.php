@@ -14,7 +14,6 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -64,10 +63,11 @@ class AdminPanelProvider extends PanelProvider
             ->pages([
                 Dashboard::class,
             ])
+            // O Painel de Controle é um dashboard de verdade (28/12/2026): os
+            // widgets de `app/Filament/Widgets` (resumo da base, fila de
+            // trabalho e últimas mudanças) substituíram o cartão de boas-vindas
+            // do Filament, que só repetia o avatar e o "Sair" da topbar.
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,

@@ -124,6 +124,8 @@ cortar no limite da coluna"; `ContatosTest` passou a cobrir a recusa de `fax` na
 caso de tipo inválido ganhou o par `fax`) e `db/verificar-schema.sql` ganhou a invariante "Fax, que
 o catálogo do PJES não tem, é recusado" (`23514`). Suíte: **383 testes / 2.815 asserções** (28/12/2026)._
 
+_Atualizado em 28/12/2026 (Painel de Controle como dashboard): `PainelDashboardTest` (6 casos, novo) cobre o `/admin` sem o cartão de boas-vindas e com `Filament::getWidgets()` = `ResumoDaBase`, `FilaDeTrabalho`, `UltimasMudancas`; o Resumo da base do ADMIN com um cartão por lista (Comarcas 3, Locais 2, Nós 4, Contatos 5, Telefones Úteis 2, Usuários 1) e o link de cada Resource; o Resumo do gestor pelo escopo (1, 1, 2, 3, Usuários 1) sem Telefones Úteis nem o link de Úteis; a Fila de trabalho com `50%` e "1 de 2 com documento conferidos · 2 sem documento", "2 aguardando decisão · 3 no total" e os links das telas; o travessão no lugar do percentual quando nenhum contato tem documento; e as seis últimas mudanças em ordem, com `valor: antes → depois 7`, o badge da ação, o autor legível e o link do histórico. Suíte: **389 testes / 2.846 asserções** (28/12/2026)._
+
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
 (`arquivo::nome`) e a invariante de banco (`db/verificar-schema.sql`) que sustenta a regra.
@@ -265,6 +267,9 @@ Desde 25/12/2026 o Resource **Usuários** (`/admin/usuarios`) tem Policy própri
 `UsuarioPolicy` — qualquer usuário ativo lê, só ADMIN ativo cria e edita, `delete` não existe (a
 conta sai de circulação por `DefinirAtivo`) —, e `PainelUsuariosTest` (11 casos) cobre lista,
 filtros, criação, edição, senha, a guarda do último ADMIN ativo e o bloqueio de demo e gestor.
+Desde 28/12/2026 o dashboard do `/admin` conta pelo `getEloquentQuery` de cada Resource — o mesmo
+número da lista —, e `PainelDashboardTest` cobre a contagem no escopo do gestor, os Telefones Úteis
+só para ADMIN/DEMO e a fila da Conferência e dos Pedidos.
 
 ### 7. Banco: as 50 invariantes estruturais
 

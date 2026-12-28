@@ -234,3 +234,31 @@ html.fi {
 .fi-btn:not(.fi-color):focus-visible {
     --tw-ring-color: var(--ramal-accent);
 }
+
+/* Painel de Controle ------------------------------------------------------ */
+/* O cartão inteiro é o link da lista (ou da tela): o realce é o mesmo do
+   rail e dos cartões da consulta — anel de acento e véu de acento no hover —
+   e, no foco, o contorno visível do lado de fora. O número acende junto. */
+a.fi-wi-stats-overview-stat {
+    transition: box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+a.fi-wi-stats-overview-stat:hover,
+a.fi-wi-stats-overview-stat:focus-visible {
+    background-color: color-mix(in srgb, var(--ramal-accent) 7%, var(--ramal-surface));
+    box-shadow: 0 0 0 1px var(--ramal-accent);
+}
+
+a.fi-wi-stats-overview-stat:focus-visible {
+    outline: 2px solid var(--ramal-accent);
+    outline-offset: 2px;
+}
+
+a.fi-wi-stats-overview-stat:hover .fi-wi-stats-overview-stat-value,
+a.fi-wi-stats-overview-stat:focus-visible .fi-wi-stats-overview-stat-value {
+    color: var(--ramal-accent);
+}
+
+a.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-value {
+    transition: color 0.15s ease;
+}
