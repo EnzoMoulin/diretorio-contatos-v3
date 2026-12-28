@@ -35,8 +35,13 @@
 
     // Volta ao painel (28/12/2026): quem está autenticado no `/admin` usa a
     // mesma guarda `web` e, ao clicar em "Voltar para a consulta", não tinha
-    // caminho de volta. O atalho aparece só para conta ativa com acesso ao
-    // painel; visitante e conta inativa continuam vendo a consulta sem ele.
+    // caminho de volta. O atalho vive no pé do rail e da gaveta — é modo, não
+    // destino de consulta —, depois de um fio, e aparece só para conta ativa
+    // com acesso ao painel; visitante e conta inativa continuam vendo a
+    // consulta sem ele. Na topbar o link (`a.link-gestao`, 28/12/2026) foi
+    // aposentado no mesmo dia: em 1024–1107 px o cluster de ações estourava
+    // a coluna de 1fr e a busca cobria o rótulo (42 px em 1024), e no
+    // celular ele expulsava o selo "Demonstração".
     $usuario = auth()->user();
     $podeGestao = $usuario instanceof \App\Models\Usuario
         && $usuario->canAccessPanel(\Filament\Facades\Filament::getPanel('admin'));
@@ -164,17 +169,7 @@
             <kbd class="atalho-busca" aria-hidden="true">Ctrl K</kbd>
         </form>
 
-        <div @class(['topo-acoes', 'topo-acoes--gestao' => $podeGestao])>
-            @if ($podeGestao)
-                <a class="link-gestao" href="{{ url('/admin') }}" title="Abrir o painel de gestão">
-                    <span>Gestão</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M5 12h14M13 6l6 6-6 6" />
-                    </svg>
-                </a>
-            @endif
-
+        <div class="topo-acoes">
             <span class="selo-demo">Demonstração</span>
 
             {{-- Alternador de tema (fatia 4). `aria-pressed` diz qual tema está
@@ -204,6 +199,12 @@
                     <span>{{ $destino['rotulo'] }}</span>
                 </a>
             @endforeach
+            @if ($podeGestao)
+                <a class="rail-item rail-pe" href="{{ url('/admin') }}" title="Abrir o painel de gestão">
+                    <x-icone nome="gestao" />
+                    <span>Gestão</span>
+                </a>
+            @endif
         </nav>
 
         <main id="conteudo" class="area @yield('area-classe')">
@@ -348,6 +349,12 @@
                         <span>{{ $destino['rotulo'] }}</span>
                     </a>
                 @endforeach
+                @if ($podeGestao)
+                    <a class="rail-item rail-pe" href="{{ url('/admin') }}" title="Abrir o painel de gestão" @click="menu = false">
+                        <x-icone nome="gestao" />
+                        <span>Gestão</span>
+                    </a>
+                @endif
             </div>
 
             <button class="gaveta-fechar" type="button" aria-label="Fechar navegação" @click="fechar()">
