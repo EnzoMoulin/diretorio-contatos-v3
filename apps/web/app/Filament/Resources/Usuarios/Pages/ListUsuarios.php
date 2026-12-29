@@ -24,10 +24,10 @@ class ListUsuarios extends ListRecords
         $ativos = (int) $linha->ativos;
 
         return sprintf(
-            '%d %s no total · %d %s',
-            $total,
+            '%s %s no total · %s %s',
+            number_format($total, 0, ',', '.'),
             $total === 1 ? 'usuário' : 'usuários',
-            $ativos,
+            number_format($ativos, 0, ',', '.'),
             $ativos === 1 ? 'ativo' : 'ativos',
         );
     }
