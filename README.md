@@ -5,7 +5,7 @@
 
 **No ar:** [diretorio-contatos-v3.onrender.com](https://diretorio-contatos-v3.onrender.com/) — Render free (Docker) + Neon free; a instância dorme sem tráfego (o primeiro acesso leva ~1 min).
 
-**Backoffice para recrutadores:** [diretorio-contatos-v3.onrender.com/admin/login](https://diretorio-contatos-v3.onrender.com/admin/login) — entre com `demo@diretorio.test` e a senha `Demo2026!`. O perfil `DEMO` lê o painel inteiro (Comarcas, Locais, Nós, Contatos, Úteis, Usuários, Conferência, Histórico e Pedidos) e não grava nada: as Policies recusam toda escrita, e só a conta `ADMIN` — credencial fora do repositório — edita. Na tela **Usuários**, o `DEMO` vê nome, papel, situação e acessos, sem os e-mails — que também ficam fora da busca; o `ADMIN` continua vendo e pesquisando por e-mail.
+**Backoffice para recrutadores:** [diretorio-contatos-v3.onrender.com/admin/login](https://diretorio-contatos-v3.onrender.com/admin/login) — entre com `demo@diretorio.test` e a senha `Demo2026!`. O perfil `DEMO` lê o painel inteiro (Comarcas, Locais, Unidades, Contatos, Telefones úteis, Usuários, Conferência, Histórico e Pedidos de acesso) e não grava nada: as Policies recusam toda escrita, e só a conta `ADMIN` — credencial fora do repositório — edita. Na tela **Usuários**, o `DEMO` vê nome, papel, situação e acessos, sem os e-mails — que também ficam fora da busca; o `ADMIN` continua vendo e pesquisando por e-mail.
 
 **O que este repositório é, em engenharia:** consulta pública de contatos de uma estrutura em quatro
 níveis (comarca → local → unidade → setor), com 1.802 contatos e 856 nós na base de demonstração, em
@@ -22,7 +22,7 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
 
 ## Estado
 
-- **Na `main` (27/12/2026):** Laravel 13 + PHP 8.6, migrações, seeders e a API de leitura no
+- **Na `main` (29/12/2026):** Laravel 13 + PHP 8.6, migrações, seeders e a API de leitura no
   contrato da v2 (`GET /api/v1/hierarquia`, busca com léxico de sinônimos, locais, nós e contatos
   por canal). O botão **Imprimir/Salvar PDF** de cada local e o da comarca com 2+ fóruns usam o
   mesmo controle dividido: imprimem a ficha/folha A4 inteira em um clique e a seta ao lado abre um
@@ -45,7 +45,11 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   19/12/2026); a busca inversa de um ramal ou contato é respondida pela busca global em `/busca`,
   que conta por tipo, aceita `?tipo=` e pagina de 20 em 20 na tela (`?pagina=`) sem mudar o
   contrato da API. A autorização de edição por escopo (`EscopoResolvido` +
-  `DiretorioPolicy`) é a mesma que decide, no `/admin`, o que cada usuário lê e edita.
+  `DiretorioPolicy`) é a mesma que decide, no `/admin`, o que cada usuário lê e edita. O backoffice
+  passou por revisão em 28–29/12/2026: dashboard **Visão geral** em três blocos, rótulos
+  **Unidades**, **Telefones úteis** e **Pedidos de acesso**, grupo **Canais**, dois temas, a marca
+  da consulta na topbar, a sidebar sem rolagem e o arquivamento fora do banco e das regras públicas
+  (9 migrations).
 - **Consulta pública — item 5 (#75), fechada:** a moldura da Direção A está na `main` — topbar de
   56 px, rail de 64 px com quatro destinos (Comarcas · Sede · Úteis · Favoritos), gaveta no celular, tema escuro padrão e claro em `ramal:tema`. O mapa municipal do
   IBGE (78 municípios; 73 locais geocodificados — os 72 fóruns e a Sede em nível de endereço) traz os pinos de fórum e o pino da Sede,
