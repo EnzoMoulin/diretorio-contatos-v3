@@ -15,7 +15,7 @@ ou `firefox`; em 23/12/2026 rodou verde no WebKit 27.2. Ver `docs/acessibilidade
 
 _Atualizado em 22/12/2026 (noite — #178): suíte **231 testes / 1.925 asserções** (CI do PR #180), com
 `SaudeTest` e `ObservabilidadeTest`; o job `Imagem de produção` passa a exigir as migrations
-esperadas (7 naquele momento; 8 desde a `000007`, do Fax) e 19 tabelas, e sonda o `/healthz` no container._
+esperadas (7 naquele momento; 8 desde a `000007`, do Fax; 9 desde a `000008`, do arquivamento) e 19 tabelas, e sonda o `/healthz` no container._
 
 _Atualizado em 22/12/2026 (mapa no celular e cartão social): `tests/medicoes/celular.mjs` (manual)
 mede os cinco cenários do celular — botão ⓘ, cartão acima da folha, dica no pé/topo/borda e folha
@@ -140,7 +140,7 @@ migra para pytest/Cypress: a suíte dele fica onde está (`diretorio-contatos-v2
 **Regra de honestidade dos números:** contagem que vai para README sai de `.contagens` +
 `scripts/verificar-contagens.py` (job `Contagens citadas`), e contagem de teste sai do log do CI, nunca
 de estimativa. O texto da #10 citava "66 invariantes" e `scripts/contagens.json` — os dois eram do
-tempo da preparação; hoje são **50 invariantes estruturais** (+ idempotência do DDL + reaplicação em banco antigo, 52 PASS no total) e o manifesto
+tempo da preparação; hoje são **49 invariantes estruturais** (+ idempotência do DDL + reaplicação em banco antigo, 51 PASS no total) e o manifesto
 deste repositório é `.contagens`.
 
 ## Camadas e onde cada uma roda
@@ -152,7 +152,7 @@ deste repositório é `.contagens`.
 | 3 | Feature | `php artisan test` (Pest) | CI, Postgres 16 com `migrate --seed` | rotas, actions, resources e views |
 | 4 | Blade e rotas | job `Blade e rotas (sem servidor)` | CI, todo push/PR | toda view compila e todo `route()` resolve |
 | 5 | Acessibilidade | `node tests/acessibilidade/acessibilidade.mjs` | CI, Chromium fixado em `ubuntu-24.04`; `PW_BROWSER=webkit\|firefox` local | axe-core WCAG 2.1 A/AA em 13 telas × 2 temas, alvo ≥ 44 px, foco por Tab, 13 pares de tokens de contraste; WebKit 27.2 medido em 23/12/2026 |
-| 6 | DDL e invariantes | `db/testar-schema.sh` | CI (Postgres 16, **sem seed**) e host (com seed) | as 50 invariantes estruturais, a idempotência e a reaplicação em banco anterior à conferência (sem `conferido_em`/`conferido_por`/`ix_contatos_conferencia`); carga e plano só no host |
+| 6 | DDL e invariantes | `db/testar-schema.sh` | CI (Postgres 16, **sem seed**) e host (com seed) | as 49 invariantes estruturais, a idempotência e a reaplicação em banco anterior à conferência (sem `conferido_em`/`conferido_por`/`ix_contatos_conferencia`); carga e plano só no host |
 | 7 | Privacidade | `python3 scripts/varrer_privacidade.py` | CI, todo push/PR | telefone/e-mail reais e marca institucional na árvore versionada |
 | 8 | Contrato v2 × v3 | `python3 scripts/comparar-contrato.py --v2 … --v3 …` | CI, `workflow_dispatch` | paridade campo a campo com o v2 |
 | 9 | Imagem de produção | `docker build` + `docker run` contra Postgres vazio | CI, todo push/PR | Dockerfile, baseline, entrypoint, `/up` e segundo start |
@@ -176,7 +176,7 @@ O contrato é o do v2, congelado em `docs/paridade/esperado.json` e explicado em
 | `GET /api/v1/busca` | ideia 04: vocabulário do cidadão cai no termo canônico | `BuscaTest` — 9 casos + dataset do léxico; `SinonimoSeederTest` no unitário |
 | `GET /api/v1/contatos` | listagem por canal com filtros do v2 (`tipo`, `comarca`, `local`, `no`, `q`) | `ContatosTest` — 8 casos + dataset dos cinco tipos |
 | `GET /api/v1/locais` | mapa nome→chave que o comparador consome | `LocaisTest` — 6 casos, 2 datasets (comarca e tipo) |
-| `GET /api/v1/locais/{chave}/nos` | nós de 1º nível ativos, `contatos` por subárvore, `contatos_sem_no` | `NosDoLocalTest` — 5 casos, 1 dataset de chaves inválidas |
+| `GET /api/v1/locais/{chave}/nos` | nós de 1º nível, `contatos` por subárvore, `contatos_sem_no` | `NosDoLocalTest` — 5 casos, 1 dataset de chaves inválidas |
 
 Nenhuma rota de escrita existe: `/api/v1` é de leitura por decisão (ADR-010 + escopo do `v3.0`).
 
@@ -187,11 +187,11 @@ Nenhuma rota de escrita existe: `/api/v1` é de leitura por decisão (ADR-010 + 
 | `/` | capa = mapa + lista de comarcas na ordem do catálogo | `HierarquiaTest` (totais), `ComarcasTest` (ordem, painel, disco, legenda) |
 | `/busca` | resultados agrupados, corte em 20, expansão dita na tela | `BuscaTelaTest` — 9 casos |
 | `/balcao` | mesma consulta de `/busca` com contatos e telefones úteis primeiro, campo focado/selecionado, cópia de telefone/e-mail em um toque fora do link, `?campo=ramal` numérico, estado vazio com sugestões, paginação e mascarado não disca | `BalcaoTest` — 8 casos |
-| `/comarca/{chave}` | comarca com números, fóruns e foco do mapa; folha A4 própria com botão Imprimir/Salvar PDF e menu por canal (`?imprimir=`); 302 para o único fórum da comarca (14/12/2026); 404 para inexistente/arquivada | `ComarcasTest` — 19 casos |
-| `/local/{chave}` | fórum, sede e unidade; setor → 302 com âncora; voltar às comarcas com um só fórum e à comarca com 2+; a Sede fala `sede` (nunca "estrutura central"); o botão Imprimir/Salvar PDF e o menu de canais; a linha da idade do dado abaixo dos números | `LocalTest` — 11 casos; `FichaImpressaoTest`; `IdadeDoDadoTest` — 5 casos |
-| `/contato/{chave}` | dono mais específico no título (setor, unidade ou fórum/Sede), unidade no fio da trilha, `tipo · descrição`, valor, dono no Maps, 404 para arquivado | `ContatoTest` — 11 casos |
-| `/favoritos` e `/favoritos/dados` | chaves de nó em `localStorage`, ordem do navegador, chave morta sai calada; `UTEIS` como favorita de lugar, sem contagem | `FavoritosTest` — 8 casos |
-| `/municipio/{ibge}` | comarca ativa → 302, arquivada não conta, 9 sem comarca → estado vazio, fora dos 78 → 404 | `MunicipioTest` — 6 casos + dataset de códigos |
+| `/comarca/{chave}` | comarca com números, fóruns e foco do mapa; folha A4 própria com botão Imprimir/Salvar PDF e menu por canal (`?imprimir=`); 302 para o único fórum da comarca (14/12/2026); 404 para inexistente | `ComarcasTest` — 21 casos |
+| `/local/{chave}` | fórum, sede e unidade; setor → 302 com âncora; voltar às comarcas com um só fórum e à comarca com 2+; a Sede fala `sede` (nunca "estrutura central"); o botão Imprimir/Salvar PDF e o menu de canais; a linha da idade do dado abaixo dos números | `LocalTest` — 13 casos; `FichaImpressaoTest`; `IdadeDoDadoTest` — 5 casos |
+| `/contato/{chave}` | dono mais específico no título (setor, unidade ou fórum/Sede), unidade no fio da trilha, `tipo · descrição`, valor, dono no Maps, 404 para inexistente | `ContatoTest` — 12 casos |
+| `/favoritos` e `/favoritos/dados` | chaves de nó em `localStorage`, ordem do navegador, chave morta sai calada; `UTEIS` como favorita de lugar, sem contagem | `FavoritosTest` — 9 casos |
+| `/municipio/{ibge}` | comarca existente → 302, 9 sem comarca → estado vazio, fora dos 78 → 404 | `MunicipioTest` — 5 casos + dataset de códigos |
 | `/uteis` | 11 números na ordem do seed, `tel:` só para número real e no próprio valor, cabeçalho com ações e sem "voltar", `Úteis` aceso no rail, sem bloco de folhas nem `/listas`, folha impressa própria `.ficha-uteis` na moldura de papel | `UteisTest` — 10 casos |
 | `/listas`, `/telefones`, `/whatsapp`, `/emails`, `/ramais` e `*/impressao` | fora do rail e do código (telas desde 18/12/2026, folhas e índice desde 19/12/2026): todas respondem 404 | `FichaImpressaoTest` (caso das rotas mortas) |
 | — | Direção A (moldura, rail, painel de 424 px) | medida por `tests/medicoes/enquadramento.mjs`, não por Pest |
@@ -290,7 +290,9 @@ _Atualizado em 29/12/2026 (nomes longos em Unidades e dicas de hover em Pedidos)
 
 _Atualizado em 29/12/2026 (coluna e filtro de arquivamento fora das listas): `PainelAdminTest` ganhou "não mostra a coluna nem o filtro de arquivamento nas listas de comarcas, locais e unidades" — monta `ListComarcas`, `ListLocais` e `ListNos` e exige `assertTableColumnDoesNotExist('arquivado_em')` e `getTable()->getFilter('arquivado_em')` nulo nas três, porque o arquivamento não será usado no projeto; a coluna e o filtro saíram de `ComarcasTable`, `LocaisTable` e `NosTable`. Suíte: **400 testes / 2.922 asserções** (+1 teste, +6 asserções)._
 
-### 7. Banco: as 50 invariantes estruturais
+_Atualizado em 29/12/2026 (arquivamento removido do banco e das regras): a migration `000008` derrubou `arquivado_em`/`arquivado_por`/`arquivado_motivo` de `comarcas`, `locais` e `nos` e o `db/schema.sql` perdeu as colunas e os cinco predicados `WHERE arquivado_em IS NULL` dos índices; `db/verificar-schema.sql` ganhou a invariante negativa (33) e perdeu o teste de subárvore, ficando com **49 invariantes estruturais** (51 PASS com idempotência e reaplicação). Os testes que provavam 404/302/filtro por arquivamento saíram ou encolheram, e `MunicipioTest` perdeu o caso "não redireciona com comarca arquivada". Suíte: **397 testes / 2.908 asserções** (3 casos a menos)._
+
+### 7. Banco: as 49 invariantes estruturais
 
 `db/verificar-schema.sql` guarda as regras que o banco não deixa violar. "Quem pode violar hoje" é a
 coluna que importa: **a aplicação não escreve**, então quase tudo é guardado só pelo DDL — a coluna
@@ -330,8 +332,8 @@ coluna que importa: **a aplicação não escreve**, então quase tudo é guardad
 | 30 | apagar local com nós é bloqueado | DDL (FK sem cascata) | excluir local |
 | 31 | apagar nó com contato é bloqueado | DDL | excluir nó |
 | 32 | apagar comarca com fórum é bloqueado | DDL | excluir comarca |
-| 33 | arquivar pai marca 1 linha e deixa os filhos intactos | DDL (trigger) + leitura: `ComarcasTest`, `LocalTest`, `ContatoTest`, `NosDoLocalTest`, `MunicipioTest`, `FavoritosTest` (404/302/filtro) | arquivar pelo admin |
-| 34 | restaurar pai devolve a subárvore ao estado anterior | DDL + os mesmos testes de leitura | restaurar pelo admin |
+| 33 | as três tabelas não têm colunas `arquivado_*` | DDL + `db/testar-schema.sh` (invariante negativa) | — |
+| 34 | Fax, que o catálogo do PJES não tem, é recusado | DDL | editar contato |
 | 35 | trigger mantém `atualizado_em` | DDL | editar qualquer linha |
 | 36 | histórico aceita autor opaco + `request_id` | DDL | escrever histórico |
 | 37 | autor com CRLF é recusado no histórico | DDL | escrever histórico |
@@ -341,17 +343,16 @@ coluna que importa: **a aplicação não escreve**, então quase tudo é guardad
 | 41 | procedência consultável por `fonte` | `ContatoTest` (selo), `UteisTest` (aviso único) | editar procedência |
 | 42 | `/contatos?local=` só com `no_id` nulo devolve o bloco do local | `ContatosTest` (filtro por local) | — |
 | 43 | escopo por comarca resolve por `local.comarca_id`, sem `COALESCE` | `EscopoTest` | — |
-| 44 | invisibilidade por subárvore roda como na §5.3 | `EscopoTest`: "aplica o mesmo escopo na consulta de contatos" | — |
-| 45 | local aceita uma coordenada aproximada | DDL | carga de coordenada (`db/carregar-geo.py`) |
-| 46 | segunda coordenada para o mesmo local é recusada | DDL | carga de coordenada |
-| 47 | precisão fora da lista (`endereco`/`cep`/`municipio`/`manual`) é recusada | DDL | carga de coordenada |
-| 48 | latitude fora da faixa é recusada | DDL | carga de coordenada |
-| 49 | coordenada sem fonte é recusada | DDL | carga de coordenada |
-| 50 | apagar local leva a coordenada junto | DDL (cascata) | excluir local |
+| 44 | local aceita uma coordenada aproximada | DDL | carga de coordenada (`db/carregar-geo.py`) |
+| 45 | segunda coordenada para o mesmo local é recusada | DDL | carga de coordenada |
+| 46 | precisão fora da lista (`endereco`/`cep`/`municipio`/`manual`) é recusada | DDL | carga de coordenada |
+| 47 | latitude fora da faixa é recusada | DDL | carga de coordenada |
+| 48 | coordenada sem fonte é recusada | DDL | carga de coordenada |
+| 49 | apagar local leva a coordenada junto | DDL (cascata) | excluir local |
 
 As 21 invariantes de **carga** e as 7 de **plano** também rodam em `db/testar-schema.sh`, mas só com
 `SEED_JSON` — o job do CI roda sem seed, de propósito (não pendurar o CI de push na disponibilidade do
-repositório irmão). Medida de hoje no host: **80 PASS** (50 estruturais + idempotência + reaplicação
+repositório irmão). Medida de hoje no host: **79 PASS** (49 estruturais + idempotência + reaplicação
 em banco antigo + 21 de carga + 7 de plano).
 
 ### 7b. Capa por CEP (ideia 01, #5)
@@ -368,7 +369,7 @@ que os testes provam — e o que eles deliberadamente não provam:
 | CEP malformado, inexistente ou API fora do ar não derrubam a capa | 3 casos (`assertOk` + aviso + catálogo) |
 | A coordenada do CEP é consultada uma vez | `Http::assertSentCount(1)` em duas requisições |
 | Haversine e normalização | `DistanciaTest` (3 casos + dataset de 9 grafias) |
-| Regras de `locais_geo` no banco | invariantes 45–50 do `verificar-schema.sql` |
+| Regras de `locais_geo` no banco | invariantes 44–49 do `verificar-schema.sql` |
 
 **O que não é provado:** a geocodificação em si (rede, Nominatim/BrasilAPI) e a precisão da coordenada
 — o CSV é dado derivado, fora do git, e a tela declara o grau (`endereco`, `cep`, `municipio`) em vez
@@ -380,7 +381,7 @@ de prometer rua. Remedido em 18/12/2026: 73 de 73 locais com coordenada, os 73 e
 | Requisito | Prova |
 | :--- | :--- |
 | o Dockerfile constrói com contexto na raiz e o DDL entra na imagem | job `Imagem de produção` |
-| `migrate --force` cria as 19 tabelas num Postgres vazio | mesmo job (mede `migrations` = 8 e as 19 tabelas) |
+| `migrate --force` cria as 19 tabelas num Postgres vazio | mesmo job (mede `migrations` = 9 e as 19 tabelas) |
 | `GET /healthz` responde 200 com `ok`, `banco.ok`, `latencia_ms` numérico e `commit` nulo (sem `RENDER_GIT_COMMIT` no job) | mesmo job (último passo, `jq -e`) |
 | o léxico de sinônimos entra no boot (61 termos) | mesmo job (mede a expansão de um termo) |
 | `/up` não toca no banco | mesmo job (`/up` responde com o banco recém-subido) |
@@ -423,8 +424,8 @@ medido no job — e o resumo na virada do dia com `CACHE_STORE=database` só se 
 
 | Lacuna | Por que | Gatilho para fechar |
 | :--- | :--- | :--- |
-| **Escrita (demais telas)** (arquivar, excluir, editar sinônimo) | o `/admin` já edita Comarcas, Locais, Nós, Contatos, Úteis e Usuários, cria e remove Contatos/Úteis, decide Pedidos, confere e define senha, tudo testado contra Postgres (F-14); arquivamento, exclusão de estrutura e o léxico de sinônimos ainda não têm tela | item 6 — cada tela herda a Policy e exige teste de rota contra Postgres, nunca SQLite (F-14) |
-| **Invariantes de carga no CI** | dependem do seed do v2, que mora no repositório irmão | rodar `db/testar-schema.sh` com `SEED_JSON` antes de release (hoje feito à mão: 80 PASS no host) |
+| **Escrita (demais telas)** (excluir, editar sinônimo) | o `/admin` já edita Comarcas, Locais, Nós, Contatos, Úteis e Usuários, cria e remove Contatos/Úteis, decide Pedidos, confere e define senha, tudo testado contra Postgres (F-14); exclusão de estrutura e o léxico de sinônimos ainda não têm tela | item 6 — cada tela herda a Policy e exige teste de rota contra Postgres, nunca SQLite (F-14) |
+| **Invariantes de carga no CI** | dependem do seed do v2, que mora no repositório irmão | rodar `db/testar-schema.sh` com `SEED_JSON` antes de release (hoje feito à mão: 79 PASS no host) |
 | **Geometria do mapa** (enquadramento, discos, legenda, inset) | depende de viewport, CSS compilado e `window.__malha`; o Pest roda `withoutVite()` | já existe a régua (`tests/medicoes/`); virar gate quando o e2e do mapa tiver alvo versionado |
 | **Fumaça de console (`pageerror === 0`)** | `tests/e2e/fumaca.js` mede o protótipo, que é gitignored | no dia em que a rota com `#mapa` existir no `apps/web`, o mesmo script aponta para a URL do app |
 | **Ficha A4 impressa** | é `<section>` oculta; a régua de 44 px não a alcança | provada por Pest (HTML inteiro) e por PDF medido à mão |
@@ -443,7 +444,7 @@ A §13 do `docs/plano-v3.md` listou cinco testes a escrever quando a primeira ro
 | # | Teste | Estado |
 | :-- | :--- | :--- |
 | F-13 | payload por rota contra `docs/paridade/esperado.json` | **coberto em parte**: `HierarquiaTest` afirma o shape da hierarquia; as demais rotas são afirmadas por comportamento, não por fixture |
-| F-14 | escrita contra Postgres no CI | **coberto em parte**: `/admin` edita Comarcas, Locais, Nós, Contatos, Úteis e Usuários contra Postgres em `PainelAdminTest`, `PainelLocaisTest`, `PainelNosTest`, `PainelContatosTest`, `PainelUteisTest` e `PainelUsuariosTest`; faltam as telas que não existem (arquivar/excluir estrutura, léxico) |
+| F-14 | escrita contra Postgres no CI | **coberto em parte**: `/admin` edita Comarcas, Locais, Nós, Contatos, Úteis e Usuários contra Postgres em `PainelAdminTest`, `PainelLocaisTest`, `PainelNosTest`, `PainelContatosTest`, `PainelUteisTest` e `PainelUsuariosTest`; faltam as telas que não existem (excluir estrutura, léxico) |
 | F-15 | portar os 9 testes de procedência do v2 | **coberto em parte**: selo e aviso provados por `ContatoTest`/`UteisTest`; a edição de contato e de telefone útil pelo `/admin` grava `fonte = edição manual` com a data de hoje, como no v2 (`PainelContatosTest`, `PainelUteisTest`); herança e casos do v2 ainda por portar |
 | F-16 | smoke de console (Playwright) | **aberto**: a sonda manual existe, o gate não |
 | F-17 | RBAC e escopo | **coberto nos 12 casos sem HTTP e nas rotas do `/admin` de Comarcas, Locais, Nós, Contatos, Úteis e Usuários** (login, escopo, edição; Úteis só com escopo total; Usuários com `UsuarioPolicy` própria); falta repetir para telas futuras |

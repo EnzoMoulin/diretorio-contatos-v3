@@ -18,7 +18,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $cep
  * @property bool $selecionavel
  * @property bool $virtual
- * @property \Illuminate\Support\Carbon|null $arquivado_em
  */
 class No extends Model
 {
@@ -54,7 +53,6 @@ class No extends Model
             'virtual' => 'boolean',
             'ordem_num' => 'float',
             'ordem_idx' => 'integer',
-            'arquivado_em' => 'datetime',
             'criado_em' => 'datetime',
             'atualizado_em' => 'datetime',
         ];

@@ -119,11 +119,11 @@ BEGIN
     END IF;
 
     -- 7. o WITH trechos do Buscar usa os três índices de expressão -----------------
-    -- Forma reduzida aos três braços de nome e SEM o `arquivado_em IS NULL`: na base
-    -- 1× esse filtro dá ao planejador índices parciais menores (`ix_locais_comarca`,
-    -- `ux_nos_nome_irmao`) que ele prefere ao GIN; o que se prova aqui é que a
-    -- expressão indexada serve ao `%>`/`LIKE` do Buscar. Varredura sequencial e
-    -- varredura simples desligadas para o GIN ser a única opção de acesso.
+    -- Forma reduzida aos três braços de nome. O arquivamento saiu do banco em 29/12/2026,
+    -- então os índices de comarca/local/nó passaram a ser totais e a expressão é a mesma que
+    -- o `%>`/`LIKE` do Buscar usa; o que se prova aqui é que a expressão indexada serve ao
+    -- Buscar. Varredura sequencial e varredura simples desligadas para o GIN ser a única
+    -- opção de acesso.
     SET LOCAL pg_trgm.word_similarity_threshold = 0.45;
     SET LOCAL enable_indexscan = off;
     SET LOCAL enable_indexonlyscan = off;

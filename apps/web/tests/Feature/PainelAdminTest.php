@@ -3,9 +3,6 @@
 use App\Actions\ConcederAcesso;
 use App\Filament\Auth\Login;
 use App\Filament\Resources\Comarcas\ComarcaResource;
-use App\Filament\Resources\Comarcas\Pages\ListComarcas;
-use App\Filament\Resources\Locais\Pages\ListLocais;
-use App\Filament\Resources\Nos\Pages\ListNos;
 use App\Filament\Resources\Uteis\UtilResource;
 use App\Models\Comarca;
 use App\Models\Contato;
@@ -251,18 +248,6 @@ it('tira a trilha Recurso › Listar e o subtítulo do cabeçalho das nove abas'
             ->assertOk()
             ->assertDontSee('fi-breadcrumbs', false)
             ->assertDontSee('fi-header-subheading', false);
-    }
-});
-
-it('não mostra a coluna nem o filtro de arquivamento nas listas de comarcas, locais e unidades', function () {
-    Filament::setCurrentPanel(Filament::getPanel('admin'));
-    $this->actingAs(Usuario::factory()->admin()->create());
-
-    foreach ([ListComarcas::class, ListLocais::class, ListNos::class] as $lista) {
-        $componente = Livewire::test($lista)
-            ->assertTableColumnDoesNotExist('arquivado_em');
-
-        expect($componente->instance()->getTable()->getFilter('arquivado_em'))->toBeNull();
     }
 });
 

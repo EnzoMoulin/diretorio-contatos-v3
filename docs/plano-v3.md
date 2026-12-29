@@ -438,23 +438,24 @@ Pedidos de acesso também mostram o progresso da base como legenda na toolbar, s
 título. As colunas de dados seguem alinhadas à esquerda. Ver itens 36 a 39 de
 `docs/v3-interface.md`.
 
-No mesmo dia o arquivamento saiu das listas: como não será usado no projeto, a coluna **Arquivada
-em**/**Arquivado em** e o filtro **Arquivamento** saíram das tabelas de **Comarcas**, **Locais** e
-**Unidades** (`ComarcasTable`, `LocaisTable`, `NosTable`); a coluna `arquivado_em` continua no
-banco e nas regras públicas (comarca, local e unidade arquivados seguem 404, e os selects de
-Local/Unidade em Contatos, Locais e Unidades seguem com `whereNull('arquivado_em')`).
-`PainelAdminTest` cobra a ausência da coluna e do filtro nas três listas. Ver item 40 de
-`docs/v3-interface.md`.
+No mesmo dia o arquivamento saiu das listas e, em seguida, do projeto inteiro: como não será usado,
+a coluna **Arquivada em**/**Arquivado em** e o filtro **Arquivamento** saíram das tabelas de
+**Comarcas**, **Locais** e **Unidades** (`ComarcasTable`, `LocaisTable`, `NosTable`) e depois as
+colunas `arquivado_em`/`arquivado_por`/`arquivado_motivo` saíram de `comarcas`, `locais` e `nos`
+pela migration `0001_01_01_000008_remover_arquivamento.php`; as regras públicas, os selects do
+painel, a busca, os favoritos, o seeder e os testes perderam o filtro e os 404 por arquivamento, e
+os cinco índices que eram parciais em `arquivado_em IS NULL` voltaram a ser totais. Ver itens 40 e
+41 de `docs/v3-interface.md`.
 
 **Estado em 24/12/2026:** o `/admin` entrou com Filament 5 no mesmo Laravel (ADR-011): login pelo
 model `Usuario` (e-mail/senha, só `ativo`; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR`
-pelo escopo) e cinco Resources: **Comarcas** — listagem com busca e filtro de arquivamento, edição
-sem criar nem apagar, consulta filtrada pelo escopo —, **Locais** (fórum ou Sede), com listagem,
-busca, filtros de comarca, tipo e arquivamento e edição de nome, endereço, CEP, e-mail, observação
-e ordem; nome único por comarca entre os não arquivados, chave/tipo/comarca só leitura —,
-**Unidades** (o Resource `No`; unidades e setores do local), com listagem, busca, filtros de local, tipo e arquivamento
-e edição de nome, tipo, endereço, CEP, observação e ordem; nome único entre irmãos do mesmo local
-entre os não arquivados, chave/origem/local/pai só leitura —,
+pelo escopo) e cinco Resources (seis depois de Pedidos de acesso): **Comarcas** — listagem com
+busca, edição sem criar nem apagar, consulta filtrada pelo escopo —, **Locais** (fórum ou Sede),
+com listagem, busca, filtros de comarca e tipo e edição de nome, endereço, CEP, e-mail, observação
+e ordem; nome único por comarca, chave/tipo/comarca só leitura —,
+**Unidades** (o Resource `No`; unidades e setores do local), com listagem, busca, filtros de local
+e tipo e edição de nome, tipo, endereço, CEP, observação e ordem; nome único entre irmãos do mesmo
+local, chave/origem/local/pai só leitura —,
 **Contatos**, com listagem, busca, filtros de local e tipo e edição de tipo, descrição, valor e
 ordem; chave/local/unidade/procedência só leitura; o `valor` segue o CHECK da tabela (8 a 13 dígitos ou
 máscara com X; e-mail com @ e domínio) e mudar valor ou tipo regrava `fonte` como `edição manual`
@@ -1034,7 +1035,7 @@ favorito é sempre de um **nó** — fórum, unidade ou setor, nunca de contato;
 estrela é do dono, que é também o caminho de volta. A chave guardada é a lógica (`FOR0700`, `UNI0701`),
 em `localStorage` (`ramal:favoritos`, `{v:1, chaves:[…]}`, com leitura retrocompatível da lista crua do
 protótipo) e o servidor resolve nome, tipo, contexto, contagem e destino em `GET /favoritos/dados`;
-chave inexistente ou de setor arquivado **desaparece sem erro** — a lista é histórica. A ordem é a do
+chave inexistente **desaparece sem erro** — a lista é histórica. A ordem é a do
 navegador, não a do catálogo, e remover é um clique, sem confirmação. A ficha é uma
 `<section class="ficha-impressao">` oculta na tela: A4 retrato, duas colunas de 78 mm, tipo no título
 quando o setor é homogêneo, e-mail em linha inteira e unidade de até quatro blocos em uma coluna com
@@ -1045,7 +1046,7 @@ completam a consulta pública. `/uteis` é a lista plana dos 11 números de apoi
 valor, cópia e `tel:` só quando o número é real — no seed mascarado a página tem 0 `tel:` e diz por
 quê. `/municipio/{ibge}` resolve o código de 7 dígitos contra os 78 nomes do IBGE versionados em
 `resources/malha/municipios.json`: comarca ativa responde **302** para `/comarca/{chave}` (o vínculo
-pode mudar sem o IBGE mudar), comarca arquivada não conta, os 9 sem comarca ganham o estado vazio com
+pode mudar sem o IBGE mudar, os 9 sem comarca ganham o estado vazio com
 o mapa no zoom da home e o polígono em destaque, e código fora da lista responde **404** — o estado
 vazio só afirma ausência onde o município existe. A busca mantém o discador para o número real e manda
 o mascarado para `/uteis#chave`. O selo de procedência virou `App\Support\Procedencia`, compartilhado

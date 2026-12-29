@@ -274,22 +274,19 @@ BEGIN
 END $$;
 
 -- ---------------------------------------------------------------------------
--- 7. arquivamento: pai arquivado não toca nos filhos (5.3)
+-- 7. sem colunas de arquivamento
 -- ---------------------------------------------------------------------------
 DO $$
-DECLARE antes INT;
 BEGIN
-  SELECT count(*) INTO antes FROM nos WHERE arquivado_em IS NOT NULL;
-  UPDATE nos SET arquivado_em = now(), arquivado_por = 'usr_00042:admin',
-                 arquivado_motivo = 'teste'
-   WHERE chave = 'UNI0001';
-  IF (SELECT count(*) FROM nos WHERE arquivado_em IS NOT NULL) <> antes + 1 THEN
-    RAISE EXCEPTION 'arquivar pai marcou os filhos (devia marcar 1 linha)';
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+     WHERE table_schema = current_schema()
+       AND table_name IN ('comarcas', 'locais', 'nos')
+       AND column_name LIKE 'arquivado_%'
+  ) THEN
+    RAISE EXCEPTION 'coluna de arquivamento sobrou em comarcas, locais ou nos';
   END IF;
-  PERFORM _passa('arquivar pai marca 1 linha; filhos intactos');
-  UPDATE nos SET arquivado_em = NULL, arquivado_por = '', arquivado_motivo = ''
-   WHERE chave = 'UNI0001';
-  PERFORM _passa('restaurar pai devolve a subárvore ao estado anterior');
+  PERFORM _passa('comarcas, locais e nos não têm colunas de arquivamento');
 END $$;
 
 -- ---------------------------------------------------------------------------
@@ -362,15 +359,6 @@ BEGIN
    WHERE m.chave = 'MUN0001';
   IF n <> 7 + 1 THEN RAISE EXCEPTION 'escopo Vitória devia somar 8, somou %', n; END IF;
   PERFORM _passa('escopo por comarca resolve por local.comarca_id, sem COALESCE');
-
-  SELECT count(*) INTO n FROM (
-    WITH RECURSIVE sub AS (
-      SELECT id, arquivado_em FROM nos WHERE chave = 'UNI0001'
-      UNION ALL
-      SELECT f.id, f.arquivado_em FROM nos f JOIN sub s ON f.pai_id = s.id
-    ) SELECT bool_or(arquivado_em IS NOT NULL) FROM sub) x;
-  IF n <> 1 THEN RAISE EXCEPTION 'subárvore visível devia ser 1 linha'; END IF;
-  PERFORM _passa('invisibilidade por subárvore roda como em 5.3');
 END $$;
 
 -- ---------------------------------------------------------------------------

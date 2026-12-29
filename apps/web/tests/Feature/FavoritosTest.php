@@ -16,7 +16,7 @@ uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
  * tipo, contagem e destino. A lista é histórica — código que não existe mais
  * some sem erro.
  *
- * @return array{forum: Local, unidade: No, setor: No, arquivado: No, contatoLocal: Contato, contatoSetor: Contato}
+ * @return array{forum: Local, unidade: No, setor: No, contatoLocal: Contato, contatoSetor: Contato}
  */
 function favoritos_fixture(): array
 {
@@ -50,17 +50,6 @@ function favoritos_fixture(): array
         'ordem_num' => 1,
     ]);
 
-    // Raiz arquivada não vira favorito: o código continua no navegador, mas a
-    // linha não existe mais na navegação.
-    $arquivado = No::factory()->create([
-        'chave' => 'UNI0703',
-        'local_id' => $forum->id,
-        'nome' => 'Arquivo',
-        'pai_id' => null,
-        'ordem_num' => 3,
-        'arquivado_em' => now(),
-    ]);
-
     $contatoLocal = Contato::factory()->create([
         'local_id' => $forum->id, 'no_id' => null, 'tipo' => 'Telefone',
         'valor' => '(27) 3333-0001', 'descricao' => 'Geral',
@@ -76,7 +65,6 @@ function favoritos_fixture(): array
         'forum' => $forum,
         'unidade' => $unidade,
         'setor' => $setor,
-        'arquivado' => $arquivado,
         'contatoLocal' => $contatoLocal,
         'contatoSetor' => $contatoSetor,
     ];
@@ -116,10 +104,10 @@ it('chama a Sede de sede no favorito, nunca de estrutura central', function () {
         ->assertJsonPath('favoritos.0.contexto', 'Espírito Santo');
 });
 
-it('descarta código desconhecido, arquivado e de contato sem erro', function () {
-    ['arquivado' => $arquivado, 'contatoLocal' => $contatoLocal] = favoritos_fixture();
+it('descarta código desconhecido e de contato sem erro', function () {
+    ['contatoLocal' => $contatoLocal] = favoritos_fixture();
 
-    $this->getJson('/favoritos/dados?chaves=FOR9999,UNI0999,'.$arquivado->chave.','.$contatoLocal->chave)
+    $this->getJson('/favoritos/dados?chaves=FOR9999,UNI0999,'.$contatoLocal->chave)
         ->assertOk()
         ->assertJsonCount(0, 'favoritos')
         ->assertJsonPath('favoritos', []);

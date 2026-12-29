@@ -63,7 +63,7 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   página (`UTEIS`).
 - **No ar desde 22/12/2026:** [diretorio-contatos-v3.onrender.com](https://diretorio-contatos-v3.onrender.com/)
   — Render free (Oregon, Docker) com o banco no **Neon** free (Postgres 18, us-west-2). O primeiro
-  deploy rodou migrations (4 na subida; 5 desde a #178; a 6ª, da Conferência, e a 7ª, dos índices de expressão da busca, aplicadas nos deploys de 25–26/12/2026 depois de o #192 corrigir a ordem dos `ALTER`; a 8ª, do Fax fora dos CHECKs, em 28/12/2026), o léxico de 61 sinônimos, o seed (69 comarcas · 73 locais · 856 nós ·
+  deploy rodou migrations (4 na subida; 5 desde a #178; a 6ª, da Conferência, e a 7ª, dos índices de expressão da busca, aplicadas nos deploys de 25–26/12/2026 depois de o #192 corrigir a ordem dos `ALTER`; a 8ª, do Fax fora dos CHECKs, em 28/12/2026; a 9ª, do arquivamento fora do banco, em 29/12/2026), o léxico de 61 sinônimos, o seed (69 comarcas · 73 locais · 856 nós ·
   1.802 contatos) e as 73 coordenadas; a instância dorme sem tráfego, então o primeiro acesso
   leva ~1 min. O runbook ficou abaixo, como registro.
 - **Observabilidade barata (item 11, #178), 22/12/2026:** `GET /healthz` (fora do grupo `web`: sem
@@ -103,11 +103,11 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   `ramal:tema` compartilhado com o site e as fontes Space Grotesk + JetBrains Mono no painel pelo
   tema Vite do Filament; desde 27/12/2026 o miolo também veste a Direção A por tokens nesse tema —
   escuro padrão, claro só via `ramal:tema`, cartões/tabelas/campos/botões com a paleta da consulta —
-  sem mudar a estrutura do Filament) — e seis Resources: **Comarcas** (lista com busca e filtro de arquivamento, edição
-  sem criar nem apagar), **Locais** (fórum ou Sede; lista com busca, filtros de comarca, tipo e
-  arquivamento, edição de nome, endereço, CEP, e-mail, observação e ordem — tudo filtrado pelo
-  escopo), **Unidades** (o Resource `No`, rota `/admin/nos`, lista com busca, filtros de local,
-  tipo e arquivamento, edição de nome, tipo, endereço, CEP, observação e ordem — chave, origem,
+  sem mudar a estrutura do Filament) — e seis Resources: **Comarcas** (lista com busca, edição
+  sem criar nem apagar), **Locais** (fórum ou Sede; lista com busca, filtros de comarca e tipo,
+  edição de nome, endereço, CEP, e-mail, observação e ordem — tudo filtrado pelo
+  escopo), **Unidades** (o Resource `No`, rota `/admin/nos`, lista com busca, filtros de local
+  e tipo, edição de nome, tipo, endereço, CEP, observação e ordem — chave, origem,
   local e unidade pai só de leitura, nome único entre irmãos do mesmo local —, também filtrado
   pelo escopo), **Contatos** (lista com busca e filtros de local e tipo; edição de tipo,
   descrição, valor e ordem — chave, local, unidade e procedência só leitura; o `valor` segue a regra do CHECK da tabela e mudar valor ou tipo regrava
@@ -184,7 +184,9 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   legenda, e +1 teste / +3 asserções com o favicon do painel em caminho relativo, e +2 testes /
   +5 asserções com a quebra dos nomes longos nas três colunas de nome de **Unidades** e as dicas
   de hover próprias de **Aprovar** e **Recusar** em Pedidos de acesso, e +1 teste / +6 asserções
-  com a coluna e o filtro de arquivamento fora das listas de Comarcas, Locais e Unidades).
+  com a coluna e o filtro de arquivamento fora das listas de Comarcas, Locais e Unidades; depois,
+  em 29/12/2026, o próprio conceito de arquivamento saiu do banco, das regras públicas, do admin e
+  dos testes).
 - **Idade do dado na unidade (ideia 15), 26/12/2026:** a página do fórum, da Sede e da unidade ganha
   uma linha de 11 px abaixo dos números — `Mais recente: ofício de março/2024 · 01/03/2024 · há 2
   anos e 9 meses`, `· 1 de 2 contatos com documento` quando falta cobertura, `· documentos desde
@@ -357,6 +359,7 @@ está em `tests/e2e/` e serviu de régua para a implementação das telas da con
 | **Favicon do painel em caminho relativo** (29/12/2026): o `/admin` pedia o ícone em `http://diretorio-contatos-v3.onrender.com/favicon.svg` — `->favicon(asset('favicon.svg'))` no `AdminPanelProvider` monta a URL absoluta com o `APP_URL` do painel do Render (http) e o Chromium bloqueava o arquivo por conteúdo misturado em toda página do painel; agora é `->favicon('/favicon.svg')`, como o `layouts/consulta.blade.php` já fazia. `PainelLoginTest` ganhou um caso que exige `<link rel="icon" href="/favicon.svg"` no `/admin/login` e nenhum `http://localhost/favicon.svg`. **Suíte: 397 testes / 2.911 asserções** (+1 teste, +3 asserções), Pint `passed`, PHPStan 0. | `apps/web/app/Providers/Filament/AdminPanelProvider.php`, `apps/web/tests/Feature/PainelLoginTest.php`, `docs/plano-de-testes.md`, `README.md` |
 | **Nomes longos de Unidades quebrando na célula e dica de hover própria em cada botão de Pedidos** (29/12/2026): a tabela de **Unidades** estourava o cartão a 1366 px quando a página tinha nome longo — a coluna Unidade não quebrava linha, então o maior nome visível virava o min-content da tabela ("Assessoria (1º Juizado…)" tem 160 caracteres; "Unidade pai" herda nomes de até 91 e "Local" de até 50): na página do Fórum Cível (produção, DEMO) eram 1.017 px em 982 (1.101 com a coluna de ações do ADMIN e 1.182 com Chave visível, o print do dono), porque a medição de 982/982 do #221 valia só para a primeira página, de nomes curtos da Sede. `wrap()` em `nome`, `local.nome` e `pai.nome` faz a linha crescer em altura e devolve a tabela ao cartão: medido no Chromium a 1440/1366/1280/1200 com os três nomes longos no mesmo registro, 1.056/1.056, 982/982, 896/896 e 816/816 (com Chave e CEP ligadas em "Alternar colunas", 982/982 a 1366); busca real "Assessoria" e "Vara de Órfãos" a 1366: 982/982, linha de 81 px (antes 57); a 1024 segue rolando (725/640, antes 874/640). Em **Pedidos de acesso**, os dois botões mostravam a mesma dica de hover — "Vincula o usuário e concede o acesso pedido", que só descreve o Aprovar; `porQueNaoDecide($pedido, $quandoPode)` passou a receber o texto de cada ação: Aprovar mantém o texto e Recusar diz "Marca o pedido como recusado e guarda o motivo" (as mensagens de já decidido e de sem permissão continuam iguais para os dois). `PainelNosTest` ganhou um teste que exige `fi-ta-text fi-wrapped` nas três colunas de nome e `PainelPedidosTest` o que exige as duas dicas no HTML. **Suíte: 399 testes / 2.916 asserções** (+2 testes, +5 asserções), Pint `passed`, PHPStan 0. | `apps/web/app/Filament/Resources/Nos/Tables/NosTable.php`, `apps/web/app/Filament/Pages/Pedidos.php`, `apps/web/tests/Feature/{PainelNosTest,PainelPedidosTest}.php`, `docs/plano-de-testes.md`, `README.md` |
 | **Coluna e filtro de arquivamento fora das listas** (29/12/2026): o arquivamento não será usado no projeto, então a coluna **Arquivada em**/**Arquivado em** (data e hora, `dateTime('d/m/Y H:i')`) e o filtro **Arquivamento** (`TernaryFilter` em `arquivado_em`) saíram das tabelas de **Comarcas**, **Locais** e **Unidades** (`ComarcasTable`, `LocaisTable`, `NosTable`); a coluna `arquivado_em` continua no banco e nas regras públicas (comarca/local/unidade arquivados seguem 404 e os selects de Local/Unidade em Contatos, Locais e Unidades seguem com `whereNull('arquivado_em')`). `PainelAdminTest` ganhou "não mostra a coluna nem o filtro de arquivamento nas listas de comarcas, locais e unidades" (as três `List*`). **Suíte: 400 testes / 2.922 asserções** (+1 teste, +6 asserções), Pint `passed`, PHPStan 0. | `apps/web/app/Filament/Resources/{Comarcas,Locais,Nos}/Tables/{Comarcas,Locais,Nos}Table.php`, `apps/web/tests/Feature/PainelAdminTest.php`, `docs/{plano-v3,plano-de-testes,v3-interface}.md`, `README.md` |
+| **Arquivamento removido do banco e das regras públicas** (29/12/2026): o conceito de arquivamento saiu de vez — a migration `0001_01_01_000008_remover_arquivamento.php` derruba `arquivado_em`/`arquivado_por`/`arquivado_motivo` de `comarcas`, `locais` e `nos` e reaplica `db/schema.sql`, que perdeu as três colunas e os cinco predicados `WHERE arquivado_em IS NULL` dos índices (`ux_locais_nome`, `ix_locais_comarca`, `ix_nos_local`, `ix_nos_pai`, `ux_nos_nome_irmao`), agora totais. As Actions e controllers públicos (hierarquia, comarcas, local, contato, busca, favoritos, município e escopo), os selects do Filament, os Models (que perderam o `scopeAtivos`), o seeder e os testes perderam os filtros e os 404/302 por arquivamento; `CriarContato` deixou de recusar local arquivado; `db/verificar-schema.sql` ganhou a invariante negativa (nenhuma coluna `arquivado_%` nas três tabelas) e perdeu o teste de subárvore. **Suíte: 397 testes / 2.908 asserções** verdes (3 casos a menos: o teste de coluna/filtro, o de município com comarca arquivada e uma linha do dataset de `/nos`), Pint `passed`, PHPStan 0, `db/testar-schema.sh` verde com 49 invariantes (51 PASS com idempotência e reaplicação) e o job de imagem do CI passa a esperar `migrations` = 9. | `db/schema.sql`, `db/verificar-schema.sql`, `apps/web/database/migrations/0001_01_01_000008_remover_arquivamento.php`, `apps/web/app/{Actions,Escopo,Http,Filament,Models,Policies}/`, `apps/web/database/seeders/DiretorioSeeder.php`, `apps/web/tests/Feature/`, `.github/workflows/testes.yml`, `docs/{plano-v3,plano-de-testes,v3-interface,medicao-do-mapa,paridade-contrato-v2,benchmark,fase-3-arquitetura-e-adrs}.md`, `README.md` |
 | Direção visual escolhida: **A — mapa protagonista**, paleta slate + turquesa | `docs/identidade-visual.md` |
 | Blueprint de deploy e imagem Docker (nginx + php-fpm, migrations no entrypoint) | `render.yaml`, `apps/web/Dockerfile`, `apps/web/docker/producao/` |
 | CI: varredura de privacidade + DDL em Postgres 16 real | `.github/workflows/testes.yml` |
@@ -485,7 +488,7 @@ nível ativos, na ordem do catálogo, cada um com `tipo`, `nome`, `nos` (filhos 
 a subárvore dele, que é o número que o v2 publicava por unidade. `contatos_sem_no` separa o bloco que
 o catálogo imprime sem título, direto sob o cabeçalho do fórum: são os contatos de `no_id` nulo, de 1
 a 25 por local (572 no seed), e é com eles que o comparador remonta a linha virtual "Atendimento
-geral" do v2. Chave desconhecida, chave de comarca e local arquivado respondem 404.
+geral" do v2. Chave desconhecida ou chave de comarca respondem 404.
 
 Medido contra o seed em 10/12/2026: 244 nós de primeiro nível nos 73 locais e nenhum sem contato —
 o `HAVING COUNT>0` do v2 não descarta ninguém —, e nos seis fóruns do fixture de `unidades` nome,
@@ -652,7 +655,7 @@ issue (problema) → branch → commits semânticos → PR ("Closes #N") → CI 
 | Workflow | Dispara em | Prova |
 | :--- | :--- | :--- |
 | `testes.yml` → `Varredura de privacidade` | todo push e PR | nenhum telefone/e-mail real e nenhum nome de pessoa fora do padrão sintético |
-| `testes.yml` → `DDL e invariantes (Postgres 16)` | todo push e PR | `db/schema.sql` aplica duas vezes (idempotência), reaplica em banco sem as colunas/índice da conferência (o estado anterior ao #190) e as 50 invariantes estruturais passam |
+| `testes.yml` → `DDL e invariantes (Postgres 16)` | todo push e PR | `db/schema.sql` aplica duas vezes (idempotência), reaplica em banco sem as colunas/índice da conferência (o estado anterior ao #190) e as 49 invariantes estruturais passam |
 | `testes.yml` → `Varredura do seed (a pedido)` | `workflow_dispatch` | o seed da v2, clonado na hora, também está limpo |
 | `testes.yml` → `Contrato v2 × v3 (a pedido)` | `workflow_dispatch` | compara a v3 com o fixture do v2 com `--exigir-completo`: rota de leitura que desaparecer reprova |
 | `laravel.yml` → Pint, Larastan, Pest, Blade/rotas | todo push e PR | estilo PSR-12, tipos nível 5, fluxos de feature em Postgres 16 e compilação de view/rotas |
@@ -809,7 +812,7 @@ com uma linha por rota e status por dia, são dezenas de linhas diárias.
 | `docs/backlog-ideias.md` | Ideias de produto com fase, gatilho e veredito — inclusive as descartadas, com motivo. |
 | `docs/paridade-contrato-v2.md` | Contrato de leitura congelado: o que a v3 tem de devolver igual ao v2, e onde a diferença é decisão. Inclui o modo `--v3` e o recall medido da busca. |
 | `docs/acessibilidade.md` | Gate de acessibilidade (axe-core, regras WCAG 2.1 A/AA): o que mede, o que corrigiu, como rodar e por que é required check. |
-| `docs/plano-de-testes.md` | **Requisito → teste → invariante**: as dez camadas de verificação, a matriz por rota, as 50 invariantes do DDL com quem pode violá-las hoje e a tabela do que não é provado. Fechado com a issue #10. |
+| `docs/plano-de-testes.md` | **Requisito → teste → invariante**: as dez camadas de verificação, a matriz por rota, as 49 invariantes do DDL com quem pode violá-las hoje e a tabela do que não é provado. Fechado com a issue #10. |
 | `docs/reconciliacao-2026-11-12.md` | Laudo de aderência da base aos três catálogos oficiais, com as divergências e o que o método não prova. É a **base final de demonstração** da v3. |
 | `docs/fase-3-arquitetura-e-adrs.md` | **Documento histórico**: o desenho de dois serviços (Laravel + motor FastAPI), preservado como especificação da v4, fora de escopo. Tem aviso no topo; não é o plano da v3. |
 | `docs/identidade-visual.md` | Direção A, mapa protagonista. Inclui o que **não** fazer: `direcoes-visuais.html` é instrumento de decisão, não markup. |

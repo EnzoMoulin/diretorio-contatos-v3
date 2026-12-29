@@ -83,9 +83,6 @@ CREATE TABLE IF NOT EXISTS comarcas (
   codigo_ibge    TEXT NOT NULL DEFAULT '',
   ordem_num      REAL,
   ordem_idx      INTEGER NOT NULL DEFAULT 0,
-  arquivado_em     TIMESTAMPTZ,
-  arquivado_por    TEXT NOT NULL DEFAULT '',
-  arquivado_motivo TEXT NOT NULL DEFAULT '',
   criado_em      TIMESTAMPTZ NOT NULL DEFAULT now(),
   atualizado_em  TIMESTAMPTZ NOT NULL DEFAULT now(),
   CONSTRAINT comarca_chave_formato  CHECK (chave ~ '^MUN[0-9]{4}$|^MUN-[0-9A-HJKMNP-TV-Z]{26}$'),
@@ -124,9 +121,6 @@ CREATE TABLE IF NOT EXISTS locais (
   observacao     TEXT NOT NULL DEFAULT '',
   ordem_num      REAL,
   ordem_idx      INTEGER NOT NULL DEFAULT 0,
-  arquivado_em     TIMESTAMPTZ,
-  arquivado_por    TEXT NOT NULL DEFAULT '',
-  arquivado_motivo TEXT NOT NULL DEFAULT '',
   criado_em      TIMESTAMPTZ NOT NULL DEFAULT now(),
   atualizado_em  TIMESTAMPTZ NOT NULL DEFAULT now(),
   CONSTRAINT local_forum_tem_comarca CHECK ((tipo = 'FORUM') = (comarca_id IS NOT NULL)),
@@ -143,12 +137,10 @@ COMMENT ON CONSTRAINT local_forum_tem_comarca ON locais IS
 -- nome único dentro do local pai: dois fóruns da mesma comarca não podem ter o
 -- mesmo nome (Vitória, Vila Velha e Viana têm dois fóruns cada).
 CREATE UNIQUE INDEX IF NOT EXISTS ux_locais_nome
-  ON locais (coalesce(comarca_id, 0), nome)
-  WHERE arquivado_em IS NULL;
+  ON locais (coalesce(comarca_id, 0), nome);
 
 CREATE INDEX IF NOT EXISTS ix_locais_comarca
-  ON locais (comarca_id, ordem_num, ordem_idx)
-  WHERE arquivado_em IS NULL;
+  ON locais (comarca_id, ordem_num, ordem_idx);
 
 -- busca textual (4.5): expressão do braço `locais` do `WITH trechos` (nome + endereço + CEP
 -- normalizados, com os mesmos coalesce do Buscar::consultar).
@@ -195,9 +187,6 @@ CREATE TABLE IF NOT EXISTS nos (
   virtual        BOOLEAN NOT NULL DEFAULT false,
   ordem_num      REAL,
   ordem_idx      INTEGER NOT NULL DEFAULT 0,
-  arquivado_em     TIMESTAMPTZ,
-  arquivado_por    TEXT NOT NULL DEFAULT '',
-  arquivado_motivo TEXT NOT NULL DEFAULT '',
   criado_em      TIMESTAMPTZ NOT NULL DEFAULT now(),
   atualizado_em  TIMESTAMPTZ NOT NULL DEFAULT now(),
   CONSTRAINT no_nome_preenchido CHECK (btrim(nome) <> ''),
@@ -209,21 +198,15 @@ COMMENT ON TABLE nos IS
   '856 nós do seed em lista única (612 com pai, profundidade ≤ 2 abaixo do local). Unidades e setores deixam de ser tabelas distintas: o nível é a posição.';
 COMMENT ON COLUMN nos.local_id IS
   'NOT NULL e copiado do pai na criação: todo nó sabe seu local, o que apaga a cadeia nó→…→fórum→comarca das consultas de escopo. Consistência com pai_id é validada na aplicação.';
-COMMENT ON COLUMN nos.arquivado_em IS
-  'Arquivar pai não toca nos filhos: a invisibilidade é computada por subárvore (WITH RECURSIVE). Exclusão em cascata é proibida.';
-
 CREATE INDEX IF NOT EXISTS ix_nos_local
-  ON nos (local_id, ordem_num, ordem_idx)
-  WHERE arquivado_em IS NULL;
+  ON nos (local_id, ordem_num, ordem_idx);
 
 CREATE INDEX IF NOT EXISTS ix_nos_pai
-  ON nos (pai_id, ordem_num, ordem_idx)
-  WHERE arquivado_em IS NULL;
+  ON nos (pai_id, ordem_num, ordem_idx);
 
 -- sem irmãos homônimos no seed (medido: 0 colisões em 856 nós)
 CREATE UNIQUE INDEX IF NOT EXISTS ux_nos_nome_irmao
-  ON nos (local_id, coalesce(pai_id, 0), nome)
-  WHERE arquivado_em IS NULL;
+  ON nos (local_id, coalesce(pai_id, 0), nome);
 
 -- busca textual (4.5): expressão do braço `nos` do `WITH trechos` (norm_texto(nome)).
 CREATE INDEX IF NOT EXISTS ix_nos_nome_trgm

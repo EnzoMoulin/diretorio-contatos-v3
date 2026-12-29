@@ -330,28 +330,14 @@ TEXTO);
     expect($texto)->not->toContain('Arquivo');
 });
 
-it('responde 404 para chave que não existe, está arquivada ou é setor órfão', function () {
-    ['forum' => $forum, 'secretaria' => $secretaria, 'balcao' => $balcao] = local_fixture();
-
-    $arquivado = Local::factory()->create(['arquivado_em' => now()]);
-    $noArquivado = No::factory()->create([
-        'local_id' => $forum->id, 'nome' => 'Antigo', 'arquivado_em' => now(),
-    ]);
-
-    $paiArquivado = No::factory()->create([
-        'local_id' => $forum->id, 'nome' => 'Unidade antiga', 'arquivado_em' => now(),
-    ]);
-    $filhoAtivo = No::factory()->create([
-        'local_id' => $forum->id, 'nome' => 'Setor ativo', 'pai_id' => $paiArquivado->id,
-    ]);
+it('responde 404 para chave que não existe', function () {
+    ['secretaria' => $secretaria, 'balcao' => $balcao] = local_fixture();
 
     $this->get('/local/UNI0000')->assertNotFound();
-    $this->get('/local/'.$arquivado->chave)->assertNotFound();
-    $this->get('/local/'.$noArquivado->chave)->assertNotFound();
-    // Setor ativo sob unidade arquivada não tem tela: o pai não é destino.
-    $this->get('/local/'.$filhoAtivo->chave)->assertNotFound();
+    $this->get('/local/FOR9999')->assertNotFound();
+    $this->get('/local/123')->assertNotFound();
 
-    // A unidade em si continua abrindo.
+    // A unidade em si abre; o setor redireciona para a âncora na unidade.
     $this->get('/local/'.$secretaria->chave)->assertOk();
     $this->get('/local/'.$balcao->chave)->assertRedirect();
 });

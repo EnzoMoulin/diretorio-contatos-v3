@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,7 +18,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $email
  * @property float|null $ordem_num
  * @property int $ordem_idx
- * @property \Illuminate\Support\Carbon|null $arquivado_em
  */
 class Local extends Model
 {
@@ -37,16 +35,9 @@ class Local extends Model
         return [
             'ordem_num' => 'float',
             'ordem_idx' => 'integer',
-            'arquivado_em' => 'datetime',
             'criado_em' => 'datetime',
             'atualizado_em' => 'datetime',
         ];
-    }
-
-    /** @param Builder<Local> $query */
-    public function scopeAtivos(Builder $query): void
-    {
-        $query->whereNull('arquivado_em');
     }
 
     /** @return BelongsTo<Comarca, $this> */

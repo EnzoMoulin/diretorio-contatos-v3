@@ -13,7 +13,7 @@ saíram do baseline em 25/11/2026.
 | Arquivo | Papel |
 | :--- | :--- |
 | `schema.sql` | DDL completo e idempotente: extensões, `norm_texto`/`so_digitos`, 9 tabelas (8 de dado + `historico_mensal`, o agregado do expurgo), índices, `CHECK`s, triggers. |
-| `verificar-schema.sql` | 50 invariantes estruturais: o que cada `CHECK` deve recusar e aceitar (a idempotência e a reaplicação em banco antigo são provadas pelo `testar-schema.sh`, 52 PASS no total). |
+| `verificar-schema.sql` | 49 invariantes estruturais: o que cada `CHECK` deve recusar e aceitar (a idempotência e a reaplicação em banco antigo são provadas pelo `testar-schema.sh`, 51 PASS no total). |
 | `carregar-seed.py` | Emite o SQL de carga do `seed_mascarado.json` do v2. Andaime de teste, não o ingestão oficial. |
 | `geocodificar.py` | Resolve os 73 locais do seed para lat/lon (Nominatim por endereço, BrasilAPI pelo centro do município) e grava CSV **fora do git**, em `~/Emprego/Projetos/dados/locais-geo.csv`. Retomável: só consulta o que falta. |
 | `carregar-geo.py` | Leva o CSV a `locais_geo`, idempotente em `local_id` (roda duas vezes, atualiza as mesmas linhas). |

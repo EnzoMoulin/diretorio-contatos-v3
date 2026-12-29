@@ -169,14 +169,12 @@ final class Buscar
                        NULL::text AS valor, NULL::text AS canal, NULL::text AS endereco,
                        norm_texto(c.nome) AS alvo
                   FROM comarcas c
-                 WHERE c.arquivado_em IS NULL
                 UNION ALL
                 SELECT 'local', l.chave, l.nome, coalesce(cm.nome, ''),
                        NULL, NULL, l.endereco,
                        norm_texto(l.nome || ' ' || coalesce(l.endereco, '') || ' ' || coalesce(l.cep, ''))
                   FROM locais l
                   LEFT JOIN comarcas cm ON cm.id = l.comarca_id
-                 WHERE l.arquivado_em IS NULL
                 UNION ALL
                 -- O setor não repete o próprio nome no subtítulo: quem o localiza
                 -- é a unidade pai (ou o fórum, quando é o primeiro nível).
@@ -188,7 +186,6 @@ final class Buscar
                   JOIN locais l ON l.id = n.local_id
                   LEFT JOIN nos pai ON pai.id = n.pai_id
                   LEFT JOIN comarcas cm ON cm.id = l.comarca_id
-                 WHERE n.arquivado_em IS NULL
                 UNION ALL
                 -- Mesma origem do nó para o contato: a unidade que tem página, não
                 -- o setor onde o ramal está pendurado.

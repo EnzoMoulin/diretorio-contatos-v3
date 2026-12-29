@@ -13,8 +13,7 @@ use Illuminate\Support\Facades\DB;
  * contatos.
  *
  * "Unidade" aqui é o nó de primeiro nível do local — a mesma medida que a
- * página do local usa. Contato é o do local mais o da subárvore ativa: filho
- * arquivado deixa de contar, porque o arquivamento é por subárvore.
+ * página do local usa. Contato é o do local mais o da subárvore inteira.
  *
  * O agrupamento é só rótulo, nunca reordenação: o bloco contíguo de comarcas da
  * Grande Vitória ganha o nome da região e o resto é "Interior". Se uma comarca
@@ -39,20 +38,19 @@ final class ListarComarcas
     ];
 
     /**
-     * Árvore ativa de nós, com o local de cada um. É a regra de contagem de
-     * contato: o que está sob nó arquivado não conta.
+     * Árvore de nós, com o local de cada um. É a regra de contagem de contato:
+     * todo nó do local entra.
      */
     private const CTE_ARVORE = <<<'SQL'
         WITH RECURSIVE arvore AS (
             SELECT n.id, n.local_id
               FROM nos n
               JOIN locais l ON l.id = n.local_id
-             WHERE l.arquivado_em IS NULL AND n.arquivado_em IS NULL AND n.pai_id IS NULL
+             WHERE n.pai_id IS NULL
             UNION ALL
             SELECT f.id, f.local_id
               FROM nos f
               JOIN arvore a ON f.pai_id = a.id
-             WHERE f.arquivado_em IS NULL
         )
         SQL;
 
@@ -120,14 +118,14 @@ final class ListarComarcas
             , unidades_por_local AS (
                 SELECT n.local_id, count(*) AS unidades
                   FROM nos n
-                 WHERE n.arquivado_em IS NULL AND n.pai_id IS NULL
+                 WHERE n.pai_id IS NULL
                  GROUP BY n.local_id
             )
             , contatos_por_local AS (
                 -- Uma passada por contato, não uma subconsulta por local: o
                 -- `IN (SELECT a.id FROM arvore ...)` correlacionado varria a
                 -- árvore inteira (8.560 nós no 10×) uma vez por local. Aqui o
-                -- array de ids ativos de cada local sai uma vez da `arvore` e
+                -- array de ids da árvore de cada local sai uma vez da `arvore` e
                 -- o `ANY` fica O(1) por contato.
                 SELECT ct.local_id,
                        count(*) FILTER (WHERE ct.no_id IS NULL OR ct.no_id = ANY(ids.ids)) AS contatos
@@ -144,7 +142,6 @@ final class ListarComarcas
                   FROM locais l
                   LEFT JOIN unidades_por_local u ON u.local_id = l.id
                   LEFT JOIN contatos_por_local ct ON ct.local_id = l.id
-                 WHERE l.arquivado_em IS NULL
             )
             -- Uma coordenada por comarca: a do fórum de menor ordem. A Sede não
             -- entra (não tem comarca) e comarca sem coordenada fica com NULL —
@@ -153,7 +150,7 @@ final class ListarComarcas
                 SELECT DISTINCT ON (l.comarca_id) l.comarca_id, g.lat, g.lon, g.precisao
                   FROM locais l
                   JOIN locais_geo g ON g.local_id = l.id
-                 WHERE l.comarca_id IS NOT NULL AND l.arquivado_em IS NULL
+                 WHERE l.comarca_id IS NOT NULL
                  ORDER BY l.comarca_id, l.ordem_num NULLS LAST, l.ordem_idx, l.chave
             )
             SELECT c.chave, c.nome, c.codigo_ibge,
@@ -164,7 +161,6 @@ final class ListarComarcas
               FROM comarcas c
               LEFT JOIN por_local pl ON pl.comarca_id = c.id
               LEFT JOIN geo_comarca gc ON gc.comarca_id = c.id
-             WHERE c.arquivado_em IS NULL
              GROUP BY c.id, c.chave, c.nome, c.codigo_ibge, c.ordem_num, c.ordem_idx, gc.lat, gc.lon, gc.precisao
              ORDER BY c.ordem_num, c.ordem_idx, c.nome
             SQL;
@@ -256,7 +252,7 @@ final class ListarComarcas
               FROM locais l
               JOIN locais_geo g ON g.local_id = l.id
               LEFT JOIN comarcas c ON c.id = l.comarca_id
-             WHERE l.tipo IN ('FORUM', 'SEDE') AND l.arquivado_em IS NULL
+             WHERE l.tipo IN ('FORUM', 'SEDE')
              ORDER BY (l.tipo = 'SEDE'), l.ordem_num NULLS LAST, l.ordem_idx, l.chave
             SQL;
 
@@ -328,14 +324,14 @@ final class ListarComarcas
         $sql = self::CTE_ARVORE."\n".<<<'SQL'
             SELECT l.chave, l.nome,
                    (SELECT count(*) FROM nos n
-                     WHERE n.local_id = l.id AND n.arquivado_em IS NULL AND n.pai_id IS NULL) AS unidades,
+                     WHERE n.local_id = l.id AND n.pai_id IS NULL) AS unidades,
                    (SELECT count(*) FROM contatos ct
                      WHERE ct.local_id = l.id
                        AND (ct.no_id IS NULL OR ct.no_id IN (SELECT a.id FROM arvore a WHERE a.local_id = l.id))) AS contatos,
                    g.lat, g.lon, g.precisao
               FROM locais l
               LEFT JOIN locais_geo g ON g.local_id = l.id
-             WHERE l.tipo = 'SEDE' AND l.arquivado_em IS NULL
+             WHERE l.tipo = 'SEDE'
              ORDER BY l.ordem_num NULLS LAST, l.ordem_idx, l.chave
             SQL;
 

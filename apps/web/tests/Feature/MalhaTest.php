@@ -33,17 +33,16 @@ it('versiona a malha municipal inteira da UF 32', function () {
 it('entrega a lista de comarcas do mapa — chave, IBGE e contagem — para o disco e a hachura', function () {
     Comarca::factory()->create(['codigo_ibge' => '3205309', 'ordem_num' => 2]);
     Comarca::factory()->create(['codigo_ibge' => '3201308', 'ordem_num' => 3]);
-    // Comarca sem código (a base sintética de um clone sem o seed do v2) e
-    // comarca arquivada ficam de fora: não são polígono do mapa.
+    // Comarca sem código (a base sintética de um clone sem o seed do v2) fica
+    // de fora: não é polígono do mapa.
     Comarca::factory()->create(['codigo_ibge' => '', 'ordem_num' => 4]);
-    Comarca::factory()->create(['codigo_ibge' => '3200102', 'ordem_num' => 5, 'arquivado_em' => now()]);
 
     $html = $this->get('/')->assertOk()->assertSee('id="malha-dados"', false)->getContent();
 
     preg_match('/<script type="application\/json" id="malha-dados">(.*?)<\/script>/s', $html, $achado);
     $dados = json_decode($achado[1] ?? '', true, 512, JSON_THROW_ON_ERROR);
 
-    // A ordem é a da lista (ordem_num); a arquivada e a sem código não entram.
+    // A ordem é a da lista (ordem_num); a sem código não entra.
     expect(array_column($dados['comarcas'], 'ibge'))->toBe(['3205309', '3201308'])
         ->and($dados['comarcas'][0])->toHaveKeys(['chave', 'nome', 'ibge', 'contatos'])
         ->and($dados['comarcas'][0]['contatos'])->toBe(0)

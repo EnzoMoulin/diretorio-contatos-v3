@@ -13,8 +13,8 @@ class ComarcaController extends Controller
 {
     public function __invoke(Request $request, string $chave, ObterComarca $acao, ListarComarcas $listar): View|RedirectResponse
     {
-        // Chave desconhecida ou arquivada é 404 — inclusive a que não tem forma
-        // de chave: o que não existe no banco não vira página vazia.
+        // Chave desconhecida é 404 — inclusive a que não tem forma de chave:
+        // o que não existe no banco não vira página vazia.
         $comarca = $acao->executar($chave);
 
         abort_if($comarca === null, 404);
