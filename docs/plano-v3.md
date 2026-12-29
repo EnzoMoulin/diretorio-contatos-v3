@@ -424,12 +424,15 @@ e-mail" e "N números em N serviços"; a Visão geral descreve os três blocos. 
 
 No mesmo dia o topo do painel enxugou: as seis listas de recursos (Comarcas, Locais, Unidades,
 Contatos, Telefones úteis, Usuários) perderam a trilha `Recurso › Listar` e o subtítulo de página —
-a contagem com descrição virou legenda de 14 px na faixa da busca (`legendaDaTabela()` +
-`TablesRenderHook::TOOLBAR_START`) —, a Visão geral perdeu o subtítulo que repetia os títulos dos
+a contagem com descrição virou legenda na faixa da busca (`legendaDaTabela()` +
+`TablesRenderHook::TOOLBAR_START`; 16 px a partir de 1200 px e 14 px abaixo disso desde a revisão do
+mesmo dia) —, a Visão geral perdeu o subtítulo que repetia os títulos dos
 três blocos, e, para a tabela caber a 1366 px sem cortar a ação, Chave/CEP (Unidades, Locais),
 Chave (Contatos) e Documento (Conferência) nascem ocultas em "Alternar colunas" e a coluna de
-ações fica presa à direita (`position: sticky`); Conferência, Histórico e Pedidos de acesso mantêm
-o subtítulo. Ver item 36 de `docs/v3-interface.md`.
+ações fica presa à direita (`position: sticky`) e com os botões centralizados na célula
+(`text-align: center`, `padding-inline: 12px`, `justify-content: center`); Conferência, Histórico e
+Pedidos de acesso mantêm o subtítulo. As colunas de dados seguem alinhadas à esquerda. Ver itens 36
+e 37 de `docs/v3-interface.md`.
 
 **Estado em 24/12/2026:** o `/admin` entrou com Filament 5 no mesmo Laravel (ADR-011): login pelo
 model `Usuario` (e-mail/senha, só `ativo`; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR`
