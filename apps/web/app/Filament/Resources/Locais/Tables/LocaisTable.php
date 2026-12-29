@@ -32,11 +32,11 @@ class LocaisTable
                     ->label('Chave')
                     ->searchable()
                     ->copyable()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('cep')
                     ->label('CEP')
                     ->placeholder('—')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('endereco')
                     ->label('Endereço')
                     ->searchable()

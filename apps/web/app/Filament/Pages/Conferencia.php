@@ -135,7 +135,8 @@ class Conferencia extends Page implements HasTable
                     ->label('Documento')
                     ->date('d/m/Y')
                     ->placeholder('sem documento')
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('fonte')
                     ->label('Fonte')
                     ->limit(30)

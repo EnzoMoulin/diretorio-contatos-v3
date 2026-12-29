@@ -4,6 +4,12 @@ namespace App\Providers\Filament;
 
 use App\Filament\Auth\Login;
 use App\Filament\Pages\Dashboard;
+use App\Filament\Resources\Comarcas\Pages\ListComarcas;
+use App\Filament\Resources\Contatos\Pages\ListContatos;
+use App\Filament\Resources\Locais\Pages\ListLocais;
+use App\Filament\Resources\Nos\Pages\ListNos;
+use App\Filament\Resources\Uteis\Pages\ListUteis;
+use App\Filament\Resources\Usuarios\Pages\ListUsuarios;
 use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -13,7 +19,10 @@ use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Facades\FilamentView;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\View\TablesRenderHook;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -82,5 +91,29 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
+    }
+
+    /**
+     * O resumo da listagem ("69 comarcas · divisão territorial do estado")
+     * vira legenda da tabela, na faixa da busca, no lugar do subtítulo
+     * grande sob o título (29/12/2026). O texto continua vindo de
+     * `legendaDaTabela()` de cada página; o hook só o leva para dentro da
+     * toolbar. Vale para as seis listas de recursos — Conferência, Histórico
+     * e Pedidos descrevem o progresso da base, não a tabela filtrada.
+     */
+    public function boot(): void
+    {
+        FilamentView::registerRenderHook(
+            TablesRenderHook::TOOLBAR_START,
+            fn (): View => view('filament.tables.legenda'),
+            scopes: [
+                ListComarcas::class,
+                ListLocais::class,
+                ListNos::class,
+                ListContatos::class,
+                ListUteis::class,
+                ListUsuarios::class,
+            ],
+        );
     }
 }

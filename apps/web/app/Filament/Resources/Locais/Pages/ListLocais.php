@@ -2,15 +2,17 @@
 
 namespace App\Filament\Resources\Locais\Pages;
 
+use App\Filament\Concerns\ListaSemTrilha;
 use App\Filament\Resources\Locais\LocalResource;
 use Filament\Resources\Pages\ListRecords;
-use Illuminate\Contracts\Support\Htmlable;
 
 class ListLocais extends ListRecords
 {
+    use ListaSemTrilha;
+
     protected static string $resource = LocalResource::class;
 
-    public function getSubheading(): string|Htmlable|null
+    public function legendaDaTabela(): string
     {
         $total = LocalResource::getEloquentQuery()->count();
 

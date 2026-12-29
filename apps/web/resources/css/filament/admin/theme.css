@@ -191,6 +191,55 @@ html.fi {
     letter-spacing: -0.02em;
 }
 
+/* Tabelas ------------------------------------------------------------------ */
+/* O resumo da listagem ("69 comarcas · divisão territorial do estado") abre a
+   faixa da busca como legenda de 14 px, no lugar do subtítulo grande sob o
+   título: a toolbar já tem o vão à esquerda e o topo encurta 64 px (29/12/2026).
+   Em 1024 ainda sobra folga; no celular o texto quebra em vez de estourar. */
+.fi-ta-header-toolbar > .ramal-legenda-tabela {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--ramal-muted);
+}
+
+/* A coluna de ações fica presa à direita: em 1366 a tabela passa da largura
+   disponível em Unidades, Contatos, Conferência e Locais, e era a única ação
+   da linha ("Editar"/"Conferir") que saía cortada. O fundo opaco cobre as
+   células que passam por baixo; o fio de 60% da régua marca a coluna fixa. */
+.fi-ta-ctn .fi-ta-table > thead > tr > th.fi-ta-actions-header-cell,
+.fi-ta-ctn .fi-ta-table > tbody > tr.fi-ta-row > td:has(> .fi-ta-actions) {
+    position: sticky;
+    inset-inline-end: 0;
+}
+
+.fi-ta-ctn .fi-ta-table > thead > tr > th.fi-ta-actions-header-cell {
+    z-index: 2;
+    background-color: var(--gray-50);
+    box-shadow: inset 1px 0 0 color-mix(in srgb, var(--ramal-rule) 60%, transparent);
+}
+
+.fi-ta-ctn .fi-ta-table > tbody > tr.fi-ta-row > td:has(> .fi-ta-actions) {
+    z-index: 1;
+    background-color: var(--ramal-surface);
+    box-shadow: inset 1px 0 0 color-mix(in srgb, var(--ramal-rule) 60%, transparent);
+}
+
+.fi-ta-ctn .fi-ta-table > tbody > tr.fi-ta-row.fi-clickable:hover > td:has(> .fi-ta-actions),
+.fi-ta-ctn .fi-ta-table > tbody > tr.fi-ta-row.fi-striped > td:has(> .fi-ta-actions),
+.fi-ta-ctn .fi-ta-table > tbody > tr.fi-ta-row.fi-selected > td:has(> .fi-ta-actions) {
+    background-color: var(--gray-50);
+}
+
+html.fi.dark .fi-ta-ctn .fi-ta-table > thead > tr > th.fi-ta-actions-header-cell,
+html.fi.dark .fi-ta-ctn .fi-ta-table > tbody > tr.fi-ta-row.fi-clickable:hover > td:has(> .fi-ta-actions),
+html.fi.dark .fi-ta-ctn .fi-ta-table > tbody > tr.fi-ta-row.fi-striped > td:has(> .fi-ta-actions),
+html.fi.dark .fi-ta-ctn .fi-ta-table > tbody > tr.fi-ta-row.fi-selected > td:has(> .fi-ta-actions) {
+    background-color: color-mix(in srgb, #fff 5%, var(--gray-900));
+}
+
 /* Botões: 10px de raio e o par de acento da consulta (texto escuro sobre o
    teal no escuro; branco sobre o teal fundo no claro). */
 .fi-btn {
