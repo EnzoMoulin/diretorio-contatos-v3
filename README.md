@@ -106,11 +106,11 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   sem mudar a estrutura do Filament) — e seis Resources: **Comarcas** (lista com busca e filtro de arquivamento, edição
   sem criar nem apagar), **Locais** (fórum ou Sede; lista com busca, filtros de comarca, tipo e
   arquivamento, edição de nome, endereço, CEP, e-mail, observação e ordem — tudo filtrado pelo
-  escopo), **Nós** (lista com busca, filtros de local, tipo e arquivamento, edição de nome, tipo,
-  endereço, CEP, observação e ordem — chave, origem, local e nó pai só de leitura, nome único
-  entre irmãos do mesmo local —, também filtrado pelo escopo), **Contatos** (lista com busca e
-  filtros de local e tipo; edição de tipo, descrição, valor e ordem — chave, local, nó e
-  procedência só leitura; o `valor` segue a regra do CHECK da tabela e mudar valor ou tipo regrava
+  escopo), **Unidades** (o Resource `No`, rota `/admin/nos`, lista com busca, filtros de local,
+  tipo e arquivamento, edição de nome, tipo, endereço, CEP, observação e ordem — chave, origem,
+  local e unidade pai só de leitura, nome único entre irmãos do mesmo local —, também filtrado
+  pelo escopo), **Contatos** (lista com busca e filtros de local e tipo; edição de tipo,
+  descrição, valor e ordem — chave, local, unidade e procedência só leitura; o `valor` segue a regra do CHECK da tabela e mudar valor ou tipo regrava
   `fonte` como `edição manual` com a data de hoje, como no v2 —, filtrado pelo escopo) e **Úteis**
   (catálogo global: lista com busca e filtro de tipo; edição de nome do serviço, tipo, valor e
   ordem — chave e procedência só leitura; o `valor` segue a mesma regra numérica e mudar valor ou
@@ -124,18 +124,18 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   por Action de domínio (`CriarContato`/`CriarUtil`) e gera chave sequencial (`C######`/`UTL####`
   pelo maior + 1 sob advisory lock), procedência `criação manual` com a data de hoje, conferência
   vazia e `historico.acao = criar`; a remoção (`RemoverContato`/`RemoverUtil`) grava `acao = remover`
-  com o retrato do apagado em `antes`; a Policy expõe `criarContato` (o escopo cobre o local ou o nó)
+  com o retrato do apagado em `antes`; a Policy expõe `criarContato` (o escopo cobre o local ou a unidade)
   e `criarUtil` (catálogo global: só escopo total), e o `delete` sai para quem editaria o registro —
-  Comarcas, Locais e Nós seguem sem criar nem apagar. No formulário de contato a seção **Onde fica**
-  (criação) oferece só locais e nós do escopo e obriga o nó para quem não cobre o local. Nos cinco
+  Comarcas, Locais e Unidades seguem sem criar nem apagar. No formulário de contato a seção **Onde fica**
+  (criação) oferece só locais e unidades do escopo e obriga a unidade para quem não cobre o local. Nos cinco
   formulários de edição o **Salvar** fica fixo no rodapé e repetido no topo da página. No grupo
   **Controle**, a **Conferência** (`/admin/conferencia`) mostra a fila de
   reconferência — nunca conferidos primeiro, depois o `vigente_desde` mais antigo — e a ação
   `✓ Conferir` grava `conferido_em`/`conferido_por` e registra `acao = conferir` no histórico,
   habilitada pela Policy (`conferir` = `editar`); o **Histórico** (`/admin/historico`) lista as
   mudanças do dado com autor, ação, entidade e o recorte antes/depois, filtráveis por entidade e
-  ação — toda edição dos cinco Resources grava `acao = atualizar` ali. O **Pedidos** (`/admin/pedidos`)
-  é a fila de pedidos de acesso: abre nos pendentes (filtro de situação e de nível), mostra
+  ação — toda edição dos cinco Resources grava `acao = atualizar` ali. A aba **Pedidos de acesso**
+  (`/admin/pedidos`) é a fila de pedidos: abre nos pendentes (filtro de situação e de nível), mostra
   solicitante com e-mail, nível, alvo, motivo e decisão (autor e data) e traz duas ações por linha,
   desabilitadas para quem não é ADMIN ativo (`DiretorioPolicy::decidir`): **Aprovar** — vincula o
   pedido ao usuário do e-mail (pelo `usuario_id` quando o e-mail confere; sem conta, cria um
@@ -143,12 +143,13 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   `alvo_chave` só liga a conta — e **Recusar** — exige motivo (até 500 caracteres), que fica no
   pedido. Cada decisão grava `auditoria` (`pedido.aprovado`/`pedido.recusado`), além do rastro de
   `usuario.criado` e `acesso.concedido`, e pedido já decidido não se decide de novo. Desde 28/12/2026 o
-  **Painel de Controle** (`/admin`) deixou de ser só o cartão de boas-vindas (`AccountWidget`,
-  removido) e virou dashboard em três blocos: **Resumo da base** — um cartão por lista do menu
-  (Comarcas, Locais, Nós, Contatos, Telefones úteis e Usuários; os Úteis só para ADMIN/DEMO, que
-  são quem os lê), com a contagem do `getEloquentQuery` do próprio Resource — o número é o que a
-  lista mostra ao abrir, no escopo de quem olhou —, o ícone e o rótulo do item do menu e o link da
-  lista; **Fila de trabalho** — a Conferência em percentual e os Pedidos aguardando decisão, com o
+  `/admin` deixou de ser só o cartão de boas-vindas (`AccountWidget`, removido) e passou a ser um
+  dashboard em três blocos — a aba e o título são **Visão geral** desde 29/12/2026: **Resumo da base**
+  — um cartão por lista do menu (Comarcas, Locais, Unidades, Contatos, Telefones úteis e Usuários; os
+  Úteis só para ADMIN/DEMO, que são quem os lê), com a contagem do `getEloquentQuery` do próprio
+  Resource — o número é o que a lista mostra ao abrir, no escopo de quem olhou —, o ícone e o rótulo
+  do item do menu e o link da lista; **Fila de trabalho** — a Conferência em percentual e os Pedidos de
+  acesso aguardando decisão, com o
   mesmo texto do subtítulo das duas telas (`Conferencia::subtitulo()`, `Pedidos::subtitulo()`);
   **Últimas mudanças** — as seis últimas linhas do histórico (quando, entidade, chave, ação,
   mudança e autor) com o botão **Abrir o histórico**. Os rótulos da trilha (entidades, ações, autor
@@ -166,13 +167,16 @@ produto — v1 em Apps Script (repositório privado), v2 em Python stdlib. Proje
   advisory do `openspout` (`PKSA-fzw3-cjhk-3239`) saiu em 26/12/2026 (#184): o openspout 4.33.1
   corrigiu o advisory no 4.x, o lock foi atualizado e o `composer audit` está limpo sem `ignore-id`
   (ADR-011, que segue valendo para o Filament 5); o painel continua sem importação/exportação de
-  planilha. **Suíte: 392 testes / 2.850 asserções** ao fim de 29/12/2026 (348 no fecho do #204;
+  planilha. **Suíte: 393 testes / 2.856 asserções** ao fim de 29/12/2026 (348 no fecho do #204;
   +4 em `PainelLoginTest` no #205, +26 no #206, +1 em `PainelLoginTest` em 27/12/2026,
   +4 em 28/12/2026: atalho Gestão, seletor de dois temas, Motivo inteiro e Fax recusado;
-  +6 em `PainelDashboardTest`: Painel de Controle como dashboard; +1 em `PainelAdminTest`:
-  nomes e ordem da navegação do painel; e +2 em 29/12/2026 em `PainelAdminTest` — sidebar do
+  +6 em `PainelDashboardTest`: dashboard em três blocos; +1 em `PainelAdminTest`:
+  nomes e ordem da navegação do painel; +2 em 29/12/2026 em `PainelAdminTest` — sidebar do
   gestor e do editor sem Telefones úteis —, com +1 asserção em `PainelUteisTest` para o título
-  em caixa de frase).
+  em caixa de frase; e no mesmo dia +1 teste / +6 asserções com os rótulos **Visão geral**,
+  **Unidades** e **Pedidos de acesso** e o SVG próprio de Unidades — o teste novo em
+  `PainelAdminTest` cobra o desenho no menu, e `PainelDashboardTest` e `PainelNosTest` acompanham
+  os rótulos).
 - **Idade do dado na unidade (ideia 15), 26/12/2026:** a página do fórum, da Sede e da unidade ganha
   uma linha de 11 px abaixo dos números — `Mais recente: ofício de março/2024 · 01/03/2024 · há 2
   anos e 9 meses`, `· 1 de 2 contatos com documento` quando falta cobertura, `· documentos desde
@@ -337,6 +341,7 @@ está em `tests/e2e/` e serviu de régua para a implementação das telas da con
 | **O Painel de Controle vira dashboard** (28/12/2026): o `/admin` abria só com o cartão `AccountWidget` ("Bem-vindo(a)…") e o vazio embaixo; o cartão saiu (`AdminPanelProvider` sem `->widgets([...])`, `discoverWidgets` em `app/Filament/Widgets/`) e entraram três widgets — **Resumo da base** (`ResumoDaBase`, `StatsOverviewWidget`): um cartão por lista do menu com a contagem do `getEloquentQuery` do Resource (o mesmo número da lista, no escopo de quem olhou), rótulo/ícone/link do próprio Resource (os Telefones Úteis só para ADMIN/DEMO, que são quem os lê); **Fila de trabalho** (`FilaDeTrabalho`): a Conferência em percentual e os Pedidos pendentes, com os textos de `Conferencia::subtitulo()`/`Pedidos::subtitulo()` (extraídos das Pages, fonte única do subheading e do cartão); **Últimas mudanças** (`UltimasMudancas`, `TableWidget`): as seis últimas linhas do `historico` com a mudança inteira (sem `limit`), badge de ação, autor legível e **Abrir o histórico →**. `Historico` ganhou `ENTIDADES`, `ACOES`, `mudancaComoTexto()` e `autorLegivel()` (a Page `Historico` passou a consumi-los), os três widgets nascem completos (`$isLazyLoaded = false`), o Resumo fica em 3 colunas no desktop (2 no sm; seis cartões em duas fileiras, sem rótulo quebrado a 1280) e `theme.css` acende o cartão-link (anel de acento, véu e número em teal no hover/foco). O ícone de Gestão no rail ficou intacto. **Suíte: 389 testes / 2.846 asserções** verdes (+6 em `PainelDashboardTest`), Pint `passed`, PHPStan 0; conferido no Chromium em 1440×1000, 1280×900 e 390 (escuro e claro, hover e tabela sem overflow a 1280). | `apps/web/app/Filament/Widgets/`, `apps/web/app/Filament/Pages/{Conferencia,Pedidos,Historico}.php`, `apps/web/app/Models/Historico.php`, `apps/web/app/Providers/Filament/AdminPanelProvider.php`, `apps/web/resources/css/filament/admin/theme.css`, `apps/web/tests/Feature/PainelDashboardTest.php`, `docs/v3-interface.md`, `docs/plano-v3.md`, `docs/plano-de-testes.md`, `apps/web/README.md` |
 | **Navegação do `/admin` travada por teste e alinhada ao plano** (28/12/2026): a linha de grupos de navegação do §5.7 do `docs/plano-v3.md` listava "Contatos (canais, úteis)" e "Controle (…, papéis)" e não citava o dashboard; passou a descrever a sidebar real, de cima para baixo — **Painel de Controle**, **Voltar para a consulta**, **Estrutura** (comarcas, locais, nós), **Contatos** (contatos, telefones úteis) e **Controle** (conferência, histórico, pedidos, usuários; papel é campo do usuário, não aba à parte). O teste novo em `PainelAdminTest` lê `Filament::getPanel('admin')->getNavigation()` como ADMIN e exige a lista inteira de grupos e itens na ordem (o bloco sem rótulo de grupo com os dois primeiros, depois os três grupos). **Suíte: 390 testes / 2.847 asserções** verdes (+1), Pint `passed`. | `apps/web/tests/Feature/PainelAdminTest.php`, `docs/plano-v3.md`, `docs/plano-de-testes.md`, `README.md` |
 | **Sidebar do gestor sem Telefones úteis e rótulo em caixa de frase** (29/12/2026): o gestor e o editor viam na sidebar a aba **Telefones úteis** — catálogo global que a Policy só deixa ler no escopo total e cuja lista abria vazia para eles —, ao contrário do cartão do Painel de Controle, que já os escondia. O `UtilResource` passou a responder `shouldRegisterNavigation()` só quando `ResolvedorDeEscopo::tudo` (ADMIN/DEMO), com a Policy intacta (gestor e editor ainda abrem `/admin/uteis` vazia e recebem 404 na edição). O rótulo que o Filament montava com `ucwords` — "Telefones Úteis" — saía da regra de caixa de frase do app ("Telefones úteis", 16/12/2026): `getTitleCaseModelLabel()`/`getTitleCasePluralModelLabel()` passaram a devolver "Telefone útil"/"Telefones úteis", valendo para a aba, o título da lista e o cartão do dashboard. `PainelAdminTest` ganhou o teste da sidebar do gestor (três grupos, sem Telefones úteis) e o do editor. **Suíte: 392 testes / 2.850 asserções** verdes (+2 testes, +3 asserções), Pint `passed`. | `apps/web/app/Filament/Resources/Uteis/UtilResource.php`, `apps/web/tests/Feature/PainelAdminTest.php`, `apps/web/tests/Feature/PainelDashboardTest.php`, `apps/web/tests/Feature/PainelUteisTest.php`, `docs/plano-v3.md`, `docs/plano-de-testes.md`, `docs/v3-interface.md`, `README.md` |
+| **Rótulos do painel mais legíveis e um SVG próprio para Unidades** (29/12/2026): três rótulos visíveis deixaram de lado o jargão do backoffice — **Painel de Controle** virou **Visão geral** na aba e no título do dashboard (`App\Filament\Pages\Dashboard`, que estende o `Dashboard` do Filament e define `$navigationLabel`/`$title`; o `AdminPanelProvider` registra essa classe), **Nós** virou **Unidades** no menu, nos títulos, nas colunas e nos textos de ajuda (`NoResource::$modelLabel = 'unidade'`, `$pluralModelLabel = 'unidades'`; "Unidade pai", "Nenhuma unidade no seu escopo"; `Historico::ENTIDADES`, `Pedido::NIVEIS`, `Usuario::PAPEIS_DESCRICAO` e a mensagem de domínio de `CriarContato` acompanham) e **Pedidos** virou **Pedidos de acesso** também na sidebar (o `$title` já era). A rota `/admin/nos`, o model `No` e a tabela `nos` não mudaram. O menu de **Unidades** trocou o `Heroicon::OutlinedRectangleStack` por um SVG próprio: organograma 24×24 (um bloco sobre dois), traço 1,5, cantos arredondados e `currentColor`, devolvido por `NoResource::getNavigationIcon()` como `HtmlString` — o Filament só embute SVG inline com a cor do tema quando recebe `Htmlable`; um arquivo viraria `<img>` —, e o cartão do **Resumo da base** lê o mesmo método, então aba e cartão têm o mesmo desenho. **Suíte: 393 testes / 2.856 asserções** verdes (+1 teste, +6 asserções; teste novo em `PainelAdminTest` cobra o SVG no menu), Pint `passed`, PHPStan 0. | `apps/web/app/Filament/Pages/Dashboard.php`, `apps/web/app/Providers/Filament/AdminPanelProvider.php`, `apps/web/app/Filament/Resources/Nos/NoResource.php`, `apps/web/app/Filament/Resources/Nos/{Tables/NosTable,Schemas/NoForm}.php`, `apps/web/app/Filament/Resources/Contatos/{Tables/ContatosTable,Schemas/ContatoForm}.php`, `apps/web/app/Filament/Pages/{Pedidos,Conferencia}.php`, `apps/web/app/Models/{Historico,Pedido,Usuario}.php`, `apps/web/app/Actions/CriarContato.php`, `apps/web/tests/Feature/{PainelAdminTest,PainelDashboardTest,PainelNosTest}.php`, `docs/{plano-v3,plano-de-testes,v3-interface}.md`, `apps/web/README.md`, `README.md` |
 | Direção visual escolhida: **A — mapa protagonista**, paleta slate + turquesa | `docs/identidade-visual.md` |
 | Blueprint de deploy e imagem Docker (nginx + php-fpm, migrations no entrypoint) | `render.yaml`, `apps/web/Dockerfile`, `apps/web/docker/producao/` |
 | CI: varredura de privacidade + DDL em Postgres 16 real | `.github/workflows/testes.yml` |

@@ -72,7 +72,7 @@ class UtilResource extends Resource
 
     /**
      * A aba só aparece para quem lê o catálogo inteiro (ADMIN/DEMO), como o
-     * cartão do Painel de Controle: gestor e editor abrem `/admin/uteis`
+     * cartão da Visão geral: gestor e editor abrem `/admin/uteis`
      * vazia, e uma aba que só leva a lista vazia seria mentira.
      */
     public static function shouldRegisterNavigation(): bool

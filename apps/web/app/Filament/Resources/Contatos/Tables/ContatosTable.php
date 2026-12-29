@@ -39,7 +39,7 @@ class ContatosTable
                     ->searchable()
                     ->placeholder('—'),
                 TextColumn::make('no.nome')
-                    ->label('Nó')
+                    ->label('Unidade')
                     ->searchable()
                     ->placeholder('— (do local)'),
                 TextColumn::make('chave')

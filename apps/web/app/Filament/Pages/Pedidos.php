@@ -39,7 +39,7 @@ class Pedidos extends Page implements HasTable
 
     protected static string|\UnitEnum|null $navigationGroup = 'Controle';
 
-    protected static ?string $navigationLabel = 'Pedidos';
+    protected static ?string $navigationLabel = 'Pedidos de acesso';
 
     protected static ?string $title = 'Pedidos de acesso';
 
@@ -59,7 +59,7 @@ class Pedidos extends Page implements HasTable
 
     /**
      * A fila de Pedidos na base inteira: a fonte única do subtítulo da tela e
-     * do cartão "Pedidos de acesso" do Painel de Controle.
+     * do cartão "Pedidos de acesso" da Visão geral.
      *
      * @return array{pendentes: int, total: int}
      */

@@ -40,7 +40,7 @@ class Usuario extends Authenticatable implements FilamentUser, HasName
     public const PAPEIS_DESCRICAO = [
         'ADMIN' => 'Acesso total: o diretório inteiro, pedidos, usuários e papéis.',
         'GESTOR_COMARCA' => 'Edita o diretório dentro das comarcas concedidas.',
-        'EDITOR' => 'Edita o diretório dentro dos locais e nós concedidos.',
+        'EDITOR' => 'Edita o diretório dentro dos locais e unidades concedidos.',
         'DEMO' => 'Lê o painel inteiro; não escreve.',
     ];
 
