@@ -407,7 +407,10 @@ model `No` e a tabela `nos` não mudaram. **Unidades** ganhou ícone próprio no
 arredondados e `currentColor`, devolvido por `NoResource::getNavigationIcon()` como `HtmlString` — o
 Filament só embute SVG inline com a cor do tema quando recebe `Htmlable`; um caminho de arquivo viraria
 `<img>`. O cartão do **Resumo da base** lê o mesmo `getNavigationIcon()`, então aba e cartão usam o
-mesmo desenho.
+mesmo desenho. Na mesma data, **Telefones úteis** trocou o `Heroicon::OutlinedPhoneArrowUpRight` pelo fone com
+ondas do rail público (`@case('uteis')` do `x-icone`), com traço 1,5 e `scale(0.975)` para a tinta
+bater com o fone de **Contatos** (19,5 × 19,5 em caixa de 24; no rail a escala é 0,81), acabando
+com a silhueta repetida no menu e no cartão do **Resumo da base**.
 
 **Estado em 24/12/2026:** o `/admin` entrou com Filament 5 no mesmo Laravel (ADR-011): login pelo
 model `Usuario` (e-mail/senha, só `ativo`; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR`
