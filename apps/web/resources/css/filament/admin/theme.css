@@ -146,9 +146,13 @@ html.fi {
     border-right: 1px solid var(--ramal-rule);
 }
 
-/* Marca: o glifo R com o ponto do ramal, o mesmo da consulta e do login. */
+/* Marca: o glifo R com o ponto do ramal, o mesmo da consulta e do login.
+   `flex` (bloco), como no Filament, e não `inline-flex`: dentro do `<a>` que
+   o Filament põe em volta da marca, o inline-flex abre uma linha com o strut
+   do `<a>` (24 px) e a caixa da marca é alinhada pela base — sobram ~3,5 px
+   embaixo no topbar e no cabeçalho da gaveta (29/12/2026). */
 .fi-logo {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 0.55rem;
     font-size: 1.0625rem;
