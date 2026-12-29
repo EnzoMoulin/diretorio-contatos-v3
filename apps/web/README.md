@@ -59,8 +59,10 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
   histórico com a mudança inteira e atalho para a trilha). As seis listas de recursos mostram a
   contagem do escopo e o que listam como legenda na faixa da busca (16 px a partir de 1200 px; 14 px abaixo disso) — sem trilha nem
   subtítulo de página —, com a coluna de ações presa à direita (`position: sticky`) e os botões
-  centralizados na célula ("Editar", "Conferir", "Aprovar", "Recusar") e Chave/CEP/
-  Chave/Documento ocultas por padrão em "Alternar colunas" para a tabela caber a 1366 px;
+  centralizados na célula ("Editar", "Conferir", "Aprovar", "Recusar"), Chave/CEP/
+  Chave/Documento ocultas por padrão em "Alternar colunas" e as três colunas de nome de Unidades
+  (Unidade, Local e Unidade pai) quebrando linha (`wrap()`) para a tabela caber a 1366 px mesmo com
+  nomes de unidade de até 160 caracteres;
   Conferência, Histórico e Pedidos de acesso também mostram o progresso da base como legenda na
   toolbar, sem subtítulo sob o título (29/12/2026), e a Visão geral não
   tem subtítulo. O grupo da sidebar é **Canais** (Contatos e Telefones úteis). A sidebar traz **Unidades** (SVG próprio de
