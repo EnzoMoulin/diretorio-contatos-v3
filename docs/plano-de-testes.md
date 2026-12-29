@@ -270,8 +270,10 @@ Desde 25/12/2026 o Resource **Usuários** (`/admin/usuarios`) tem Policy própri
 conta sai de circulação por `DefinirAtivo`) —, e `PainelUsuariosTest` (11 casos) cobre lista,
 filtros, criação, edição, senha, a guarda do último ADMIN ativo e o bloqueio de demo e gestor.
 Desde 28/12/2026 o dashboard do `/admin` conta pelo `getEloquentQuery` de cada Resource — o mesmo
-número da lista —, e `PainelDashboardTest` cobre a contagem no escopo do gestor, os Telefones Úteis
+número da lista —, e `PainelDashboardTest` cobre a contagem no escopo do gestor, os Telefones úteis
 só para ADMIN/DEMO e a fila da Conferência e dos Pedidos.
+
+_Atualizado em 29/12/2026 (sidebar do gestor e caixa de frase): `PainelAdminTest` ganhou "mostra ao gestor só as abas do escopo dele, sem Telefones úteis" — a sidebar do gestor (comarca) mantém os quatro grupos, com `Contatos` só com "Contatos", e o editor de nó é conferido do mesmo jeito —, e `PainelUteisTest` passou a exigir o título "Telefones úteis" na listagem (`UtilResource::getTitleCasePluralModelLabel()`, que também vale para a aba e para o cartão do dashboard; o Filament montava "Telefones Úteis" por `ucwords`). Suíte: **392 testes / 2.850 asserções**._
 
 ### 7. Banco: as 50 invariantes estruturais
 

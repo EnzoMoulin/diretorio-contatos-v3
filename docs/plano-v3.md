@@ -389,7 +389,10 @@ Adota a tela de gestão das referências, com quatro correções:
 Grupos de navegação, na ordem em que a sidebar os mostra: **Painel de Controle** (o dashboard, primeira
 tela), **Voltar para a consulta**, **Estrutura** (comarcas, locais, nós), **Contatos** (contatos,
 telefones úteis) e **Controle** (conferência, histórico, pedidos, usuários — papel é campo do usuário,
-não aba à parte). `PainelAdminTest` trava nomes e ordem da navegação.
+não aba à parte). O ADMIN e o DEMO veem todos os itens; o gestor e o editor não veem **Telefones
+úteis** — catálogo global, só do escopo total, como o cartão do Painel de Controle —, e o rótulo é
+**Telefones úteis** (caixa de frase, como no app público). `PainelAdminTest` trava nomes e ordem da
+navegação para ADMIN, gestor e editor.
 
 **Estado em 24/12/2026:** o `/admin` entrou com Filament 5 no mesmo Laravel (ADR-011): login pelo
 model `Usuario` (e-mail/senha, só `ativo`; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR`
@@ -448,7 +451,7 @@ Em 28/12/2026 o **Painel de Controle** (`/admin`, primeira tela do painel) deixo
 cartão de boas-vindas (`AccountWidget`, removido) e virou **dashboard** em três blocos:
 **Resumo da base** (`ResumoDaBase`, `StatsOverviewWidget`) — um cartão por lista do menu, com a
 contagem do `getEloquentQuery` do próprio Resource (o número é o que a lista mostra ao abrir, no
-escopo de quem olhou), rótulo/ícone/link do Resource e os Telefones Úteis só para ADMIN/DEMO, que
+escopo de quem olhou), rótulo/ícone/link do Resource e os Telefones úteis só para ADMIN/DEMO, que
 são quem os lê; **Fila de trabalho** (`FilaDeTrabalho`) — a Conferência em percentual e os Pedidos
 pendentes, com os textos de `Conferencia::numeros()`/`subtitulo()` e `Pedidos::numeros()`/
 `subtitulo()`, extraídos das Pages para serem a fonte única do subtítulo e do cartão; **Últimas

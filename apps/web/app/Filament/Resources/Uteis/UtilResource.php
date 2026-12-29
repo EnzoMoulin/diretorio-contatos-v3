@@ -71,6 +71,33 @@ class UtilResource extends Resource
     }
 
     /**
+     * A aba só aparece para quem lê o catálogo inteiro (ADMIN/DEMO), como o
+     * cartão do Painel de Controle: gestor e editor abrem `/admin/uteis`
+     * vazia, e uma aba que só leva a lista vazia seria mentira.
+     */
+    public static function shouldRegisterNavigation(): bool
+    {
+        $usuario = auth()->user();
+
+        return $usuario instanceof Usuario
+            && app(ResolvedorDeEscopo::class)->para($usuario)->tudo;
+    }
+
+    /**
+     * "Telefones úteis" é caixa de frase (o app decidiu em 16/12/2026): o
+     * `ucwords` do Filament subiria o adjetivo para "Úteis", fora da regra.
+     */
+    public static function getTitleCaseModelLabel(): string
+    {
+        return 'Telefone útil';
+    }
+
+    public static function getTitleCasePluralModelLabel(): string
+    {
+        return 'Telefones úteis';
+    }
+
+    /**
      * Só o escopo total cria telefone útil (`criarUtil` da Policy): o `create`
      * genérico segue `false`, como para a estrutura.
      */
