@@ -6,6 +6,7 @@ use App\Filament\Resources\Comarcas\ComarcaResource;
 use App\Models\Comarca;
 use App\Models\Usuario;
 use Filament\Facades\Filament;
+use Illuminate\Contracts\Support\Htmlable;
 use Livewire\Livewire;
 
 it('manda visitante para o login do painel', function () {
@@ -136,4 +137,29 @@ it('deixa o demo ver o painel sem editar nem criar', function () {
         ->and(ComarcaResource::canEdit($comarca))->toBeFalse()
         ->and(ComarcaResource::canCreate())->toBeFalse()
         ->and(ComarcaResource::canDelete($comarca))->toBeFalse();
+});
+
+it('mostra a sidebar do painel com os três grupos e os itens na ordem do plano', function () {
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    $this->actingAs(Usuario::factory()->admin()->create());
+
+    $texto = fn (string|Htmlable|null $rotulo): ?string => $rotulo instanceof Htmlable ? $rotulo->toHtml() : $rotulo;
+
+    $navegacao = collect(Filament::getPanel('admin')->getNavigation())
+        ->map(fn ($grupo) => [
+            'grupo' => $texto($grupo->getLabel()),
+            'itens' => collect($grupo->getItems())
+                ->map(fn ($item) => $texto($item->getLabel()))
+                ->values()
+                ->all(),
+        ])
+        ->values()
+        ->all();
+
+    expect($navegacao)->toBe([
+        ['grupo' => null, 'itens' => ['Painel de Controle', 'Voltar para a consulta']],
+        ['grupo' => 'Estrutura', 'itens' => ['Comarcas', 'Locais', 'Nós']],
+        ['grupo' => 'Contatos', 'itens' => ['Contatos', 'Telefones Úteis']],
+        ['grupo' => 'Controle', 'itens' => ['Conferência', 'Histórico', 'Pedidos', 'Usuários']],
+    ]);
 });

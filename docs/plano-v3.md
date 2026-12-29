@@ -386,8 +386,10 @@ Adota a tela de gestão das referências, com quatro correções:
 4. Nada de nome real, badge inventado ou histórico fictício: autor é "demonstração", e a trilha sai do
    histórico real do seed.
 
-Grupos de navegação: Estrutura (comarcas, locais, nós), Contatos (canais, úteis), Controle (conferência, histórico, pedidos,
-usuários, papéis), e "Voltar para a consulta".
+Grupos de navegação, na ordem em que a sidebar os mostra: **Painel de Controle** (o dashboard, primeira
+tela), **Voltar para a consulta**, **Estrutura** (comarcas, locais, nós), **Contatos** (contatos,
+telefones úteis) e **Controle** (conferência, histórico, pedidos, usuários — papel é campo do usuário,
+não aba à parte). `PainelAdminTest` trava nomes e ordem da navegação.
 
 **Estado em 24/12/2026:** o `/admin` entrou com Filament 5 no mesmo Laravel (ADR-011): login pelo
 model `Usuario` (e-mail/senha, só `ativo`; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR`
