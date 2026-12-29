@@ -126,6 +126,8 @@ o catálogo do PJES não tem, é recusado" (`23514`). Suíte: **383 testes / 2.8
 
 _Atualizado em 28/12/2026 (Painel de Controle como dashboard): `PainelDashboardTest` (6 casos, novo) cobre o `/admin` sem o cartão de boas-vindas e com `Filament::getWidgets()` = `ResumoDaBase`, `FilaDeTrabalho`, `UltimasMudancas`; o Resumo da base do ADMIN com um cartão por lista (Comarcas 3, Locais 2, Nós 4, Contatos 5, Telefones Úteis 2, Usuários 1) e o link de cada Resource; o Resumo do gestor pelo escopo (1, 1, 2, 3, Usuários 1) sem Telefones Úteis nem o link de Úteis; a Fila de trabalho com `50%` e "1 de 2 com documento conferidos · 2 sem documento", "2 aguardando decisão · 3 no total" e os links das telas; o travessão no lugar do percentual quando nenhum contato tem documento; e as seis últimas mudanças em ordem, com `valor: antes → depois 7`, o badge da ação, o autor legível e o link do histórico. Suíte: **389 testes / 2.846 asserções** (28/12/2026)._
 
+_Atualizado em 28/12/2026 (navegação do `/admin`): `PainelAdminTest` ganhou "mostra a sidebar do painel com os três grupos e os itens na ordem do plano" — lê `Filament::getPanel('admin')->getNavigation()` como ADMIN e exige a lista inteira: o bloco sem rótulo de grupo (`Painel de Controle`, `Voltar para a consulta`) e os grupos Estrutura (Comarcas, Locais, Nós), Contatos (Contatos, Telefones Úteis) e Controle (Conferência, Histórico, Pedidos, Usuários). Suíte: **390 testes / 2.847 asserções** (28/12/2026)._
+
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
 (`arquivo::nome`) e a invariante de banco (`db/verificar-schema.sql`) que sustenta a regra.
