@@ -428,11 +428,14 @@ a contagem com descrição virou legenda na faixa da busca (`legendaDaTabela()` 
 `TablesRenderHook::TOOLBAR_START`; 16 px a partir de 1200 px e 14 px abaixo disso desde a revisão do
 mesmo dia) —, a Visão geral perdeu o subtítulo que repetia os títulos dos
 três blocos, e, para a tabela caber a 1366 px sem cortar a ação, Chave/CEP (Unidades, Locais),
-Chave (Contatos) e Documento (Conferência) nascem ocultas em "Alternar colunas" e a coluna de
+Chave (Contatos) e Documento (Conferência) nascem ocultas em "Alternar colunas", a coluna de
 ações fica presa à direita (`position: sticky`) e com os botões centralizados na célula
-(`text-align: center`, `padding-inline: 12px`, `justify-content: center`); Conferência, Histórico e
+(`text-align: center`, `padding-inline: 12px`, `justify-content: center`), e as três colunas de
+nome de Unidades (Unidade, Local e Unidade pai) quebram linha (`wrap()`) para o maior nome da
+página não virar o min-content da tabela — os nomes de unidade passam de 80 caracteres e chegam a
+160; Conferência, Histórico e
 Pedidos de acesso também mostram o progresso da base como legenda na toolbar, sem subtítulo sob o
-título. As colunas de dados seguem alinhadas à esquerda. Ver itens 36, 37 e 38 de
+título. As colunas de dados seguem alinhadas à esquerda. Ver itens 36 a 39 de
 `docs/v3-interface.md`.
 
 **Estado em 24/12/2026:** o `/admin` entrou com Filament 5 no mesmo Laravel (ADR-011): login pelo

@@ -168,7 +168,7 @@ class Pedidos extends Page implements HasTable
                     ->button()
                     ->color('success')
                     ->disabled(fn (Pedido $record): bool => ! $this->podeDecidir($record))
-                    ->tooltip(fn (Pedido $record): string => $this->porQueNaoDecide($record))
+                    ->tooltip(fn (Pedido $record): string => $this->porQueNaoDecide($record, 'Vincula o usuário e concede o acesso pedido'))
                     ->requiresConfirmation()
                     ->modalHeading(fn (Pedido $record): string => "Aprovar o pedido de {$record->nome}")
                     ->modalDescription(fn (Pedido $record): string => $this->resumoDaAprovacao($record))
@@ -201,7 +201,7 @@ class Pedidos extends Page implements HasTable
                     ->button()
                     ->color('danger')
                     ->disabled(fn (Pedido $record): bool => ! $this->podeDecidir($record))
-                    ->tooltip(fn (Pedido $record): string => $this->porQueNaoDecide($record))
+                    ->tooltip(fn (Pedido $record): string => $this->porQueNaoDecide($record, 'Marca o pedido como recusado e guarda o motivo'))
                     ->modalHeading(fn (Pedido $record): string => "Recusar o pedido de {$record->nome}")
                     ->modalDescription('O pedido fica como recusado com o motivo abaixo; nada é apagado.')
                     ->schema([
@@ -249,14 +249,19 @@ class Pedidos extends Page implements HasTable
             && $ator->can('decidir', $pedido);
     }
 
-    private function porQueNaoDecide(Pedido $pedido): string
+    /**
+     * A dica de hover dos dois botões: já decidido ou sem permissão é o mesmo
+     * aviso para ambos; quando pode decidir, cada botão diz o próprio efeito
+     * (`$quandoPode`) — Aprovar e Recusar não fazem a mesma coisa.
+     */
+    private function porQueNaoDecide(Pedido $pedido, string $quandoPode): string
     {
         if ($pedido->status !== 'pendente') {
             return "Pedido já decidido ({$pedido->status})";
         }
 
         return $this->podeDecidir($pedido)
-            ? 'Vincula o usuário e concede o acesso pedido'
+            ? $quandoPode
             : 'Só um administrador ativo decide pedidos';
     }
 

@@ -16,10 +16,16 @@ class NosTable
     {
         return $table
             ->columns([
+                // Os nomes de unidade passam de 80 caracteres (a Assessoria
+                // com os juizados chega a 160): sem quebra, a coluna vira
+                // min-content do maior nome da página e empurra a tabela
+                // para fora do cartão. `wrap()` nas três colunas de nome
+                // deixa a linha crescer em altura e a tabela caber.
                 TextColumn::make('nome')
                     ->label('Unidade')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->wrap(),
                 TextColumn::make('tipo')
                     ->label('Tipo')
                     ->badge()
@@ -32,11 +38,13 @@ class NosTable
                 TextColumn::make('local.nome')
                     ->label('Local')
                     ->searchable()
-                    ->placeholder('—'),
+                    ->placeholder('—')
+                    ->wrap(),
                 TextColumn::make('pai.nome')
                     ->label('Unidade pai')
                     ->searchable()
-                    ->placeholder('—'),
+                    ->placeholder('—')
+                    ->wrap(),
                 TextColumn::make('chave')
                     ->label('Chave')
                     ->searchable()
