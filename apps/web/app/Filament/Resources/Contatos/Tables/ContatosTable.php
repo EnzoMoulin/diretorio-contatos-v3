@@ -39,14 +39,14 @@ class ContatosTable
                     ->searchable()
                     ->placeholder('—'),
                 TextColumn::make('no.nome')
-                    ->label('Nó')
+                    ->label('Unidade')
                     ->searchable()
                     ->placeholder('— (do local)'),
                 TextColumn::make('chave')
                     ->label('Chave')
                     ->searchable()
                     ->copyable()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('fonte')
                     ->label('Fonte')
                     ->limit(40)

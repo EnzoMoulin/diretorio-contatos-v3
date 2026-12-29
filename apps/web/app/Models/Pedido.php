@@ -29,7 +29,7 @@ class Pedido extends Model
     public const NIVEIS = [
         'comarca' => 'Comarca',
         'local' => 'Local',
-        'no' => 'Nó',
+        'no' => 'Unidade',
     ];
 
     public const STATUS = [

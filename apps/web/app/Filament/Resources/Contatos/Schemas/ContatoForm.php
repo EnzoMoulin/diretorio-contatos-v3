@@ -25,7 +25,7 @@ class ContatoForm
         return $schema
             ->components([
                 Section::make('Onde fica')
-                    ->description('O contato pertence a um local e, opcionalmente, a um nó desse local.')
+                    ->description('O contato pertence a um local e, opcionalmente, a uma unidade desse local.')
                     ->visibleOn('create')
                     ->components([
                         Select::make('local_id')
@@ -36,11 +36,11 @@ class ContatoForm
                             ->live()
                             ->afterStateUpdated(static fn (Set $set) => $set('no_id', null)),
                         Select::make('no_id')
-                            ->label('Nó')
+                            ->label('Unidade')
                             ->options(static fn (Get $get): array => self::opcoesDeNo(self::escopo(), $get('local_id')))
                             ->searchable()
                             ->required(static fn (Get $get): bool => self::noObrigatorio(self::escopo(), $get('local_id')))
-                            ->helperText('Em branco = contato do local (Geral, Recepção…). Só aparecem nós do local escolhido.'),
+                            ->helperText('Em branco = contato do local (Geral, Recepção…). Só aparecem unidades do local escolhido.'),
                     ])
                     ->columns(2),
                 Section::make('Identificação')
@@ -54,7 +54,7 @@ class ContatoForm
                             ->default('—')
                             ->visibleOn('edit'),
                         TextEntry::make('no.nome')
-                            ->label('Nó')
+                            ->label('Unidade')
                             ->default('— (contato do local)')
                             ->visibleOn('edit'),
                         Select::make('tipo')

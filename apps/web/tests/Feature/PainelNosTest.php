@@ -33,6 +33,8 @@ it('abre a listagem de nós para o admin', function () {
     $this->actingAs($admin)
         ->get('/admin/nos')
         ->assertOk()
+        ->assertSee('Unidades')
+        ->assertSee('Unidade pai')
         ->assertSee('Secretaria Unificada')
         ->assertSee('Protocolo')
         ->assertSee('Fórum de Vitória');
@@ -236,6 +238,20 @@ it('filtra os nós por tipo na listagem', function () {
         ->filterTable('tipo', 'SETOR')
         ->assertCanSeeTableRecords([$setor])
         ->assertCanNotSeeTableRecords([$unidade]);
+});
+
+it('quebra os nomes longos de Unidade, Local e Unidade pai para a tabela caber', function () {
+    $local = Local::factory()->create(['nome' => 'Fórum de Vitória']);
+    $raiz = No::factory()->for($local)->create(['nome' => 'Secretaria Unificada']);
+    $filho = No::factory()->for($local)->create(['nome' => 'Protocolo', 'pai_id' => $raiz->id]);
+    $admin = Usuario::factory()->admin()->create();
+
+    $html = $this->actingAs($admin)->get('/admin/nos')->assertOk()->getContent();
+
+    // Duas linhas: a raiz quebra Unidade e Local; o filho quebra também a
+    // Unidade pai. Sem `fi-wrapped` no texto, o maior nome da página vira
+    // min-content e empurra a tabela para fora do cartão.
+    expect(substr_count($html, 'fi-ta-text fi-wrapped'))->toBe(5);
 });
 
 it('não expõe rota de criar nem de apagar nó', function () {

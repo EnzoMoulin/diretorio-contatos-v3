@@ -5,7 +5,6 @@ namespace App\Filament\Resources\Locais\Tables;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -32,11 +31,11 @@ class LocaisTable
                     ->label('Chave')
                     ->searchable()
                     ->copyable()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('cep')
                     ->label('CEP')
                     ->placeholder('—')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('endereco')
                     ->label('Endereço')
                     ->searchable()
@@ -47,11 +46,6 @@ class LocaisTable
                     ->searchable()
                     ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('arquivado_em')
-                    ->label('Arquivado em')
-                    ->dateTime('d/m/Y H:i')
-                    ->placeholder('—')
-                    ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('comarca_id')
@@ -65,12 +59,6 @@ class LocaisTable
                         'FORUM' => 'Fórum',
                         'SEDE' => 'Sede',
                     ]),
-                TernaryFilter::make('arquivado_em')
-                    ->label('Arquivamento')
-                    ->placeholder('Todos')
-                    ->trueLabel('Arquivados')
-                    ->falseLabel('Ativos')
-                    ->nullable(),
             ])
             ->recordActions([
                 EditAction::make(),

@@ -54,6 +54,17 @@ it('mostra o motivo inteiro na aba Pedidos, sem cortar no limite da coluna', fun
         ->assertSee($motivo);
 });
 
+it('explica no hover o efeito de cada botão: aprovar e recusar têm dicas próprias', function () {
+    Pedido::factory()->create(['nome' => 'Pessoa Pendente', 'email' => 'pendente@exemplo.jus.br']);
+    $admin = Usuario::factory()->admin()->create();
+
+    $html = $this->actingAs($admin)->get('/admin/pedidos')->assertOk()->getContent();
+
+    expect($html)
+        ->toContain("content: 'Vincula o usuário e concede o acesso pedido'")
+        ->toContain("content: 'Marca o pedido como recusado e guarda o motivo'");
+});
+
 it('filtra por situação e por nível', function () {
     $pendente = Pedido::factory()->create(['nome' => 'Pessoa Pendente', 'email' => 'pendente@exemplo.jus.br']);
     $recusado = Pedido::factory()->recusado()->create([

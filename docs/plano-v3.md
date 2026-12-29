@@ -386,13 +386,65 @@ Adota a tela de gestão das referências, com quatro correções:
 4. Nada de nome real, badge inventado ou histórico fictício: autor é "demonstração", e a trilha sai do
    histórico real do seed.
 
-Grupos de navegação, na ordem em que a sidebar os mostra: **Painel de Controle** (o dashboard, primeira
-tela), **Voltar para a consulta**, **Estrutura** (comarcas, locais, nós), **Contatos** (contatos,
-telefones úteis) e **Controle** (conferência, histórico, pedidos, usuários — papel é campo do usuário,
-não aba à parte). O ADMIN e o DEMO veem todos os itens; o gestor e o editor não veem **Telefones
-úteis** — catálogo global, só do escopo total, como o cartão do Painel de Controle —, e o rótulo é
+Grupos de navegação, na ordem em que a sidebar os mostra: **Visão geral** (o dashboard, primeira
+tela), **Voltar para a consulta**, **Estrutura** (comarcas, locais, unidades), **Contatos** (contatos,
+telefones úteis) e **Controle** (conferência, histórico, pedidos de acesso, usuários — papel é campo
+do usuário, não aba à parte). O ADMIN e o DEMO veem todos os itens; o gestor e o editor não veem
+**Telefones úteis** — catálogo global, só do escopo total, como o cartão da Visão geral —, e o rótulo é
 **Telefones úteis** (caixa de frase, como no app público). `PainelAdminTest` trava nomes e ordem da
 navegação para ADMIN, gestor e editor.
+
+Em 29/12/2026 os três rótulos visíveis do painel ficaram mais legíveis (decisão do dono): a aba do
+dashboard deixou de se chamar **Painel de Controle** (nome do backoffice inteiro) e passou a **Visão
+geral** (`App\Filament\Pages\Dashboard`, `$navigationLabel = 'Visão geral'` e `$title = 'Visão geral'`,
+registrado no `AdminPanelProvider`); o Resource `No` passou a se chamar **Unidades** no menu, nos
+títulos e nas colunas/entradas (`$modelLabel = 'unidade'`, `$pluralModelLabel = 'unidades'`; "Unidade
+pai", "Nenhuma unidade no seu escopo", `Historico::ENTIDADES`, `Pedido::NIVEIS`,
+`Usuario::PAPEIS_DESCRICAO` e a mensagem de domínio de `CriarContato` acompanham); e a fila de pedidos
+passou a **Pedidos de acesso** também na sidebar (o `$title` já era esse). A rota `/admin/nos`, o
+model `No` e a tabela `nos` não mudaram. **Unidades** ganhou ícone próprio no lugar do
+`Heroicon::OutlinedRectangleStack`: um organograma 24×24 (um bloco sobre dois), traço 1,5, cantos
+arredondados e `currentColor`, devolvido por `NoResource::getNavigationIcon()` como `HtmlString` — o
+Filament só embute SVG inline com a cor do tema quando recebe `Htmlable`; um caminho de arquivo viraria
+`<img>`. O cartão do **Resumo da base** lê o mesmo `getNavigationIcon()`, então aba e cartão usam o
+mesmo desenho. Na mesma data, **Telefones úteis** trocou o `Heroicon::OutlinedPhoneArrowUpRight` pelo fone com
+ondas do rail público (`@case('uteis')` do `x-icone`), com traço 1,5 e `scale(0.975)` para a tinta
+bater com o fone de **Contatos** (19,5 × 19,5 em caixa de 24; no rail a escala é 0,81), acabando
+com a silhueta repetida no menu e no cartão do **Resumo da base**.
+
+Na mesma data, todas as abas passaram a ter subtítulo: as cinco listas da base (Comarcas, Locais,
+Unidades, Contatos, Telefones úteis) e a Visão geral ganharam o subtítulo que já existia em
+Conferência, Histórico, Pedidos de acesso e Usuários — contagem do `getEloquentQuery()` do Resource
+(o número da própria lista, no escopo de quem olhou) + o que a tela mostra: "divisão territorial do
+estado", "Sede e fóruns, por comarca", "divisão de cada local", "telefone, WhatsApp, ramal e
+e-mail" e "N números em N serviços"; a Visão geral descreve os três blocos. O grupo da sidebar
+**Contatos** passou a **Canais** (o item **Contatos** continua), acabando com a repetição
+"Contatos > Contatos"; a ordem Estrutura · Canais · Controle está em
+`AdminPanelProvider::navigationGroups()` — grupo fora dessa lista cai depois de Controle.
+
+No mesmo dia o topo do painel enxugou: as seis listas de recursos (Comarcas, Locais, Unidades,
+Contatos, Telefones úteis, Usuários) perderam a trilha `Recurso › Listar` e o subtítulo de página —
+a contagem com descrição virou legenda na faixa da busca (`legendaDaTabela()` +
+`TablesRenderHook::TOOLBAR_START`; 16 px a partir de 1200 px e 14 px abaixo disso desde a revisão do
+mesmo dia) —, a Visão geral perdeu o subtítulo que repetia os títulos dos
+três blocos, e, para a tabela caber a 1366 px sem cortar a ação, Chave/CEP (Unidades, Locais),
+Chave (Contatos) e Documento (Conferência) nascem ocultas em "Alternar colunas", a coluna de
+ações fica presa à direita (`position: sticky`) e com os botões centralizados na célula
+(`text-align: center`, `padding-inline: 12px`, `justify-content: center`), e as três colunas de
+nome de Unidades (Unidade, Local e Unidade pai) quebram linha (`wrap()`) para o maior nome da
+página não virar o min-content da tabela — os nomes de unidade passam de 80 caracteres e chegam a
+160; Conferência, Histórico e
+Pedidos de acesso também mostram o progresso da base como legenda na toolbar, sem subtítulo sob o
+título. As colunas de dados seguem alinhadas à esquerda. Ver itens 36 a 39 de
+`docs/v3-interface.md`.
+
+No mesmo dia o arquivamento saiu das listas: como não será usado no projeto, a coluna **Arquivada
+em**/**Arquivado em** e o filtro **Arquivamento** saíram das tabelas de **Comarcas**, **Locais** e
+**Unidades** (`ComarcasTable`, `LocaisTable`, `NosTable`); a coluna `arquivado_em` continua no
+banco e nas regras públicas (comarca, local e unidade arquivados seguem 404, e os selects de
+Local/Unidade em Contatos, Locais e Unidades seguem com `whereNull('arquivado_em')`).
+`PainelAdminTest` cobra a ausência da coluna e do filtro nas três listas. Ver item 40 de
+`docs/v3-interface.md`.
 
 **Estado em 24/12/2026:** o `/admin` entrou com Filament 5 no mesmo Laravel (ADR-011): login pelo
 model `Usuario` (e-mail/senha, só `ativo`; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR`
@@ -400,17 +452,17 @@ pelo escopo) e cinco Resources: **Comarcas** — listagem com busca e filtro de 
 sem criar nem apagar, consulta filtrada pelo escopo —, **Locais** (fórum ou Sede), com listagem,
 busca, filtros de comarca, tipo e arquivamento e edição de nome, endereço, CEP, e-mail, observação
 e ordem; nome único por comarca entre os não arquivados, chave/tipo/comarca só leitura —,
-**Nós** (unidades e setores do local), com listagem, busca, filtros de local, tipo e arquivamento
+**Unidades** (o Resource `No`; unidades e setores do local), com listagem, busca, filtros de local, tipo e arquivamento
 e edição de nome, tipo, endereço, CEP, observação e ordem; nome único entre irmãos do mesmo local
 entre os não arquivados, chave/origem/local/pai só leitura —,
 **Contatos**, com listagem, busca, filtros de local e tipo e edição de tipo, descrição, valor e
-ordem; chave/local/nó/procedência só leitura; o `valor` segue o CHECK da tabela (8 a 13 dígitos ou
+ordem; chave/local/unidade/procedência só leitura; o `valor` segue o CHECK da tabela (8 a 13 dígitos ou
 máscara com X; e-mail com @ e domínio) e mudar valor ou tipo regrava `fonte` como `edição manual`
 com a data de hoje, como no v2 — e
 **Úteis** (catálogo global), com listagem, busca, filtro de tipo e edição de nome do serviço, tipo,
 valor e ordem; chave e procedência só leitura; o formulário só oferece `Telefone` e `WhatsApp`
 (os tipos do admin do v2) e valida o valor pela mesma regra numérica; mudar valor ou tipo regrava
-a procedência como na edição do v2; como o catálogo não pertence a comarca, local ou nó, só o
+a procedência como na edição do v2; como o catálogo não pertence a comarca, local ou unidade, só o
 escopo total (ADMIN/DEMO) vê a lista — gestor e editor abrem vazia e recebem 404 na edição.
 As regras 1–4 acima valem para os
 próximos Resources. O grupo **Controle** já tem a **Conferência** (`/admin/conferencia`, fila de
@@ -418,7 +470,7 @@ reconferência na ordem do v2 — `conferido_em` nulo primeiro, `vigente_desde` 
 com a ação `✓ Conferir` que grava `conferido_em`/`conferido_por` e `acao = conferir` no
 `historico`) e o **Histórico** (`/admin/historico`, trilha do dado com autor, ação e o recorte
 antes/depois, 180 dias); toda edição dos cinco Resources grava `acao = atualizar` pelo trait
-`RegistraAlteracaoNoHistorico`. A página **Pedidos** (`/admin/pedidos`) é a fila de pedidos de acesso:
+`RegistraAlteracaoNoHistorico`. A página **Pedidos de acesso** (`/admin/pedidos`) é a fila de pedidos de acesso:
 abre nos pendentes (filtros de situação e nível), lista solicitante com e-mail, nível, alvo, motivo,
 decisão (autor e data) e motivo da recusa, e traz **Aprovar** — vincula o pedido ao usuário do
 e-mail (pelo `usuario_id` quando o e-mail confere; sem conta, cria um `EDITOR` ativo com senha
@@ -447,7 +499,7 @@ login, sem import/export de planilha exposto) foi removida em 26/12/2026 (#184):
 corrigiu o advisory no 4.x, o lock subiu e o `composer audit` está limpo sem `ignore-id` (ADR-011,
 revisado).
 
-Em 28/12/2026 o **Painel de Controle** (`/admin`, primeira tela do painel) deixou de ser só o
+Em 28/12/2026 o **Painel de Controle** (`/admin`, hoje **Visão geral**) deixou de ser só o
 cartão de boas-vindas (`AccountWidget`, removido) e virou **dashboard** em três blocos:
 **Resumo da base** (`ResumoDaBase`, `StatsOverviewWidget`) — um cartão por lista do menu, com a
 contagem do `getEloquentQuery` do próprio Resource (o número é o que a lista mostra ao abrir, no
@@ -635,7 +687,7 @@ implementa.
 | 3 | Policies de escopo por nó + testes de Policy sem HTTP | paridade dos 36 casos do v2 em `docs/paridade-testes-v2.md`; `ADMIN` ∨ escopo (`GESTOR_COMARCA`/`EDITOR`), `DEMO` só lê; nenhum teste depende de rota do Filament |
 | 4 | API `/api/v1` só leitura + testes de contrato | rotas do contrato respondendo |
 | 5 | **Issue #75** — consulta pública: topbar, rail, mapa, painel, 7 estados, celular, tema escuro e claro (stack da consulta: **Blade + Alpine**, decidido em 10/12/2026; o protótipo é Blade + Alpine) | estados 1–7 navegáveis com dado real; os dois temas medidos |
-| 6 | Admin Filament: CRUD, pedidos, aprovação, histórico — **entregue em 25/12/2026** (`/admin` + login + Comarcas + Locais + Nós + Contatos + Úteis + Usuários + Conferência + Histórico + Pedidos; formulários longos e escrita de Contatos/Úteis desde 25/12/2026; sem criar/apagar em Comarcas, Locais, Nós e Usuários; o Painel de Controle virou dashboard em 28/12/2026) | editar contato muda o histórico — **cumprido** (`RegistraAlteracaoNoHistorico` + `PainelHistoricoTest`) |
+| 6 | Admin Filament: CRUD, pedidos, aprovação, histórico — **entregue em 25/12/2026** (`/admin` + login + Comarcas + Locais + Unidades + Contatos + Úteis + Usuários + Conferência + Histórico + Pedidos de acesso; formulários longos e escrita de Contatos/Úteis desde 25/12/2026; sem criar/apagar em Comarcas, Locais, Unidades e Usuários; a **Visão geral** virou dashboard em 28/12/2026) | editar contato muda o histórico — **cumprido** (`RegistraAlteracaoNoHistorico` + `PainelHistoricoTest`) |
 | 7 | Deploy Render + Neon, README com quadro de estado, ADR-010 | URL viva e `/up` sem banco |
 
 O item 3 não porta o `test_regras` inteiro: dos 20 casos, 3 são de escopo, 7 são do fluxo de pedidos

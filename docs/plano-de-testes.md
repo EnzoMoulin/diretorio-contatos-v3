@@ -260,9 +260,10 @@ inversa de um ramal ou contato ("quem é o ramal 1234?") não tem folha global: 
 | criar/trocar papel/desativar e revogar acesso deixam retrato em `auditoria` | `EscopoTest` (2 casos) |
 | a mesma regra vale na consulta de contatos | `EscopoTest`: "aplica o mesmo escopo na consulta de contatos" |
 
-Desde 24/12/2026 existe o `/admin` com login e os Resources de Comarcas, Locais, Nós, Contatos e Úteis: a Policy ganhou
+Desde 24/12/2026 existe o `/admin` com login e os Resources de Comarcas, Locais, Unidades (o
+Resource `No`, rota `/admin/nos`), Contatos e Úteis: a Policy ganhou
 `viewAny`/`create`/`update`/`delete`, `PainelAdminTest` cobre rota e escopo do primeiro Resource e
-`PainelLocaisTest`, `PainelNosTest`, `PainelContatosTest` e `PainelUteisTest` fazem o mesmo para Locais, Nós, Contatos e Úteis (contra Postgres, nunca SQLite — F-14). Cada novo
+`PainelLocaisTest`, `PainelNosTest`, `PainelContatosTest` e `PainelUteisTest` fazem o mesmo para Locais, Unidades, Contatos e Úteis (contra Postgres, nunca SQLite — F-14). Cada novo
 Resource herda a Policy e exige o mesmo teste; a
 paridade dos 36 casos do v2 está mapeada em `docs/paridade-testes-v2.md`.
 Desde 25/12/2026 o Resource **Usuários** (`/admin/usuarios`) tem Policy própria,
@@ -271,9 +272,23 @@ conta sai de circulação por `DefinirAtivo`) —, e `PainelUsuariosTest` (11 ca
 filtros, criação, edição, senha, a guarda do último ADMIN ativo e o bloqueio de demo e gestor.
 Desde 28/12/2026 o dashboard do `/admin` conta pelo `getEloquentQuery` de cada Resource — o mesmo
 número da lista —, e `PainelDashboardTest` cobre a contagem no escopo do gestor, os Telefones úteis
-só para ADMIN/DEMO e a fila da Conferência e dos Pedidos.
+só para ADMIN/DEMO e a fila da Conferência e dos Pedidos de acesso.
 
-_Atualizado em 29/12/2026 (sidebar do gestor e caixa de frase): `PainelAdminTest` ganhou "mostra ao gestor só as abas do escopo dele, sem Telefones úteis" — a sidebar do gestor (comarca) mantém os quatro grupos, com `Contatos` só com "Contatos", e o editor de nó é conferido do mesmo jeito —, e `PainelUteisTest` passou a exigir o título "Telefones úteis" na listagem (`UtilResource::getTitleCasePluralModelLabel()`, que também vale para a aba e para o cartão do dashboard; o Filament montava "Telefones Úteis" por `ucwords`). Suíte: **392 testes / 2.850 asserções**._
+_Atualizado em 29/12/2026 (sidebar do gestor e caixa de frase): `PainelAdminTest` ganhou "mostra ao gestor só as abas do escopo dele, sem Telefones úteis" — a sidebar do gestor (comarca) mantém os quatro grupos, com `Contatos` só com "Contatos", e o editor de unidade é conferido do mesmo jeito —, e `PainelUteisTest` passou a exigir o título "Telefones úteis" na listagem (`UtilResource::getTitleCasePluralModelLabel()`, que também vale para a aba e para o cartão do dashboard; o Filament montava "Telefones Úteis" por `ucwords`). Suíte: **392 testes / 2.850 asserções**._
+
+_Atualizado em 29/12/2026 (rótulos e SVG próprio): com **Visão geral** (`App\Filament\Pages\Dashboard`), **Unidades** (Resource `No`) e **Pedidos de acesso** na sidebar, `PainelAdminTest` ganhou um teste que cobra o SVG próprio de Unidades no menu (`HtmlString` com o organograma 24×24), `PainelDashboardTest` passou a exigir o título **Visão geral** e os cartões **Unidades**, e `PainelNosTest` exige "Unidades" e "Unidade pai" na listagem. Suíte: **393 testes / 2.856 asserções** (+1 teste, +6 asserções)._
+
+_Atualizado em 29/12/2026 (fone com ondas em Telefones úteis): `PainelAdminTest` ganhou "mostra o fone com ondas de Telefones úteis no menu e no cartão, no lugar do Heroicon" — cobra `UtilResource::getNavigationIcon()` como `HtmlString`, o caminho do fone com ondas e a escala 0,975 no `/admin` —, e o menu de **Telefones úteis** usa o mesmo glifo do rail público no lugar do `Heroicon::OutlinedPhoneArrowUpRight`. Suíte: **394 testes / 2.860 asserções** (+1 teste, +4 asserções)._
+
+_Atualizado em 29/12/2026 (subtítulos e grupo Canais): `PainelAdminTest` ganhou "dá subtítulo a todas as abas do painel com a contagem do que a tela mostra" — cria comarca, local, unidade, contato e três telefones úteis em dois serviços e confere o subtítulo de `/admin`, `/admin/comarcas`, `/admin/locais`, `/admin/nos`, `/admin/contatos` e `/admin/uteis` —, e o teste de escopo do gestor confere que o subtítulo de Comarcas conta só a comarca dele; as expectativas de sidebar passam a exigir o grupo **Canais** (o item **Contatos** não muda). Suíte: **395 testes / 2.873 asserções** (+1 teste, +13 asserções)._
+
+_Atualizado em 29/12/2026 (topo do painel e coluna de ações): o teste de subtítulos virou "leva a contagem das listas e o progresso das filas para a legenda da tabela e tira o subtítulo da Visão geral" — cobra as nove legendas em `<p class="ramal-legenda-tabela">` (`/admin/comarcas`, `/admin/locais`, `/admin/nos`, `/admin/contatos`, `/admin/uteis`, `/admin/usuarios`, `/admin/conferencia`, `/admin/historico` e `/admin/pedidos`) e a ausência de "Resumo da base, fila de trabalho e últimas mudanças" no `/admin` —, e `PainelAdminTest` ganhou "tira a trilha Recurso › Listar e o subtítulo do cabeçalho das nove abas", que percorre as nove rotas e exige `fi-breadcrumbs` e `fi-header-subheading` fora do HTML; o teste de escopo do gestor segue conferindo a contagem de Comarcas. Suíte: **396 testes / 2.908 asserções** (+1 teste, +35 asserções)._
+
+_Atualizado em 29/12/2026 (favicon do painel): `PainelLoginTest` ganhou "pede o favicon do painel em caminho relativo, para não cair em conteúdo misturado" — pede `/admin/login` e exige `<link rel="icon" href="/favicon.svg"` no HTML, sem `http://localhost/favicon.svg`: `AdminPanelProvider` usava `->favicon(asset('favicon.svg'))`, que monta a URL absoluta com o `APP_URL` do painel (http em produção) e o Chromium bloqueava o ícone por conteúdo misturado em toda página do `/admin`; agora é `->favicon('/favicon.svg')`, o mesmo formato do `layouts/consulta.blade.php`. O caso passa em qualquer `APP_URL`; a prova em produção é o console limpo no `/admin`. Suíte: **397 testes / 2.911 asserções** (+1 teste, +3 asserções)._
+
+_Atualizado em 29/12/2026 (nomes longos em Unidades e dicas de hover em Pedidos): `PainelNosTest` ganhou "quebra os nomes longos de Unidade, Local e Unidade pai para a tabela caber" — cria um local, uma unidade raiz e um filho e exige `fi-ta-text fi-wrapped` nas cinco células de nome das duas linhas (Unidade e Local na raiz; Unidade, Local e Unidade pai no filho; sem `wrap()` a contagem é zero e a tabela pedia 1.017 px em 982 na página de nomes longos, 1.101 com a coluna de ações) —, e `PainelPedidosTest` ganhou "explica no hover o efeito de cada botão: aprovar e recusar têm dicas próprias" — o HTML do `/admin/pedidos` traz `content: 'Vincula o usuário e concede o acesso pedido'` no Aprovar e `content: 'Marca o pedido como recusado e guarda o motivo'` no Recusar (antes os dois traziam o texto do Aprovar). Suíte: **399 testes / 2.916 asserções** (+2 testes, +5 asserções)._
+
+_Atualizado em 29/12/2026 (coluna e filtro de arquivamento fora das listas): `PainelAdminTest` ganhou "não mostra a coluna nem o filtro de arquivamento nas listas de comarcas, locais e unidades" — monta `ListComarcas`, `ListLocais` e `ListNos` e exige `assertTableColumnDoesNotExist('arquivado_em')` e `getTable()->getFilter('arquivado_em')` nulo nas três, porque o arquivamento não será usado no projeto; a coluna e o filtro saíram de `ComarcasTable`, `LocaisTable` e `NosTable`. Suíte: **400 testes / 2.922 asserções** (+1 teste, +6 asserções)._
 
 ### 7. Banco: as 50 invariantes estruturais
 

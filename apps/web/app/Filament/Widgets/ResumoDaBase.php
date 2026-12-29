@@ -15,7 +15,7 @@ use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
 /**
- * O primeiro bloco do Painel de Controle: um cartão por lista do menu, com
+ * O primeiro bloco da Visão geral: um cartão por lista do menu, com
  * quantos itens ela tem no escopo de quem olhou.
  *
  * A contagem sai da mesma consulta do Resource (`getEloquentQuery`), então o

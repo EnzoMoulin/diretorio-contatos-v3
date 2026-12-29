@@ -3,17 +3,29 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Auth\Login;
+use App\Filament\Pages\Conferencia;
+use App\Filament\Pages\Dashboard;
+use App\Filament\Pages\Historico;
+use App\Filament\Pages\Pedidos;
+use App\Filament\Resources\Comarcas\Pages\ListComarcas;
+use App\Filament\Resources\Contatos\Pages\ListContatos;
+use App\Filament\Resources\Locais\Pages\ListLocais;
+use App\Filament\Resources\Nos\Pages\ListNos;
+use App\Filament\Resources\Uteis\Pages\ListUteis;
+use App\Filament\Resources\Usuarios\Pages\ListUsuarios;
 use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationItem;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Facades\FilamentView;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\View\TablesRenderHook;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -31,7 +43,10 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login(Login::class)
             ->brandName('Ramal · gestão')
-            ->favicon(asset('favicon.svg'))
+            // Caminho relativo de propósito: `asset()` monta a URL com o `APP_URL`
+            // do painel (http em produção) e o browser bloqueia o ícone por
+            // conteúdo misturado. A consulta já usa `/favicon.svg` no mesmo formato.
+            ->favicon('/favicon.svg')
             // Tema próprio (Vite + Tailwind 4): o CSS do Filament mais a
             // entrada do painel com a identidade do Ramal e a dupla tipográfica
             // do site. Os assets do Filament (app.css, livewire, Inter local)
@@ -49,7 +64,7 @@ class AdminPanelProvider extends PanelProvider
             ->defaultThemeMode(ThemeMode::Dark)
             ->navigationGroups([
                 'Estrutura',
-                'Contatos',
+                'Canais',
                 'Controle',
             ])
             ->navigationItems([
@@ -63,7 +78,7 @@ class AdminPanelProvider extends PanelProvider
             ->pages([
                 Dashboard::class,
             ])
-            // O Painel de Controle é um dashboard de verdade (28/12/2026): os
+            // A Visão geral é um dashboard de verdade (28/12/2026): os
             // widgets de `app/Filament/Widgets` (resumo da base, fila de
             // trabalho e últimas mudanças) substituíram o cartão de boas-vindas
             // do Filament, que só repetia o avatar e o "Sair" da topbar.
@@ -82,5 +97,32 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
+    }
+
+    /**
+     * O resumo da listagem ("69 comarcas · divisão territorial do estado")
+     * vira legenda da tabela, na faixa da busca, no lugar do subtítulo
+     * grande sob o título (29/12/2026). O texto continua vindo de
+     * `legendaDaTabela()` de cada página; o hook só o leva para dentro da
+     * toolbar. Vale para as seis listas de recursos e para Conferência,
+     * Histórico e Pedidos de acesso (29/12/2026), as nove abas com tabela.
+     */
+    public function boot(): void
+    {
+        FilamentView::registerRenderHook(
+            TablesRenderHook::TOOLBAR_START,
+            fn (): View => view('filament.tables.legenda'),
+            scopes: [
+                ListComarcas::class,
+                ListLocais::class,
+                ListNos::class,
+                ListContatos::class,
+                ListUteis::class,
+                ListUsuarios::class,
+                Conferencia::class,
+                Historico::class,
+                Pedidos::class,
+            ],
+        );
     }
 }

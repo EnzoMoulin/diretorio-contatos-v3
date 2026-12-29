@@ -12,7 +12,6 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -44,7 +43,8 @@ class Historico extends Page implements HasTable
         return auth()->user() instanceof Usuario;
     }
 
-    public function getSubheading(): string|Htmlable|null
+    /** O progresso da base como legenda da toolbar da tabela (29/12/2026). */
+    public function legendaDaTabela(): string
     {
         return sprintf(
             '%s mudanças registradas · expurgo de 180 dias',

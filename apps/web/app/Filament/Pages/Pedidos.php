@@ -18,7 +18,6 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -39,7 +38,7 @@ class Pedidos extends Page implements HasTable
 
     protected static string|\UnitEnum|null $navigationGroup = 'Controle';
 
-    protected static ?string $navigationLabel = 'Pedidos';
+    protected static ?string $navigationLabel = 'Pedidos de acesso';
 
     protected static ?string $title = 'Pedidos de acesso';
 
@@ -52,14 +51,15 @@ class Pedidos extends Page implements HasTable
         return auth()->user() instanceof Usuario;
     }
 
-    public function getSubheading(): string|Htmlable|null
+    /** O progresso da base como legenda da toolbar da tabela (29/12/2026). */
+    public function legendaDaTabela(): string
     {
         return self::subtitulo();
     }
 
     /**
-     * A fila de Pedidos na base inteira: a fonte única do subtítulo da tela e
-     * do cartão "Pedidos de acesso" do Painel de Controle.
+     * A fila de Pedidos na base inteira: a fonte única da legenda da tela e
+     * do cartão "Pedidos de acesso" da Visão geral.
      *
      * @return array{pendentes: int, total: int}
      */
@@ -76,7 +76,7 @@ class Pedidos extends Page implements HasTable
         ];
     }
 
-    /** O subtítulo por extenso — o mesmo texto no cartão do painel. */
+    /** A legenda por extenso — o mesmo texto no cartão do painel. */
     public static function subtitulo(): string
     {
         $numeros = self::numeros();
@@ -168,7 +168,7 @@ class Pedidos extends Page implements HasTable
                     ->button()
                     ->color('success')
                     ->disabled(fn (Pedido $record): bool => ! $this->podeDecidir($record))
-                    ->tooltip(fn (Pedido $record): string => $this->porQueNaoDecide($record))
+                    ->tooltip(fn (Pedido $record): string => $this->porQueNaoDecide($record, 'Vincula o usuário e concede o acesso pedido'))
                     ->requiresConfirmation()
                     ->modalHeading(fn (Pedido $record): string => "Aprovar o pedido de {$record->nome}")
                     ->modalDescription(fn (Pedido $record): string => $this->resumoDaAprovacao($record))
@@ -201,7 +201,7 @@ class Pedidos extends Page implements HasTable
                     ->button()
                     ->color('danger')
                     ->disabled(fn (Pedido $record): bool => ! $this->podeDecidir($record))
-                    ->tooltip(fn (Pedido $record): string => $this->porQueNaoDecide($record))
+                    ->tooltip(fn (Pedido $record): string => $this->porQueNaoDecide($record, 'Marca o pedido como recusado e guarda o motivo'))
                     ->modalHeading(fn (Pedido $record): string => "Recusar o pedido de {$record->nome}")
                     ->modalDescription('O pedido fica como recusado com o motivo abaixo; nada é apagado.')
                     ->schema([
@@ -249,14 +249,19 @@ class Pedidos extends Page implements HasTable
             && $ator->can('decidir', $pedido);
     }
 
-    private function porQueNaoDecide(Pedido $pedido): string
+    /**
+     * A dica de hover dos dois botões: já decidido ou sem permissão é o mesmo
+     * aviso para ambos; quando pode decidir, cada botão diz o próprio efeito
+     * (`$quandoPode`) — Aprovar e Recusar não fazem a mesma coisa.
+     */
+    private function porQueNaoDecide(Pedido $pedido, string $quandoPode): string
     {
         if ($pedido->status !== 'pendente') {
             return "Pedido já decidido ({$pedido->status})";
         }
 
         return $this->podeDecidir($pedido)
-            ? 'Vincula o usuário e concede o acesso pedido'
+            ? $quandoPode
             : 'Só um administrador ativo decide pedidos';
     }
 

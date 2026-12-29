@@ -34,7 +34,8 @@ it('troca o cartão de boas-vindas pelos widgets do dashboard', function () {
     $this->actingAs($admin)
         ->get('/admin')
         ->assertOk()
-        ->assertSee('Painel de Controle')
+        ->assertSee('Visão geral')
+        ->assertDontSee('Painel de Controle')
         ->assertSee('Resumo da base')
         ->assertSee('Fila de trabalho')
         ->assertSee('Últimas mudanças')
@@ -58,7 +59,7 @@ it('conta a base inteira no resumo do ADMIN, com um cartão por lista', function
         ->assertSeeInOrder([
             'Comarcas', '3',
             'Locais', '2',
-            'Nós', '4',
+            'Unidades', '4',
             'Contatos', '5',
             'Telefones úteis', '2',
             'Usuários', '1',
@@ -88,7 +89,7 @@ it('limita o resumo ao escopo do gestor e esconde os Telefones úteis', function
     $this->actingAs($gestor);
 
     Livewire::test(ResumoDaBase::class)
-        ->assertSeeInOrder(['Comarcas', '1', 'Locais', '1', 'Nós', '2', 'Contatos', '3', 'Usuários', '1'])
+        ->assertSeeInOrder(['Comarcas', '1', 'Locais', '1', 'Unidades', '2', 'Contatos', '3', 'Usuários', '1'])
         ->assertDontSee('Telefones úteis')
         ->assertDontSeeHtml('href="'.UtilResource::getUrl().'"');
 });
