@@ -6,10 +6,22 @@ use App\Filament\Resources\Contatos\ContatoResource;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 
 class ListContatos extends ListRecords
 {
     protected static string $resource = ContatoResource::class;
+
+    public function getSubheading(): string|Htmlable|null
+    {
+        $total = ContatoResource::getEloquentQuery()->count();
+
+        return sprintf(
+            '%s %s · telefone, WhatsApp, ramal e e-mail',
+            number_format($total, 0, ',', '.'),
+            $total === 1 ? 'contato' : 'contatos',
+        );
+    }
 
     protected function getHeaderActions(): array
     {

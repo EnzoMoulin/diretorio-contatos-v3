@@ -412,6 +412,16 @@ ondas do rail público (`@case('uteis')` do `x-icone`), com traço 1,5 e `scale(
 bater com o fone de **Contatos** (19,5 × 19,5 em caixa de 24; no rail a escala é 0,81), acabando
 com a silhueta repetida no menu e no cartão do **Resumo da base**.
 
+Na mesma data, todas as abas passaram a ter subtítulo: as cinco listas da base (Comarcas, Locais,
+Unidades, Contatos, Telefones úteis) e a Visão geral ganharam o subtítulo que já existia em
+Conferência, Histórico, Pedidos de acesso e Usuários — contagem do `getEloquentQuery()` do Resource
+(o número da própria lista, no escopo de quem olhou) + o que a tela mostra: "divisão territorial do
+estado", "Sede e fóruns, por comarca", "divisão de cada local", "telefone, WhatsApp, ramal e
+e-mail" e "N números em N serviços"; a Visão geral descreve os três blocos. O grupo da sidebar
+**Contatos** passou a **Canais** (o item **Contatos** continua), acabando com a repetição
+"Contatos > Contatos"; a ordem Estrutura · Canais · Controle está em
+`AdminPanelProvider::navigationGroups()` — grupo fora dessa lista cai depois de Controle.
+
 **Estado em 24/12/2026:** o `/admin` entrou com Filament 5 no mesmo Laravel (ADR-011): login pelo
 model `Usuario` (e-mail/senha, só `ativo`; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR`
 pelo escopo) e cinco Resources: **Comarcas** — listagem com busca e filtro de arquivamento, edição

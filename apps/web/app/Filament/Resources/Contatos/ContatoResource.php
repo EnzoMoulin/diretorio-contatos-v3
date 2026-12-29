@@ -26,7 +26,7 @@ class ContatoResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhone;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Contatos';
+    protected static string|\UnitEnum|null $navigationGroup = 'Canais';
 
     protected static ?string $modelLabel = 'contato';
 

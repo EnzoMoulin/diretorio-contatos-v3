@@ -25,7 +25,7 @@ class UtilResource extends Resource
 
     protected static ?string $model = TelefoneUtil::class;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Contatos';
+    protected static string|\UnitEnum|null $navigationGroup = 'Canais';
 
     protected static ?string $modelLabel = 'telefone útil';
 

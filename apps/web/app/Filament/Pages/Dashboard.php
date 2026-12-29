@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use Filament\Pages\Dashboard as BaseDashboard;
+use Illuminate\Contracts\Support\Htmlable;
 
 /**
  * A primeira tela do painel. O Filament a chamava de "Painel de Controle"
@@ -14,4 +15,9 @@ class Dashboard extends BaseDashboard
     protected static ?string $navigationLabel = 'Visão geral';
 
     protected static ?string $title = 'Visão geral';
+
+    public function getSubheading(): string|Htmlable|null
+    {
+        return 'Resumo da base, fila de trabalho e últimas mudanças';
+    }
 }
