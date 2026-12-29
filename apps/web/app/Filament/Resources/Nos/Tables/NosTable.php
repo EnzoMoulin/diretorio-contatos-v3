@@ -17,7 +17,7 @@ class NosTable
         return $table
             ->columns([
                 TextColumn::make('nome')
-                    ->label('Nó')
+                    ->label('Unidade')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('tipo')
@@ -34,7 +34,7 @@ class NosTable
                     ->searchable()
                     ->placeholder('—'),
                 TextColumn::make('pai.nome')
-                    ->label('Nó pai')
+                    ->label('Unidade pai')
                     ->searchable()
                     ->placeholder('—'),
                 TextColumn::make('chave')
@@ -84,6 +84,6 @@ class NosTable
                     ->orderBy('ordem_idx')
                     ->orderBy('nome')
             )
-            ->emptyStateHeading('Nenhum nó no seu escopo');
+            ->emptyStateHeading('Nenhuma unidade no seu escopo');
     }
 }

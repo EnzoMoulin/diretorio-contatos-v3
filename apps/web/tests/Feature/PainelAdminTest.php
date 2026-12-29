@@ -169,11 +169,20 @@ it('mostra a sidebar do painel com os três grupos e os itens na ordem do plano'
     $this->actingAs(Usuario::factory()->admin()->create());
 
     expect(sidebarDoPainel())->toBe([
-        ['grupo' => null, 'itens' => ['Painel de Controle', 'Voltar para a consulta']],
-        ['grupo' => 'Estrutura', 'itens' => ['Comarcas', 'Locais', 'Nós']],
+        ['grupo' => null, 'itens' => ['Visão geral', 'Voltar para a consulta']],
+        ['grupo' => 'Estrutura', 'itens' => ['Comarcas', 'Locais', 'Unidades']],
         ['grupo' => 'Contatos', 'itens' => ['Contatos', 'Telefones úteis']],
-        ['grupo' => 'Controle', 'itens' => ['Conferência', 'Histórico', 'Pedidos', 'Usuários']],
+        ['grupo' => 'Controle', 'itens' => ['Conferência', 'Histórico', 'Pedidos de acesso', 'Usuários']],
     ]);
+});
+
+it('usa o SVG próprio de Unidades no menu, no lugar de um Heroicon', function () {
+    $this->actingAs(Usuario::factory()->admin()->create());
+
+    $this->get('/admin')
+        ->assertOk()
+        ->assertSee('M12 7.75v3.25M6 11h12M6 11v3.25M18 11v3.25', false)
+        ->assertSeeHtml('<rect x="8.25" y="3.25" width="7.5" height="4.5" rx="1.5"/>');
 });
 
 it('mostra ao gestor só as abas do escopo dele, sem Telefones úteis', function () {
@@ -184,10 +193,10 @@ it('mostra ao gestor só as abas do escopo dele, sem Telefones úteis', function
     $this->actingAs($gestor);
 
     expect(sidebarDoPainel())->toBe([
-        ['grupo' => null, 'itens' => ['Painel de Controle', 'Voltar para a consulta']],
-        ['grupo' => 'Estrutura', 'itens' => ['Comarcas', 'Locais', 'Nós']],
+        ['grupo' => null, 'itens' => ['Visão geral', 'Voltar para a consulta']],
+        ['grupo' => 'Estrutura', 'itens' => ['Comarcas', 'Locais', 'Unidades']],
         ['grupo' => 'Contatos', 'itens' => ['Contatos']],
-        ['grupo' => 'Controle', 'itens' => ['Conferência', 'Histórico', 'Pedidos', 'Usuários']],
+        ['grupo' => 'Controle', 'itens' => ['Conferência', 'Histórico', 'Pedidos de acesso', 'Usuários']],
     ]);
 });
 

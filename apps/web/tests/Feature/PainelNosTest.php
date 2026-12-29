@@ -33,6 +33,8 @@ it('abre a listagem de nós para o admin', function () {
     $this->actingAs($admin)
         ->get('/admin/nos')
         ->assertOk()
+        ->assertSee('Unidades')
+        ->assertSee('Unidade pai')
         ->assertSee('Secretaria Unificada')
         ->assertSee('Protocolo')
         ->assertSee('Fórum de Vitória');

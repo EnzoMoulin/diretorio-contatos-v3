@@ -34,7 +34,7 @@ class NoForm
                             ->label('Local')
                             ->default('—'),
                         TextEntry::make('pai.nome')
-                            ->label('Nó pai')
+                            ->label('Unidade pai')
                             ->default('— (raiz do local)'),
                         Select::make('tipo')
                             ->label('Tipo')

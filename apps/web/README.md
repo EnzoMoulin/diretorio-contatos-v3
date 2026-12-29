@@ -37,8 +37,8 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
   `ativo` entra; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR` pelo escopo), com a
   entrada `/admin/login` na identidade da Direção A (`App\Filament\Auth\Login`, views em
   `resources/views/filament/auth/`, tema Vite em `resources/css/filament/admin/`), e os Resources
-  de **Comarcas**, **Locais**, **Nós**, **Contatos**, **Úteis** e **Usuários** — listar/buscar/filtrar e editar,
-  consulta filtrada pelo escopo; Comarcas, Locais e Nós sem criar nem apagar, enquanto **Contatos**
+  de **Comarcas**, **Locais**, **Unidades** (o Resource `No`, rota `/admin/nos`), **Contatos**, **Úteis** e **Usuários** — listar/buscar/filtrar e editar,
+  consulta filtrada pelo escopo; Comarcas, Locais e Unidades sem criar nem apagar, enquanto **Contatos**
   e **Úteis** têm **Novo** e **Remover** (chave sequencial `C######`/`UTL####`, procedência
   `criação manual`, `historico.acao = criar`/`remover`; o `delete` sai só para quem editaria, e
   Úteis é global, então só o escopo total cria e apaga — o demo lê) e **Usuários** tem **Novo
@@ -50,13 +50,14 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
   (`/admin/conferencia`: fila de reconferência com
   a ação `✓ Conferir`, que grava `conferido_em`/`conferido_por` e o histórico), **Histórico**
   (`/admin/historico`: trilha do dado com autor, ação e antes/depois; toda edição dos Resources
-  grava ali) e **Pedidos** (`/admin/pedidos`: fila de pedidos de acesso com **Aprovar** — vincula o
+  grava ali) e **Pedidos de acesso** (`/admin/pedidos`: fila de pedidos de acesso com **Aprovar** — vincula o
   usuário do e-mail e concede o escopo pedido — e **Recusar** com motivo obrigatório, só para ADMIN
-  ativo; o demo lê). A entrada `/admin` é o **Painel de Controle**, um dashboard em três blocos:
-  **Resumo da base** (contagem e link de cada lista do menu, pelo escopo de quem olhou — Telefones
-  Úteis só para ADMIN/DEMO), **Fila de trabalho** (Conferência e Pedidos pendentes, com o mesmo
-  texto do subtítulo das telas) e **Últimas mudanças** (seis linhas do histórico com a mudança
-  inteira e atalho para a trilha). Sem import/export de planilha.
+  ativo; o demo lê). A entrada `/admin` é a **Visão geral** (aba e título desde 29/12/2026), um
+  dashboard em três blocos: **Resumo da base** (contagem e link de cada lista do menu, pelo escopo de
+  quem olhou — Telefones úteis só para ADMIN/DEMO), **Fila de trabalho** (Conferência e Pedidos de
+  acesso pendentes, com o mesmo texto do subtítulo das telas) e **Últimas mudanças** (seis linhas do
+  histórico com a mudança inteira e atalho para a trilha). A sidebar traz **Unidades** (com SVG próprio
+  de organograma, 24×24, no menu e no cartão do resumo) e **Pedidos de acesso**. Sem import/export de planilha.
 - `GET /api/v1/hierarquia`, `GET /api/v1/busca?q=&limite=`, `GET /api/v1/locais?comarca=&tipo=`,
   `GET /api/v1/locais/{chave}/nos` e `GET /api/v1/contatos` — API de leitura no contrato do v2;
   `docs/paridade-contrato-v2.md` registra as duas lacunas declaradas.

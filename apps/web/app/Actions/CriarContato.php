@@ -43,7 +43,7 @@ final class CriarContato
             $no = No::query()->whereKey($noId)->whereNull('arquivado_em')->first();
 
             if ($no === null || (int) $no->local_id !== (int) $local->id) {
-                throw new DomainException('O nó escolhido não pertence ao local.');
+                throw new DomainException('A unidade escolhida não pertence ao local.');
             }
         }
 

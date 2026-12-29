@@ -28,7 +28,7 @@ class Historico extends Model
     /** Rótulos legíveis das entidades que a trilha registra (`entidade` → rótulo). */
     public const ENTIDADES = [
         'contato' => 'Contato',
-        'no' => 'Nó',
+        'no' => 'Unidade',
         'local' => 'Local',
         'comarca' => 'Comarca',
         'util' => 'Útil',

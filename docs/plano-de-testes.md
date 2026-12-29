@@ -260,9 +260,10 @@ inversa de um ramal ou contato ("quem é o ramal 1234?") não tem folha global: 
 | criar/trocar papel/desativar e revogar acesso deixam retrato em `auditoria` | `EscopoTest` (2 casos) |
 | a mesma regra vale na consulta de contatos | `EscopoTest`: "aplica o mesmo escopo na consulta de contatos" |
 
-Desde 24/12/2026 existe o `/admin` com login e os Resources de Comarcas, Locais, Nós, Contatos e Úteis: a Policy ganhou
+Desde 24/12/2026 existe o `/admin` com login e os Resources de Comarcas, Locais, Unidades (o
+Resource `No`, rota `/admin/nos`), Contatos e Úteis: a Policy ganhou
 `viewAny`/`create`/`update`/`delete`, `PainelAdminTest` cobre rota e escopo do primeiro Resource e
-`PainelLocaisTest`, `PainelNosTest`, `PainelContatosTest` e `PainelUteisTest` fazem o mesmo para Locais, Nós, Contatos e Úteis (contra Postgres, nunca SQLite — F-14). Cada novo
+`PainelLocaisTest`, `PainelNosTest`, `PainelContatosTest` e `PainelUteisTest` fazem o mesmo para Locais, Unidades, Contatos e Úteis (contra Postgres, nunca SQLite — F-14). Cada novo
 Resource herda a Policy e exige o mesmo teste; a
 paridade dos 36 casos do v2 está mapeada em `docs/paridade-testes-v2.md`.
 Desde 25/12/2026 o Resource **Usuários** (`/admin/usuarios`) tem Policy própria,
@@ -271,9 +272,11 @@ conta sai de circulação por `DefinirAtivo`) —, e `PainelUsuariosTest` (11 ca
 filtros, criação, edição, senha, a guarda do último ADMIN ativo e o bloqueio de demo e gestor.
 Desde 28/12/2026 o dashboard do `/admin` conta pelo `getEloquentQuery` de cada Resource — o mesmo
 número da lista —, e `PainelDashboardTest` cobre a contagem no escopo do gestor, os Telefones úteis
-só para ADMIN/DEMO e a fila da Conferência e dos Pedidos.
+só para ADMIN/DEMO e a fila da Conferência e dos Pedidos de acesso.
 
-_Atualizado em 29/12/2026 (sidebar do gestor e caixa de frase): `PainelAdminTest` ganhou "mostra ao gestor só as abas do escopo dele, sem Telefones úteis" — a sidebar do gestor (comarca) mantém os quatro grupos, com `Contatos` só com "Contatos", e o editor de nó é conferido do mesmo jeito —, e `PainelUteisTest` passou a exigir o título "Telefones úteis" na listagem (`UtilResource::getTitleCasePluralModelLabel()`, que também vale para a aba e para o cartão do dashboard; o Filament montava "Telefones Úteis" por `ucwords`). Suíte: **392 testes / 2.850 asserções**._
+_Atualizado em 29/12/2026 (sidebar do gestor e caixa de frase): `PainelAdminTest` ganhou "mostra ao gestor só as abas do escopo dele, sem Telefones úteis" — a sidebar do gestor (comarca) mantém os quatro grupos, com `Contatos` só com "Contatos", e o editor de unidade é conferido do mesmo jeito —, e `PainelUteisTest` passou a exigir o título "Telefones úteis" na listagem (`UtilResource::getTitleCasePluralModelLabel()`, que também vale para a aba e para o cartão do dashboard; o Filament montava "Telefones Úteis" por `ucwords`). Suíte: **392 testes / 2.850 asserções**._
+
+_Atualizado em 29/12/2026 (rótulos e SVG próprio): com **Visão geral** (`App\Filament\Pages\Dashboard`), **Unidades** (Resource `No`) e **Pedidos de acesso** na sidebar, `PainelAdminTest` ganhou um teste que cobra o SVG próprio de Unidades no menu (`HtmlString` com o organograma 24×24), `PainelDashboardTest` passou a exigir o título **Visão geral** e os cartões **Unidades**, e `PainelNosTest` exige "Unidades" e "Unidade pai" na listagem. Suíte: **393 testes / 2.856 asserções** (+1 teste, +6 asserções)._
 
 ### 7. Banco: as 50 invariantes estruturais
 

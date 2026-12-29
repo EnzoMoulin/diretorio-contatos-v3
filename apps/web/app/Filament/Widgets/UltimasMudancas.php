@@ -13,7 +13,7 @@ use Filament\Widgets\TableWidget;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * As seis últimas linhas da trilha (`historico`) no Painel de Controle:
+ * As seis últimas linhas da trilha (`historico`) na Visão geral:
  * quando, o quê, quem e a mudança — o bastante para ver movimento sem abrir
  * a aba; "Abrir o histórico" leva à trilha inteira, com filtros. O texto de
  * cada linha é o mesmo da aba (o model `Historico` é a fonte única de

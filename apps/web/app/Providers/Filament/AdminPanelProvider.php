@@ -3,13 +3,13 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Auth\Login;
+use App\Filament\Pages\Dashboard;
 use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationItem;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -63,7 +63,7 @@ class AdminPanelProvider extends PanelProvider
             ->pages([
                 Dashboard::class,
             ])
-            // O Painel de Controle é um dashboard de verdade (28/12/2026): os
+            // A Visão geral é um dashboard de verdade (28/12/2026): os
             // widgets de `app/Filament/Widgets` (resumo da base, fila de
             // trabalho e últimas mudanças) substituíram o cartão de boas-vindas
             // do Filament, que só repetia o avatar e o "Sair" da topbar.

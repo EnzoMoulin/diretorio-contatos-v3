@@ -127,7 +127,7 @@ class Conferencia extends Page implements HasTable
                     ->searchable()
                     ->placeholder('—'),
                 TextColumn::make('no.nome')
-                    ->label('Nó')
+                    ->label('Unidade')
                     ->searchable()
                     ->placeholder('— (do local)')
                     ->toggleable(isToggledHiddenByDefault: true),
