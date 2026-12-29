@@ -2,17 +2,19 @@
 
 namespace App\Filament\Resources\Contatos\Pages;
 
+use App\Filament\Concerns\ListaSemTrilha;
 use App\Filament\Resources\Contatos\ContatoResource;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Contracts\Support\Htmlable;
 
 class ListContatos extends ListRecords
 {
+    use ListaSemTrilha;
+
     protected static string $resource = ContatoResource::class;
 
-    public function getSubheading(): string|Htmlable|null
+    public function legendaDaTabela(): string
     {
         $total = ContatoResource::getEloquentQuery()->count();
 

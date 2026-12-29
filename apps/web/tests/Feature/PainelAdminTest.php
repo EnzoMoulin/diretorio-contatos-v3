@@ -181,7 +181,7 @@ it('mostra a sidebar do painel com os três grupos e os itens na ordem do plano'
     ]);
 });
 
-it('dá subtítulo a todas as abas do painel com a contagem do que a tela mostra', function () {
+it('leva a contagem das listas para a legenda da tabela e tira o subtítulo da Visão geral', function () {
     $this->actingAs(Usuario::factory()->admin()->create());
 
     $comarca = Comarca::factory()->create();
@@ -191,29 +191,45 @@ it('dá subtítulo a todas as abas do painel com a contagem do que a tela mostra
     TelefoneUtil::factory()->count(2)->create(['nome' => 'OAB']);
     TelefoneUtil::factory()->create(['nome' => 'Defensoria']);
 
+    // A Visão geral não repete os títulos das três seções abaixo (29/12/2026).
     $this->get('/admin')
         ->assertOk()
-        ->assertSee('Resumo da base, fila de trabalho e últimas mudanças');
+        ->assertDontSee('Resumo da base, fila de trabalho e últimas mudanças');
 
     $this->get('/admin/comarcas')
         ->assertOk()
-        ->assertSee('1 comarca · divisão territorial do estado');
+        ->assertSeeHtml('<p class="ramal-legenda-tabela">1 comarca · divisão territorial do estado</p>');
 
     $this->get('/admin/locais')
         ->assertOk()
-        ->assertSee('1 local · Sede e fóruns, por comarca');
+        ->assertSeeHtml('<p class="ramal-legenda-tabela">1 local · Sede e fóruns, por comarca</p>');
 
     $this->get('/admin/nos')
         ->assertOk()
-        ->assertSee('1 unidade · divisão de cada local');
+        ->assertSeeHtml('<p class="ramal-legenda-tabela">1 unidade · divisão de cada local</p>');
 
     $this->get('/admin/contatos')
         ->assertOk()
-        ->assertSee('1 contato · telefone, WhatsApp, ramal e e-mail');
+        ->assertSeeHtml('<p class="ramal-legenda-tabela">1 contato · telefone, WhatsApp, ramal e e-mail</p>');
 
     $this->get('/admin/uteis')
         ->assertOk()
-        ->assertSee('3 números em 2 serviços');
+        ->assertSeeHtml('<p class="ramal-legenda-tabela">3 números em 2 serviços</p>');
+
+    $this->get('/admin/usuarios')
+        ->assertOk()
+        ->assertSeeHtml('<p class="ramal-legenda-tabela">1 usuário no total · 1 ativo</p>');
+});
+
+it('tira a trilha Recurso › Listar e o subtítulo do cabeçalho das seis listas', function () {
+    $this->actingAs(Usuario::factory()->admin()->create());
+
+    foreach (['/admin/comarcas', '/admin/locais', '/admin/nos', '/admin/contatos', '/admin/uteis', '/admin/usuarios'] as $url) {
+        $this->get($url)
+            ->assertOk()
+            ->assertDontSee('fi-breadcrumbs', false)
+            ->assertDontSee('fi-header-subheading', false);
+    }
 });
 
 it('usa o SVG próprio de Unidades no menu, no lugar de um Heroicon', function () {

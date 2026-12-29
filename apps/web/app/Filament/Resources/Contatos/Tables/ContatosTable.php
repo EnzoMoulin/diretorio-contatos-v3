@@ -46,7 +46,7 @@ class ContatosTable
                     ->label('Chave')
                     ->searchable()
                     ->copyable()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('fonte')
                     ->label('Fonte')
                     ->limit(40)

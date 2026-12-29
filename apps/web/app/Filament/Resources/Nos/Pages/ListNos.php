@@ -2,15 +2,17 @@
 
 namespace App\Filament\Resources\Nos\Pages;
 
+use App\Filament\Concerns\ListaSemTrilha;
 use App\Filament\Resources\Nos\NoResource;
 use Filament\Resources\Pages\ListRecords;
-use Illuminate\Contracts\Support\Htmlable;
 
 class ListNos extends ListRecords
 {
+    use ListaSemTrilha;
+
     protected static string $resource = NoResource::class;
 
-    public function getSubheading(): string|Htmlable|null
+    public function legendaDaTabela(): string
     {
         $total = NoResource::getEloquentQuery()->count();
 

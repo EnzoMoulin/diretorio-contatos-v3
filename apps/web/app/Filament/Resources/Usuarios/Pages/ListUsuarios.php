@@ -2,18 +2,20 @@
 
 namespace App\Filament\Resources\Usuarios\Pages;
 
+use App\Filament\Concerns\ListaSemTrilha;
 use App\Filament\Resources\Usuarios\UsuarioResource;
 use App\Models\Usuario;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Contracts\Support\Htmlable;
 
 class ListUsuarios extends ListRecords
 {
+    use ListaSemTrilha;
+
     protected static string $resource = UsuarioResource::class;
 
-    public function getSubheading(): string|Htmlable|null
+    public function legendaDaTabela(): string
     {
         $linha = Usuario::query()
             ->selectRaw('count(*) as total, count(*) filter (where ativo) as ativos')
