@@ -43,7 +43,10 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login(Login::class)
             ->brandName('Ramal · gestão')
-            ->favicon(asset('favicon.svg'))
+            // Caminho relativo de propósito: `asset()` monta a URL com o `APP_URL`
+            // do painel (http em produção) e o browser bloqueia o ícone por
+            // conteúdo misturado. A consulta já usa `/favicon.svg` no mesmo formato.
+            ->favicon('/favicon.svg')
             // Tema próprio (Vite + Tailwind 4): o CSS do Filament mais a
             // entrada do painel com a identidade do Ramal e a dupla tipográfica
             // do site. Os assets do Filament (app.css, livewire, Inter local)
