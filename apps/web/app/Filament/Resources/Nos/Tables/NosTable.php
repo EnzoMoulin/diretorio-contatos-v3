@@ -6,7 +6,6 @@ use App\Models\No;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -59,11 +58,6 @@ class NosTable
                     ->searchable()
                     ->limit(60)
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('arquivado_em')
-                    ->label('Arquivado em')
-                    ->dateTime('d/m/Y H:i')
-                    ->placeholder('—')
-                    ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('local_id')
@@ -74,12 +68,6 @@ class NosTable
                 SelectFilter::make('tipo')
                     ->label('Tipo')
                     ->options(No::TIPOS),
-                TernaryFilter::make('arquivado_em')
-                    ->label('Arquivamento')
-                    ->placeholder('Todos')
-                    ->trueLabel('Arquivados')
-                    ->falseLabel('Ativos')
-                    ->nullable(),
             ])
             ->recordActions([
                 EditAction::make(),
