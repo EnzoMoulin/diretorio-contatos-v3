@@ -60,7 +60,7 @@ it('conta a base inteira no resumo do ADMIN, com um cartão por lista', function
             'Locais', '2',
             'Nós', '4',
             'Contatos', '5',
-            'Telefones Úteis', '2',
+            'Telefones úteis', '2',
             'Usuários', '1',
         ])
         ->assertSeeHtml('href="'.ComarcaResource::getUrl().'"')
@@ -89,7 +89,7 @@ it('limita o resumo ao escopo do gestor e esconde os Telefones úteis', function
 
     Livewire::test(ResumoDaBase::class)
         ->assertSeeInOrder(['Comarcas', '1', 'Locais', '1', 'Nós', '2', 'Contatos', '3', 'Usuários', '1'])
-        ->assertDontSee('Telefones Úteis')
+        ->assertDontSee('Telefones úteis')
         ->assertDontSeeHtml('href="'.UtilResource::getUrl().'"');
 });
 

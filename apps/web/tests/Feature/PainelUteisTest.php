@@ -34,6 +34,7 @@ it('abre a listagem de telefones úteis para o admin', function () {
     $this->actingAs($admin)
         ->get('/admin/uteis')
         ->assertOk()
+        ->assertSee('Telefones úteis')
         ->assertSee('Central de ajuda')
         ->assertSee('(27) 3232-XXXX')
         ->assertSee('Banco (SAC)')
