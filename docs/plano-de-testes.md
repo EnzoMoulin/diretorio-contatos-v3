@@ -280,6 +280,8 @@ _Atualizado em 29/12/2026 (rótulos e SVG próprio): com **Visão geral** (`App\
 
 _Atualizado em 29/12/2026 (fone com ondas em Telefones úteis): `PainelAdminTest` ganhou "mostra o fone com ondas de Telefones úteis no menu e no cartão, no lugar do Heroicon" — cobra `UtilResource::getNavigationIcon()` como `HtmlString`, o caminho do fone com ondas e a escala 0,975 no `/admin` —, e o menu de **Telefones úteis** usa o mesmo glifo do rail público no lugar do `Heroicon::OutlinedPhoneArrowUpRight`. Suíte: **394 testes / 2.860 asserções** (+1 teste, +4 asserções)._
 
+_Atualizado em 29/12/2026 (subtítulos e grupo Canais): `PainelAdminTest` ganhou "dá subtítulo a todas as abas do painel com a contagem do que a tela mostra" — cria comarca, local, unidade, contato e três telefones úteis em dois serviços e confere o subtítulo de `/admin`, `/admin/comarcas`, `/admin/locais`, `/admin/nos`, `/admin/contatos` e `/admin/uteis` —, e o teste de escopo do gestor confere que o subtítulo de Comarcas conta só a comarca dele; as expectativas de sidebar passam a exigir o grupo **Canais** (o item **Contatos** não muda). Suíte: **395 testes / 2.873 asserções** (+1 teste, +13 asserções)._
+
 ### 7. Banco: as 50 invariantes estruturais
 
 `db/verificar-schema.sql` guarda as regras que o banco não deixa violar. "Quem pode violar hoje" é a

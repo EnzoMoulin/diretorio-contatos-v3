@@ -5,8 +5,10 @@ use App\Filament\Auth\Login;
 use App\Filament\Resources\Comarcas\ComarcaResource;
 use App\Filament\Resources\Uteis\UtilResource;
 use App\Models\Comarca;
+use App\Models\Contato;
 use App\Models\Local;
 use App\Models\No;
+use App\Models\TelefoneUtil;
 use App\Models\Usuario;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\Support\Htmlable;
@@ -152,7 +154,8 @@ it('limita comarca visível e editável ao escopo do gestor', function () {
     $this->get('/admin/comarcas')
         ->assertOk()
         ->assertSee('Vitória')
-        ->assertDontSee('Vila Velha');
+        ->assertDontSee('Vila Velha')
+        ->assertSee('1 comarca · divisão territorial do estado');
 });
 
 it('deixa o demo ver o painel sem editar nem criar', function () {
@@ -173,9 +176,44 @@ it('mostra a sidebar do painel com os três grupos e os itens na ordem do plano'
     expect(sidebarDoPainel())->toBe([
         ['grupo' => null, 'itens' => ['Visão geral', 'Voltar para a consulta']],
         ['grupo' => 'Estrutura', 'itens' => ['Comarcas', 'Locais', 'Unidades']],
-        ['grupo' => 'Contatos', 'itens' => ['Contatos', 'Telefones úteis']],
+        ['grupo' => 'Canais', 'itens' => ['Contatos', 'Telefones úteis']],
         ['grupo' => 'Controle', 'itens' => ['Conferência', 'Histórico', 'Pedidos de acesso', 'Usuários']],
     ]);
+});
+
+it('dá subtítulo a todas as abas do painel com a contagem do que a tela mostra', function () {
+    $this->actingAs(Usuario::factory()->admin()->create());
+
+    $comarca = Comarca::factory()->create();
+    $local = Local::factory()->create(['comarca_id' => $comarca->id]);
+    No::factory()->create(['local_id' => $local->id]);
+    Contato::factory()->create(['local_id' => $local->id, 'no_id' => null]);
+    TelefoneUtil::factory()->count(2)->create(['nome' => 'OAB']);
+    TelefoneUtil::factory()->create(['nome' => 'Defensoria']);
+
+    $this->get('/admin')
+        ->assertOk()
+        ->assertSee('Resumo da base, fila de trabalho e últimas mudanças');
+
+    $this->get('/admin/comarcas')
+        ->assertOk()
+        ->assertSee('1 comarca · divisão territorial do estado');
+
+    $this->get('/admin/locais')
+        ->assertOk()
+        ->assertSee('1 local · Sede e fóruns, por comarca');
+
+    $this->get('/admin/nos')
+        ->assertOk()
+        ->assertSee('1 unidade · divisão de cada local');
+
+    $this->get('/admin/contatos')
+        ->assertOk()
+        ->assertSee('1 contato · telefone, WhatsApp, ramal e e-mail');
+
+    $this->get('/admin/uteis')
+        ->assertOk()
+        ->assertSee('3 números em 2 serviços');
 });
 
 it('usa o SVG próprio de Unidades no menu, no lugar de um Heroicon', function () {
@@ -208,7 +246,7 @@ it('mostra ao gestor só as abas do escopo dele, sem Telefones úteis', function
     expect(sidebarDoPainel())->toBe([
         ['grupo' => null, 'itens' => ['Visão geral', 'Voltar para a consulta']],
         ['grupo' => 'Estrutura', 'itens' => ['Comarcas', 'Locais', 'Unidades']],
-        ['grupo' => 'Contatos', 'itens' => ['Contatos']],
+        ['grupo' => 'Canais', 'itens' => ['Contatos']],
         ['grupo' => 'Controle', 'itens' => ['Conferência', 'Histórico', 'Pedidos de acesso', 'Usuários']],
     ]);
 });
@@ -221,5 +259,5 @@ it('esconde Telefones úteis do editor de nó também', function () {
 
     $this->actingAs($editor);
 
-    expect(sidebarDoPainel()[2])->toBe(['grupo' => 'Contatos', 'itens' => ['Contatos']]);
+    expect(sidebarDoPainel()[2])->toBe(['grupo' => 'Canais', 'itens' => ['Contatos']]);
 });
