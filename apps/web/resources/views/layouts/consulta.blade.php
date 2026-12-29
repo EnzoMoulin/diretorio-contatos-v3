@@ -32,6 +32,19 @@
         ['rotulo' => 'Úteis', 'icone' => 'uteis', 'rota' => 'uteis', 'ativo' => request()->routeIs('uteis')],
         ['rotulo' => 'Favoritos', 'icone' => 'favoritos', 'rota' => 'favoritos', 'ativo' => request()->routeIs('favoritos')],
     ];
+
+    // Volta ao painel (28/12/2026): quem está autenticado no `/admin` usa a
+    // mesma guarda `web` e, ao clicar em "Voltar para a consulta", não tinha
+    // caminho de volta. O atalho vive no pé do rail e da gaveta — é modo, não
+    // destino de consulta —, depois de um fio, e aparece só para conta ativa
+    // com acesso ao painel; visitante e conta inativa continuam vendo a
+    // consulta sem ele. Na topbar o link (`a.link-gestao`, 28/12/2026) foi
+    // aposentado no mesmo dia: em 1024–1107 px o cluster de ações estourava
+    // a coluna de 1fr e a busca cobria o rótulo (42 px em 1024), e no
+    // celular ele expulsava o selo "Demonstração".
+    $usuario = auth()->user();
+    $podeGestao = $usuario instanceof \App\Models\Usuario
+        && $usuario->canAccessPanel(\Filament\Facades\Filament::getPanel('admin'));
 @endphp
 <!DOCTYPE html>
 <html lang="pt-BR" data-theme="dark">
@@ -186,6 +199,12 @@
                     <span>{{ $destino['rotulo'] }}</span>
                 </a>
             @endforeach
+            @if ($podeGestao)
+                <a class="rail-item rail-pe" href="{{ url('/admin') }}" title="Abrir o painel de gestão">
+                    <x-icone nome="gestao" />
+                    <span>Gestão</span>
+                </a>
+            @endif
         </nav>
 
         <main id="conteudo" class="area @yield('area-classe')">
@@ -330,6 +349,12 @@
                         <span>{{ $destino['rotulo'] }}</span>
                     </a>
                 @endforeach
+                @if ($podeGestao)
+                    <a class="rail-item rail-pe" href="{{ url('/admin') }}" title="Abrir o painel de gestão" @click="menu = false">
+                        <x-icone nome="gestao" />
+                        <span>Gestão</span>
+                    </a>
+                @endif
             </div>
 
             <button class="gaveta-fechar" type="button" aria-label="Fechar navegação" @click="fechar()">

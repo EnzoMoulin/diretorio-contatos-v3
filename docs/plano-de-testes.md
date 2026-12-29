@@ -14,8 +14,8 @@ _Atualizado em 23/12/2026: o gate de acessibilidade mede **13 telas em dois tema
 ou `firefox`; em 23/12/2026 rodou verde no WebKit 27.2. Ver `docs/acessibilidade.md`._
 
 _Atualizado em 22/12/2026 (noite — #178): suíte **231 testes / 1.925 asserções** (CI do PR #180), com
-`SaudeTest` e `ObservabilidadeTest`; o job `Imagem de produção` passa a exigir 7 migrations / 19
-tabelas e sonda o `/healthz` no container._
+`SaudeTest` e `ObservabilidadeTest`; o job `Imagem de produção` passa a exigir as migrations
+esperadas (7 naquele momento; 8 desde a `000007`, do Fax) e 19 tabelas, e sonda o `/healthz` no container._
 
 _Atualizado em 22/12/2026 (mapa no celular e cartão social): `tests/medicoes/celular.mjs` (manual)
 mede os cinco cenários do celular — botão ⓘ, cartão acima da folha, dica no pé/topo/borda e folha
@@ -115,6 +115,18 @@ caso que lê o `src` do JavaScript do Livewire na própria página `/admin/login
 para que, sem JS, o fallback não vire GET com a senha na URL. O caso não pega o defeito de nginx
 sozinho — o job `imagem` do `testes.yml` faz o mesmo pedido atravessando o nginx da imagem, que
 respondia 404 ao `.js` servido por rota. Suíte: **379 testes / 2.797 asserções** (27/12/2026)._
+
+_Atualizado em 28/12/2026 (revisão do ADMIN na gestão): `PainelAdminTest` ganhou "mostra na consulta
+o atalho de volta ao painel só para quem entra nele" (anônimo e conta inativa não veem; ADMIN e DEMO
+veem) e "abre o painel com dois temas e o escuro como padrão" (dois botões `fi-theme-switcher-btn`
+e nenhum `theme="system"`); `PainelPedidosTest` ganhou "mostra o motivo inteiro na aba Pedidos, sem
+cortar no limite da coluna"; `ContatosTest` passou a cobrir a recusa de `fax` na API (o dataset do
+caso de tipo inválido ganhou o par `fax`) e `db/verificar-schema.sql` ganhou a invariante "Fax, que
+o catálogo do PJES não tem, é recusado" (`23514`). Suíte: **383 testes / 2.815 asserções** (28/12/2026)._
+
+_Atualizado em 28/12/2026 (Painel de Controle como dashboard): `PainelDashboardTest` (6 casos, novo) cobre o `/admin` sem o cartão de boas-vindas e com `Filament::getWidgets()` = `ResumoDaBase`, `FilaDeTrabalho`, `UltimasMudancas`; o Resumo da base do ADMIN com um cartão por lista (Comarcas 3, Locais 2, Nós 4, Contatos 5, Telefones Úteis 2, Usuários 1) e o link de cada Resource; o Resumo do gestor pelo escopo (1, 1, 2, 3, Usuários 1) sem Telefones Úteis nem o link de Úteis; a Fila de trabalho com `50%` e "1 de 2 com documento conferidos · 2 sem documento", "2 aguardando decisão · 3 no total" e os links das telas; o travessão no lugar do percentual quando nenhum contato tem documento; e as seis últimas mudanças em ordem, com `valor: antes → depois 7`, o badge da ação, o autor legível e o link do histórico. Suíte: **389 testes / 2.846 asserções** (28/12/2026)._
+
+_Atualizado em 28/12/2026 (navegação do `/admin`): `PainelAdminTest` ganhou "mostra a sidebar do painel com os três grupos e os itens na ordem do plano" — lê `Filament::getPanel('admin')->getNavigation()` como ADMIN e exige a lista inteira: o bloco sem rótulo de grupo (`Painel de Controle`, `Voltar para a consulta`) e os grupos Estrutura (Comarcas, Locais, Nós), Contatos (Contatos, Telefones Úteis) e Controle (Conferência, Histórico, Pedidos, Usuários). Suíte: **390 testes / 2.847 asserções** (28/12/2026)._
 
 Este documento responde a uma pergunta só: **se eu mudar esta linha, o que acusa?** Ele liga o que hoje
 existe separado — o requisito (issue, plano, doc de interface), o teste que o guarda
@@ -257,6 +269,11 @@ Desde 25/12/2026 o Resource **Usuários** (`/admin/usuarios`) tem Policy própri
 `UsuarioPolicy` — qualquer usuário ativo lê, só ADMIN ativo cria e edita, `delete` não existe (a
 conta sai de circulação por `DefinirAtivo`) —, e `PainelUsuariosTest` (11 casos) cobre lista,
 filtros, criação, edição, senha, a guarda do último ADMIN ativo e o bloqueio de demo e gestor.
+Desde 28/12/2026 o dashboard do `/admin` conta pelo `getEloquentQuery` de cada Resource — o mesmo
+número da lista —, e `PainelDashboardTest` cobre a contagem no escopo do gestor, os Telefones úteis
+só para ADMIN/DEMO e a fila da Conferência e dos Pedidos.
+
+_Atualizado em 29/12/2026 (sidebar do gestor e caixa de frase): `PainelAdminTest` ganhou "mostra ao gestor só as abas do escopo dele, sem Telefones úteis" — a sidebar do gestor (comarca) mantém os quatro grupos, com `Contatos` só com "Contatos", e o editor de nó é conferido do mesmo jeito —, e `PainelUteisTest` passou a exigir o título "Telefones úteis" na listagem (`UtilResource::getTitleCasePluralModelLabel()`, que também vale para a aba e para o cartão do dashboard; o Filament montava "Telefones Úteis" por `ucwords`). Suíte: **392 testes / 2.850 asserções**._
 
 ### 7. Banco: as 50 invariantes estruturais
 
@@ -348,7 +365,7 @@ de prometer rua. Remedido em 18/12/2026: 73 de 73 locais com coordenada, os 73 e
 | Requisito | Prova |
 | :--- | :--- |
 | o Dockerfile constrói com contexto na raiz e o DDL entra na imagem | job `Imagem de produção` |
-| `migrate --force` cria as 19 tabelas num Postgres vazio | mesmo job (mede `migrations` = 7 e as 19 tabelas) |
+| `migrate --force` cria as 19 tabelas num Postgres vazio | mesmo job (mede `migrations` = 8 e as 19 tabelas) |
 | `GET /healthz` responde 200 com `ok`, `banco.ok`, `latencia_ms` numérico e `commit` nulo (sem `RENDER_GIT_COMMIT` no job) | mesmo job (último passo, `jq -e`) |
 | o léxico de sinônimos entra no boot (61 termos) | mesmo job (mede a expansão de um termo) |
 | `/up` não toca no banco | mesmo job (`/up` responde com o banco recém-subido) |

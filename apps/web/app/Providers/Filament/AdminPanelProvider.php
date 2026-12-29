@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Auth\Login;
+use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -13,7 +14,6 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -43,6 +43,10 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Teal,
             ])
+            // O painel tem só dois temas, como a consulta (28/12/2026): o
+            // "sistema" saiu do seletor (o botão some na view do switcher) e
+            // o escuro é o padrão mesmo com o SO em claro, a regra do site.
+            ->defaultThemeMode(ThemeMode::Dark)
             ->navigationGroups([
                 'Estrutura',
                 'Contatos',
@@ -59,10 +63,11 @@ class AdminPanelProvider extends PanelProvider
             ->pages([
                 Dashboard::class,
             ])
+            // O Painel de Controle é um dashboard de verdade (28/12/2026): os
+            // widgets de `app/Filament/Widgets` (resumo da base, fila de
+            // trabalho e últimas mudanças) substituíram o cartão de boas-vindas
+            // do Filament, que só repetia o avatar e o "Sair" da topbar.
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,

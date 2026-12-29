@@ -540,13 +540,13 @@ it('imprime a ficha inteira com Todos os canais', function () {
 it('ignora canal desconhecido e não abre a impressão ao carregar', function () {
     ['forum' => $forum] = ficha_fixture();
 
-    $html = $this->get('/local/'.$forum->chave.'?imprimir=fax')
+    $html = $this->get('/local/'.$forum->chave.'?imprimir=telegrama')
         ->assertOk()
         ->getContent();
 
     expect(ficha_impressa($html))
         ->toContain('Ficha A4 · Fórum')
-        ->not->toContain('Ficha A4 · Fórum · fax')
+        ->not->toContain('Ficha A4 · Fórum · telegrama')
         ->toContain('XXXX')
         ->toContain('sem canal cadastrado')
         ->and($html)->not->toContain('afterprint');

@@ -534,6 +534,26 @@ body.app {
     color: var(--accent);
 }
 
+/* Volta ao painel (28/12/2026): é modo, não destino de consulta — fica no pé
+   do rail (e no pé da gaveta, no celular), fora da ordem dos quatro destinos,
+   depois de um fio. Só aparece para conta ativa com acesso ao `/admin`. A
+   topbar não carrega o atalho: em 1024–1107 px o cluster de ações estourava a
+   coluna de 1fr e a busca cobria o rótulo. */
+.rail-pe {
+    position: relative;
+    margin-top: auto;
+}
+
+.rail-pe::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: 4px;
+    right: 4px;
+    height: 1px;
+    background: var(--rule);
+}
+
 /* ------------------------------------------------------------------ área */
 .area {
     min-width: 0;
@@ -541,6 +561,21 @@ body.app {
 }
 
 /* ------------------------------------------------------------------ drawer */
+/* Em 320 px a marca inteira (ícone + "Ramal") com o selo visível espremia o
+   botão de menu para 29 px, abaixo dos 44 px de alvo. Abaixo de 340 px fica só
+   o símbolo; o nome continua na árvore de acessibilidade. */
+@media (max-width: 339px) {
+    .marca-texto {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
 @media (max-width: 767px) {
     .topbar {
         flex-wrap: wrap;
@@ -551,6 +586,7 @@ body.app {
 
     .botao-menu {
         order: 0;
+        flex: none;
     }
 
     .topo-marca {
@@ -706,6 +742,15 @@ body.app {
         padding: 0 12px;
         font-size: 14px;
         text-align: left;
+    }
+
+    .gaveta-painel .rail-pe {
+        margin-top: 14px;
+    }
+
+    .gaveta-painel .rail-pe::before {
+        left: 12px;
+        right: 12px;
     }
 
     .gaveta-fechar {

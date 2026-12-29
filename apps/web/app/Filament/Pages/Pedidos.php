@@ -54,15 +54,37 @@ class Pedidos extends Page implements HasTable
 
     public function getSubheading(): string|Htmlable|null
     {
+        return self::subtitulo();
+    }
+
+    /**
+     * A fila de Pedidos na base inteira: a fonte única do subtítulo da tela e
+     * do cartão "Pedidos de acesso" do Painel de Controle.
+     *
+     * @return array{pendentes: int, total: int}
+     */
+    public static function numeros(): array
+    {
         $linha = Pedido::query()
             ->selectRaw("count(*) filter (where status = 'pendente') as pendentes, count(*) as total")
             ->toBase()
             ->first();
 
+        return [
+            'pendentes' => (int) $linha->pendentes,
+            'total' => (int) $linha->total,
+        ];
+    }
+
+    /** O subtítulo por extenso — o mesmo texto no cartão do painel. */
+    public static function subtitulo(): string
+    {
+        $numeros = self::numeros();
+
         return sprintf(
-            '%d aguardando decisão · %d no total',
-            (int) $linha->pendentes,
-            (int) $linha->total,
+            '%s aguardando decisão · %s no total',
+            number_format($numeros['pendentes'], 0, ',', '.'),
+            number_format($numeros['total'], 0, ',', '.'),
         );
     }
 
@@ -96,27 +118,37 @@ class Pedidos extends Page implements HasTable
                     ->label('Alvo')
                     ->searchable()
                     ->placeholder('acesso amplo'),
+                // O motivo é a justificativa inteira do pedido: a célula
+                // quebra em linhas e mostra o texto completo — antes o
+                // `limit(50)` cortava justamente o que o ADMIN precisa ler.
+                // A largura de 20rem tira a coluna do min-content (que a
+                // espremia em ~110 px e fazia a linha inteira ter meia tela
+                // de altura); as duas datas saem da vista padrão para abrir
+                // esse espaço e voltam pelo gerenciador de colunas (28/12/2026).
                 TextColumn::make('motivo')
                     ->label('Motivo')
-                    ->limit(50)
+                    ->wrap()
+                    ->width('20rem')
                     ->placeholder('—')
                     ->toggleable(),
                 TextColumn::make('criado_em')
                     ->label('Recebido em')
                     ->dateTime('d/m/Y H:i')
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('decidido_em')
                     ->label('Decidido em')
                     ->dateTime('d/m/Y H:i')
                     ->placeholder('—')
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('decididoPor.nome')
                     ->label('Decidido por')
                     ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('motivo_recusa')
                     ->label('Motivo da recusa')
-                    ->limit(50)
+                    ->wrap()
                     ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: true),
             ])

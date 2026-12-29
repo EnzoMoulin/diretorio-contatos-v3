@@ -147,8 +147,10 @@ O login já era a consulta; o miolo continuava na escala cinza neutra e no teal 
 Vite do painel (`apps/web/resources/css/filament/admin/theme.css`) passou a vestir a Direção A **por
 tokens, sem tocar em PHP e sem mudar a estrutura do Filament** — tabelas, filtros, formulários,
 relação e validação continuam como estão, porque o backoffice precisa deles; o que muda é a casca.
-O escuro é o padrão do produto mesmo com `prefers-color-scheme: light` (o `html.fi` vence o
-`:root` inline do layout com `--default-theme-mode: dark`), e o claro só entra pela escolha gravada
+O escuro é o padrão do produto mesmo com `prefers-color-scheme: light`: o `AdminPanelProvider` fixa
+`defaultThemeMode(ThemeMode::Dark)` (28/12/2026; antes o `html.fi` do tema forçava o mesmo valor no CSS)
+e o seletor do painel tem só **dois estados** — uma view própria do `theme-switcher` (`resources/views/vendor/filament-panels/components/theme-switcher/index.blade.php`)
+tira o botão "sistema", que num SO em modo claro repetia o claro. O claro só entra pela escolha gravada
 em `ramal:tema` — a mesma chave da consulta. O `admin.js` copia `ramal:tema` para
 `filament:theme:mode` antes de o Alpine iniciar e grava de volta em `ramal:tema` quando o seletor do
 painel muda; a preferência viaja nos dois sentidos.

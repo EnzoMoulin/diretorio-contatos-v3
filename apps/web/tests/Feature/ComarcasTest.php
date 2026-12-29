@@ -467,13 +467,13 @@ it('imprime a folha inteira da comarca com Todos os canais', function () {
 it('ignora canal desconhecido na comarca e não abre a impressão ao carregar', function () {
     ['comarca' => $comarca] = comarcas_fixture();
 
-    $html = $this->get('/comarca/'.$comarca->chave.'?imprimir=fax')
+    $html = $this->get('/comarca/'.$comarca->chave.'?imprimir=telegrama')
         ->assertOk()
         ->getContent();
 
     expect(ficha_da_comarca($html))
         ->toContain('Ficha A4 · Comarca')
-        ->not->toContain('fax')
+        ->not->toContain('telegrama')
         ->toContain('<dt>fóruns</dt>')
         ->toContain('Contatos do fórum')
         ->toContain('Juizado Especial de Linhares')

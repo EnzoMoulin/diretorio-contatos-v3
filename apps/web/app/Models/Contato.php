@@ -32,11 +32,10 @@ class Contato extends Model
         'WhatsApp' => 'WhatsApp',
         'Ramal' => 'Ramal',
         'E-mail' => 'E-mail',
-        'Fax' => 'Fax',
     ];
 
     /** Canais que guardam número (o CHECK de `contatos.valor` os valida). */
-    public const TIPOS_NUMERICOS = ['Telefone', 'WhatsApp', 'Ramal', 'Fax'];
+    public const TIPOS_NUMERICOS = ['Telefone', 'WhatsApp', 'Ramal'];
 
     protected $table = 'contatos';
 

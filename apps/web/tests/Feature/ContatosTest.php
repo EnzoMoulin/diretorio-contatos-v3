@@ -113,7 +113,6 @@ it('devolve os contatos na ordem do seed, com a contagem por canal', function ()
             'WhatsApp' => 1,
             'Ramal' => 1,
             'E-mail' => 1,
-            'Fax' => 0,
         ])
         ->and(array_column($resposta['itens'], 'chave'))->toHaveCount(6)
         // Sede (ordem 1) antes do fórum (ordem 2), e dentro do local vale o
@@ -138,13 +137,13 @@ it('filtra por tipo aceitando a forma normalizada', function (string $entrada, i
     'whatsapp' => ['whatsapp', 1],
 ]);
 
-it('recusa tipo que não existe com 422', function () {
+it('recusa tipo que não existe com 422, inclusive Fax', function (string $tipo) {
     contatos_fixture();
 
-    $this->getJson('/api/v1/contatos?tipo=telegram')
+    $this->getJson('/api/v1/contatos?tipo='.$tipo)
         ->assertStatus(422)
         ->assertJsonValidationErrors('tipo');
-});
+})->with(['telegram', 'fax']);
 
 it('filtra por comarca, local e nó', function () {
     $f = contatos_fixture();

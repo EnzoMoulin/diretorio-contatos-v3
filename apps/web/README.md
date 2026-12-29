@@ -52,7 +52,11 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
   (`/admin/historico`: trilha do dado com autor, ação e antes/depois; toda edição dos Resources
   grava ali) e **Pedidos** (`/admin/pedidos`: fila de pedidos de acesso com **Aprovar** — vincula o
   usuário do e-mail e concede o escopo pedido — e **Recusar** com motivo obrigatório, só para ADMIN
-  ativo; o demo lê). Sem import/export de planilha.
+  ativo; o demo lê). A entrada `/admin` é o **Painel de Controle**, um dashboard em três blocos:
+  **Resumo da base** (contagem e link de cada lista do menu, pelo escopo de quem olhou — Telefones
+  Úteis só para ADMIN/DEMO), **Fila de trabalho** (Conferência e Pedidos pendentes, com o mesmo
+  texto do subtítulo das telas) e **Últimas mudanças** (seis linhas do histórico com a mudança
+  inteira e atalho para a trilha). Sem import/export de planilha.
 - `GET /api/v1/hierarquia`, `GET /api/v1/busca?q=&limite=`, `GET /api/v1/locais?comarca=&tipo=`,
   `GET /api/v1/locais/{chave}/nos` e `GET /api/v1/contatos` — API de leitura no contrato do v2;
   `docs/paridade-contrato-v2.md` registra as duas lacunas declaradas.
@@ -102,11 +106,12 @@ O arquivo versionado fica íntegro; o desenho corta a geometria fora da janela d
 O painel tem duas entradas próprias no mesmo `npm run build`: `resources/css/filament/admin/theme.css`
 (o CSS do Filament via `@import` + o `login.css` da entrada) e `resources/js/filament/admin.js` (as
 fontes Fontsource do site — Space Grotesk e JetBrains Mono, sem CDN), ligadas pelo `viteTheme()` do
-`AdminPanelProvider`. O `theme.css` também leva os tokens da Direção A ao miolo do painel (27/12/2026):
-escuro como padrão (`html.fi` vence o `--default-theme-mode` inline do layout), claro só por
-`ramal:tema`, e o `admin.js` mantém `ramal:tema` e `filament:theme:mode` em sincronia nos dois
-sentidos — o seletor do Filament grava no site e o botão do site vale no painel; a estrutura do
-Filament não muda e nenhum PHP foi tocado. A etapa `assets` da imagem copia `vendor/filament` (o
+`AdminPanelProvider`. O `theme.css` também leva os tokens da Direção A ao miolo do painel (27/12/2026): o escuro é o padrão
+via `defaultThemeMode(ThemeMode::Dark)` no `AdminPanelProvider` (28/12/2026; antes o `html.fi` do tema
+sobrepunha o `--default-theme-mode` inline do layout), o seletor tem só claro e escuro (a view própria
+tira o "sistema"; 28/12/2026) e o claro só entra por `ramal:tema`; o `admin.js` mantém `ramal:tema` e
+`filament:theme:mode` em sincronia nos dois sentidos — o seletor do Filament grava no site e o botão do
+site vale no painel; a estrutura do Filament não muda. A etapa `assets` da imagem copia `vendor/filament` (o
 `theme.css` importa o CSS dos nove pacotes do vendor — a etapa não roda composer) e `app/` (o
 `@source` do tema). Os assets
 publicados do Filament (`public/css/filament/`, `public/js/filament/`, `public/fonts/filament/`) não

@@ -39,25 +39,6 @@ class Historico extends Page implements HasTable
 
     protected static ?int $navigationSort = 2;
 
-    public const ENTIDADES = [
-        'contato' => 'Contato',
-        'no' => 'Nó',
-        'local' => 'Local',
-        'comarca' => 'Comarca',
-        'util' => 'Útil',
-    ];
-
-    public const ACOES = [
-        'criar' => 'Criar',
-        'atualizar' => 'Atualizar',
-        'conferir' => 'Conferir',
-        'remover' => 'Remover',
-        'arquivar' => 'Arquivar',
-        'restaurar' => 'Restaurar',
-        'importar' => 'Importar',
-        'expurgar' => 'Expurgar',
-    ];
-
     public static function canAccess(): bool
     {
         return auth()->user() instanceof Usuario;
@@ -84,7 +65,7 @@ class Historico extends Page implements HasTable
                 TextColumn::make('entidade')
                     ->label('Entidade')
                     ->badge()
-                    ->formatStateUsing(static fn (string $state): string => self::ENTIDADES[$state] ?? $state),
+                    ->formatStateUsing(static fn (string $state): string => RegistroHistorico::ENTIDADES[$state] ?? $state),
                 TextColumn::make('entidade_chave')
                     ->label('Chave')
                     ->searchable()
@@ -92,7 +73,7 @@ class Historico extends Page implements HasTable
                 TextColumn::make('acao')
                     ->label('Ação')
                     ->badge()
-                    ->formatStateUsing(static fn (string $state): string => self::ACOES[$state] ?? $state)
+                    ->formatStateUsing(static fn (string $state): string => RegistroHistorico::ACOES[$state] ?? $state)
                     ->color(static fn (string $state): string => match ($state) {
                         'criar' => 'success',
                         'conferir' => 'primary',
@@ -102,70 +83,22 @@ class Historico extends Page implements HasTable
                     }),
                 TextColumn::make('mudanca')
                     ->label('Mudança')
-                    ->getStateUsing(fn (RegistroHistorico $record): string => $this->descreverMudanca($record))
+                    ->getStateUsing(fn (RegistroHistorico $record): string => $record->mudancaComoTexto())
                     ->wrap(),
                 TextColumn::make('autor')
                     ->label('Autor')
-                    ->formatStateUsing(static fn (string $state): string => self::nomeDoAutor($state))
+                    ->formatStateUsing(static fn (string $state): string => RegistroHistorico::autorLegivel($state))
                     ->searchable(),
             ])
             ->filters([
                 SelectFilter::make('entidade')
                     ->label('Entidade')
-                    ->options(self::ENTIDADES),
+                    ->options(RegistroHistorico::ENTIDADES),
                 SelectFilter::make('acao')
                     ->label('Ação')
-                    ->options(self::ACOES),
+                    ->options(RegistroHistorico::ACOES),
             ])
             ->emptyStateHeading('Nenhuma mudança registrada')
             ->emptyStateDescription('Edições do painel e conferências aparecem aqui.');
-    }
-
-    private function descreverMudanca(RegistroHistorico $registro): string
-    {
-        $antes = $registro->antes ?? [];
-        $depois = $registro->depois ?? [];
-        $campos = array_unique([...array_keys($antes), ...array_keys($depois)]);
-
-        $partes = [];
-
-        foreach ($campos as $campo) {
-            $de = $this->valor($antes[$campo] ?? null);
-            $para = $this->valor($depois[$campo] ?? null);
-
-            $partes[] = $de === $para ? "{$campo}: {$para}" : "{$campo}: {$de} → {$para}";
-        }
-
-        return implode(' · ', $partes);
-    }
-
-    private function valor(mixed $valor): string
-    {
-        return match (true) {
-            $valor === null => '(vazio)',
-            is_bool($valor) => $valor ? 'sim' : 'não',
-            is_array($valor) => (string) json_encode($valor, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-            default => (string) $valor,
-        };
-    }
-
-    private static function nomeDoAutor(string $autor): string
-    {
-        if ($autor === '') {
-            return '—';
-        }
-
-        if (! preg_match('/^usr_(\d+):([a-z]+)$/', $autor, $partes)) {
-            return $autor;
-        }
-
-        static $nomes = [];
-
-        $id = (int) $partes[1];
-        $nomes[$id] ??= Usuario::query()->whereKey($id)->value('nome');
-
-        return $nomes[$id] === null
-            ? $autor
-            : sprintf('%s (%s)', $nomes[$id], $partes[2]);
     }
 }

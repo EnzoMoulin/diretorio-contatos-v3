@@ -4,9 +4,36 @@ use App\Actions\ConcederAcesso;
 use App\Filament\Auth\Login;
 use App\Filament\Resources\Comarcas\ComarcaResource;
 use App\Models\Comarca;
+use App\Models\Local;
+use App\Models\No;
 use App\Models\Usuario;
 use Filament\Facades\Filament;
+use Illuminate\Contracts\Support\Htmlable;
 use Livewire\Livewire;
+
+/**
+ * A sidebar que o Filament monta para o usuário autenticado: cada grupo
+ * (`null` = bloco sem rótulo) com os rótulos dos itens, na ordem.
+ *
+ * @return list<array{grupo: ?string, itens: list<?string>}>
+ */
+function sidebarDoPainel(): array
+{
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+    $texto = fn (string|Htmlable|null $rotulo): ?string => $rotulo instanceof Htmlable ? $rotulo->toHtml() : $rotulo;
+
+    return collect(Filament::getPanel('admin')->getNavigation())
+        ->map(fn ($grupo) => [
+            'grupo' => $texto($grupo->getLabel()),
+            'itens' => collect($grupo->getItems())
+                ->map(fn ($item) => $texto($item->getLabel()))
+                ->values()
+                ->all(),
+        ])
+        ->values()
+        ->all();
+}
 
 it('manda visitante para o login do painel', function () {
     $this->get('/admin')->assertRedirect('/admin/login');
@@ -68,6 +95,45 @@ it('abre a listagem de comarcas para o admin', function () {
         ->assertSee($vitoria->nome);
 });
 
+it('mostra na consulta o atalho de volta ao painel só para quem entra nele', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertDontSee('rail-pe', false);
+
+    $inativo = Usuario::factory()->admin()->inativo()->create();
+    $this->actingAs($inativo)
+        ->get('/')
+        ->assertOk()
+        ->assertDontSee('rail-pe', false);
+
+    $admin = Usuario::factory()->admin()->create();
+    $html = $this->actingAs($admin)
+        ->get('/')
+        ->assertOk()
+        ->assertSee('class="rail-item rail-pe"', false)
+        ->assertSee('href="'.url('/admin').'"', false)
+        ->assertDontSee('topo-acoes--gestao', false)
+        ->getContent();
+
+    expect(substr_count($html, 'class="rail-item rail-pe"'))->toBe(2);
+
+    $demo = Usuario::factory()->demo()->create();
+    $this->actingAs($demo)
+        ->get('/')
+        ->assertOk()
+        ->assertSee('class="rail-item rail-pe"', false);
+});
+
+it('abre o painel com dois temas e o escuro como padrão', function () {
+    $admin = Usuario::factory()->admin()->create();
+
+    $html = $this->actingAs($admin)->get('/admin')->assertOk()->getContent();
+
+    expect($html)->toContain('--default-theme-mode: dark')
+        ->and(substr_count($html, 'fi-theme-switcher-btn'))->toBe(2)
+        ->and($html)->not->toContain('theme="system"');
+});
+
 it('limita comarca visível e editável ao escopo do gestor', function () {
     $vitoria = Comarca::factory()->create(['chave' => 'MUN0001', 'nome' => 'Vitória']);
     $vilaVelha = Comarca::factory()->create(['chave' => 'MUN0002', 'nome' => 'Vila Velha']);
@@ -97,4 +163,41 @@ it('deixa o demo ver o painel sem editar nem criar', function () {
         ->and(ComarcaResource::canEdit($comarca))->toBeFalse()
         ->and(ComarcaResource::canCreate())->toBeFalse()
         ->and(ComarcaResource::canDelete($comarca))->toBeFalse();
+});
+
+it('mostra a sidebar do painel com os três grupos e os itens na ordem do plano', function () {
+    $this->actingAs(Usuario::factory()->admin()->create());
+
+    expect(sidebarDoPainel())->toBe([
+        ['grupo' => null, 'itens' => ['Painel de Controle', 'Voltar para a consulta']],
+        ['grupo' => 'Estrutura', 'itens' => ['Comarcas', 'Locais', 'Nós']],
+        ['grupo' => 'Contatos', 'itens' => ['Contatos', 'Telefones úteis']],
+        ['grupo' => 'Controle', 'itens' => ['Conferência', 'Histórico', 'Pedidos', 'Usuários']],
+    ]);
+});
+
+it('mostra ao gestor só as abas do escopo dele, sem Telefones úteis', function () {
+    Comarca::factory()->create(['chave' => 'MUN0001', 'nome' => 'Vitória']);
+    $gestor = Usuario::factory()->gestor()->create();
+    app(ConcederAcesso::class)->executar($gestor, 'comarca', 'MUN0001', $gestor);
+
+    $this->actingAs($gestor);
+
+    expect(sidebarDoPainel())->toBe([
+        ['grupo' => null, 'itens' => ['Painel de Controle', 'Voltar para a consulta']],
+        ['grupo' => 'Estrutura', 'itens' => ['Comarcas', 'Locais', 'Nós']],
+        ['grupo' => 'Contatos', 'itens' => ['Contatos']],
+        ['grupo' => 'Controle', 'itens' => ['Conferência', 'Histórico', 'Pedidos', 'Usuários']],
+    ]);
+});
+
+it('esconde Telefones úteis do editor de nó também', function () {
+    $local = Local::factory()->create(['chave' => 'FOR0001', 'nome' => 'Fórum de Vitória']);
+    $unidade = No::factory()->for($local)->create(['chave' => 'UNI0001', 'nome' => 'Secretaria Unificada']);
+    $editor = Usuario::factory()->create();
+    app(ConcederAcesso::class)->executar($editor, 'no', $unidade->chave, $editor);
+
+    $this->actingAs($editor);
+
+    expect(sidebarDoPainel()[2])->toBe(['grupo' => 'Contatos', 'itens' => ['Contatos']]);
 });
