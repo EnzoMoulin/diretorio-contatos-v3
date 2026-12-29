@@ -15,7 +15,7 @@ ou `firefox`; em 23/12/2026 rodou verde no WebKit 27.2. Ver `docs/acessibilidade
 
 _Atualizado em 22/12/2026 (noite — #178): suíte **231 testes / 1.925 asserções** (CI do PR #180), com
 `SaudeTest` e `ObservabilidadeTest`; o job `Imagem de produção` passa a exigir as migrations
-esperadas (7 naquele momento; 8 desde a `000007`, do Fax) e 19 tabelas, e sonda o `/healthz` no container._
+esperadas (7 naquele momento; 8 desde a `000007`, do Fax; 9 desde a `000008`, do arquivamento) e 19 tabelas, e sonda o `/healthz` no container._
 
 _Atualizado em 22/12/2026 (mapa no celular e cartão social): `tests/medicoes/celular.mjs` (manual)
 mede os cinco cenários do celular — botão ⓘ, cartão acima da folha, dica no pé/topo/borda e folha
@@ -381,7 +381,7 @@ de prometer rua. Remedido em 18/12/2026: 73 de 73 locais com coordenada, os 73 e
 | Requisito | Prova |
 | :--- | :--- |
 | o Dockerfile constrói com contexto na raiz e o DDL entra na imagem | job `Imagem de produção` |
-| `migrate --force` cria as 19 tabelas num Postgres vazio | mesmo job (mede `migrations` = 8 e as 19 tabelas) |
+| `migrate --force` cria as 19 tabelas num Postgres vazio | mesmo job (mede `migrations` = 9 e as 19 tabelas) |
 | `GET /healthz` responde 200 com `ok`, `banco.ok`, `latencia_ms` numérico e `commit` nulo (sem `RENDER_GIT_COMMIT` no job) | mesmo job (último passo, `jq -e`) |
 | o léxico de sinônimos entra no boot (61 termos) | mesmo job (mede a expansão de um termo) |
 | `/up` não toca no banco | mesmo job (`/up` responde com o banco recém-subido) |
