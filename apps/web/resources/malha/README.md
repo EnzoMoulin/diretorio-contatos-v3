@@ -40,9 +40,9 @@ Governador Lindenberg, Irupi, Ponto Belo, São Roque do Canaã, Sooretama, Vila 
 Valério. Base sem comarca com IBGE (a sintética do `migrate --seed` num clone sem o repo irmão)
 dá 78 sem comarca, que é a verdade daquela base.
 
-`/municipio/{ibge}` usa o mesmo cruzamento, mas só com comarca ativa e só com código presente
-na lista: comarca arquivada não declara atendimento, e IBGE inventado não pode fazer a
-contagem de "com comarca" passar de 78. Município com comarca ativa responde **302** para
+`/municipio/{ibge}` usa o mesmo cruzamento, mas só com comarca existente e só com código presente
+na lista; código presente não necessariamente tem comarca (o seed tem 9 assim), e IBGE inventado não
+pode fazer a contagem de "com comarca" passar de 78. Município com comarca responde **302** para
 `/comarca/{chave}` — o vínculo pode mudar sem o código IBGE mudar, então não é 301.
 
 ## Duas notas que evitam retrabalho

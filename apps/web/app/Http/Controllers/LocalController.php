@@ -15,8 +15,8 @@ class LocalController extends Controller
     {
         $local = $acao->executar($chave);
 
-        // Chave desconhecida, arquivada ou de setor sob unidade arquivada não
-        // vira tela: 404 como na comarca.
+        // Chave desconhecida ou de setor sob unidade ausente não vira tela:
+        // 404 como na comarca.
         abort_if($local === null, 404);
 
         // Setor não tem página: o endereço canônico é a unidade com a âncora.

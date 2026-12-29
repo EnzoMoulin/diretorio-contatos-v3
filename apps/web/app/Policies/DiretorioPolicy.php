@@ -34,7 +34,7 @@ final class DiretorioPolicy
 
     /**
      * O catálogo de estrutura (comarca, local, nó) nasce do seed; o painel
-     * edita e arquiva, não cria nem apaga. Contato e útil têm regra própria
+     * edita, não cria nem apaga. Contato e útil têm regra própria
      * (criarContato / criarUtil) e são os únicos recursos com página de criar.
      */
     public function create(Usuario $usuario): bool

@@ -53,8 +53,8 @@ function locais_fixture(): array
 
     $sede = Local::factory()->sede()->create(['ordem_num' => 1]);
 
-    // Dois nós de primeiro nível (um arquivado, que não conta) e um filho
-    // (que também não conta: `nos` é o primeiro nível, não a árvore).
+    // Dois nós de primeiro nível e um filho (que não conta: `nos` é o primeiro
+    // nível, não a árvore).
     $protocolo = No::factory()->create([
         'local_id' => $civel->id,
         'tipo' => 'UNIDADE',
@@ -67,7 +67,6 @@ function locais_fixture(): array
         'tipo' => 'UNIDADE',
         'nome' => 'Distribuição',
         'ordem_num' => 2,
-        'arquivado_em' => now(),
     ]);
 
     No::factory()->create([
@@ -115,13 +114,13 @@ it('lista os locais na ordem do catálogo, com a Sede primeiro', function () {
         ->toBe(['chave' => $f['vitoria']->chave, 'nome' => 'Vitória']);
 });
 
-it('conta em `nos` só o primeiro nível ativo e soma os contatos do local e dos nós', function () {
+it('conta em `nos` só o primeiro nível e soma os contatos do local e dos nós', function () {
     $f = locais_fixture();
 
     $resposta = $this->getJson('/api/v1/locais')->assertOk()->json();
     $civel = collect($resposta['locais'])->firstWhere('chave', $f['civel']->chave);
 
-    expect($civel['nos'])->toBe(1)      // 2 de primeiro nível, 1 arquivado; o filho não conta
+    expect($civel['nos'])->toBe(2)      // dois de primeiro nível; o filho não conta
         ->and($civel['contatos'])->toBe(2); // 1 no local + 1 no nó
 });
 

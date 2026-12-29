@@ -24,8 +24,7 @@ use Illuminate\Support\Facades\DB;
  *     agrupa cada rótulo onde a página o imprime e guarda `idx` da linha;
  *     `carregar-seed.py` leva esses campos para `ordem_num`/`ordem_idx` e a
  *     consulta ordena por `ordem_num`, `ordem_idx` e chave nessa sequência.
- *   - **Contagem é a da régua da capa**: subárvore ativa. Setor arquivado deixa
- *     de contar no pai; filho de nó arquivado não entra.
+ *   - **Contagem é a da régua da capa**: a subárvore inteira.
  *   - **Endereço e e-mail são do local.** O nó raramente tem endereço próprio
  *     (18 de 856 no seed); quando tem, é ele que a página mostra.
  *   - **A Sede é local como o fórum**: as unidades dela descem um nível e
@@ -68,7 +67,6 @@ final class ObterLocal
         $local = Local::query()
             ->with('comarca:id,chave,nome,codigo_ibge')
             ->where('chave', $chave)
-            ->whereNull('arquivado_em')
             ->first();
 
         if ($local !== null) {
@@ -78,21 +76,19 @@ final class ObterLocal
         $no = No::query()
             ->with([
                 'local.comarca:id,chave,nome,codigo_ibge',
-                'pai:id,chave,arquivado_em',
+                'pai:id,chave',
             ])
             ->where('chave', $chave)
-            ->whereNull('arquivado_em')
             ->first();
 
-        // Nó de local arquivado não tem página mesmo que o nó esteja ativo: a
-        // unidade sumiu da navegação, e chave órfã não vira tela.
-        if ($no === null || $no->local === null || $no->local->arquivado_em !== null) {
+        // Nó sem local no banco é chave órfã: não vira tela.
+        if ($no === null || $no->local === null) {
             return null;
         }
 
         if ($no->pai_id !== null) {
-            // Setor sob unidade arquivada também não tem destino válido.
-            if ($no->pai === null || $no->pai->arquivado_em !== null) {
+            // Setor sob unidade ausente também não tem destino válido.
+            if ($no->pai === null) {
                 return null;
             }
 
@@ -108,7 +104,7 @@ final class ObterLocal
     private function daLocal(Local $local): array
     {
         // A lista de unidades é a mesma do painel da comarca: uma fonte só para
-        // a régua de contagem (subárvore ativa, filho arquivado fora).
+        // a régua de contagem.
         $detalhe = $this->nosDoLocal->executar($local->chave);
 
         $contatos = $this->contatosDoLocal($local->id);
@@ -168,12 +164,11 @@ final class ObterLocal
             WITH RECURSIVE arvore AS (
                 SELECT n.id, n.pai_id, n.chave, n.nome, n.ordem_num, n.ordem_idx
                 FROM nos n
-                WHERE n.local_id = ? AND n.pai_id IS NULL AND n.arquivado_em IS NULL
+                WHERE n.local_id = ? AND n.pai_id IS NULL
                 UNION ALL
                 SELECT f.id, f.pai_id, f.chave, f.nome, f.ordem_num, f.ordem_idx
                 FROM nos f
                 JOIN arvore a ON f.pai_id = a.id
-                WHERE f.arquivado_em IS NULL
             )
             SELECT n.id, n.pai_id, n.chave, n.nome, n.ordem_num, n.ordem_idx,
                    ct.chave AS contato_chave, ct.tipo AS contato_tipo,
@@ -341,7 +336,6 @@ final class ObterLocal
             'foruns' => Local::query()
                 ->where('comarca_id', $local->comarca_id)
                 ->where('tipo', 'FORUM')
-                ->whereNull('arquivado_em')
                 ->count(),
         ];
     }
@@ -405,12 +399,11 @@ final class ObterLocal
             WITH RECURSIVE arvore AS (
                 SELECT n.id AS raiz_id, n.id
                 FROM nos n
-                WHERE n.pai_id = ? AND n.arquivado_em IS NULL
+                WHERE n.pai_id = ?
                 UNION ALL
                 SELECT a.raiz_id, f.id
                 FROM nos f
                 JOIN arvore a ON f.pai_id = a.id
-                WHERE f.arquivado_em IS NULL
             )
             SELECT r.chave AS setor_chave, r.tipo AS setor_tipo, r.nome AS setor_nome,
                    ct.chave AS contato_chave, ct.tipo AS contato_tipo,

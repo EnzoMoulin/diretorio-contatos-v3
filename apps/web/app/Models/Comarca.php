@@ -13,7 +13,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $codigo_ibge
  * @property float|null $ordem_num
  * @property int $ordem_idx
- * @property \Illuminate\Support\Carbon|null $arquivado_em
  */
 class Comarca extends Model
 {
@@ -31,7 +30,6 @@ class Comarca extends Model
         return [
             'ordem_num' => 'float',
             'ordem_idx' => 'integer',
-            'arquivado_em' => 'datetime',
             'criado_em' => 'datetime',
             'atualizado_em' => 'datetime',
         ];

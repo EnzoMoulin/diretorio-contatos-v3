@@ -218,7 +218,7 @@ publicava por unidade) e `contatos_sem_no`, o bloco que o catálogo imprime sem 
 | nós sem contato | 0 | o `HAVING COUNT(ct.id)>0` do v2 não descarta ninguém — as duas listas batem nome a nome |
 | contatos sem nó | 572 | de 1 a 25 por local; é o "Atendimento geral" virtual do v2 |
 | profundidade abaixo da raiz | 1 | nó → filho; a contagem da subárvore não depende disso |
-| nós arquivados no seed | 0 | a regra de arquivamento só é provada pela base sintética de `NosDoLocalTest` |
+| colunas `arquivado_*` | 0 | removidas do schema e da migration `000008`: o arquivamento não é usado no projeto |
 
 Medido contra o seed carregado: nos seis fóruns do fixture de `unidades`, nome, ordem e totais batem
 item a item — e o total por fórum fecha quando se soma `contatos_sem_no`. Nenhum contato do seed

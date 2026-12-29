@@ -56,8 +56,7 @@ class NoForm
                                         ->where(static fn (Builder $query) => $query->where('local_id', $local))
                                         ->where(static fn (Builder $query) => $pai === null
                                             ? $query->whereNull('pai_id')
-                                            : $query->where('pai_id', $pai))
-                                        ->whereNull('arquivado_em');
+                                            : $query->where('pai_id', $pai));
                                 },
                             ),
                     ])

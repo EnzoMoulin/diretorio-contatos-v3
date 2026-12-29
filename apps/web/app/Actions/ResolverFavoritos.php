@@ -23,9 +23,9 @@ use Illuminate\Support\Facades\DB;
  *     subtítulo (`nome`) reúne um ou mais números, e o favorito é do serviço,
  *     não do número. A chave `UTEIS-<slug do nome>` resolve para uma linha do
  *     tipo `setor`, com a contagem de números e a âncora do primeiro deles.
- *   - **Código que não existe mais não vira linha nem erro.** Setor arquivado,
- *     local removido ou chave inventada saem calados: a lista é histórica, e
- *     um favorito velho não pode derrubar a tela.
+ *   - **Código que não existe mais não vira linha nem erro.** Local removido
+ *     ou chave inventada saem calados: a lista é histórica, e um favorito
+ *     velho não pode derrubar a tela.
  *   - **A ordem é a do navegador**, não a do catálogo: é a ordem em que quem
  *     guardou espera ver.
  *   - **Setor aponta para a unidade com a âncora dele**, como o 302 da página
@@ -57,14 +57,12 @@ final class ResolverFavoritos
         $locais = Local::query()
             ->with('comarca:id,chave,nome')
             ->whereIn('chave', $chaves)
-            ->whereNull('arquivado_em')
             ->get()
             ->keyBy('chave');
 
         $nos = No::query()
-            ->with(['local', 'pai:id,chave,nome,pai_id,arquivado_em'])
+            ->with(['local', 'pai:id,chave,nome,pai_id'])
             ->whereIn('chave', $chaves)
-            ->whereNull('arquivado_em')
             ->get()
             ->keyBy('chave');
 
@@ -116,7 +114,7 @@ final class ResolverFavoritos
     /**
      * Serviço de Telefones úteis: o subtítulo é o local, com um ou mais
      * números. A chave vem do nome; chave que não corresponde a nenhum
-     * serviço atual some, como um setor arquivado.
+     * serviço atual some.
      *
      * @return array{chave: string, nome: string, tipo: string, contexto: string, contatos: int, url: string}|null
      */
@@ -173,7 +171,7 @@ final class ResolverFavoritos
      */
     private function linhaDoNo(No $no): ?array
     {
-        if ($no->local === null || $no->local->arquivado_em !== null) {
+        if ($no->local === null) {
             return null;
         }
 
@@ -189,10 +187,6 @@ final class ResolverFavoritos
         $degraus = 0;
 
         while ($ancestral !== null && $degraus++ < 10) {
-            if ($ancestral->arquivado_em !== null) {
-                return null;
-            }
-
             $raiz = $ancestral;
             $ancestral = $ancestral->pai;
         }
@@ -211,15 +205,14 @@ final class ResolverFavoritos
         ];
     }
 
-    /** Conta a subárvore ativa do nó — filho arquivado não soma. */
+    /** Conta a subárvore do nó inteira. */
     private function contatosDaSubarvore(int $noId): int
     {
         $sql = <<<'SQL'
             WITH RECURSIVE arvore AS (
-                SELECT id FROM nos WHERE id = ? AND arquivado_em IS NULL
+                SELECT id FROM nos WHERE id = ?
                 UNION ALL
                 SELECT f.id FROM nos f JOIN arvore a ON f.pai_id = a.id
-                WHERE f.arquivado_em IS NULL
             )
             SELECT count(*) AS total FROM contatos WHERE no_id IN (SELECT id FROM arvore)
             SQL;

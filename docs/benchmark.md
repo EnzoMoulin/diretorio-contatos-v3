@@ -218,7 +218,8 @@ Para o banco que já existia, a migration
 subiu de 5 para 7 invariantes: os três existem, são GIN trigram e válidos; e o `WITH trechos` na
 forma do `Buscar` os usa. Na base 1× (69 comarcas, 73 locais, 856 nós) os índices parciais
 existentes (`comarcas_nome_key`, `ix_locais_comarca`, `ux_nos_nome_irmao`) cobrem o
-`arquivado_em IS NULL` e o planejador prefere o índice menor ao GIN; por isso o invariante desliga
+`arquivado_em IS NULL` e o planejador prefere o índice menor ao GIN (medição de então: os cinco
+índices viraram totais em 29/12/2026, quando o arquivamento saiu do banco); por isso o invariante desliga
 `seqscan`, `indexscan` e `indexonlyscan` e testa a condição sem esse filtro — é a mesma expressão
 indexada que o `Buscar` usa. Na base 10× o `WITH trechos` inteiro escolhe os três GIN sozinho
 (`Bitmap Index Scan`, dois por braço: `%>` e `LIKE`).

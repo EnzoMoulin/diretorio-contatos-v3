@@ -27,18 +27,6 @@ it('redireciona o município com comarca ativa para a comarca', function () {
         ->assertStatus(302);
 });
 
-it('não redireciona com comarca arquivada — a base ativa não declara atendimento', function () {
-    Comarca::factory()->create([
-        'chave' => 'MUN0008',
-        'codigo_ibge' => '3200102',
-        'arquivado_em' => now(),
-    ]);
-
-    $this->get('/municipio/3200102')
-        ->assertOk()
-        ->assertSee('Sem comarca declarada nesta base');
-});
-
 it('abre o estado vazio do município sem comarca, com o nome e o destaque no mapa', function () {
     Comarca::factory()->create(['codigo_ibge' => '3205309']);
 
@@ -52,10 +40,9 @@ it('abre o estado vazio do município sem comarca, com o nome e o destaque no ma
         ->assertSee('"destaque":"3200102"', false);
 });
 
-it('conta só comarca ativa e só código que existe na malha', function () {
+it('conta só código que existe na malha', function () {
     Comarca::factory()->create(['codigo_ibge' => '3205309']);
     Comarca::factory()->create(['codigo_ibge' => '3201308']);
-    Comarca::factory()->create(['codigo_ibge' => '3200102', 'arquivado_em' => now()]);
     // IBGE que não é município do ES não pode inflar a contagem de "com comarca".
     Comarca::factory()->create(['codigo_ibge' => '9999999']);
 

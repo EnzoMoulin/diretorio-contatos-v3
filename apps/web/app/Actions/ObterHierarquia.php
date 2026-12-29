@@ -20,7 +20,6 @@ final class ObterHierarquia
     public function executar(): array
     {
         $comarcas = Comarca::query()
-            ->whereNull('arquivado_em')
             ->orderBy('ordem_num')
             ->orderBy('ordem_idx')
             ->orderBy('nome')
@@ -28,18 +27,15 @@ final class ObterHierarquia
 
         $sede = Local::query()
             ->where('tipo', 'SEDE')
-            ->whereNull('arquivado_em')
             ->orderBy('ordem_num')
             ->value('nome');
 
         return [
             'foruns_total' => Local::query()
                 ->where('tipo', 'FORUM')
-                ->whereNull('arquivado_em')
                 ->count(),
             'locais' => $comarcas->count() + ($sede === null ? 0 : 1),
             'nos_total' => No::query()
-                ->whereNull('arquivado_em')
                 ->count(),
             'ordem' => $sede === null
                 ? $comarcas->values()->all()

@@ -64,9 +64,9 @@ final class ConcederAcesso
     private function existe(string $nivel, string $chave): bool
     {
         return match ($nivel) {
-            'comarca' => Comarca::query()->where('chave', $chave)->whereNull('arquivado_em')->exists(),
-            'local' => Local::query()->where('chave', $chave)->whereNull('arquivado_em')->exists(),
-            'no' => No::query()->where('chave', $chave)->whereNull('arquivado_em')->exists(),
+            'comarca' => Comarca::query()->where('chave', $chave)->exists(),
+            'local' => Local::query()->where('chave', $chave)->exists(),
+            'no' => No::query()->where('chave', $chave)->exists(),
             default => false,
         };
     }
