@@ -438,6 +438,14 @@ Pedidos de acesso também mostram o progresso da base como legenda na toolbar, s
 título. As colunas de dados seguem alinhadas à esquerda. Ver itens 36 a 39 de
 `docs/v3-interface.md`.
 
+No mesmo dia o arquivamento saiu das listas: como não será usado no projeto, a coluna **Arquivada
+em**/**Arquivado em** e o filtro **Arquivamento** saíram das tabelas de **Comarcas**, **Locais** e
+**Unidades** (`ComarcasTable`, `LocaisTable`, `NosTable`); a coluna `arquivado_em` continua no
+banco e nas regras públicas (comarca, local e unidade arquivados seguem 404, e os selects de
+Local/Unidade em Contatos, Locais e Unidades seguem com `whereNull('arquivado_em')`).
+`PainelAdminTest` cobra a ausência da coluna e do filtro nas três listas. Ver item 40 de
+`docs/v3-interface.md`.
+
 **Estado em 24/12/2026:** o `/admin` entrou com Filament 5 no mesmo Laravel (ADR-011): login pelo
 model `Usuario` (e-mail/senha, só `ativo`; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR`
 pelo escopo) e cinco Resources: **Comarcas** — listagem com busca e filtro de arquivamento, edição

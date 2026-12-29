@@ -4,7 +4,6 @@ namespace App\Filament\Resources\Comarcas\Tables;
 
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -31,19 +30,6 @@ class ComarcasTable
                     ->label('Ordem')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('arquivado_em')
-                    ->label('Arquivada em')
-                    ->dateTime('d/m/Y H:i')
-                    ->placeholder('—')
-                    ->sortable(),
-            ])
-            ->filters([
-                TernaryFilter::make('arquivado_em')
-                    ->label('Arquivamento')
-                    ->placeholder('Todas')
-                    ->trueLabel('Arquivadas')
-                    ->falseLabel('Ativas')
-                    ->nullable(),
             ])
             ->recordActions([
                 EditAction::make(),

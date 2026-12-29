@@ -288,6 +288,8 @@ _Atualizado em 29/12/2026 (favicon do painel): `PainelLoginTest` ganhou "pede o 
 
 _Atualizado em 29/12/2026 (nomes longos em Unidades e dicas de hover em Pedidos): `PainelNosTest` ganhou "quebra os nomes longos de Unidade, Local e Unidade pai para a tabela caber" — cria um local, uma unidade raiz e um filho e exige `fi-ta-text fi-wrapped` nas cinco células de nome das duas linhas (Unidade e Local na raiz; Unidade, Local e Unidade pai no filho; sem `wrap()` a contagem é zero e a tabela pedia 1.017 px em 982 na página de nomes longos, 1.101 com a coluna de ações) —, e `PainelPedidosTest` ganhou "explica no hover o efeito de cada botão: aprovar e recusar têm dicas próprias" — o HTML do `/admin/pedidos` traz `content: 'Vincula o usuário e concede o acesso pedido'` no Aprovar e `content: 'Marca o pedido como recusado e guarda o motivo'` no Recusar (antes os dois traziam o texto do Aprovar). Suíte: **399 testes / 2.916 asserções** (+2 testes, +5 asserções)._
 
+_Atualizado em 29/12/2026 (coluna e filtro de arquivamento fora das listas): `PainelAdminTest` ganhou "não mostra a coluna nem o filtro de arquivamento nas listas de comarcas, locais e unidades" — monta `ListComarcas`, `ListLocais` e `ListNos` e exige `assertTableColumnDoesNotExist('arquivado_em')` e `getTable()->getFilter('arquivado_em')` nulo nas três, porque o arquivamento não será usado no projeto; a coluna e o filtro saíram de `ComarcasTable`, `LocaisTable` e `NosTable`. Suíte: **400 testes / 2.922 asserções** (+1 teste, +6 asserções)._
+
 ### 7. Banco: as 50 invariantes estruturais
 
 `db/verificar-schema.sql` guarda as regras que o banco não deixa violar. "Quem pode violar hoje" é a
