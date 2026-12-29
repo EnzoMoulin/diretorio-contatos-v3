@@ -31,6 +31,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -43,6 +44,13 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login(Login::class)
             ->brandName('Ramal · gestão')
+            // A marca visível tem as mesmas medidas da consulta (glifo R de
+            // 26 px, "Ramal" de 17 px, 9 px de vão) e troca o "· gestão" do
+            // `brandName` pelo selo "gestão" da tela de login: a área vira
+            // etiqueta, não sobrenome do produto. O `brandName` fica para o
+            // `<title>` ("Visão geral - Ramal · gestão").
+            ->brandLogo(new HtmlString('<span class="ramal-logo-nome">Ramal</span><span class="ramal-logo-selo">gestão</span>'))
+            ->brandLogoHeight('1.625rem')
             // Caminho relativo de propósito: `asset()` monta a URL com o `APP_URL`
             // do painel (http em produção) e o browser bloqueia o ícone por
             // conteúdo misturado. A consulta já usa `/favicon.svg` no mesmo formato.

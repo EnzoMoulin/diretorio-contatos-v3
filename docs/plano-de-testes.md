@@ -292,6 +292,8 @@ _Atualizado em 29/12/2026 (coluna e filtro de arquivamento fora das listas): `Pa
 
 _Atualizado em 29/12/2026 (arquivamento removido do banco e das regras): a migration `000008` derrubou `arquivado_em`/`arquivado_por`/`arquivado_motivo` de `comarcas`, `locais` e `nos` e o `db/schema.sql` perdeu as colunas e os cinco predicados `WHERE arquivado_em IS NULL` dos índices; `db/verificar-schema.sql` ganhou a invariante negativa (33) e perdeu o teste de subárvore, ficando com **49 invariantes estruturais** (51 PASS com idempotência e reaplicação). Os testes que provavam 404/302/filtro por arquivamento saíram ou encolheram, e `MunicipioTest` perdeu o caso "não redireciona com comarca arquivada". Suíte: **397 testes / 2.908 asserções** (3 casos a menos)._
 
+_Atualizado em 29/12/2026 (marca do painel com o selo gestão): `PainelAdminTest` ganhou "usa a marca da consulta no painel, com o selo gestão no lugar do ponto médio" — exige o lockup `ramal-logo-nome` + `ramal-logo-selo` no HTML (topbar e cabeçalho da gaveta, que fica no DOM mesmo escondido), o `style="height: 1.625rem;"` do `brandLogoHeight` e o `<title>` "Ramal · gestão"; o wordmark visível deixa de carregar o "· gestão" do `brandName`. Suíte: **398 testes / 2.912 asserções** (+1 teste, +4 asserções)._
+
 ### 7. Banco: as 49 invariantes estruturais
 
 `db/verificar-schema.sql` guarda as regras que o banco não deixa violar. "Quem pode violar hoje" é a
