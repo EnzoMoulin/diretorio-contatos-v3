@@ -57,11 +57,13 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
   quem olhou — Telefones úteis só para ADMIN/DEMO), **Fila de trabalho** (Conferência e Pedidos de
   acesso pendentes, com o mesmo texto do subtítulo das telas) e **Últimas mudanças** (seis linhas do
   histórico com a mudança inteira e atalho para a trilha). As seis listas de recursos mostram a
-  contagem do escopo e o que listam como legenda de 14 px na faixa da busca — sem trilha nem
-  subtítulo de página —, com a coluna de ações presa à direita (`position: sticky`) e Chave/CEP/
+  contagem do escopo e o que listam como legenda na faixa da busca (16 px a partir de 1200 px; 14 px abaixo disso) — sem trilha nem
+  subtítulo de página —, com a coluna de ações presa à direita (`position: sticky`) e os botões
+  centralizados na célula ("Editar", "Conferir", "Aprovar", "Recusar") e Chave/CEP/
   Chave/Documento ocultas por padrão em "Alternar colunas" para a tabela caber a 1366 px;
-  Conferência, Histórico e Pedidos de acesso mantêm o subtítulo sob o título, e a Visão geral não
-  tem subtítulo (29/12/2026). O grupo da sidebar é **Canais** (Contatos e Telefones úteis). A sidebar traz **Unidades** (SVG próprio de
+  Conferência, Histórico e Pedidos de acesso também mostram o progresso da base como legenda na
+  toolbar, sem subtítulo sob o título (29/12/2026), e a Visão geral não
+  tem subtítulo. O grupo da sidebar é **Canais** (Contatos e Telefones úteis). A sidebar traz **Unidades** (SVG próprio de
   organograma) e **Telefones úteis** (fone com ondas, o mesmo do rail público) — os dois com SVG
   próprio 24×24 no menu e no cartão do resumo — e **Pedidos de acesso**. Sem import/export de planilha.
 - `GET /api/v1/hierarquia`, `GET /api/v1/busca?q=&limite=`, `GET /api/v1/locais?comarca=&tipo=`,

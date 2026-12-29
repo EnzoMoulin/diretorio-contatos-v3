@@ -15,7 +15,6 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 
@@ -55,14 +54,15 @@ class Conferencia extends Page implements HasTable
             && Gate::forUser(auth()->user())->allows('viewAny', Contato::class);
     }
 
-    public function getSubheading(): string|Htmlable|null
+    /** O progresso da base como legenda da toolbar da tabela (29/12/2026). */
+    public function legendaDaTabela(): string
     {
         return self::subtitulo();
     }
 
     /**
      * O progresso da Conferência na base inteira (não o da página filtrada):
-     * a fonte única do subtítulo da tela e do cartão "Conferência" do Painel
+     * a fonte única da legenda da tela e do cartão "Conferência" do Painel
      * de Controle.
      *
      * @return array{conferidos: int, com_documento: int, sem_documento: int}
@@ -85,7 +85,7 @@ class Conferencia extends Page implements HasTable
         ];
     }
 
-    /** O subtítulo por extenso — o mesmo texto no cartão do painel. */
+    /** A legenda por extenso — o mesmo texto no cartão do painel. */
     public static function subtitulo(): string
     {
         $numeros = self::numeros();
