@@ -442,6 +442,20 @@ login, sem import/export de planilha exposto) foi removida em 26/12/2026 (#184):
 corrigiu o advisory no 4.x, o lock subiu e o `composer audit` está limpo sem `ignore-id` (ADR-011,
 revisado).
 
+Em 28/12/2026 o **Painel de Controle** (`/admin`, primeira tela do painel) deixou de ser só o
+cartão de boas-vindas (`AccountWidget`, removido) e virou **dashboard** em três blocos:
+**Resumo da base** (`ResumoDaBase`, `StatsOverviewWidget`) — um cartão por lista do menu, com a
+contagem do `getEloquentQuery` do próprio Resource (o número é o que a lista mostra ao abrir, no
+escopo de quem olhou), rótulo/ícone/link do Resource e os Telefones Úteis só para ADMIN/DEMO, que
+são quem os lê; **Fila de trabalho** (`FilaDeTrabalho`) — a Conferência em percentual e os Pedidos
+pendentes, com os textos de `Conferencia::numeros()`/`subtitulo()` e `Pedidos::numeros()`/
+`subtitulo()`, extraídos das Pages para serem a fonte única do subtítulo e do cartão; **Últimas
+mudanças** (`UltimasMudancas`, `TableWidget`) — as seis últimas linhas do `historico` (quando,
+entidade, chave, ação, mudança inteira e autor legível) com o botão para a trilha. Os rótulos da
+trilha (`ENTIDADES`, `ACOES`, `mudancaComoTexto()`, `autorLegivel()`) moraram da Page `Historico`
+para o model `Historico`, consumidos pela aba e pelo widget; os três widgets nascem completos
+(`$isLazyLoaded = false`).
+
 A **Conferência** mostra a fila inteira ao admin; a ação `conferir` só habilita dentro do escopo
 (decisão de 26/11). O `v3.0` não tem `POST /entrar`: o login é `/admin` do Filament; o teste do demo é
 "sem `APP_DEMO` o usuário demo não existe ou não entra".
@@ -616,7 +630,7 @@ implementa.
 | 3 | Policies de escopo por nó + testes de Policy sem HTTP | paridade dos 36 casos do v2 em `docs/paridade-testes-v2.md`; `ADMIN` ∨ escopo (`GESTOR_COMARCA`/`EDITOR`), `DEMO` só lê; nenhum teste depende de rota do Filament |
 | 4 | API `/api/v1` só leitura + testes de contrato | rotas do contrato respondendo |
 | 5 | **Issue #75** — consulta pública: topbar, rail, mapa, painel, 7 estados, celular, tema escuro e claro (stack da consulta: **Blade + Alpine**, decidido em 10/12/2026; o protótipo é Blade + Alpine) | estados 1–7 navegáveis com dado real; os dois temas medidos |
-| 6 | Admin Filament: CRUD, pedidos, aprovação, histórico — **entregue em 25/12/2026** (`/admin` + login + Comarcas + Locais + Nós + Contatos + Úteis + Usuários + Conferência + Histórico + Pedidos; formulários longos e escrita de Contatos/Úteis desde 25/12/2026; sem criar/apagar em Comarcas, Locais, Nós e Usuários) | editar contato muda o histórico — **cumprido** (`RegistraAlteracaoNoHistorico` + `PainelHistoricoTest`) |
+| 6 | Admin Filament: CRUD, pedidos, aprovação, histórico — **entregue em 25/12/2026** (`/admin` + login + Comarcas + Locais + Nós + Contatos + Úteis + Usuários + Conferência + Histórico + Pedidos; formulários longos e escrita de Contatos/Úteis desde 25/12/2026; sem criar/apagar em Comarcas, Locais, Nós e Usuários; o Painel de Controle virou dashboard em 28/12/2026) | editar contato muda o histórico — **cumprido** (`RegistraAlteracaoNoHistorico` + `PainelHistoricoTest`) |
 | 7 | Deploy Render + Neon, README com quadro de estado, ADR-010 | URL viva e `/up` sem banco |
 
 O item 3 não porta o `test_regras` inteiro: dos 20 casos, 3 são de escopo, 7 são do fluxo de pedidos

@@ -25,6 +25,27 @@ class Historico extends Model
     /** Chave interna e carimbos de tempo não são conteúdo do dado e ficam fora do retrato. */
     public const CAMPOS_FORA_DO_RETRATO = ['id', 'criado_em', 'atualizado_em'];
 
+    /** Rótulos legíveis das entidades que a trilha registra (`entidade` → rótulo). */
+    public const ENTIDADES = [
+        'contato' => 'Contato',
+        'no' => 'Nó',
+        'local' => 'Local',
+        'comarca' => 'Comarca',
+        'util' => 'Útil',
+    ];
+
+    /** Rótulos legíveis das ações da trilha (`acao` → rótulo). */
+    public const ACOES = [
+        'criar' => 'Criar',
+        'atualizar' => 'Atualizar',
+        'conferir' => 'Conferir',
+        'remover' => 'Remover',
+        'arquivar' => 'Arquivar',
+        'restaurar' => 'Restaurar',
+        'importar' => 'Importar',
+        'expurgar' => 'Expurgar',
+    ];
+
     protected $table = 'historico';
 
     public $timestamps = false;
@@ -91,6 +112,58 @@ class Historico extends Model
         }
 
         return $retrato;
+    }
+
+    /**
+     * A mudança registrada em uma linha legível: um `campo: antes → depois`
+     * por campo do retrato (ou só `campo: valor` quando não mudou). É o mesmo
+     * texto na aba Histórico e no widget "Últimas mudanças" do painel.
+     */
+    public function mudancaComoTexto(): string
+    {
+        $antes = $this->antes ?? [];
+        $depois = $this->depois ?? [];
+        $campos = array_unique([...array_keys($antes), ...array_keys($depois)]);
+
+        $partes = [];
+
+        foreach ($campos as $campo) {
+            $de = self::valorLegivel($antes[$campo] ?? null);
+            $para = self::valorLegivel($depois[$campo] ?? null);
+
+            $partes[] = $de === $para ? "{$campo}: {$para}" : "{$campo}: {$de} → {$para}";
+        }
+
+        return implode(' · ', $partes);
+    }
+
+    /**
+     * Nome legível do autor opaco (`usr_00042:admin` → "Enzo Moulin (admin)").
+     * O que não casa com o formato do schema sai como veio.
+     */
+    public static function autorLegivel(string $autor): string
+    {
+        if ($autor === '') {
+            return '—';
+        }
+
+        if (! preg_match('/^usr_(\d+):([a-z]+)$/', $autor, $partes)) {
+            return $autor;
+        }
+
+        $nome = Usuario::query()->whereKey((int) $partes[1])->value('nome');
+
+        return $nome === null ? $autor : sprintf('%s (%s)', $nome, $partes[2]);
+    }
+
+    private static function valorLegivel(mixed $valor): string
+    {
+        return match (true) {
+            $valor === null => '(vazio)',
+            is_bool($valor) => $valor ? 'sim' : 'não',
+            is_array($valor) => (string) json_encode($valor, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            default => (string) $valor,
+        };
     }
 
     /**

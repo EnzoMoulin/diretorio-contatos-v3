@@ -52,7 +52,11 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
   (`/admin/historico`: trilha do dado com autor, ação e antes/depois; toda edição dos Resources
   grava ali) e **Pedidos** (`/admin/pedidos`: fila de pedidos de acesso com **Aprovar** — vincula o
   usuário do e-mail e concede o escopo pedido — e **Recusar** com motivo obrigatório, só para ADMIN
-  ativo; o demo lê). Sem import/export de planilha.
+  ativo; o demo lê). A entrada `/admin` é o **Painel de Controle**, um dashboard em três blocos:
+  **Resumo da base** (contagem e link de cada lista do menu, pelo escopo de quem olhou — Telefones
+  Úteis só para ADMIN/DEMO), **Fila de trabalho** (Conferência e Pedidos pendentes, com o mesmo
+  texto do subtítulo das telas) e **Últimas mudanças** (seis linhas do histórico com a mudança
+  inteira e atalho para a trilha). Sem import/export de planilha.
 - `GET /api/v1/hierarquia`, `GET /api/v1/busca?q=&limite=`, `GET /api/v1/locais?comarca=&tipo=`,
   `GET /api/v1/locais/{chave}/nos` e `GET /api/v1/contatos` — API de leitura no contrato do v2;
   `docs/paridade-contrato-v2.md` registra as duas lacunas declaradas.

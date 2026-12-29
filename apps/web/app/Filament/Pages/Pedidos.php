@@ -54,15 +54,37 @@ class Pedidos extends Page implements HasTable
 
     public function getSubheading(): string|Htmlable|null
     {
+        return self::subtitulo();
+    }
+
+    /**
+     * A fila de Pedidos na base inteira: a fonte única do subtítulo da tela e
+     * do cartão "Pedidos de acesso" do Painel de Controle.
+     *
+     * @return array{pendentes: int, total: int}
+     */
+    public static function numeros(): array
+    {
         $linha = Pedido::query()
             ->selectRaw("count(*) filter (where status = 'pendente') as pendentes, count(*) as total")
             ->toBase()
             ->first();
 
+        return [
+            'pendentes' => (int) $linha->pendentes,
+            'total' => (int) $linha->total,
+        ];
+    }
+
+    /** O subtítulo por extenso — o mesmo texto no cartão do painel. */
+    public static function subtitulo(): string
+    {
+        $numeros = self::numeros();
+
         return sprintf(
-            '%d aguardando decisão · %d no total',
-            (int) $linha->pendentes,
-            (int) $linha->total,
+            '%s aguardando decisão · %s no total',
+            number_format($numeros['pendentes'], 0, ',', '.'),
+            number_format($numeros['total'], 0, ',', '.'),
         );
     }
 
