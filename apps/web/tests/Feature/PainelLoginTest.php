@@ -26,6 +26,15 @@ it('abre a entrada do painel com a identidade do Ramal', function () {
         ->assertSee('wire:model="data.password"', false);
 });
 
+it('pede o favicon do painel em caminho relativo, para não cair em conteúdo misturado', function () {
+    // `asset('favicon.svg')` montava `http://.../favicon.svg` com o APP_URL de
+    // produção e o Chromium bloqueava o ícone na página https.
+    $this->get('/admin/login')
+        ->assertOk()
+        ->assertSee('<link rel="icon" href="/favicon.svg"', false)
+        ->assertDontSee('http://localhost/favicon.svg', false);
+});
+
 it('entrega o JavaScript do Livewire que o login e o olho da senha usam', function () {
     // Sem este script o `wire:submit` não intercepta o formulário: vira GET
     // nativo (e-mail, senha e remember na URL) e o Alpine do olhinho não liga.
