@@ -431,8 +431,9 @@ três blocos, e, para a tabela caber a 1366 px sem cortar a ação, Chave/CEP (U
 Chave (Contatos) e Documento (Conferência) nascem ocultas em "Alternar colunas" e a coluna de
 ações fica presa à direita (`position: sticky`) e com os botões centralizados na célula
 (`text-align: center`, `padding-inline: 12px`, `justify-content: center`); Conferência, Histórico e
-Pedidos de acesso mantêm o subtítulo. As colunas de dados seguem alinhadas à esquerda. Ver itens 36
-e 37 de `docs/v3-interface.md`.
+Pedidos de acesso também mostram o progresso da base como legenda na toolbar, sem subtítulo sob o
+título. As colunas de dados seguem alinhadas à esquerda. Ver itens 36, 37 e 38 de
+`docs/v3-interface.md`.
 
 **Estado em 24/12/2026:** o `/admin` entrou com Filament 5 no mesmo Laravel (ADR-011): login pelo
 model `Usuario` (e-mail/senha, só `ativo`; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR`

@@ -18,7 +18,6 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -52,13 +51,14 @@ class Pedidos extends Page implements HasTable
         return auth()->user() instanceof Usuario;
     }
 
-    public function getSubheading(): string|Htmlable|null
+    /** O progresso da base como legenda da toolbar da tabela (29/12/2026). */
+    public function legendaDaTabela(): string
     {
         return self::subtitulo();
     }
 
     /**
-     * A fila de Pedidos na base inteira: a fonte única do subtítulo da tela e
+     * A fila de Pedidos na base inteira: a fonte única da legenda da tela e
      * do cartão "Pedidos de acesso" da Visão geral.
      *
      * @return array{pendentes: int, total: int}
@@ -76,7 +76,7 @@ class Pedidos extends Page implements HasTable
         ];
     }
 
-    /** O subtítulo por extenso — o mesmo texto no cartão do painel. */
+    /** A legenda por extenso — o mesmo texto no cartão do painel. */
     public static function subtitulo(): string
     {
         $numeros = self::numeros();

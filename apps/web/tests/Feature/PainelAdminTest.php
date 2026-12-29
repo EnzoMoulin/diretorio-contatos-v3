@@ -181,7 +181,7 @@ it('mostra a sidebar do painel com os três grupos e os itens na ordem do plano'
     ]);
 });
 
-it('leva a contagem das listas para a legenda da tabela e tira o subtítulo da Visão geral', function () {
+it('leva a contagem das listas e o progresso das filas para a legenda da tabela e tira o subtítulo da Visão geral', function () {
     $this->actingAs(Usuario::factory()->admin()->create());
 
     $comarca = Comarca::factory()->create();
@@ -219,12 +219,31 @@ it('leva a contagem das listas para a legenda da tabela e tira o subtítulo da V
     $this->get('/admin/usuarios')
         ->assertOk()
         ->assertSeeHtml('<p class="ramal-legenda-tabela">1 usuário no total · 1 ativo</p>');
+
+    // Conferência, Histórico e Pedidos de acesso: o progresso da base também
+    // vira legenda na toolbar, não subtítulo sob o título (29/12/2026).
+    $this->get('/admin/conferencia')
+        ->assertOk()
+        ->assertSeeHtml('<p class="ramal-legenda-tabela">0 de 0 com documento conferidos · 1 sem documento</p>');
+
+    $this->get('/admin/historico')
+        ->assertOk()
+        ->assertSeeHtml('<p class="ramal-legenda-tabela">0 mudanças registradas · expurgo de 180 dias</p>');
+
+    $this->get('/admin/pedidos')
+        ->assertOk()
+        ->assertSeeHtml('<p class="ramal-legenda-tabela">0 aguardando decisão · 0 no total</p>');
 });
 
-it('tira a trilha Recurso › Listar e o subtítulo do cabeçalho das seis listas', function () {
+it('tira a trilha Recurso › Listar e o subtítulo do cabeçalho das nove abas', function () {
     $this->actingAs(Usuario::factory()->admin()->create());
 
-    foreach (['/admin/comarcas', '/admin/locais', '/admin/nos', '/admin/contatos', '/admin/uteis', '/admin/usuarios'] as $url) {
+    $rotas = [
+        '/admin/comarcas', '/admin/locais', '/admin/nos', '/admin/contatos', '/admin/uteis',
+        '/admin/usuarios', '/admin/conferencia', '/admin/historico', '/admin/pedidos',
+    ];
+
+    foreach ($rotas as $url) {
         $this->get($url)
             ->assertOk()
             ->assertDontSee('fi-breadcrumbs', false)

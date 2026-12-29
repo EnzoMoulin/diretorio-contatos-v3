@@ -3,7 +3,10 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Auth\Login;
+use App\Filament\Pages\Conferencia;
 use App\Filament\Pages\Dashboard;
+use App\Filament\Pages\Historico;
+use App\Filament\Pages\Pedidos;
 use App\Filament\Resources\Comarcas\Pages\ListComarcas;
 use App\Filament\Resources\Contatos\Pages\ListContatos;
 use App\Filament\Resources\Locais\Pages\ListLocais;
@@ -98,8 +101,8 @@ class AdminPanelProvider extends PanelProvider
      * vira legenda da tabela, na faixa da busca, no lugar do subtítulo
      * grande sob o título (29/12/2026). O texto continua vindo de
      * `legendaDaTabela()` de cada página; o hook só o leva para dentro da
-     * toolbar. Vale para as seis listas de recursos — Conferência, Histórico
-     * e Pedidos descrevem o progresso da base, não a tabela filtrada.
+     * toolbar. Vale para as seis listas de recursos e para Conferência,
+     * Histórico e Pedidos de acesso (29/12/2026), as nove abas com tabela.
      */
     public function boot(): void
     {
@@ -113,6 +116,9 @@ class AdminPanelProvider extends PanelProvider
                 ListContatos::class,
                 ListUteis::class,
                 ListUsuarios::class,
+                Conferencia::class,
+                Historico::class,
+                Pedidos::class,
             ],
         );
     }
