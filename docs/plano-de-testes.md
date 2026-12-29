@@ -278,6 +278,8 @@ _Atualizado em 29/12/2026 (sidebar do gestor e caixa de frase): `PainelAdminTest
 
 _Atualizado em 29/12/2026 (rótulos e SVG próprio): com **Visão geral** (`App\Filament\Pages\Dashboard`), **Unidades** (Resource `No`) e **Pedidos de acesso** na sidebar, `PainelAdminTest` ganhou um teste que cobra o SVG próprio de Unidades no menu (`HtmlString` com o organograma 24×24), `PainelDashboardTest` passou a exigir o título **Visão geral** e os cartões **Unidades**, e `PainelNosTest` exige "Unidades" e "Unidade pai" na listagem. Suíte: **393 testes / 2.856 asserções** (+1 teste, +6 asserções)._
 
+_Atualizado em 29/12/2026 (fone com ondas em Telefones úteis): `PainelAdminTest` ganhou "mostra o fone com ondas de Telefones úteis no menu e no cartão, no lugar do Heroicon" — cobra `UtilResource::getNavigationIcon()` como `HtmlString`, o caminho do fone com ondas e a escala 0,975 no `/admin` —, e o menu de **Telefones úteis** usa o mesmo glifo do rail público no lugar do `Heroicon::OutlinedPhoneArrowUpRight`. Suíte: **394 testes / 2.860 asserções** (+1 teste, +4 asserções)._
+
 ### 7. Banco: as 50 invariantes estruturais
 
 `db/verificar-schema.sql` guarda as regras que o banco não deixa violar. "Quem pode violar hoje" é a

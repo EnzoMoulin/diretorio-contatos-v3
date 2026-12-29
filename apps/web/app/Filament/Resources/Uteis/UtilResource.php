@@ -13,18 +13,17 @@ use App\Models\Usuario;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Auth\Access\Response;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 
 class UtilResource extends Resource
 {
     protected static ?string $slug = 'uteis';
 
     protected static ?string $model = TelefoneUtil::class;
-
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoneArrowUpRight;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Contatos';
 
@@ -33,6 +32,28 @@ class UtilResource extends Resource
     protected static ?string $pluralModelLabel = 'telefones úteis';
 
     protected static ?int $navigationSort = 2;
+
+    /**
+     * O mesmo fone com ondas do rail público (`@case('uteis')` do x-icone):
+     * o Heroicon de telefone com seta repetia a silhueta de Contatos e a
+     * seta lia "encaminhar/abrir fora". Aqui a tinta bate com o fone de
+     * Contatos (19,5 × 19,5 em caixa de 24) — no rail a escala é 0,81 porque
+     * lá o bocal de Telefones tem 16,2 — e o traço é o 1,5 dos Heroicons do
+     * menu. Vai como Htmlable para o SVG herdar `currentColor` do tema; o
+     * cartão do Resumo da base lê o mesmo método.
+     */
+    public static function getNavigationIcon(): string|BackedEnum|Htmlable|null
+    {
+        return new HtmlString(<<<'SVG'
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <g transform="translate(12 12) scale(0.975) translate(-12 -12)">
+                    <path vector-effect="non-scaling-stroke" d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>
+                    <path vector-effect="non-scaling-stroke" d="M14.05 2a9 9 0 0 1 8 7.94"/>
+                    <path vector-effect="non-scaling-stroke" d="M14.05 6A5 5 0 0 1 18 10"/>
+                </g>
+            </svg>
+            SVG);
+    }
 
     public static function form(Schema $schema): Schema
     {

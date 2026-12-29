@@ -3,12 +3,14 @@
 use App\Actions\ConcederAcesso;
 use App\Filament\Auth\Login;
 use App\Filament\Resources\Comarcas\ComarcaResource;
+use App\Filament\Resources\Uteis\UtilResource;
 use App\Models\Comarca;
 use App\Models\Local;
 use App\Models\No;
 use App\Models\Usuario;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\HtmlString;
 use Livewire\Livewire;
 
 /**
@@ -183,6 +185,17 @@ it('usa o SVG próprio de Unidades no menu, no lugar de um Heroicon', function (
         ->assertOk()
         ->assertSee('M12 7.75v3.25M6 11h12M6 11v3.25M18 11v3.25', false)
         ->assertSeeHtml('<rect x="8.25" y="3.25" width="7.5" height="4.5" rx="1.5"/>');
+});
+
+it('mostra o fone com ondas de Telefones úteis no menu e no cartão, no lugar do Heroicon', function () {
+    $this->actingAs(Usuario::factory()->admin()->create());
+
+    expect(UtilResource::getNavigationIcon())->toBeInstanceOf(HtmlString::class);
+
+    $this->get('/admin')
+        ->assertOk()
+        ->assertSee('M13.832 16.568a1 1 0 0 0 1.213-.303', false)
+        ->assertSee('translate(12 12) scale(0.975) translate(-12 -12)', false);
 });
 
 it('mostra ao gestor só as abas do escopo dele, sem Telefones úteis', function () {
