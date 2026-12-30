@@ -294,6 +294,8 @@ _Atualizado em 29/12/2026 (arquivamento removido do banco e das regras): a migra
 
 _Atualizado em 29/12/2026 (marca do painel com o selo gestão): `PainelAdminTest` ganhou "usa a marca da consulta no painel, com o selo gestão no lugar do ponto médio" — exige o lockup `ramal-logo-nome` + `ramal-logo-selo` no HTML (topbar e cabeçalho da gaveta, que fica no DOM mesmo escondido), o `style="height: 1.625rem;"` do `brandLogoHeight` e o `<title>` "Ramal · gestão"; o wordmark visível deixa de carregar o "· gestão" do `brandName`. Suíte: **398 testes / 2.912 asserções** (+1 teste, +4 asserções)._
 
+_Atualizado em 29/12/2026 (selo único nas três telas e topbar do painel no bloco da consulta): `PainelAdminTest` passou a chamar "usa a marca da consulta no painel, com o descritor e o selo gestão no canto direito" e cobra o lockup `ramal-logo-nome` + `ramal-logo-desc` nas duas cópias do HTML (topbar e cabeçalho da gaveta, que fica no DOM mesmo escondido), o `style="height: 1.625rem;"`, a ausência de `ramal-logo-selo` e o `.selo.ramal-selo` uma vez dentro de `.fi-topbar-end`; `HierarquiaTest` e `PainelLoginTest` passaram a cobrar as classes `selo selo-demo` e `selo rl-selo` no HTML, para a pílula compartilhada (`resources/css/selo.css`) não sair de uma das três telas. Suíte: **398 testes / 2.919 asserções** (+7 asserções)._
+
 ### 7. Banco: as 49 invariantes estruturais
 
 `db/verificar-schema.sql` guarda as regras que o banco não deixa violar. "Quem pode violar hoje" é a

@@ -33,7 +33,7 @@
                 </span>
                 <span class="rl-marca-nome">
                     <b>Ramal</b>
-                    <span class="rl-selo">gestão</span>
+                    <span class="selo rl-selo">gestão</span>
                 </span>
             </header>
 

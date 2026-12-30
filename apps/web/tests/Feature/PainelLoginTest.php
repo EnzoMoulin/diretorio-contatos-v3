@@ -13,6 +13,7 @@ it('abre a entrada do painel com a identidade do Ramal', function () {
         ->assertSee('Entrar no painel')
         ->assertSee('O contato certo,')
         ->assertSee('na comarca certa.')
+        ->assertSee('class="selo rl-selo"', false)
         ->assertSee('malha-es.svg', false)
         ->assertSee('Fonte: IBGE — malha municipal do Espírito Santo (ES)')
         ->assertSee('Voltar para a consulta')

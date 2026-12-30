@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./selo.css";
 
 @source "../views/**/*.blade.php";
 @source "../js/**/*.js";
@@ -362,17 +363,12 @@ body.app {
     pointer-events: none;
 }
 
+/* O selo "Demonstração" usa a pílula compartilhada `.selo` (selo.css) e aqui
+   só define o par de cores do estado; a medida é a mesma de "gestão" na
+   topbar do painel e na entrada (29/12/2026). */
 .selo-demo {
-    border: 1px solid var(--control-border);
-    border-radius: 999px;
-    padding: 5px 10px;
-    color: var(--text-muted);
-    font-family: var(--fonte-mono);
-    font-size: 10.5px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    white-space: nowrap;
+    --selo-cor: var(--text-muted);
+    --selo-fio: var(--control-border);
 }
 
 .botao-menu {
@@ -561,10 +557,14 @@ body.app {
 }
 
 /* ------------------------------------------------------------------ drawer */
-/* Em 320 px a marca inteira (ícone + "Ramal") com o selo visível espremia o
-   botão de menu para 29 px, abaixo dos 44 px de alvo. Abaixo de 340 px fica só
-   o símbolo; o nome continua na árvore de acessibilidade. */
-@media (max-width: 339px) {
+/* Em telas muito estreitas a marca inteira (ícone + "Ramal") com o selo visível
+   espremia o botão de menu para 29 px, abaixo dos 44 px de alvo. Abaixo de
+   360 px fica só o símbolo; o nome continua na árvore de acessibilidade.
+   O corte era 340 px enquanto o selo do celular tinha 9,5 px (95,5 px de
+   largura); a pílula única de 10,5 px (113,3 px) empurrou o total mínimo para
+   352,8 px (com os botões de 44 e as calhas de 16), então 360 px é o primeiro
+   múltiplo de 10 que cabe com folga. */
+@media (max-width: 359px) {
     .marca-texto {
         position: absolute;
         width: 1px;
@@ -637,11 +637,6 @@ body.app {
 
     .area {
         padding: 16px 12px 32px;
-    }
-
-    .selo-demo {
-        font-size: 9.5px;
-        padding: 4px 8px;
     }
 
     .gaveta {

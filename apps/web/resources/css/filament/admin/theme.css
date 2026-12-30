@@ -1,5 +1,6 @@
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
 @import './login.css';
+@import '../../selo.css';
 
 @source '../../../../app/Filament/**/*.php';
 @source '../../../../resources/views/filament/**/*.blade.php';
@@ -146,6 +147,22 @@ html.fi {
     box-shadow: none;
 }
 
+/* A topbar da consulta tem 28 px de calha nos dois lados a partir de 1024 px
+   (o padding de 16 px do topbar mais os 12 px que o Filament dá ao logo). O
+   painel só chegava a 28 à esquerda; o avatar terminava a 16 px da borda. Em
+   ≥1024 a margem direita também vira 28 px (29/12/2026). */
+@media (min-width: 1024px) {
+    .fi-topbar {
+        padding-inline-end: 1.75rem;
+    }
+}
+
+/* O selo e o avatar respiram com 12 px, como o selo e o botão de tema na
+   consulta (`.topo-acoes`), em vez dos 16 px do `gap-x-4` do Filament. */
+.fi-topbar-end {
+    column-gap: 0.75rem;
+}
+
 .fi-sidebar {
     border-right: 1px solid var(--ramal-rule);
 }
@@ -169,6 +186,7 @@ html.fi {
     font-weight: 600;
     line-height: 1.5;
     letter-spacing: -0.01em;
+    white-space: nowrap;
 }
 
 .fi-logo::before {
@@ -191,22 +209,64 @@ html.fi {
     color: var(--ramal-accent);
 }
 
-/* Selo "gestão": a mesma pílula do login (`.rl-selo`) — mono de 10,5 px em
-   caixa alta, 0,14em e fio de 1 px no acento. Aqui o texto usa o
-   `--ramal-accent` do tema (no claro, #0b6b62, o par AA sobre o fundo); no
-   login o selo fica no painel escuro nos dois temas e por isso mantém o
-   teal fixo. */
-.ramal-logo-selo {
-    padding: 0.21875rem 0.5rem;
-    border: 1px solid var(--ramal-selo-fio);
-    border-radius: 999px;
-    color: var(--ramal-accent);
-    font-family: var(--font-family-mono);
-    font-size: 0.65625rem;
-    font-weight: 500;
+/* O descritor do produto entra no lockup do painel, como na consulta: o nome
+   oficial "Contatos do Judiciário do Espírito Santo" só aparece na topbar a
+   partir de 1320 px, o mesmo corte em que `.marca-topo small` aparece; abaixo
+   disso some para o wordmark e a área caberem. A medida é a do `small` da
+   consulta: 12,5 px, peso 400, 0,01em, caixa de linha 1 e a cor suave do
+   tema. Fica escopado à topbar de propósito — o cabeçalho da gaveta e a
+   sidebar seguem com o wordmark curto. */
+.fi-topbar .ramal-logo-desc {
+    display: none;
+    color: var(--ramal-muted);
+    font-size: 0.78125rem;
+    font-weight: 400;
+    letter-spacing: 0.01em;
     line-height: 1;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+}
+
+@media (min-width: 1320px) {
+    .fi-topbar .ramal-logo-desc {
+        display: inline;
+    }
+}
+
+/* O selo "gestão" saiu do lockup e foi para o canto direito, antes do avatar
+   (render hook GLOBAL_SEARCH_AFTER), no mesmo lugar em que a consulta põe o
+   "Demonstração". A pílula é a `.selo` compartilhada (`selo.css`) — a mesma
+   medida das três telas; aqui só o par de cores do painel: texto e fio no
+   acento (70% do acento no claro = 3,1:1; 50% no escuro = 3,3:1). */
+.ramal-selo {
+    --selo-cor: var(--ramal-accent);
+    --selo-fio: var(--ramal-selo-fio);
+}
+
+/* A topbar do painel mostra a marca também no celular, como a consulta: o
+   Filament esconde `.fi-topbar-start` abaixo de 1024 px, e "Ramal" e o selo
+   só existiam dentro da gaveta aberta. Com o selo no canto direito, o lockup
+   compacto (R + "Ramal", 83,5 px) cabe até em 320 px; o recuo direito do
+   bloco e o `ms-3` do logo (herdados do Filament) saem para a marca encostar
+   na calha do botão de menu, como o `.marca-topo` da consulta. */
+@media (max-width: 1023px) {
+    .fi-topbar-start {
+        display: flex;
+        margin-inline-start: -0.25rem;
+        margin-inline-end: 0;
+    }
+
+    .fi-topbar-start .fi-logo {
+        margin-inline-start: 0;
+    }
+
+    /* O botão de menu do painel tem 36 px e o `me-4!` do Filament; a consulta
+       usa 44 px (alvo de toque) e 12 px de vão. O botão vai a 44 px e o bloco
+       da marca recua 4 px para "Ramal" começar em x 72 nas duas topbars. O
+       `me-4!` fica: o `!important` do Filament mora numa camada e vence a
+       folha do tema, então o ajuste fino é no vizinho. */
+    .fi-topbar-open-sidebar-btn {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
 }
 
 /* Sidebar: as onze abas cabem na janela sem barra de rolagem (29/12/2026).
