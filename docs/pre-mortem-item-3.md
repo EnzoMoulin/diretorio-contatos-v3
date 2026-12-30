@@ -30,7 +30,9 @@ miolo não.
 - **§3.4 "vê" × D-1 "demo vê tudo" × `_cobre` "pode editar".** Vence o v2: o escopo decide o que
   **edita**; a leitura pública não é escopada. §3.4 reescrito.
 - **`GESTOR_COMARCA` sem regra.** Decisão do dono (26/11): pode editar, além do admin, limitado por
-  escopo. Mesma regra de `EDITOR`; o que muda é o papel, não a autorização.
+  escopo. Mesma regra de `EDITOR`; o que muda é o papel, não a autorização. *(Superado pelo ADR-012
+  em 29/12/2026: `GESTOR_COMARCA` saiu do modelo; `EDITOR` é o único papel de escrita e o escopo
+  continua vindo de `acessos`.)*
 - **§9 critério × título do item.** Vence o título: Policy e testes sem HTTP; pedidos e Filament no
   item 6.
 - **§5.5/§11 "favoritos já migrada" × migrations.** Vencem as migrations: a tabela não existe; o

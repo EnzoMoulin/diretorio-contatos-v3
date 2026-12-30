@@ -45,8 +45,7 @@ class LocalForm
                                     return $rule
                                         ->where(static fn (Builder $query) => $comarca === null
                                             ? $query->whereNull('comarca_id')
-                                            : $query->where('comarca_id', $comarca))
-                                        ->whereNull('arquivado_em');
+                                            : $query->where('comarca_id', $comarca));
                                 },
                             ),
                     ])

@@ -11,28 +11,27 @@ use Illuminate\Support\Facades\DB;
  *
  * Resolve a chave para comarca (MUN0001…) ou para a estrutura central
  * (MUN0000, que é local e não comarca) e devolve o que o painel mostra. Chave
- * desconhecida ou arquivada devolve null: a rota responde 404.
+ * desconhecida devolve null: a rota responde 404.
  *
  * Os fóruns vêm na ordem do catálogo, cada um com as unidades de primeiro nível
- * e o contato da subárvore ativa — a mesma régua da lista da capa.
+ * e o contato da subárvore — a mesma régua da lista da capa.
  */
 final class ObterComarca
 {
     /**
-     * Árvore ativa de nós da comarca, com o local de cada um. A raiz é sempre
-     * de primeiro nível; filho de nó arquivado não entra.
+     * Árvore de nós da comarca, com o local de cada um. A raiz é sempre de
+     * primeiro nível.
      */
     private const CTE_ARVORE = <<<'SQL'
         WITH RECURSIVE arvore AS (
             SELECT n.id, n.local_id
               FROM nos n
               JOIN locais l ON l.id = n.local_id
-             WHERE l.comarca_id = ? AND l.arquivado_em IS NULL AND n.arquivado_em IS NULL AND n.pai_id IS NULL
+             WHERE l.comarca_id = ? AND n.pai_id IS NULL
             UNION ALL
             SELECT f.id, f.local_id
               FROM nos f
               JOIN arvore a ON f.pai_id = a.id
-             WHERE f.arquivado_em IS NULL
         )
         SQL;
 
@@ -62,7 +61,6 @@ final class ObterComarca
         $sede = Local::query()
             ->where('tipo', 'SEDE')
             ->where('chave', $chave)
-            ->whereNull('arquivado_em')
             ->first();
 
         if ($sede !== null) {
@@ -71,7 +69,6 @@ final class ObterComarca
 
         $comarca = Comarca::query()
             ->where('chave', $chave)
-            ->whereNull('arquivado_em')
             ->first();
 
         return $comarca === null ? null : $this->daComarca($comarca);
@@ -85,12 +82,12 @@ final class ObterComarca
         $sql = self::CTE_ARVORE."\n".<<<'SQL'
             SELECT l.chave, l.nome, l.endereco, l.email,
                    (SELECT count(*) FROM nos n
-                     WHERE n.local_id = l.id AND n.arquivado_em IS NULL AND n.pai_id IS NULL) AS unidades,
+                     WHERE n.local_id = l.id AND n.pai_id IS NULL) AS unidades,
                    (SELECT count(*) FROM contatos ct
                      WHERE ct.local_id = l.id
                        AND (ct.no_id IS NULL OR ct.no_id IN (SELECT a.id FROM arvore a WHERE a.local_id = l.id))) AS contatos
               FROM locais l
-             WHERE l.comarca_id = ? AND l.tipo = 'FORUM' AND l.arquivado_em IS NULL
+             WHERE l.comarca_id = ? AND l.tipo = 'FORUM'
              ORDER BY l.ordem_num NULLS LAST, l.ordem_idx, l.chave
             SQL;
 

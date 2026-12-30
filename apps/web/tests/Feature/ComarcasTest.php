@@ -49,26 +49,17 @@ function comarcas_fixture(): array
         'atendimento' => No::factory()->create([
             'local_id' => $forum->id, 'nome' => 'Atendimento', 'pai_id' => null, 'ordem_num' => 3,
         ]),
-        // Arquivamento é por subárvore: este nó e o filho dele saem da conta.
-        'antigo' => No::factory()->create([
-            'local_id' => $forum->id, 'nome' => 'Gabinete antigo', 'pai_id' => null, 'arquivado_em' => now(),
-        ]),
     ];
 
     $unidades['secao'] = No::factory()->create([
         'local_id' => $forum->id, 'nome' => 'Seção de Atendimento', 'pai_id' => $unidades['secretaria']->id,
     ]);
 
-    $unidades['divisao'] = No::factory()->create([
-        'local_id' => $forum->id, 'nome' => 'Divisão', 'pai_id' => $unidades['antigo']->id,
-    ]);
-
-    // Contados: o do próprio local, o da unidade, o da seção (filho ativo) e o
-    // do segundo fórum. O da divisão sob nó arquivado não conta.
+    // Contados: o do próprio local, o da unidade, o da seção (filho) e o do
+    // segundo fórum (4 ao todo).
     Contato::factory()->create(['local_id' => $forum->id, 'no_id' => null]);
     Contato::factory()->create(['local_id' => $forum->id, 'no_id' => $unidades['secretaria']->id]);
     Contato::factory()->create(['local_id' => $forum->id, 'no_id' => $unidades['secao']->id]);
-    Contato::factory()->create(['local_id' => $forum->id, 'no_id' => $unidades['divisao']->id]);
     Contato::factory()->create(['local_id' => $outro->id, 'no_id' => null]);
 
     return compact('comarca', 'forum', 'outro', 'unidades');
@@ -227,8 +218,7 @@ it('entrega disco de densidade e amostra de legenda com a contagem do painel', f
 
     $this->get('/')
         ->assertOk()
-        // O disco leva chave, nome, IBGE e a mesma contagem da linha do painel
-        // (4: o contato sob nó arquivado não conta, como na régua da lista).
+        // O disco leva chave, nome, IBGE e a mesma contagem da linha do painel.
         ->assertSee('{"chave":"'.$comarca->chave.'","nome":"Linhares","ibge":"3203205","contatos":4}', false)
         // A rota que o disco abre vem do servidor, não de string montada no JS.
         ->assertSee('"rotaComarca":', false)
@@ -525,9 +515,6 @@ it('pula para a tela do fórum quando a comarca tem um só fórum (14/12)', func
         'comarca_id' => $comarca->id,
     ]);
 
-    // Fórum arquivado não conta como opção: a comarca continua tendo um só.
-    Local::factory()->create(['comarca_id' => $comarca->id, 'arquivado_em' => now()]);
-
     $this->get('/comarca/'.$comarca->chave)
         ->assertRedirect(route('local', $forum->chave));
 
@@ -553,11 +540,8 @@ it('manda a comarca da Sede para a página do local, que é a tela dela', functi
         ->assertSee('Sede Administrativa');
 });
 
-it('responde 404 para comarca que não existe ou está arquivada', function () {
-    $arquivada = Comarca::factory()->create(['arquivado_em' => now()]);
-
+it('responde 404 para comarca que não existe', function () {
     $this->get('/comarca/MUN9999')->assertNotFound();
-    $this->get('/comarca/'.$arquivada->chave)->assertNotFound();
     $this->get('/comarca/FOR0001')->assertNotFound();
 });
 

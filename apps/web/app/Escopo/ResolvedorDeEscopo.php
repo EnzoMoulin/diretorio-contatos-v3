@@ -59,7 +59,7 @@ final class ResolvedorDeEscopo
         $chavesNo = $acessos->where('nivel', 'no')->pluck('alvo_chave')->values()->all();
 
         $comarcas = $this->ids(
-            Comarca::query()->whereIn('chave', $chavesComarca)->whereNull('arquivado_em')
+            Comarca::query()->whereIn('chave', $chavesComarca)
         );
 
         $locais = [];
@@ -67,27 +67,27 @@ final class ResolvedorDeEscopo
 
         if ($comarcas !== []) {
             $locais = $this->ids(
-                Local::query()->whereIn('comarca_id', $comarcas)->whereNull('arquivado_em')
+                Local::query()->whereIn('comarca_id', $comarcas)
             );
             $nos = $this->ids(
-                No::query()->whereIn('local_id', $locais)->whereNull('arquivado_em')
+                No::query()->whereIn('local_id', $locais)
             );
         }
 
         if ($chavesLocal !== []) {
             $locaisDiretos = $this->ids(
-                Local::query()->whereIn('chave', $chavesLocal)->whereNull('arquivado_em')
+                Local::query()->whereIn('chave', $chavesLocal)
             );
             $locais = $this->juntar($locais, $locaisDiretos);
             $nos = $this->juntar(
                 $nos,
-                $this->ids(No::query()->whereIn('local_id', $locaisDiretos)->whereNull('arquivado_em'))
+                $this->ids(No::query()->whereIn('local_id', $locaisDiretos))
             );
         }
 
         if ($chavesNo !== []) {
             $nosDiretos = $this->ids(
-                No::query()->whereIn('chave', $chavesNo)->whereNull('arquivado_em')
+                No::query()->whereIn('chave', $chavesNo)
             );
             $nos = $this->juntar($nos, $this->descendentes($nosDiretos));
         }
@@ -137,7 +137,7 @@ final class ResolvedorDeEscopo
 
         for ($nivel = 0; $nivel < 10 && $fronteira !== []; $nivel++) {
             $filhos = $this->ids(
-                No::query()->whereIn('pai_id', $fronteira)->whereNull('arquivado_em')
+                No::query()->whereIn('pai_id', $fronteira)
             );
             $novos = array_values(array_diff($filhos, $todos));
 

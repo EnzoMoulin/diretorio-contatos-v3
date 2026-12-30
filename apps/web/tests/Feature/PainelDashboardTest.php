@@ -72,7 +72,7 @@ it('conta a base inteira no resumo do ADMIN, com um cartão por lista', function
         ->assertSeeHtml('href="'.UsuarioResource::getUrl().'"');
 });
 
-it('limita o resumo ao escopo do gestor e esconde os Telefones úteis', function () {
+it('limita o resumo ao escopo do editor e esconde os Telefones úteis', function () {
     $vitoria = Comarca::factory()->create(['chave' => 'MUN0001', 'nome' => 'Vitória']);
     $vilaVelha = Comarca::factory()->create(['chave' => 'MUN0002', 'nome' => 'Vila Velha']);
     $localA = Local::factory()->create(['comarca_id' => $vitoria->id]);
@@ -83,10 +83,10 @@ it('limita o resumo ao escopo do gestor e esconde os Telefones úteis', function
     Contato::factory()->count(2)->create(['local_id' => $localB->id]);
     TelefoneUtil::factory()->count(2)->create();
 
-    $gestor = Usuario::factory()->gestor()->create();
-    app(ConcederAcesso::class)->executar($gestor, 'comarca', 'MUN0001', $gestor);
+    $editor = Usuario::factory()->create();
+    app(ConcederAcesso::class)->executar($editor, 'comarca', 'MUN0001', $editor);
 
-    $this->actingAs($gestor);
+    $this->actingAs($editor);
 
     Livewire::test(ResumoDaBase::class)
         ->assertSeeInOrder(['Comarcas', '1', 'Locais', '1', 'Unidades', '2', 'Contatos', '3', 'Usuários', '1'])

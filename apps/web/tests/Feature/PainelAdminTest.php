@@ -3,9 +3,6 @@
 use App\Actions\ConcederAcesso;
 use App\Filament\Auth\Login;
 use App\Filament\Resources\Comarcas\ComarcaResource;
-use App\Filament\Resources\Comarcas\Pages\ListComarcas;
-use App\Filament\Resources\Locais\Pages\ListLocais;
-use App\Filament\Resources\Nos\Pages\ListNos;
 use App\Filament\Resources\Uteis\UtilResource;
 use App\Models\Comarca;
 use App\Models\Contato;
@@ -131,6 +128,29 @@ it('mostra na consulta o atalho de volta ao painel só para quem entra nele', fu
         ->assertSee('class="rail-item rail-pe"', false);
 });
 
+it('usa a marca da consulta no painel, com o descritor e o selo gestão no canto direito', function () {
+    $this->actingAs(Usuario::factory()->admin()->create());
+
+    $html = $this->get('/admin')->assertOk()->getContent();
+
+    // Topbar e cabeçalho da gaveta repetem o mesmo lockup (o da gaveta fica
+    // no DOM mesmo escondido no desktop); o descritor é o da consulta.
+    expect(substr_count($html, '<span class="ramal-logo-nome">Ramal</span><span class="ramal-logo-desc">Contatos do Judiciário do Espírito Santo</span>'))->toBe(2)
+        ->and(substr_count($html, 'style="height: 1.625rem;"'))->toBe(2)
+        ->and($html)->not->toContain('ramal-logo-selo')
+        ->and($html)->toContain('Ramal · gestão'); // o <title> mantém o nome da área
+
+    // O selo "gestão" mora no canto direito, dentro do `.fi-topbar-end`, no
+    // mesmo lugar do "Demonstração" na consulta — depois do logo, não no lockup.
+    $topbarEnd = strpos($html, 'class="fi-topbar-end"');
+    $selo = strpos($html, 'class="selo ramal-selo"');
+
+    expect($topbarEnd)->not->toBeFalse()
+        ->and($selo)->not->toBeFalse()
+        ->and($selo)->toBeGreaterThan($topbarEnd)
+        ->and(substr_count($html, 'class="selo ramal-selo"'))->toBe(1);
+});
+
 it('abre o painel com dois temas e o escuro como padrão', function () {
     $admin = Usuario::factory()->admin()->create();
 
@@ -141,14 +161,14 @@ it('abre o painel com dois temas e o escuro como padrão', function () {
         ->and($html)->not->toContain('theme="system"');
 });
 
-it('limita comarca visível e editável ao escopo do gestor', function () {
+it('limita comarca visível e editável ao escopo do editor', function () {
     $vitoria = Comarca::factory()->create(['chave' => 'MUN0001', 'nome' => 'Vitória']);
     $vilaVelha = Comarca::factory()->create(['chave' => 'MUN0002', 'nome' => 'Vila Velha']);
-    $gestor = Usuario::factory()->gestor()->create();
+    $editor = Usuario::factory()->create();
 
-    app(ConcederAcesso::class)->executar($gestor, 'comarca', 'MUN0001', $gestor);
+    app(ConcederAcesso::class)->executar($editor, 'comarca', 'MUN0001', $editor);
 
-    $this->actingAs($gestor);
+    $this->actingAs($editor);
 
     expect(ComarcaResource::getEloquentQuery()->pluck('chave')->all())->toBe(['MUN0001'])
         ->and(ComarcaResource::canEdit($vitoria))->toBeTrue()
@@ -254,18 +274,6 @@ it('tira a trilha Recurso › Listar e o subtítulo do cabeçalho das nove abas'
     }
 });
 
-it('não mostra a coluna nem o filtro de arquivamento nas listas de comarcas, locais e unidades', function () {
-    Filament::setCurrentPanel(Filament::getPanel('admin'));
-    $this->actingAs(Usuario::factory()->admin()->create());
-
-    foreach ([ListComarcas::class, ListLocais::class, ListNos::class] as $lista) {
-        $componente = Livewire::test($lista)
-            ->assertTableColumnDoesNotExist('arquivado_em');
-
-        expect($componente->instance()->getTable()->getFilter('arquivado_em'))->toBeNull();
-    }
-});
-
 it('usa o SVG próprio de Unidades no menu, no lugar de um Heroicon', function () {
     $this->actingAs(Usuario::factory()->admin()->create());
 
@@ -286,12 +294,12 @@ it('mostra o fone com ondas de Telefones úteis no menu e no cartão, no lugar d
         ->assertSee('translate(12 12) scale(0.975) translate(-12 -12)', false);
 });
 
-it('mostra ao gestor só as abas do escopo dele, sem Telefones úteis', function () {
+it('mostra ao editor só as abas do escopo dele, sem Telefones úteis', function () {
     Comarca::factory()->create(['chave' => 'MUN0001', 'nome' => 'Vitória']);
-    $gestor = Usuario::factory()->gestor()->create();
-    app(ConcederAcesso::class)->executar($gestor, 'comarca', 'MUN0001', $gestor);
+    $editor = Usuario::factory()->create();
+    app(ConcederAcesso::class)->executar($editor, 'comarca', 'MUN0001', $editor);
 
-    $this->actingAs($gestor);
+    $this->actingAs($editor);
 
     expect(sidebarDoPainel())->toBe([
         ['grupo' => null, 'itens' => ['Visão geral', 'Voltar para a consulta']],

@@ -158,7 +158,6 @@ class DiretorioSeeder extends Seeder
                         'virtual' => false,
                         'ordem_num' => $linha['ordem'] ?? null,
                         'ordem_idx' => $linha['idx'] ?? 0,
-                        'arquivado_em' => ($linha['ativo'] ?? true) ? null : now(),
                     ],
                 );
             };

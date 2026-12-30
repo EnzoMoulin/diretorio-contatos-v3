@@ -33,14 +33,14 @@ final class CriarContato
             'no_id' => $noId,
         ]));
 
-        $local = Local::query()->whereKey($localId)->whereNull('arquivado_em')->first();
+        $local = Local::query()->whereKey($localId)->first();
 
         if ($local === null) {
-            throw new DomainException('O local escolhido não existe ou está arquivado.');
+            throw new DomainException('O local escolhido não existe.');
         }
 
         if ($noId !== null) {
-            $no = No::query()->whereKey($noId)->whereNull('arquivado_em')->first();
+            $no = No::query()->whereKey($noId)->first();
 
             if ($no === null || (int) $no->local_id !== (int) $local->id) {
                 throw new DomainException('A unidade escolhida não pertence ao local.');

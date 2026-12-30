@@ -145,14 +145,14 @@ it('mostra a fila inteira ao gestor e habilita Conferir só dentro do escopo', f
         'valor' => '(27) 3333-0002',
         'vigente_desde' => '2024-03-15',
     ]);
-    $gestor = Usuario::factory()->gestor()->create();
+    $editor = Usuario::factory()->create();
 
-    app(ConcederAcesso::class)->executar($gestor, 'comarca', 'MUN0001', $gestor);
+    app(ConcederAcesso::class)->executar($editor, 'comarca', 'MUN0001', $editor);
 
-    $this->actingAs($gestor);
+    $this->actingAs($editor);
 
-    expect($gestor->can('conferir', $dentro))->toBeTrue()
-        ->and($gestor->can('conferir', $fora))->toBeFalse();
+    expect($editor->can('conferir', $dentro))->toBeTrue()
+        ->and($editor->can('conferir', $fora))->toBeFalse();
 
     Livewire::test(Conferencia::class)
         ->assertCanSeeTableRecords([$dentro, $fora])
@@ -160,10 +160,10 @@ it('mostra a fila inteira ao gestor e habilita Conferir só dentro do escopo', f
         ->assertTableActionDisabled('conferir', $fora)
         ->callTableAction('conferir', $dentro);
 
-    expect($dentro->refresh()->conferido_por)->toBe($gestor->nome)
+    expect($dentro->refresh()->conferido_por)->toBe($editor->nome)
         ->and($fora->refresh()->conferido_em)->toBeNull();
 
-    expect(fn () => app(ConferirContato::class)->executar($fora, $gestor))
+    expect(fn () => app(ConferirContato::class)->executar($fora, $editor))
         ->toThrow(AuthorizationException::class);
 
     expect($fora->refresh()->conferido_em)->toBeNull()

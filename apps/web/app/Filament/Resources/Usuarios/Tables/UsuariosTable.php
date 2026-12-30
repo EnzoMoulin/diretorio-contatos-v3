@@ -30,7 +30,6 @@ class UsuariosTable
                     ->formatStateUsing(static fn (string $state): string => Usuario::PAPEIS_ROTULOS[$state] ?? $state)
                     ->color(static fn (string $state): string => match ($state) {
                         'ADMIN' => 'danger',
-                        'GESTOR_COMARCA' => 'info',
                         'EDITOR' => 'success',
                         default => 'gray',
                     }),

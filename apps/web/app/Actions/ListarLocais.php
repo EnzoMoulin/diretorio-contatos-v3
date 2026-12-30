@@ -45,15 +45,13 @@ final class ListarLocais
     {
         $locais = Local::query()
             ->with('comarca:id,chave,nome')
-            ->whereNull('arquivado_em')
             ->when($comarca !== null, fn (Builder $q) => $q->whereHas(
                 'comarca',
                 fn (Builder $c) => $c->where('chave', $comarca),
             ))
             ->when($tipo !== null, fn (Builder $q) => $q->where('tipo', $tipo))
             ->withCount(['nos as nos_count' => fn (Builder $q) => $q
-                ->whereNull('pai_id')
-                ->whereNull('arquivado_em'),
+                ->whereNull('pai_id'),
             ])
             ->withCount('contatos')
             ->orderByRaw('(select c.ordem_num from comarcas c where c.id = locais.comarca_id) nulls first')

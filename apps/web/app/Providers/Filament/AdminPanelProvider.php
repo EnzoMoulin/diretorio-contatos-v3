@@ -25,12 +25,14 @@ use Filament\Support\Colors\Color;
 use Filament\Support\Facades\FilamentView;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\View\TablesRenderHook;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -43,6 +45,22 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login(Login::class)
             ->brandName('Ramal · gestão')
+            // O bloco visível é o mesmo da consulta (glifo R de 26 px, "Ramal"
+            // de 17 px, 9 px de vão e o descritor oficial a partir de 1320 px);
+            // o selo "gestão" saiu do lockup e mora no canto direito, antes do
+            // avatar, no slot em que a consulta põe o "Demonstração" (29/12/2026).
+            // O `brandName` fica para o `<title>` ("Visão geral - Ramal · gestão").
+            ->brandLogo(new HtmlString(
+                '<span class="ramal-logo-nome">Ramal</span>'
+                .'<span class="ramal-logo-desc">Contatos do Judiciário do Espírito Santo</span>'
+            ))
+            ->brandLogoHeight('1.625rem')
+            // O hook é renderizado dentro de `.fi-topbar-end` em toda página do
+            // painel (o `USER_MENU_BEFORE` mora no menu do avatar, não na barra).
+            ->renderHook(
+                PanelsRenderHook::GLOBAL_SEARCH_AFTER,
+                fn (): View => view('filament.partials.selo-gestao'),
+            )
             // Caminho relativo de propósito: `asset()` monta a URL com o `APP_URL`
             // do painel (http em produção) e o browser bloqueia o ícone por
             // conteúdo misturado. A consulta já usa `/favicon.svg` no mesmo formato.

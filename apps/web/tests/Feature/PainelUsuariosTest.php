@@ -20,7 +20,7 @@ beforeEach(function () {
 
 it('abre a lista de usuários para o admin com papel, situação e contador', function () {
     $admin = Usuario::factory()->admin()->create(['nome' => 'Ana Administradora', 'email' => 'ana@exemplo.jus.br']);
-    $gestor = Usuario::factory()->gestor()->inativo()->create(['nome' => 'Bruno Gestor', 'email' => 'bruno@exemplo.jus.br']);
+    $editor = Usuario::factory()->inativo()->create(['nome' => 'Bruno Editor', 'email' => 'bruno@exemplo.jus.br']);
 
     $this->actingAs($admin)
         ->get('/admin/usuarios')
@@ -28,34 +28,34 @@ it('abre a lista de usuários para o admin com papel, situação e contador', fu
         ->assertSee('Ana Administradora')
         ->assertSee('bruno@exemplo.jus.br')
         ->assertSee('Administrador')
-        ->assertSee('Gestor de comarca')
+        ->assertSee('Editor')
         ->assertSee('Inativo')
         ->assertSee('2 usuários no total · 1 ativo')
         ->assertSee('Novo usuário');
 
     Livewire::test(ListUsuarios::class)
         ->searchTable('bruno@exemplo')
-        ->assertCanSeeTableRecords([$gestor])
+        ->assertCanSeeTableRecords([$editor])
         ->assertCanNotSeeTableRecords([$admin]);
 });
 
 it('filtra a lista por papel e situação', function () {
     $admin = Usuario::factory()->admin()->create(['nome' => 'Ana Administradora']);
-    $gestor = Usuario::factory()->gestor()->create(['nome' => 'Bruno Gestor']);
+    $editor = Usuario::factory()->create(['nome' => 'Bruno Editor']);
     $inativo = Usuario::factory()->demo()->inativo()->create(['nome' => 'Carla Demonstração']);
 
     $this->actingAs($admin);
 
     Livewire::test(ListUsuarios::class)
-        ->assertCanSeeTableRecords([$admin, $gestor, $inativo])
+        ->assertCanSeeTableRecords([$admin, $editor, $inativo])
         ->filterTable('papel', 'ADMIN')
         ->assertCanSeeTableRecords([$admin])
-        ->assertCanNotSeeTableRecords([$gestor, $inativo]);
+        ->assertCanNotSeeTableRecords([$editor, $inativo]);
 
     Livewire::test(ListUsuarios::class)
         ->filterTable('ativo', false)
         ->assertCanSeeTableRecords([$inativo])
-        ->assertCanNotSeeTableRecords([$admin, $gestor]);
+        ->assertCanNotSeeTableRecords([$admin, $editor]);
 });
 
 it('cria usuário pelo painel com senha, papel e auditoria', function () {
@@ -67,7 +67,7 @@ it('cria usuário pelo painel com senha, papel e auditoria', function () {
         ->fillForm([
             'nome' => '  Beltrana Souza  ',
             'email' => 'Beltrana.Souza@Exemplo.Jus.BR',
-            'papel' => 'GESTOR_COMARCA',
+            'papel' => 'DEMO',
             'ativo' => true,
             'senha' => 'senha-inicial-1',
         ])
@@ -77,7 +77,7 @@ it('cria usuário pelo painel com senha, papel e auditoria', function () {
     $novo = Usuario::query()->where('email', 'beltrana.souza@exemplo.jus.br')->firstOrFail();
 
     expect($novo->nome)->toBe('Beltrana Souza')
-        ->and($novo->papel)->toBe('GESTOR_COMARCA')
+        ->and($novo->papel)->toBe('DEMO')
         ->and($novo->ativo)->toBeTrue()
         ->and(Hash::check('senha-inicial-1', $novo->senha))->toBeTrue();
 
@@ -85,7 +85,7 @@ it('cria usuário pelo painel com senha, papel e auditoria', function () {
 
     expect($auditoria->ator_id)->toBe($admin->id)
         ->and($auditoria->entidade_chave)->toBe('beltrana.souza@exemplo.jus.br')
-        ->and($auditoria->depois['papel'])->toBe('GESTOR_COMARCA');
+        ->and($auditoria->depois['papel'])->toBe('DEMO');
 
     Livewire::test(CreateUsuario::class)
         ->fillForm([
@@ -130,7 +130,7 @@ it('altera papel, situação e senha de outro usuário pela edição com auditor
         ->fillForm([
             'nome' => 'Pessoa Alvo Corrigida',
             'email' => 'Alvo.Corrigida@Exemplo.Jus.br',
-            'papel' => 'GESTOR_COMARCA',
+            'papel' => 'DEMO',
             'ativo' => false,
             'nova_senha' => 'nova-senha-9',
         ])
@@ -141,7 +141,7 @@ it('altera papel, situação e senha de outro usuário pela edição com auditor
 
     expect($alvo->nome)->toBe('Pessoa Alvo Corrigida')
         ->and($alvo->email)->toBe('alvo.corrigida@exemplo.jus.br')
-        ->and($alvo->papel)->toBe('GESTOR_COMARCA')
+        ->and($alvo->papel)->toBe('DEMO')
         ->and($alvo->ativo)->toBeFalse()
         ->and(Hash::check('nova-senha-9', $alvo->senha))->toBeTrue();
 
@@ -182,7 +182,7 @@ it('protege o último administrador ativo de rebaixamento e desativação', func
     app(AlterarPapel::class)->executar($outro, 'EDITOR', $admin);
     expect($outro->fresh()->papel)->toBe('EDITOR');
 
-    expect(fn () => app(AlterarPapel::class)->executar($admin, 'GESTOR_COMARCA', $admin))
+    expect(fn () => app(AlterarPapel::class)->executar($admin, 'DEMO', $admin))
         ->toThrow(DomainException::class, 'O último administrador ativo não pode ser rebaixado.')
         ->and(fn () => app(DefinirAtivo::class)->executar($admin, false, $admin))
         ->toThrow(DomainException::class, 'O último administrador ativo não pode ser desativado.')
@@ -231,11 +231,11 @@ it('deixa o demo ver a lista sem criar nem editar e sem ver e-mails', function (
     $this->get('/admin/usuarios/'.$admin->id.'/edit')->assertForbidden();
 });
 
-it('nega criar e editar ao gestor', function () {
-    $gestor = Usuario::factory()->gestor()->create();
+it('nega criar e editar ao editor', function () {
+    $editor = Usuario::factory()->create();
     $alvo = Usuario::factory()->create();
 
-    $this->actingAs($gestor);
+    $this->actingAs($editor);
 
     expect(UsuarioResource::canViewAny())->toBeTrue()
         ->and(UsuarioResource::canCreate())->toBeFalse()

@@ -17,7 +17,7 @@ uses(RefreshDatabase::class);
  * `tests/medicoes/pinos.mjs` e `tests/medicoes/sede.mjs`; aqui se prova o que o
  * servidor manda.
  *
- * @return array{comarca: Comarca, exato: Local, aproximado: Local, semCoordenada: Local, arquivado: Local, sede: Local}
+ * @return array{comarca: Comarca, exato: Local, aproximado: Local, semCoordenada: Local, sede: Local}
  */
 function pinos_fixture(bool $sedeComCoordenada = true): array
 {
@@ -35,15 +35,10 @@ function pinos_fixture(bool $sedeComCoordenada = true): array
         'nome' => 'Fórum Criminal', 'tipo' => 'FORUM', 'comarca_id' => $comarca->id, 'ordem_num' => 2,
     ]);
 
-    // Sem coordenada, arquivado e a Sede sem coordenada: fora do mapa por três
-    // motivos diferentes, e cada um tem de ficar de fora sozinho.
+    // Sem coordenada e a Sede sem coordenada: fora do mapa por dois motivos
+    // diferentes, e cada um tem de ficar de fora sozinho.
     $semCoordenada = Local::factory()->create([
         'nome' => 'Juizado Especial', 'tipo' => 'FORUM', 'comarca_id' => $comarca->id, 'ordem_num' => 3,
-    ]);
-
-    $arquivado = Local::factory()->create([
-        'nome' => 'Fórum antigo', 'tipo' => 'FORUM', 'comarca_id' => $comarca->id,
-        'ordem_num' => 4, 'arquivado_em' => now(),
     ]);
 
     $sede = Local::factory()->sede()->create(['ordem_num' => 5]);
@@ -51,7 +46,6 @@ function pinos_fixture(bool $sedeComCoordenada = true): array
     $coordenadas = [
         [$exato, -20.315564, -40.290724, 'endereco'],
         [$aproximado, -20.277345, -40.300166, 'municipio'],
-        [$arquivado, -20.300000, -40.300000, 'endereco'],
     ];
 
     if ($sedeComCoordenada) {
@@ -69,7 +63,7 @@ function pinos_fixture(bool $sedeComCoordenada = true): array
         ]);
     }
 
-    return compact('comarca', 'exato', 'aproximado', 'semCoordenada', 'arquivado', 'sede');
+    return compact('comarca', 'exato', 'aproximado', 'semCoordenada', 'sede');
 }
 
 /** @return array<string, mixed> o payload que o mapa lê em `#malha-dados` */
@@ -117,13 +111,12 @@ it('manda fórum ativo com coordenada e a Sede com o tipo dela, com a precisão 
         ->and($sede['lon'])->toBe(-40.31);
 });
 
-it('não inventa pino para o que não tem coordenada, está arquivado ou é a Sede sem coordenada', function () {
+it('não inventa pino para o que não tem coordenada ou é a Sede sem coordenada', function () {
     $f = pinos_fixture(sedeComCoordenada: false);
 
     $chaves = array_column(dados_do_mapa($this->get('/')->assertOk()->getContent())['pinos'], 'chave');
 
     expect($chaves)->not->toContain($f['semCoordenada']->chave)
-        ->and($chaves)->not->toContain($f['arquivado']->chave)
         ->and($chaves)->not->toContain($f['sede']->chave);
 });
 

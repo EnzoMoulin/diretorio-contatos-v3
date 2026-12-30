@@ -25,9 +25,9 @@ use App\Support\Procedencia;
  *     destino tem de existir de qualquer jeito. Contato de setor volta para a
  *     unidade **com a âncora do setor** — o pai pode mudar sem a chave do setor
  *     mudar (mesma regra do 302 da página do local).
- *   - **Contato de nó arquivado não tem ficha.** Se o setor sumiu da navegação,
- *     a ficha dele vira 404; contato cuja unidade foi arquivada também. Chave
- *     órfã não vira tela, como na página do local.
+ *   - **Contato de nó ou local ausente não tem ficha.** Chave órfã não vira
+ *     tela, como na página do local; o pai ausente invalida o setor do mesmo
+ *     jeito.
  *   - **Endereço é o do dono, com o fallback do nó para o local.** 18 dos 856 nós
  *     têm endereço próprio; setor herda o da unidade, unidade herda o do fórum.
  *   - **O selo de procedência só sai quando está declarado.** O seed do demo tem
@@ -66,7 +66,7 @@ final class ObterContato
         $contato = Contato::query()
             ->with([
                 'local.comarca:id,chave,nome,codigo_ibge',
-                'no.pai:id,chave,nome,endereco,cep,arquivado_em',
+                'no.pai:id,chave,nome,endereco,cep',
             ])
             ->where('chave', $chave)
             ->first();
@@ -77,24 +77,16 @@ final class ObterContato
 
         $local = $contato->local;
 
-        // Local arquivado não tem página, e o contato dele é dado sem destino.
-        if ($local === null || $local->arquivado_em !== null) {
+        // Local ausente no banco: o contato não tem dono, não tem página.
+        if ($local === null) {
             return null;
         }
 
         $no = $contato->no;
 
-        if ($no !== null && $no->arquivado_em !== null) {
-            return null;
-        }
-
         $pai = $no?->pai;
 
         if ($no !== null && $no->pai_id !== null && $pai === null) {
-            return null;
-        }
-
-        if ($pai !== null && $pai->arquivado_em !== null) {
             return null;
         }
 
@@ -105,7 +97,6 @@ final class ObterContato
         $foruns = $local->comarca === null ? 0 : Local::query()
             ->where('comarca_id', $local->comarca_id)
             ->where('tipo', 'FORUM')
-            ->whereNull('arquivado_em')
             ->count();
 
         return [

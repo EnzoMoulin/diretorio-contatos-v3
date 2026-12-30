@@ -27,9 +27,6 @@ use Illuminate\Support\Facades\DB;
  *     cabeçalho do fórum; na v3 esses contatos têm `no_id` nulo. Eles saem em
  *     `contatos_sem_no` (572 no seed, de 1 a 25 por local) — o comparador
  *     remonta a linha virtual com o número medido, sem inventar contagem.
- *   - **Arquivamento é por subárvore.** Raiz arquivada sai da lista; filho
- *     arquivado deixa de contar o contato no pai. O seed não tem nenhum nó
- *     arquivado, então só a base sintética do teste prova a regra.
  *   - **A Sede é local, não comarca.** `MUN0000` responde por esta rota com
  *     `comarca` nulo, como na `/api/v1/locais`.
  *   - **A ordem é a do catálogo**: `ordem_num` com nulos no fim, `ordem_idx` e
@@ -38,7 +35,7 @@ use Illuminate\Support\Facades\DB;
 final class ListarNosDoLocal
 {
     /**
-     * `null` quando a chave não é de um local ativo — o controller devolve 404.
+     * `null` quando a chave não é de um local — o controller devolve 404.
      *
      * @return array{
      *     local: array{chave: string, tipo: string, nome: string, comarca: array{chave: string, nome: string}|null},
@@ -52,30 +49,28 @@ final class ListarNosDoLocal
         $local = Local::query()
             ->with('comarca:id,chave,nome')
             ->where('chave', $chave)
-            ->whereNull('arquivado_em')
             ->first();
 
         if ($local === null) {
             return null;
         }
 
-        // A raiz é o nó de primeiro nível; a recursão desce a subárvore ativa
-        // para contar os contatos dela. Profundidade hoje é 1 (nó → filho),
-        // mas a consulta não depende disso.
+        // A raiz é o nó de primeiro nível; a recursão desce a subárvore para
+        // contar os contatos dela. Profundidade hoje é 1 (nó → filho), mas a
+        // consulta não depende disso.
         $sql = <<<'SQL'
             WITH RECURSIVE arvore AS (
                 SELECT n.id AS raiz_id, n.id
                 FROM nos n
-                WHERE n.local_id = ? AND n.pai_id IS NULL AND n.arquivado_em IS NULL
+                WHERE n.local_id = ? AND n.pai_id IS NULL
                 UNION ALL
                 SELECT a.raiz_id, f.id
                 FROM nos f
                 JOIN arvore a ON f.pai_id = a.id
-                WHERE f.arquivado_em IS NULL
             )
             SELECT n.chave, n.tipo, n.nome,
                    (SELECT count(*) FROM nos f
-                     WHERE f.pai_id = n.id AND f.arquivado_em IS NULL) AS nos,
+                     WHERE f.pai_id = n.id) AS nos,
                    (SELECT count(*) FROM contatos c
                      WHERE c.no_id IN (SELECT a.id FROM arvore a WHERE a.raiz_id = n.id)) AS contatos
             FROM nos n

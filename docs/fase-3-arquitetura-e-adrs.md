@@ -13,6 +13,11 @@
 > foi substituído: o baseline usa `entidade_chave` + `antes`/`depois` em JSONB, e não
 > `contato_chave`/`contato_rotulo`/`detalhe`. As tabelas de identidade (`usuarios`, `acessos`,
 > `pedidos`) são migrations do Laravel no mesmo banco, não um `db_admin` separado.
+>
+> **Nota de status (29/12/2026).** O arquivamento descrito aqui (colunas `arquivado_em`/`arquivado_por`/
+> `arquivado_motivo` e filtro por subárvore) saiu do projeto: as colunas foram removidas de
+> `comarcas`/`locais`/`nos` pela migration `000008` e as regras públicas, o admin, os testes e o
+> `db/schema.sql` já não filtram nem respondem 404 por arquivamento.
 
 _10/11/2026 · base medida: `diretorio-contatos-v2` @ commit `b93af48` ("Sede na API e no painel, e a auditoria com o autor de cada ação"; histórico do v2 reescrito em 12/11/2026 e em 17/11/2026, mesma árvore nas duas vezes) · destino: `diretorio-contatos-v3`_
 

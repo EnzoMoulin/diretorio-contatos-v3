@@ -108,8 +108,8 @@ listado neste plano que a bloqueie (porque os plugins que a bloqueariam saíram 
 - **Escopo por nó com herança** (`_escopo`, `_cadeia`, `_pais`, `_cobre` no `app.py`): vira
   `EscopoResolvido` (uma leitura de `acessos` por requisição, chaves → ids) + `DiretorioPolicy`. O papel
   decide *se entra no painel*; o escopo decide *o que pode editar*. Leitura pública não é escopada.
-  `ADMIN` edita tudo; `GESTOR_COMARCA` e `EDITOR` editam dentro do escopo; `DEMO` lê tudo e não escreve
-  (decisão de 26/11). Pedido de acesso é anônimo (nome/e-mail) e pode ser ligado a `usuarios.id` quando
+  `ADMIN` edita tudo; `EDITOR` edita dentro do escopo; `DEMO` lê tudo e não escreve (decisão de 26/11
+  — papel único `EDITOR` desde 29/12/2026, ADR-012: o recorte vem de `acessos`, não do papel). Pedido de acesso é anônimo (nome/e-mail) e pode ser ligado a `usuarios.id` quando
   houver sessão; a aprovação do admin é a prova de identidade — não há OAuth no `v3.0`.
 - **Procedência entra no `v3.0`.** `fonte` e `vigente_desde` já existem na tabela `contatos` do v2 e
   **não existem no `seed_mascarado.json`** (o v2 as extrai da observação livre e grava no SQLite). O
@@ -438,23 +438,32 @@ Pedidos de acesso também mostram o progresso da base como legenda na toolbar, s
 título. As colunas de dados seguem alinhadas à esquerda. Ver itens 36 a 39 de
 `docs/v3-interface.md`.
 
-No mesmo dia o arquivamento saiu das listas: como não será usado no projeto, a coluna **Arquivada
-em**/**Arquivado em** e o filtro **Arquivamento** saíram das tabelas de **Comarcas**, **Locais** e
-**Unidades** (`ComarcasTable`, `LocaisTable`, `NosTable`); a coluna `arquivado_em` continua no
-banco e nas regras públicas (comarca, local e unidade arquivados seguem 404, e os selects de
-Local/Unidade em Contatos, Locais e Unidades seguem com `whereNull('arquivado_em')`).
-`PainelAdminTest` cobra a ausência da coluna e do filtro nas três listas. Ver item 40 de
-`docs/v3-interface.md`.
+No mesmo dia o arquivamento saiu das listas e, em seguida, do projeto inteiro: como não será usado,
+a coluna **Arquivada em**/**Arquivado em** e o filtro **Arquivamento** saíram das tabelas de
+**Comarcas**, **Locais** e **Unidades** (`ComarcasTable`, `LocaisTable`, `NosTable`) e depois as
+colunas `arquivado_em`/`arquivado_por`/`arquivado_motivo` saíram de `comarcas`, `locais` e `nos`
+pela migration `0001_01_01_000008_remover_arquivamento.php`; as regras públicas, os selects do
+painel, a busca, os favoritos, o seeder e os testes perderam o filtro e os 404 por arquivamento, e
+os cinco índices que eram parciais em `arquivado_em IS NULL` voltaram a ser totais. Ver itens 40 e
+41 de `docs/v3-interface.md`.
+
+**Papel único de escrita (29/12/2026):** `GESTOR_COMARCA` saiu (ADR-012): tinha a mesma autorização
+de `EDITOR` desde 26/11 e o escopo sempre veio de `acessos`, então o segundo papel só duplicava
+rótulo, badge e descrição. A migration `0001_01_01_000009_papel_unico_editor.php` converte contas
+`GESTOR_COMARCA` em `EDITOR` mantendo os acessos e aperta o CHECK de `usuarios.papel` para
+`ADMIN`/`EDITOR`/`DEMO`; `Usuario::PAPEIS`/`PAPEIS_ROTULOS`/`PAPEIS_DESCRICAO`, `UsuariosTable`,
+`Historico::autorDe`, `UsuarioFactory` (sem `gestor()`) e os testes acompanham, e `PapelUnicoTest`
+cobre a conversão e a recusa do papel extinto. Ver item 45 de `docs/v3-interface.md`.
 
 **Estado em 24/12/2026:** o `/admin` entrou com Filament 5 no mesmo Laravel (ADR-011): login pelo
 model `Usuario` (e-mail/senha, só `ativo`; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR`
-pelo escopo) e cinco Resources: **Comarcas** — listagem com busca e filtro de arquivamento, edição
-sem criar nem apagar, consulta filtrada pelo escopo —, **Locais** (fórum ou Sede), com listagem,
-busca, filtros de comarca, tipo e arquivamento e edição de nome, endereço, CEP, e-mail, observação
-e ordem; nome único por comarca entre os não arquivados, chave/tipo/comarca só leitura —,
-**Unidades** (o Resource `No`; unidades e setores do local), com listagem, busca, filtros de local, tipo e arquivamento
-e edição de nome, tipo, endereço, CEP, observação e ordem; nome único entre irmãos do mesmo local
-entre os não arquivados, chave/origem/local/pai só leitura —,
+pelo escopo; hoje papel único `EDITOR` — ADR-012) e cinco Resources (seis depois de Pedidos de acesso): **Comarcas** — listagem com
+busca, edição sem criar nem apagar, consulta filtrada pelo escopo —, **Locais** (fórum ou Sede),
+com listagem, busca, filtros de comarca e tipo e edição de nome, endereço, CEP, e-mail, observação
+e ordem; nome único por comarca, chave/tipo/comarca só leitura —,
+**Unidades** (o Resource `No`; unidades e setores do local), com listagem, busca, filtros de local
+e tipo e edição de nome, tipo, endereço, CEP, observação e ordem; nome único entre irmãos do mesmo
+local, chave/origem/local/pai só leitura —,
 **Contatos**, com listagem, busca, filtros de local e tipo e edição de tipo, descrição, valor e
 ordem; chave/local/unidade/procedência só leitura; o `valor` segue o CHECK da tabela (8 a 13 dígitos ou
 máscara com X; e-mail com @ e domínio) e mudar valor ou tipo regrava `fonte` como `edição manual`
@@ -684,7 +693,7 @@ implementa.
 |---|---|---|
 | 1 | ~~Esqueleto Laravel 13 + PHP 8.4, Docker, Pint, Pest, CI (lint + testes)~~ — **entregue em 25/11/2026** (PR #35, `a221400`) | `pest` verde no CI — **cumprido**: quatro jobs verdes e required no ruleset (Docker versionado, build não exercitado) |
 | 2 | Migrações do `db/schema.sql` (FKs e CHECK reais) + carga do seed do v2 (sem `fonte`/`vigente_desde` até o D-3 — ver §13 F-2) | seed idempotente, contagens conferidas |
-| 3 | Policies de escopo por nó + testes de Policy sem HTTP | paridade dos 36 casos do v2 em `docs/paridade-testes-v2.md`; `ADMIN` ∨ escopo (`GESTOR_COMARCA`/`EDITOR`), `DEMO` só lê; nenhum teste depende de rota do Filament |
+| 3 | Policies de escopo por nó + testes de Policy sem HTTP | paridade dos 36 casos do v2 em `docs/paridade-testes-v2.md`; `ADMIN` ∨ escopo (`EDITOR`; `GESTOR_COMARCA` extinto pelo ADR-012 em 29/12/2026), `DEMO` só lê; nenhum teste depende de rota do Filament |
 | 4 | API `/api/v1` só leitura + testes de contrato | rotas do contrato respondendo |
 | 5 | **Issue #75** — consulta pública: topbar, rail, mapa, painel, 7 estados, celular, tema escuro e claro (stack da consulta: **Blade + Alpine**, decidido em 10/12/2026; o protótipo é Blade + Alpine) | estados 1–7 navegáveis com dado real; os dois temas medidos |
 | 6 | Admin Filament: CRUD, pedidos, aprovação, histórico — **entregue em 25/12/2026** (`/admin` + login + Comarcas + Locais + Unidades + Contatos + Úteis + Usuários + Conferência + Histórico + Pedidos de acesso; formulários longos e escrita de Contatos/Úteis desde 25/12/2026; sem criar/apagar em Comarcas, Locais, Unidades e Usuários; a **Visão geral** virou dashboard em 28/12/2026) | editar contato muda o histórico — **cumprido** (`RegistraAlteracaoNoHistorico` + `PainelHistoricoTest`) |
@@ -757,7 +766,8 @@ notificações.
   `/admin` e `/admin/login` entrarem em `PAGINAS` (axe + alvo de toque de 44 px), como as 16 rotas
   públicas.
 - **D-1 resolvida em 24/12/2026:** login e-mail/senha do Filament no model `Usuario` (só `ativo`
-  entra; `DEMO` lê, `ADMIN` escreve; `GESTOR_COMARCA`/`EDITOR` pelo escopo); o item 6 fechou em
+  entra; `DEMO` lê, `ADMIN` escreve; `GESTOR_COMARCA`/`EDITOR` pelo escopo — hoje só `EDITOR`,
+  ADR-012); o item 6 fechou em
   25/12/2026 e, desde 27/12/2026, a credencial do perfil `DEMO` é publicada no README para o
   recrutador explorar o painel — a conta `ADMIN` segue fora do repositório.
 
@@ -1034,7 +1044,7 @@ favorito é sempre de um **nó** — fórum, unidade ou setor, nunca de contato;
 estrela é do dono, que é também o caminho de volta. A chave guardada é a lógica (`FOR0700`, `UNI0701`),
 em `localStorage` (`ramal:favoritos`, `{v:1, chaves:[…]}`, com leitura retrocompatível da lista crua do
 protótipo) e o servidor resolve nome, tipo, contexto, contagem e destino em `GET /favoritos/dados`;
-chave inexistente ou de setor arquivado **desaparece sem erro** — a lista é histórica. A ordem é a do
+chave inexistente **desaparece sem erro** — a lista é histórica. A ordem é a do
 navegador, não a do catálogo, e remover é um clique, sem confirmação. A ficha é uma
 `<section class="ficha-impressao">` oculta na tela: A4 retrato, duas colunas de 78 mm, tipo no título
 quando o setor é homogêneo, e-mail em linha inteira e unidade de até quatro blocos em uma coluna com
@@ -1045,7 +1055,7 @@ completam a consulta pública. `/uteis` é a lista plana dos 11 números de apoi
 valor, cópia e `tel:` só quando o número é real — no seed mascarado a página tem 0 `tel:` e diz por
 quê. `/municipio/{ibge}` resolve o código de 7 dígitos contra os 78 nomes do IBGE versionados em
 `resources/malha/municipios.json`: comarca ativa responde **302** para `/comarca/{chave}` (o vínculo
-pode mudar sem o IBGE mudar), comarca arquivada não conta, os 9 sem comarca ganham o estado vazio com
+pode mudar sem o IBGE mudar, os 9 sem comarca ganham o estado vazio com
 o mapa no zoom da home e o polígono em destaque, e código fora da lista responde **404** — o estado
 vazio só afirma ausência onde o município existe. A busca mantém o discador para o número real e manda
 o mascarado para `/uteis#chave`. O selo de procedência virou `App\Support\Procedencia`, compartilhado

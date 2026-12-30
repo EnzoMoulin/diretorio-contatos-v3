@@ -15,7 +15,7 @@ uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
  * fórum/Sede) é o título e recebe a estrela; a unidade do setor sobe para o fio
  * e o valor é o que se copia. O que estes testes provam é a regra — foco e
  * âncora do "voltar", ação por tipo, selo só quando declarado, 404 de nó
- * arquivado e o link da linha do local —, não os totais do seed, que continuam
+ * contato de local ou de nó ausente —, não os totais do seed, que continuam
  * medidos contra o banco cheio.
  *
  * @return array{comarca: Comarca, forum: Local, unidade: No, setor: No}
@@ -277,30 +277,12 @@ it('põe o endereço do dono no Google Maps e a comarca no rodapé da ficha', fu
         ->assertSee('data-url="'.route('contato', $contato->chave).'"', false);
 });
 
-it('responde 404 para contato inexistente, de local arquivado ou de nó arquivado', function () {
-    ['forum' => $forum, 'unidade' => $unidade, 'setor' => $setor] = contato_fixture();
-
-    $arquivado = Local::factory()->create(['arquivado_em' => now()]);
-    $contatoDeLocalArquivado = Contato::factory()->create(['local_id' => $arquivado->id]);
-
-    $noArquivado = No::factory()->create([
-        'local_id' => $forum->id, 'nome' => 'Antigo', 'arquivado_em' => now(),
-    ]);
-    $contatoDeNoArquivado = Contato::factory()->create([
-        'local_id' => $forum->id, 'no_id' => $noArquivado->id,
-    ]);
-
-    $contatoDeSetorArquivado = Contato::factory()->create([
-        'local_id' => $forum->id, 'no_id' => $setor->id,
-    ]);
-    $setor->update(['arquivado_em' => now()]);
+it('responde 404 para contato inexistente', function () {
+    ['forum' => $forum, 'unidade' => $unidade] = contato_fixture();
 
     $this->get('/contato/C000000')->assertNotFound();
-    $this->get('/contato/'.$contatoDeLocalArquivado->chave)->assertNotFound();
-    $this->get('/contato/'.$contatoDeNoArquivado->chave)->assertNotFound();
-    $this->get('/contato/'.$contatoDeSetorArquivado->chave)->assertNotFound();
+    $this->get('/contato/FOR0001')->assertNotFound();
 
-    // O contato da unidade continua abrindo: só o nó arquivado perde a ficha.
     $vivo = Contato::factory()->create(['local_id' => $forum->id, 'no_id' => $unidade->id]);
     $this->get('/contato/'.$vivo->chave)->assertOk();
 });

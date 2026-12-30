@@ -20,9 +20,6 @@ uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
  * seis fóruns do fixture, nome e ordem batem item a item, e os totais batem
  * número a número.
  *
- * O seed não tem nó arquivado — quem prova a regra de arquivamento por
- * subárvore é a base sintética abaixo, não o banco real.
- *
  * @return array{vitoria: Comarca, forum: Local, sede: Local, protocolo: No, vara: No}
  */
 function nos_do_local_fixture(): array
@@ -37,21 +34,12 @@ function nos_do_local_fixture(): array
 
     $sede = Local::factory()->sede()->create(['ordem_num' => 1]);
 
-    // Dois nós de primeiro nível ativos — um com subárvore, outro sem contato
-    // nenhum — e um arquivado, que não aparece.
+    // Dois nós de primeiro nível — um com subárvore, outro sem contato nenhum.
     $protocolo = No::factory()->create([
         'local_id' => $forum->id,
         'tipo' => 'UNIDADE',
         'nome' => 'Protocolo • Distribuição',
         'ordem_num' => 1,
-    ]);
-
-    No::factory()->create([
-        'local_id' => $forum->id,
-        'tipo' => 'UNIDADE',
-        'nome' => 'Distribuição',
-        'ordem_num' => 2,
-        'arquivado_em' => now(),
     ]);
 
     $vara = No::factory()->create([
@@ -69,21 +57,11 @@ function nos_do_local_fixture(): array
         'ordem_num' => 1,
     ]);
 
-    $arquivado = No::factory()->create([
-        'local_id' => $forum->id,
-        'pai_id' => $protocolo->id,
-        'tipo' => 'SETOR',
-        'nome' => 'Setor Arquivado',
-        'ordem_num' => 2,
-        'arquivado_em' => now(),
-    ]);
-
-    // Contatos: 1 no próprio protocolo, 2 no cartório (subárvore ativa), 1 no
-    // setor arquivado (não conta) e 1 no nível do local (`no_id` nulo).
+    // Contatos: 1 no próprio protocolo, 2 no cartório (subárvore) e 1 no nível
+    // do local (`no_id` nulo).
     Contato::factory()->create(['local_id' => $forum->id, 'no_id' => $protocolo->id]);
     Contato::factory()->create(['local_id' => $forum->id, 'no_id' => $cartorio->id]);
     Contato::factory()->create(['local_id' => $forum->id, 'no_id' => $cartorio->id]);
-    Contato::factory()->create(['local_id' => $forum->id, 'no_id' => $arquivado->id]);
     Contato::factory()->create(['local_id' => $forum->id, 'no_id' => null]);
 
     $sedeNo = No::factory()->create([
@@ -103,7 +81,7 @@ function nos_do_local_fixture(): array
     ];
 }
 
-it('lista os nós de primeiro nível ativos na ordem do catálogo', function () {
+it('lista os nós de primeiro nível na ordem do catálogo', function () {
     $f = nos_do_local_fixture();
 
     $resposta = $this->getJson('/api/v1/locais/'.$f['forum']->chave.'/nos')->assertOk()->json();
@@ -119,14 +97,14 @@ it('lista os nós de primeiro nível ativos na ordem do catálogo', function () 
         ]);
 });
 
-it('conta em `contatos` a subárvore ativa e separa o contato sem nó', function () {
+it('conta em `contatos` a subárvore e separa o contato sem nó', function () {
     $f = nos_do_local_fixture();
 
     $resposta = $this->getJson('/api/v1/locais/'.$f['forum']->chave.'/nos')->assertOk()->json();
     $protocolo = collect($resposta['nos'])->firstWhere('chave', $f['protocolo']->chave);
     $vara = collect($resposta['nos'])->firstWhere('chave', $f['vara']->chave);
 
-    expect($protocolo['nos'])->toBe(1)        // o setor arquivado não conta
+    expect($protocolo['nos'])->toBe(1)
         ->and($protocolo['contatos'])->toBe(3) // 1 no nó + 2 no cartório
         ->and($vara['contatos'])->toBe(0)      // nó sem contato continua na lista
         ->and($resposta['contatos_sem_no'])->toBe(1); // o "Geral" do local não é nó
@@ -155,19 +133,12 @@ it('aceita a chave em minúscula, como o resto da API normaliza', function () {
         ->assertJsonPath('local.chave', $f['forum']->chave);
 });
 
-it('devolve 404 para chave que não é local, local arquivado ou forma inválida', function (string $url) {
+it('devolve 404 para chave que não é local ou forma inválida', function (string $url) {
     nos_do_local_fixture();
-
-    Local::factory()->create([
-        'chave' => 'FOR0999',
-        'nome' => 'Fórum Arquivado',
-        'arquivado_em' => now(),
-    ]);
 
     $this->getJson($url)->assertNotFound();
 })->with([
     'fórum inexistente' => ['/api/v1/locais/FOR9999/nos'],
     'chave de comarca' => ['/api/v1/locais/'.'MUN0001'.'/nos'],
-    'local arquivado' => ['/api/v1/locais/FOR0999/nos'],
     'forma inválida' => ['/api/v1/locais/123/nos'],
 ]);

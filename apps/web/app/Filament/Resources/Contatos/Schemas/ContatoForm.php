@@ -145,7 +145,7 @@ class ContatoForm
     }
 
     /**
-     * Locais em que dá para cadastrar: todos os ativos no escopo total; para
+     * Locais em que dá para cadastrar: todos no escopo total; para
      * gestor/editor, os locais que o escopo cobre mais os locais dos nós
      * cobertos (o editor só de nó pendura o contato no nó, dentro do local).
      *
@@ -153,7 +153,7 @@ class ContatoForm
      */
     private static function opcoesDeLocal(EscopoResolvido $escopo): array
     {
-        $query = Local::query()->whereNull('arquivado_em');
+        $query = Local::query();
 
         if (! $escopo->tudo) {
             $ids = $escopo->locais;
@@ -195,8 +195,7 @@ class ContatoForm
         }
 
         $query = No::query()
-            ->where('local_id', (int) $localId)
-            ->whereNull('arquivado_em');
+            ->where('local_id', (int) $localId);
 
         if (! $escopo->tudo) {
             $query->whereIn('id', $escopo->nos);

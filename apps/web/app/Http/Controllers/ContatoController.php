@@ -12,8 +12,7 @@ class ContatoController extends Controller
     {
         $contato = $acao->executar($chave);
 
-        // Chave desconhecida, de local arquivado ou de nó arquivado não vira
-        // tela: 404 como no local e na comarca.
+        // Chave desconhecida não vira tela: 404 como no local e na comarca.
         abort_if($contato === null, 404);
 
         // A ficha usa o mesmo mapa do local: o foco é a comarca do dono (ou o

@@ -15,8 +15,7 @@ use App\Support\Municipios;
  *
  * Código desconhecido é `null` (404): fora dos 78 municípios do ES não há
  * página, nem a de "sem comarca" — o estado vazio só afirma a ausência de
- * comarca onde o município existe de verdade. E comarca arquivada não conta:
- * a base ativa não declara quem atende o município.
+ * comarca onde o município existe de verdade.
  */
 final class ObterMunicipio
 {
@@ -46,7 +45,6 @@ final class ObterMunicipio
 
         $comarca = Comarca::query()
             ->where('codigo_ibge', $ibge)
-            ->whereNull('arquivado_em')
             ->value('chave');
 
         if ($comarca !== null) {
@@ -56,7 +54,6 @@ final class ObterMunicipio
         // A contagem é da base ativa e só considera código que existe na lista:
         // comarca com IBGE inventado não pode fazer o total passar de 78.
         $codigos = Comarca::query()
-            ->whereNull('arquivado_em')
             ->where('codigo_ibge', '!=', '')
             ->pluck('codigo_ibge')
             ->map(static fn ($codigo): string => (string) $codigo)

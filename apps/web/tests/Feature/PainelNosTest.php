@@ -47,11 +47,11 @@ it('limita o nó visível e editável ao escopo do gestor', function () {
     $localVilaVelha = Local::factory()->for($vilaVelha)->create(['chave' => 'FOR0002', 'nome' => 'Fórum de Vila Velha']);
     $dentro = No::factory()->for($localVitoria)->create(['chave' => 'UNI0001', 'nome' => 'Protocolo']);
     $fora = No::factory()->for($localVilaVelha)->create(['chave' => 'UNI0002', 'nome' => 'Atendimento']);
-    $gestor = Usuario::factory()->gestor()->create();
+    $editor = Usuario::factory()->create();
 
-    app(ConcederAcesso::class)->executar($gestor, 'comarca', 'MUN0001', $gestor);
+    app(ConcederAcesso::class)->executar($editor, 'comarca', 'MUN0001', $editor);
 
-    $this->actingAs($gestor);
+    $this->actingAs($editor);
 
     expect(NoResource::getEloquentQuery()->pluck('chave')->all())->toBe(['UNI0001'])
         ->and(NoResource::canEdit($dentro))->toBeTrue()
