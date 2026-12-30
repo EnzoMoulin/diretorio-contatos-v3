@@ -31,6 +31,19 @@ autoriza código agora.
 > isso não resta item com veredito **fazer** da v3 no quadro; seguem condicionais 02, 05, 13, 17 e
 > 21; 03 e 19 estão fora da v3 (v4 congelada / pós-v3).
 
+> **Registro de 30/12/2026 (a pedido do Enzo):** com o v3.0 concluído (25/12) e o repositório sem
+> issue nem PR aberto — suíte 403 testes / 2.940 asserções, CI verde, Render no ar no commit da
+> `main` —, ficam anotados o estado e o menu de próximos passos: **para agora**, o kit do LinkedIn
+> (blocos 1 e 4 aguardando OK desde 22/12, sem código) e o item 2 da fila (v1.1 do "Será que é
+> golpe?"); no v3 seguem condicionais a 02 ("Saúde da base", trava no ADR-008), a 05 (atestado em
+> PDF com QR, depois da 02), a 17 ("Consultados hoje", depende de favoritos com conta) e a 21 (aba
+> Configurações, gatilho de uso real); **para depois**, o item 19 (diretório open-source, uma
+> instância por organização, com o atalho do pacote Composer de busca PT-BR), as lacunas de
+> qualidade registradas no `PROJETOS-FUTUROS.md` do workspace (carga concorrente, mutação,
+> `celular.mjs` no CI, iPhone físico), o PR em projeto de terceiro (degrau: 2–3 reviews) e o
+> estudo medido. Entra também a ideia **22 — aba de notificações** (condicional, escopo a definir).
+> Nada disso é autorização de código.
+
 ## Quadro
 
 | # | Ideia | Fase | Gatilho | Veredito |
@@ -55,6 +68,7 @@ autoriza código agora.
 | 19 | Produto open-source: uma instância por organização | pós-v3 | v3 no ar e fila de candidaturas em dia | **fazer**, pós-v3 |
 | 20 | "Perto de mim" por fórum: cinco fóruns, pinos numerados, espelho lista ↔ mapa | v3, mapa | mapa por CEP entregue (ideia 01, 11/12/2026) | **feito** em 14/12/2026 (fatia registrada no README) |
 | 21 | Aba Configurações: preferências locais, dados do navegador e "sobre" | v3, polimento | v3 no ar e uso real que mostre quais preferências valem | condicional (anotada em 17/12/2026, pedido do Enzo) |
+| 22 | Aba de notificações | v3, a definir | escopo definido pelo Enzo | condicional (anotada em 30/12/2026, pedido do Enzo) |
 
 ## Detalhe das ideias novas (12/11/2026)
 
@@ -471,6 +485,28 @@ backend.
 
 **Decisão (17/12/2026):** anotada a pedido do Enzo; **não autoriza código agora**. Gatilho: depois do
 deploy do v3 e de uso real que mostre quais preferências valem a pena.
+
+### 22. Aba de notificações (30/12/2026)
+
+**O que se sabe:** uma aba/tela de notificações dentro do v3, anotada a pedido do Enzo em
+30/12/2026. Conteúdo, público e gatilho ainda não foram definidos.
+
+**Perguntas em aberto (nada decidido):**
+
+- **Para quem:** visitante da consulta, usuário do `/admin` por escopo ou só o `ADMIN`.
+- **O que notifica:** candidatos a discutir — fila de reconferência (contatos nunca conferidos ou
+  com `vigente_desde` antigo), pedidos de acesso aguardando decisão, mudanças no escopo do usuário
+  (histórico) e idade do dado. Nenhum destes é escopo aprovado.
+- **Onde aparece:** item no rail/gaveta da consulta ou no grupo Controle do painel, com contador.
+- **Como marca lido:** no navegador (`localStorage`, como tema e favoritos) ou no banco por usuário.
+- **Canal:** só dentro do app — o free tier bloqueia SMTP nas portas 25/465/587 (e-mail só por API).
+
+**Fora de escopo (até decisão em contrário):** push, e-mail, inscrição por serviço e feed em tempo
+real.
+
+**Gatilho:** decisão do Enzo sobre o escopo (o que entra na aba).
+
+**Veredito:** condicional — anotada em 30/12/2026, sem autorização de código.
 
 ## Não fazer (registrado com motivo)
 
