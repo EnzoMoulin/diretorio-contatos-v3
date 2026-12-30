@@ -245,10 +245,30 @@ body.app {
     }
 }
 
-/* O alvo da marca não tem padding lateral (15/12): a logo alinha na calha de
-   28 px como as ações à direita, e no tablet/mobile o bloco começa na mesma
-   margem dos outros controles; a área de toque continua com 44 px de altura e
-   a largura do bloco.
+/* O glifo R ancora no eixo dos ícones do rail, não na calha de 28 px: o rail
+   tem 64 px com fio de 1 px à direita (área útil 63), o item de 56 px começa
+   em x 3,5 e o ícone de 22 px, centrado, ocupa x 20,5–42,5 — eixo em x 31,5.
+   A caixa de 26 px do glifo centrada nesse eixo começa em x 18,5 (31,5 − 13);
+   o bloco inteiro anda junto e "Ramal" segue a 9 px do glifo (x 53,5). O
+   topbar tem padding de 16 px entre 768 e 1023 e de 28 px a partir de 1024,
+   donde +2,5 px e −9,5 px. Abaixo de 768 o rail é gaveta: a marca segue em
+   x 72, depois do botão de menu. (29/12/2026) */
+@media (min-width: 768px) {
+    .marca-topo {
+        margin-left: 2.5px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .marca-topo {
+        margin-left: -9.5px;
+    }
+}
+
+/* O alvo da marca não tem padding lateral (15/12): a caixa de toque começa no
+   glifo, que desde 29/12 ancora no eixo dos ícones do rail (regra acima) em
+   vez da calha de 28 px das ações à direita; a área de toque continua com
+   44 px de altura e a largura do bloco.
 
    Entre 768 e 1319 px o descritor sai: em 1024–1319 a coluna 1fr é menor que a
    marca com o descritor (341 px) + respiro, e em 768–1023 (tablet, topbar

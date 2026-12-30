@@ -157,6 +157,26 @@ html.fi {
     }
 }
 
+/* A marca ancora no eixo dos ícones da sidebar: o botão do item começa em
+   x 16 com 8 px de padding, e o ícone de 24 px ocupa x 24–48 — eixo em x 36.
+   A caixa de 26 px do glifo centrada nesse eixo começa em x 23 (36 − 13);
+   como o topbar tem 16 px de padding e o Filament dá `ms-3` (12 px) ao logo,
+   o recuo vira 7 px (0.4375rem). O bloco anda junto e "Ramal" fica em x 58,
+   com o vão de 9 px do lockup. (29/12/2026) */
+@media (min-width: 1024px) {
+    .fi-topbar-start .fi-logo {
+        margin-inline-start: 0.4375rem;
+    }
+}
+
+/* Na gaveta o mesmo glifo ancora no eixo das abas: o cabeçalho tem 16 px de
+   padding e o logo, `margin-inline-start` de 12 px de origem; 7 px põem a
+   caixa do R em x 23, centrada no eixo x 36 dos ícones de 24 px — a mesma
+   posição da topbar em ≥1024. (29/12/2026) */
+.fi-sidebar-header .fi-logo {
+    margin-inline-start: 0.4375rem;
+}
+
 /* O selo e o avatar respiram com 12 px, como o selo e o botão de tema na
    consulta (`.topo-acoes`), em vez dos 16 px do `gap-x-4` do Filament. */
 .fi-topbar-end {
@@ -214,9 +234,11 @@ html.fi {
    partir de 1320 px, o mesmo corte em que `.marca-topo small` aparece; abaixo
    disso some para o wordmark e a área caberem. A medida é a do `small` da
    consulta: 12,5 px, peso 400, 0,01em, caixa de linha 1 e a cor suave do
-   tema. Fica escopado à topbar de propósito — o cabeçalho da gaveta e a
-   sidebar seguem com o wordmark curto. */
-.fi-topbar .ramal-logo-desc {
+   tema. O `display: none` é da base, não escopado à topbar: o mesmo `brandLogo`
+   é renderizado no cabeçalho da gaveta, e sem isso o descritor inteiro
+   aparecia lá a 390 px (417 px de lockup, centralizado e cortado nas duas
+   pontas); a gaveta e a sidebar seguem com o wordmark curto. (29/12/2026) */
+.ramal-logo-desc {
     display: none;
     color: var(--ramal-muted);
     font-size: 0.78125rem;
