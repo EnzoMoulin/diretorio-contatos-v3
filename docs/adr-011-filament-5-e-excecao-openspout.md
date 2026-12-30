@@ -34,7 +34,8 @@ não expõe importação nem exportação de planilha.
 2. O painel **não expõe importação/exportação de planilha** (nem `ImportAction`/`ExportAction`);
    `PainelSemPlanilhaTest` guarda isso e confere que o `composer.json` não ignora advisory algum.
 3. O login do `/admin` é o do Filament com o model `Usuario` (e-mail + senha; `ativo` obrigatório;
-   `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR` pelo escopo). Isso fecha a D-1 do plano.
+   `DEMO` lê, `ADMIN` escreve, `EDITOR` pelo escopo — papel único desde 29/12/2026, ADR-012). Isso
+   fecha a D-1 do plano.
 4. Condição de saída: quando o Filament aceitar `openspout >5.16`, rodar `composer update`, remover
    a entrada do `composer.json`, atualizar este ADR e fechar a issue-gatilho **#184** (label
    `roadmap`). Cumprida em 26/12/2026 pelo patch 4.33.1 do openspout (sem precisar de release do

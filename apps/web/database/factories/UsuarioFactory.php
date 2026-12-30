@@ -39,13 +39,6 @@ class UsuarioFactory extends Factory
         });
     }
 
-    public function gestor(): static
-    {
-        return $this->afterMaking(function (Usuario $usuario): void {
-            $usuario->papel = 'GESTOR_COMARCA';
-        });
-    }
-
     public function demo(): static
     {
         return $this->afterMaking(function (Usuario $usuario): void {

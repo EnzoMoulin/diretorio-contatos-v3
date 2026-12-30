@@ -71,14 +71,14 @@ class Historico extends Model
 
     /**
      * Identidade opaca no formato que o CHECK do schema aceita:
-     * `usr_00042:<papel>` em minúsculas. O regex não aceita `_`, então
-     * GESTOR_COMARCA vira `gestor` — o papel cabe em uma palavra.
+     * `usr_00042:<papel>` em minúsculas. O histórico antigo pode trazer `gestor`
+     * (papel `GESTOR_COMARCA`, extinto em 29/12/2026 pelo ADR-012) gravado; a
+     * leitura mostra o sufixo como está.
      */
     public static function autorDe(Usuario $usuario): string
     {
         $papel = match ($usuario->papel) {
             'ADMIN' => 'admin',
-            'GESTOR_COMARCA' => 'gestor',
             'EDITOR' => 'editor',
             'DEMO' => 'demo',
             default => 'usuario',

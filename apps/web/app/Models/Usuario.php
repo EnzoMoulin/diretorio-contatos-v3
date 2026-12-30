@@ -26,12 +26,15 @@ class Usuario extends Authenticatable implements FilamentUser, HasName
 
     use Notifiable;
 
-    public const PAPEIS = ['ADMIN', 'GESTOR_COMARCA', 'EDITOR', 'DEMO'];
+    /**
+     * Papel único de escrita desde 29/12/2026 (ADR-012): `EDITOR` cobre comarca,
+     * local ou unidade conforme o `acessos` — o papel não recorta território.
+     */
+    public const PAPEIS = ['ADMIN', 'EDITOR', 'DEMO'];
 
     /** Rótulo de cada papel no painel, na ordem em que o seletor os oferece. */
     public const PAPEIS_ROTULOS = [
         'ADMIN' => 'Administrador',
-        'GESTOR_COMARCA' => 'Gestor de comarca',
         'EDITOR' => 'Editor',
         'DEMO' => 'Demonstração',
     ];
@@ -39,8 +42,7 @@ class Usuario extends Authenticatable implements FilamentUser, HasName
     /** O que cada papel faz no `/admin` — texto de apoio do seletor de papel. */
     public const PAPEIS_DESCRICAO = [
         'ADMIN' => 'Acesso total: o diretório inteiro, pedidos, usuários e papéis.',
-        'GESTOR_COMARCA' => 'Edita o diretório dentro das comarcas concedidas.',
-        'EDITOR' => 'Edita o diretório dentro dos locais e unidades concedidos.',
+        'EDITOR' => 'Edita o diretório dentro do escopo concedido (comarca, local ou unidade).',
         'DEMO' => 'Lê o painel inteiro; não escreve.',
     ];
 
