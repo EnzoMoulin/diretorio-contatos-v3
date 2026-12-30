@@ -266,7 +266,7 @@ body.app {
 }
 
 /* O alvo da marca não tem padding lateral (15/12): a caixa de toque começa no
-   glifo, que desde 29/12 ancora no eixo dos ícones do rail (regra acima) em
+   glifo, que desde 30/12 ancora no eixo dos ícones do rail (regra acima) em
    vez da calha de 28 px das ações à direita; a área de toque continua com
    44 px de altura e a largura do bloco.
 
