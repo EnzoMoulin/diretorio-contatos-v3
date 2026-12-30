@@ -151,6 +151,24 @@ it('usa a marca da consulta no painel, com o descritor e o selo gestão no canto
         ->and(substr_count($html, 'class="selo ramal-selo"'))->toBe(1);
 });
 
+it('fecha a gaveta do painel pelo botão do cabeçalho, no mesmo desenho da consulta', function () {
+    $this->actingAs(Usuario::factory()->admin()->create());
+
+    $html = $this->get('/admin')->assertOk()->getContent();
+
+    // O botão mora no cabeçalho da gaveta (render hook SIDEBAR_LOGO_AFTER),
+    // depois do logo; o CSS o esconde a partir de 1024 px.
+    $logo = strpos($html, 'fi-sidebar-header-logo-ctn');
+    $fechar = strpos($html, 'class="ramal-fechar-gaveta"');
+
+    expect(substr_count($html, 'class="ramal-fechar-gaveta"'))->toBe(1)
+        ->and($logo)->not->toBeFalse()
+        ->and($fechar)->not->toBeFalse()
+        ->and($fechar)->toBeGreaterThan($logo)
+        ->and($html)->toContain('aria-label="Fechar navegação"')
+        ->and($html)->toContain('x-on:click="$store.sidebar.close()"');
+});
+
 it('abre o painel com dois temas e o escuro como padrão', function () {
     $admin = Usuario::factory()->admin()->create();
 
