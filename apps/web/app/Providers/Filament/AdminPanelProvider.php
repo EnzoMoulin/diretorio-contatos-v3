@@ -61,6 +61,13 @@ class AdminPanelProvider extends PanelProvider
                 PanelsRenderHook::GLOBAL_SEARCH_AFTER,
                 fn (): View => view('filament.partials.selo-gestao'),
             )
+            // O botão de fechar a gaveta no celular entra depois do logo, dentro
+            // do `.fi-sidebar-header`; o CSS o mostra só abaixo de 1024 px
+            // (30/12/2026), espelhando o `.gaveta-fechar` da consulta.
+            ->renderHook(
+                PanelsRenderHook::SIDEBAR_LOGO_AFTER,
+                fn (): View => view('filament.partials.fechar-gaveta'),
+            )
             // Caminho relativo de propósito: `asset()` monta a URL com o `APP_URL`
             // do painel (http em produção) e o browser bloqueia o ícone por
             // conteúdo misturado. A consulta já usa `/favicon.svg` no mesmo formato.

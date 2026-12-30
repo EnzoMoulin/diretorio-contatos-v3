@@ -157,6 +157,26 @@ html.fi {
     }
 }
 
+/* A marca ancora no eixo dos ícones da sidebar: o botão do item começa em
+   x 16 com 8 px de padding, e o ícone de 24 px ocupa x 24–48 — eixo em x 36.
+   A caixa de 26 px do glifo centrada nesse eixo começa em x 23 (36 − 13);
+   como o topbar tem 16 px de padding e o Filament dá `ms-3` (12 px) ao logo,
+   o recuo vira 7 px (0.4375rem). O bloco anda junto e "Ramal" fica em x 58,
+   com o vão de 9 px do lockup. (29/12/2026) */
+@media (min-width: 1024px) {
+    .fi-topbar-start .fi-logo {
+        margin-inline-start: 0.4375rem;
+    }
+}
+
+/* Na gaveta o mesmo glifo ancora no eixo das abas: o cabeçalho tem 16 px de
+   padding e o logo, `margin-inline-start` de 12 px de origem; 7 px põem a
+   caixa do R em x 23, centrada no eixo x 36 dos ícones de 24 px — a mesma
+   posição da topbar em ≥1024. (29/12/2026) */
+.fi-sidebar-header .fi-logo {
+    margin-inline-start: 0.4375rem;
+}
+
 /* O selo e o avatar respiram com 12 px, como o selo e o botão de tema na
    consulta (`.topo-acoes`), em vez dos 16 px do `gap-x-4` do Filament. */
 .fi-topbar-end {
@@ -214,9 +234,11 @@ html.fi {
    partir de 1320 px, o mesmo corte em que `.marca-topo small` aparece; abaixo
    disso some para o wordmark e a área caberem. A medida é a do `small` da
    consulta: 12,5 px, peso 400, 0,01em, caixa de linha 1 e a cor suave do
-   tema. Fica escopado à topbar de propósito — o cabeçalho da gaveta e a
-   sidebar seguem com o wordmark curto. */
-.fi-topbar .ramal-logo-desc {
+   tema. O `display: none` é da base, não escopado à topbar: o mesmo `brandLogo`
+   é renderizado no cabeçalho da gaveta, e sem isso o descritor inteiro
+   aparecia lá a 390 px (417 px de lockup, centralizado e cortado nas duas
+   pontas); a gaveta e a sidebar seguem com o wordmark curto. (29/12/2026) */
+.ramal-logo-desc {
     display: none;
     color: var(--ramal-muted);
     font-size: 0.78125rem;
@@ -298,6 +320,80 @@ html.fi {
 
 .fi-sidebar-item-btn {
     padding-block: 0.375rem;
+}
+
+/* Gaveta do painel no celular: alvos de toque de 44 px e botão de fechar
+   (30/12/2026). A compactação acima (36 px por item, 32 px por cabeçalho de
+   grupo) existe para as 11 abas caberem em 768 px de altura no desktop; no
+   celular, onde a gaveta nasce do toque, o alvo volta à régua de 44 px que a
+   consulta cumpre. A 390×844 a gaveta tem 724 px úteis e os 11 itens a 44 px
+   + 3 grupos + padding pedem ~604 px (sobram ~120 px; num 667 de altura rola
+   ~17 px). Tudo escopado abaixo de 1024 px — o mesmo corte em que a sidebar
+   vira gaveta — para o desktop de 768 px ficar exatamente como estava. */
+.ramal-fechar-gaveta {
+    display: none;
+}
+
+@media (max-width: 1023px) {
+    .fi-sidebar-item-btn {
+        padding-block: 0.625rem;
+    }
+
+    .fi-sidebar-group-btn {
+        padding-block: 0.625rem;
+    }
+
+    .fi-sidebar-group-btn .fi-sidebar-group-collapse-btn {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+
+    .fi-sidebar-header {
+        position: relative;
+    }
+
+    .fi-sidebar-header-logo-ctn a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+    }
+
+    .ramal-fechar-gaveta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        top: 6px;
+        right: 16px;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        border: 1px solid var(--ramal-control);
+        border-radius: 9px;
+        background-color: var(--ramal-surface);
+        color: var(--ramal-text);
+        cursor: pointer;
+    }
+
+    .ramal-fechar-gaveta:hover,
+    .ramal-fechar-gaveta:focus-visible {
+        border-color: var(--ramal-accent);
+        color: var(--ramal-accent);
+    }
+
+    .ramal-fechar-gaveta:focus-visible {
+        outline: 2px solid var(--ramal-accent);
+        outline-offset: 2px;
+    }
+
+    /* Mesma regra da consulta: no iOS Safari, campo de texto com fonte menor
+       que 16 px faz o iPhone dar zoom na página ao focar. Os inputs do
+       Filament nascem em 14 px; abaixo de 1024 px sobem para 16 px. */
+    .fi-input,
+    .fi-select-input,
+    .fi-textarea {
+        font-size: 1rem;
+    }
 }
 
 /* Navegação: o item ativo usa o chip da consulta (`--chip-bg`). */
