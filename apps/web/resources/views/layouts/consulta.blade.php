@@ -170,7 +170,7 @@
         </form>
 
         <div class="topo-acoes">
-            <span class="selo-demo">Demonstração</span>
+            <span class="selo selo-demo">Demonstração</span>
 
             {{-- Alternador de tema (fatia 4). `aria-pressed` diz qual tema está
                  ligado: falso = escuro (o padrão), verdadeiro = claro. --}}

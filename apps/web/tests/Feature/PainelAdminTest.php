@@ -128,16 +128,27 @@ it('mostra na consulta o atalho de volta ao painel só para quem entra nele', fu
         ->assertSee('class="rail-item rail-pe"', false);
 });
 
-it('usa a marca da consulta no painel, com o selo gestão no lugar do ponto médio', function () {
+it('usa a marca da consulta no painel, com o descritor e o selo gestão no canto direito', function () {
     $this->actingAs(Usuario::factory()->admin()->create());
 
     $html = $this->get('/admin')->assertOk()->getContent();
 
     // Topbar e cabeçalho da gaveta repetem o mesmo lockup (o da gaveta fica
-    // no DOM mesmo escondido no desktop).
-    expect(substr_count($html, '<span class="ramal-logo-nome">Ramal</span><span class="ramal-logo-selo">gestão</span>'))->toBe(2)
+    // no DOM mesmo escondido no desktop); o descritor é o da consulta.
+    expect(substr_count($html, '<span class="ramal-logo-nome">Ramal</span><span class="ramal-logo-desc">Contatos do Judiciário do Espírito Santo</span>'))->toBe(2)
         ->and(substr_count($html, 'style="height: 1.625rem;"'))->toBe(2)
+        ->and($html)->not->toContain('ramal-logo-selo')
         ->and($html)->toContain('Ramal · gestão'); // o <title> mantém o nome da área
+
+    // O selo "gestão" mora no canto direito, dentro do `.fi-topbar-end`, no
+    // mesmo lugar do "Demonstração" na consulta — depois do logo, não no lockup.
+    $topbarEnd = strpos($html, 'class="fi-topbar-end"');
+    $selo = strpos($html, 'class="selo ramal-selo"');
+
+    expect($topbarEnd)->not->toBeFalse()
+        ->and($selo)->not->toBeFalse()
+        ->and($selo)->toBeGreaterThan($topbarEnd)
+        ->and(substr_count($html, 'class="selo ramal-selo"'))->toBe(1);
 });
 
 it('abre o painel com dois temas e o escuro como padrão', function () {

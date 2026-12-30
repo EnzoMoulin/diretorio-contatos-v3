@@ -1,0 +1,26 @@
+/* ------------------------------------------------------------------------
+   Selo em pílula — a medida única das três pílulas do produto (29/12/2026):
+   "Demonstração" na topbar da consulta, "gestão" na topbar do painel e na
+   entrada do painel. Cada superfície só troca as cores por `--selo-cor` e
+   `--selo-fio`; geometria, fonte, caixa e entrelinha vivem aqui para as três
+   não divergirem de novo (antes: 5×10/1,5 na consulta, 3,5×8/1 no painel e
+   4×9/1 no login).
+
+   Medidas: JetBrains Mono 10,5 px/500, caixa alta, 0,14em, caixa de linha 1,
+   padding 4×9, fio de 1 px, raio 999 → 20,5 px de altura nas três.
+   ------------------------------------------------------------------------ */
+.selo {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border: 1px solid var(--selo-fio, #55708a);
+    border-radius: 999px;
+    color: var(--selo-cor, #8ca3b6);
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}

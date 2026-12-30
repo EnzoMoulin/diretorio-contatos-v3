@@ -173,17 +173,12 @@ html[data-ramal-tema="light"] body.fi-body:has(.ramal-login) {
     line-height: 1;
 }
 
+/* O selo "gestão" da entrada usa a pílula compartilhada `.selo` (selo.css) e
+   aqui só permanece nas cores do painel escuro, que a entrada mantém nos dois
+   temas: teal a 40% no fio (29/12/2026). */
 .rl-selo {
-    padding: 4px 9px;
-    border: 1px solid rgb(45 212 191 / 0.4);
-    border-radius: 999px;
-    color: #2dd4bf;
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 10.5px;
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    --selo-cor: #2dd4bf;
+    --selo-fio: rgb(45 212 191 / 0.4);
 }
 
 .rl-marca-corpo {
