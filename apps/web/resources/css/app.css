@@ -5823,3 +5823,16 @@ a.balcao-alvo:focus-visible {
         min-height: 44px;
     }
 }
+
+/* iOS Safari dá zoom na página inteira quando um campo de texto recebe foco
+   com fonte menor que 16 px, e o iPhone não desliga isso (30/12/2026). A
+   busca e os filtros nasceram em 13–14 px; no celular os campos de texto
+   sobem para 16 px, como o campo do balcão já nasceu. Checkbox, radio e
+   botões ficam de fora. */
+@media (max-width: 640px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+    select,
+    textarea {
+        font-size: 16px;
+    }
+}
