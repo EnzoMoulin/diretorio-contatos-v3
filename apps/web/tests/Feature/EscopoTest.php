@@ -91,19 +91,19 @@ it('deixa o admin editar fora de escopo e o demo só ler', function () {
         ->and(Gate::forUser($demo)->allows('editar', $f['sede']))->toBeFalse();
 });
 
-it('deixa o gestor de comarca editar dentro da comarca, e só nela', function () {
+it('deixa o editor com acesso de comarca editar dentro da comarca, e só nela', function () {
     $f = fixtureEscopo();
-    $gestor = Usuario::factory()->gestor()->create();
+    $editor = Usuario::factory()->create();
 
-    app(ConcederAcesso::class)->executar($gestor, 'comarca', 'MUN0001', $gestor);
+    app(ConcederAcesso::class)->executar($editor, 'comarca', 'MUN0001', $editor);
 
-    expect(Gate::forUser($gestor)->allows('editar', $f['vitoria']))->toBeTrue()
-        ->and(Gate::forUser($gestor)->allows('editar', $f['forum']))->toBeTrue()
-        ->and(Gate::forUser($gestor)->allows('editar', $f['unidade']))->toBeTrue()
-        ->and(Gate::forUser($gestor)->allows('editar', $f['contatoSetor']))->toBeTrue()
-        ->and(Gate::forUser($gestor)->allows('editar', $f['contatoLocal']))->toBeTrue()
-        ->and(Gate::forUser($gestor)->allows('editar', $f['vilaVelha']))->toBeFalse()
-        ->and(Gate::forUser($gestor)->allows('editar', $f['contatoVila']))->toBeFalse();
+    expect(Gate::forUser($editor)->allows('editar', $f['vitoria']))->toBeTrue()
+        ->and(Gate::forUser($editor)->allows('editar', $f['forum']))->toBeTrue()
+        ->and(Gate::forUser($editor)->allows('editar', $f['unidade']))->toBeTrue()
+        ->and(Gate::forUser($editor)->allows('editar', $f['contatoSetor']))->toBeTrue()
+        ->and(Gate::forUser($editor)->allows('editar', $f['contatoLocal']))->toBeTrue()
+        ->and(Gate::forUser($editor)->allows('editar', $f['vilaVelha']))->toBeFalse()
+        ->and(Gate::forUser($editor)->allows('editar', $f['contatoVila']))->toBeFalse();
 });
 
 it('deixa o editor de local editar o local e seus nós, não o vizinho', function () {
@@ -237,19 +237,19 @@ it('cria usuário, troca papel e desativa com auditoria', function () {
         $admin,
     );
 
-    app(AlterarPapel::class)->executar($usuario, 'GESTOR_COMARCA', $admin);
+    app(AlterarPapel::class)->executar($usuario, 'DEMO', $admin);
     app(DefinirAtivo::class)->executar($usuario, false, $admin);
 
     $usuario->refresh();
 
-    expect($usuario->papel)->toBe('GESTOR_COMARCA')
+    expect($usuario->papel)->toBe('DEMO')
         ->and($usuario->ativo)->toBeFalse()
         ->and(Auditoria::query()->where('entidade', 'usuario')->count())->toBe(3);
 
     $troca = Auditoria::query()->where('acao', 'usuario.papel_alterado')->firstOrFail();
 
     expect($troca->antes)->toBe(['papel' => 'EDITOR'])
-        ->and($troca->depois)->toBe(['papel' => 'GESTOR_COMARCA'])
+        ->and($troca->depois)->toBe(['papel' => 'DEMO'])
         ->and($troca->ator_id)->toBe($admin->id);
 });
 

@@ -41,14 +41,14 @@ it('abre a listagem de telefones úteis para o admin', function () {
         ->assertSee('0800 727  XXXX');
 });
 
-it('limita os telefones úteis ao escopo total: gestor de comarca não vê a lista', function () {
+it('limita os telefones úteis ao escopo total: editor com acesso de comarca não vê a lista', function () {
     $vitoria = Comarca::factory()->create(['chave' => 'MUN0001', 'nome' => 'Vitória']);
     $util = TelefoneUtil::factory()->create(['nome' => 'Central de ajuda', 'valor' => '(27) 3232-XXXX']);
-    $gestor = Usuario::factory()->gestor()->create();
+    $editor = Usuario::factory()->create();
 
-    app(ConcederAcesso::class)->executar($gestor, 'comarca', $vitoria->chave, $gestor);
+    app(ConcederAcesso::class)->executar($editor, 'comarca', $vitoria->chave, $editor);
 
-    $this->actingAs($gestor);
+    $this->actingAs($editor);
 
     expect(UtilResource::getEloquentQuery()->count())->toBe(0)
         ->and(UtilResource::canViewAny())->toBeTrue()

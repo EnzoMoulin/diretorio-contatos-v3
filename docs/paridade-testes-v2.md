@@ -68,7 +68,7 @@ existe.
 ## O que o item 3 cobre de fato
 
 - herança comarca → local → nó (incluindo Sede `MUN0000` como local);
-- `ADMIN` edita tudo; `GESTOR_COMARCA`/`EDITOR` editam dentro do escopo; `DEMO` lê tudo e não escreve;
+- `ADMIN` edita tudo; `EDITOR` edita dentro do escopo (papel único desde 29/12/2026, ADR-012; `GESTOR_COMARCA` extinto); `DEMO` lê tudo e não escreve;
 - `MUN0000` recusada como comarca, aceita como local; chave órfã recusada;
 - `Contato::editaveisPor()` e `visiveisPor()` com a mesma resolução da Policy;
 - `papel`/`ativo` fora do mass assignment, com Actions explícitas e auditoria.

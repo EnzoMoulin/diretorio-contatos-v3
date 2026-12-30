@@ -27,16 +27,16 @@ it('abre a listagem de locais para o admin', function () {
         ->assertSee($sede->nome);
 });
 
-it('limita o local visível e editável ao escopo do gestor', function () {
+it('limita o local visível e editável ao escopo do editor', function () {
     $vitoria = Comarca::factory()->create(['chave' => 'MUN0001', 'nome' => 'Vitória']);
     $vilaVelha = Comarca::factory()->create(['chave' => 'MUN0002', 'nome' => 'Vila Velha']);
     $dentro = Local::factory()->for($vitoria)->create(['chave' => 'FOR0001', 'nome' => 'Fórum de Vitória']);
     $fora = Local::factory()->for($vilaVelha)->create(['chave' => 'FOR0002', 'nome' => 'Fórum de Vila Velha']);
-    $gestor = Usuario::factory()->gestor()->create();
+    $editor = Usuario::factory()->create();
 
-    app(ConcederAcesso::class)->executar($gestor, 'comarca', 'MUN0001', $gestor);
+    app(ConcederAcesso::class)->executar($editor, 'comarca', 'MUN0001', $editor);
 
-    $this->actingAs($gestor);
+    $this->actingAs($editor);
 
     expect(LocalResource::getEloquentQuery()->pluck('chave')->all())->toBe(['FOR0001'])
         ->and(LocalResource::canEdit($dentro))->toBeTrue()

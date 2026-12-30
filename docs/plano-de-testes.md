@@ -34,7 +34,7 @@ gestor e o do editor restrito a um nó, o demo somente leitura, a edição com v
 pela regra do CHECK (8 a 13 dígitos ou máscara com X; e-mail com @ e domínio), o vazio no lugar de
 nulo, a procedência regravada só quando valor ou tipo muda, a busca e os filtros por local e tipo
 e as rotas ausentes de criar/apagar; `PainelUteisTest` (12 casos) cobre a listagem global
-(escopo total), o gestor de comarca e o editor de nó abrindo a lista vazia e sem edição, o demo
+(escopo total), o editor com acesso de comarca e o editor de nó abrindo a lista vazia e sem edição, o demo
 somente leitura, a edição com validação do valor, a procedência regravada só quando valor ou tipo
 muda, a chave e a procedência na ficha, a busca e o filtro por tipo e as rotas ausentes de
 criar/apagar; `PainelConferenciaTest` (8 casos) cobre a fila de conferência na ordem canônica
@@ -253,7 +253,7 @@ inversa de um ramal ou contato ("quem é o ramal 1234?") não tem folha global: 
 
 | Requisito | Prova |
 | :--- | :--- |
-| admin edita tudo; `DEMO` só lê; `GESTOR_COMARCA`/`EDITOR` editam dentro do escopo | `EscopoTest` — 12 casos, sem HTTP |
+| admin edita tudo; `DEMO` só lê; `EDITOR` edita dentro do escopo (papel único desde 29/12/2026, ADR-012) | `EscopoTest` — 12 casos, sem HTTP; `PapelUnicoTest` — 4 casos |
 | acesso de nó cobre o nó e os filhos, sem subir para o local | `EscopoTest`: "faz o acesso de nó cobrir…" |
 | `MUN0000` é local (Sede); chave órfã ou de outro nível é recusada | `EscopoTest`: "aceita a Sede como local…", "recusa chave órfã…" |
 | `papel`/`ativo` fora do mass assignment | `EscopoTest`: "barra papel e ativo no mass assignment" |
@@ -466,3 +466,5 @@ A §13 do `docs/plano-v3.md` listou cinco testes a escrever quando a primeira ro
 4. **Documento de teste não promete gate que não existe.** Se a prova é manual, escreva "manual" e o
    comando — a régua que ninguém roda não é gate, e chamar de gate o que é medição é o jeito mais
    barato de mentir no relatório.
+
+_Atualizado em 29/12/2026 (papel único `EDITOR`): `GESTOR_COMARCA` saiu do modelo (ADR-012) — `PapelUnicoTest` (4 casos) cobre os três papéis e os mapas de rótulo/descrição, a recusa do papel extinto em `CriarUsuario` e `AlterarPapel`, o sufixo do autor no histórico (`Historico::autorDe`) e a conversão de uma conta `GESTOR_COMARCA` em `EDITOR` pela migration `0001_01_01_000009_papel_unico_editor.php`, com o CHECK `usuarios_papel_check` recusando o papel antigo (SQLSTATE 23514). Os testes de escopo passam a criar `EDITOR` (a factory perdeu `gestor()`) e a troca de papel nos testes de usuários usa `DEMO`; `PainelUteisTest` chama o perfil de comarca de "editor com acesso de comarca". A tabela de `usuarios` fica com 3 papéis e a suíte vai a **402 testes / 2.933 asserções** (+4 testes, +14 asserções)._

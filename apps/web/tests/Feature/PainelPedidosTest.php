@@ -89,10 +89,10 @@ it('filtra por situação e por nível', function () {
 
 it('aprova concedendo o escopo ao usuário do pedido e registra o rastro', function () {
     Comarca::factory()->create(['chave' => 'MUN0001', 'nome' => 'Vitória']);
-    $usuario = Usuario::factory()->gestor()->create(['email' => 'gestor@exemplo.jus.br']);
+    $usuario = Usuario::factory()->create(['email' => 'editor@exemplo.jus.br']);
     $pedido = Pedido::factory()->create([
-        'nome' => 'Gestor Já Cadastrado',
-        'email' => 'gestor@exemplo.jus.br',
+        'nome' => 'Editor Já Cadastrado',
+        'email' => 'editor@exemplo.jus.br',
         'nivel' => 'comarca',
         'alvo_chave' => 'MUN0001',
         'usuario_id' => $usuario->id,
@@ -235,10 +235,10 @@ it('recusa exigindo motivo pela tela e grava pedido, autor e auditoria', functio
             ->exists())->toBeTrue();
 });
 
-it('deixa o demo e o gestor verem a fila sem decidir', function () {
+it('deixa o demo e o editor verem a fila sem decidir', function () {
     $pedido = Pedido::factory()->create(['nome' => 'Pessoa Pendente', 'email' => 'pendente@exemplo.jus.br']);
     $demo = Usuario::factory()->demo()->create();
-    $gestor = Usuario::factory()->gestor()->create();
+    $editor = Usuario::factory()->create();
 
     $this->actingAs($demo);
 
@@ -252,13 +252,13 @@ it('deixa o demo e o gestor verem a fila sem decidir', function () {
     expect(fn () => app(RecusarPedido::class)->executar($pedido, 'Sem permissão', $demo))
         ->toThrow(AuthorizationException::class);
 
-    $this->actingAs($gestor);
+    $this->actingAs($editor);
 
     Livewire::test(Pedidos::class)
         ->assertTableActionDisabled('aprovar', $pedido)
         ->assertTableActionDisabled('recusar', $pedido);
 
-    expect(fn () => app(AprovarPedido::class)->executar($pedido, $gestor))
+    expect(fn () => app(AprovarPedido::class)->executar($pedido, $editor))
         ->toThrow(AuthorizationException::class);
 
     expect($pedido->refresh()->status)->toBe('pendente')

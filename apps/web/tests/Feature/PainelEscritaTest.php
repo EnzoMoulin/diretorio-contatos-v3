@@ -79,22 +79,22 @@ it('nega a página de criar contato ao demo', function () {
     $this->actingAs($demo)->get('/admin/contatos/create')->assertForbidden();
 });
 
-it('nega a página de criar contato ao gestor sem escopo', function () {
-    $gestor = Usuario::factory()->gestor()->create();
+it('nega a página de criar contato ao editor sem escopo', function () {
+    $editor = Usuario::factory()->create();
 
-    $this->actingAs($gestor)->get('/admin/contatos/create')->assertForbidden();
+    $this->actingAs($editor)->get('/admin/contatos/create')->assertForbidden();
 });
 
-it('deixa o gestor criar contato só no local do seu escopo', function () {
+it('deixa o editor criar contato só no local do seu escopo', function () {
     $vitoria = Comarca::factory()->create(['chave' => 'MUN0001', 'nome' => 'Vitória']);
     $vilaVelha = Comarca::factory()->create(['chave' => 'MUN0002', 'nome' => 'Vila Velha']);
     $localVitoria = Local::factory()->for($vitoria)->create(['chave' => 'FOR0001', 'nome' => 'Fórum de Vitória']);
     $localVilaVelha = Local::factory()->for($vilaVelha)->create(['chave' => 'FOR0002', 'nome' => 'Fórum de Vila Velha']);
-    $gestor = Usuario::factory()->gestor()->create();
+    $editor = Usuario::factory()->create();
 
-    app(ConcederAcesso::class)->executar($gestor, 'comarca', 'MUN0001', $gestor);
+    app(ConcederAcesso::class)->executar($editor, 'comarca', 'MUN0001', $editor);
 
-    $this->actingAs($gestor);
+    $this->actingAs($editor);
 
     expect(ContatoResource::canCreate())->toBeTrue();
 
@@ -116,7 +116,7 @@ it('deixa o gestor criar contato só no local do seu escopo', function () {
         'local_id' => $localVilaVelha->id,
         'tipo' => 'Telefone',
         'valor' => '3333-0011',
-    ], $gestor))->toThrow(AuthorizationException::class);
+    ], $editor))->toThrow(AuthorizationException::class);
 });
 
 it('obriga o editor de nó a escolher um nó que ele cobre', function () {
@@ -221,10 +221,10 @@ it('nega ao demo criar ou apagar telefone útil', function () {
     $this->get('/admin/uteis/create')->assertForbidden();
 });
 
-it('nega ao gestor criar telefone útil', function () {
-    $gestor = Usuario::factory()->gestor()->create();
+it('nega ao editor criar telefone útil', function () {
+    $editor = Usuario::factory()->create();
 
-    $this->actingAs($gestor);
+    $this->actingAs($editor);
 
     expect(UtilResource::canCreate())->toBeFalse();
 

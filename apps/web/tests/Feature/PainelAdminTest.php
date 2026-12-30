@@ -161,14 +161,14 @@ it('abre o painel com dois temas e o escuro como padrão', function () {
         ->and($html)->not->toContain('theme="system"');
 });
 
-it('limita comarca visível e editável ao escopo do gestor', function () {
+it('limita comarca visível e editável ao escopo do editor', function () {
     $vitoria = Comarca::factory()->create(['chave' => 'MUN0001', 'nome' => 'Vitória']);
     $vilaVelha = Comarca::factory()->create(['chave' => 'MUN0002', 'nome' => 'Vila Velha']);
-    $gestor = Usuario::factory()->gestor()->create();
+    $editor = Usuario::factory()->create();
 
-    app(ConcederAcesso::class)->executar($gestor, 'comarca', 'MUN0001', $gestor);
+    app(ConcederAcesso::class)->executar($editor, 'comarca', 'MUN0001', $editor);
 
-    $this->actingAs($gestor);
+    $this->actingAs($editor);
 
     expect(ComarcaResource::getEloquentQuery()->pluck('chave')->all())->toBe(['MUN0001'])
         ->and(ComarcaResource::canEdit($vitoria))->toBeTrue()
@@ -294,12 +294,12 @@ it('mostra o fone com ondas de Telefones úteis no menu e no cartão, no lugar d
         ->assertSee('translate(12 12) scale(0.975) translate(-12 -12)', false);
 });
 
-it('mostra ao gestor só as abas do escopo dele, sem Telefones úteis', function () {
+it('mostra ao editor só as abas do escopo dele, sem Telefones úteis', function () {
     Comarca::factory()->create(['chave' => 'MUN0001', 'nome' => 'Vitória']);
-    $gestor = Usuario::factory()->gestor()->create();
-    app(ConcederAcesso::class)->executar($gestor, 'comarca', 'MUN0001', $gestor);
+    $editor = Usuario::factory()->create();
+    app(ConcederAcesso::class)->executar($editor, 'comarca', 'MUN0001', $editor);
 
-    $this->actingAs($gestor);
+    $this->actingAs($editor);
 
     expect(sidebarDoPainel())->toBe([
         ['grupo' => null, 'itens' => ['Visão geral', 'Voltar para a consulta']],

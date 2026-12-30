@@ -34,7 +34,8 @@ API de leitura e as telas da consulta pública estão versionadas; Pint, Larasta
   serviço na moldura das listas — o painel da tela sai de cena no print.
 - `GET /up` — health check do Laravel (usado pelo Render).
 - `GET /admin` — backoffice Filament 5 (ADR-011): login pelo model `Usuario` (e-mail/senha; só
-  `ativo` entra; `DEMO` lê, `ADMIN` escreve, `GESTOR_COMARCA`/`EDITOR` pelo escopo), com a
+  `ativo` entra; `DEMO` lê, `ADMIN` escreve, `EDITOR` pelo escopo — papel único desde 29/12/2026,
+  ADR-012), com a
   entrada `/admin/login` na identidade da Direção A (`App\Filament\Auth\Login`, views em
   `resources/views/filament/auth/`, tema Vite em `resources/css/filament/admin/`), e os Resources
   de **Comarcas**, **Locais**, **Unidades** (o Resource `No`, rota `/admin/nos`), **Contatos**, **Úteis** e **Usuários** — listar/buscar/filtrar e editar,
