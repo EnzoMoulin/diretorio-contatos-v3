@@ -177,4 +177,10 @@ it('coloca o atalho do modo balcão ao lado da busca completa', function () {
         ->assertOk()
         ->assertSee('href="'.route('balcao').'"', false)
         ->assertSee('modo balcão');
+
+    // Com termo, o atalho leva a mesma consulta para a tela que copia em um
+    // toque — espelha o "Busca geral" de /balcao, que já preserva o q (31/12/2026).
+    $this->get('/busca?q=cartório')
+        ->assertOk()
+        ->assertSee('href="'.route('balcao', ['q' => 'cartório']).'"', false);
 });
