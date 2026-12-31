@@ -103,7 +103,9 @@
             <div class="cabeca-titulo">
                 <h1 id="painel-titulo">{{ $local['nome'] }}</h1>
 
-                <p class="local-meta">{{ $meta }}</p>
+                @if ($meta !== 'sede')
+                    <p class="local-meta">{{ $meta }}</p>
+                @endif
             </div>
 
             <div class="cabeca-acoes">

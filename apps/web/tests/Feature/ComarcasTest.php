@@ -198,11 +198,12 @@ it('deixa a Sede fora da lista de comarcas (14/12)', function () {
         ->assertDontSee('sem polígono no mapa');
 });
 
-it('separa os contatos das comarcas dos da Sede no total do painel (31/12/2026)', function () {
-    // O resumo da lista ("1 comarca · 4 contatos") conta só as comarcas: a Sede
-    // é órgão próprio e tem a própria entrada no rail. A linha do total logo
-    // abaixo explica a soma — 4 nas comarcas e 3 na Sede, 7 no todo — para
-    // "contatos" não ler como a base inteira.
+it('resume só os contatos das comarcas, sem somar os da Sede (14/12)', function () {
+    // O resumo do painel dizia "69 comarcas · 1.807 contatos", mas 1.807 é a
+    // base inteira: a Sede tem entrada própria e seus contatos não são de
+    // comarca. Aqui a comarca tem 4 contatos e a Sede, 3 — o painel mostra 4.
+    // (31/12/2026: a linha do total que tentou mostrar a soma saiu; o resumo
+    // volta a ser a única contagem do painel.)
     comarcas_fixture();
     $sede = Local::factory()->sede()->create(['nome' => 'Sede Administrativa']);
     Contato::factory()->count(3)->create(['local_id' => $sede->id, 'no_id' => null]);
@@ -211,7 +212,10 @@ it('separa os contatos das comarcas dos da Sede no total do painel (31/12/2026)'
         ->assertOk()
         ->assertSee('1 comarca')
         ->assertSee('4 contatos')
-        ->assertSee('7 contatos: 4 nas comarcas e 3 na Sede');
+        ->assertDontSee('7 contatos')
+        ->assertDontSee('1.802 contatos:', false);
+        // (a meta description continua com "1.516 nas comarcas e 286 na Sede" —
+        // por isso a ausência é medida pela linha do painel, não pela frase.)
 });
 
 it('entrega disco de densidade e amostra de legenda com a contagem do painel', function () {
