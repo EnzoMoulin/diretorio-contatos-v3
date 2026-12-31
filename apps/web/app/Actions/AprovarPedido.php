@@ -23,8 +23,10 @@ use Illuminate\Support\Str;
  */
 final class AprovarPedido
 {
-    public function __construct(private readonly ConcederAcesso $conceder)
-    {
+    public function __construct(
+        private readonly ConcederAcesso $conceder,
+        private readonly CriarUsuario $criarUsuario,
+    ) {
     }
 
     public function executar(Pedido $pedido, Usuario $ator): Pedido
@@ -32,17 +34,22 @@ final class AprovarPedido
         Gate::forUser($ator)->authorize('decidir', $pedido);
 
         return DB::transaction(function () use ($pedido, $ator): Pedido {
-            if ($pedido->status !== 'pendente') {
-                throw new DomainException("O pedido #{$pedido->id} já foi decidido ({$pedido->status}).");
+            // Recarrega a linha com trava: duas aprovações simultâneas do mesmo
+            // pedido serializam aqui e a segunda vê o status já decidido, em vez
+            // de criar outro usuário/acesso ou estourar a unicidade.
+            $atual = Pedido::query()->lockForUpdate()->findOrFail($pedido->id);
+
+            if ($atual->status !== 'pendente') {
+                throw new DomainException("O pedido #{$atual->id} já foi decidido ({$atual->status}).");
             }
 
-            $usuario = $this->usuarioExistente($pedido) ?? $this->criarUsuario($pedido, $ator);
+            $usuario = $this->usuarioExistente($atual) ?? $this->criarUsuario($atual, $ator);
 
-            if ($pedido->alvo_chave !== null) {
-                $this->conceder->executar($usuario, $pedido->nivel, $pedido->alvo_chave, $ator);
+            if ($atual->alvo_chave !== null) {
+                $this->conceder->executar($usuario, $atual->nivel, $atual->alvo_chave, $ator);
             }
 
-            $pedido->forceFill([
+            $atual->forceFill([
                 'status' => 'aprovado',
                 'usuario_id' => $usuario->id,
                 'motivo_recusa' => '',
@@ -54,17 +61,17 @@ final class AprovarPedido
                 $ator->id,
                 'pedido.aprovado',
                 'pedido',
-                (string) $pedido->id,
+                (string) $atual->id,
                 ['status' => 'pendente'],
                 [
                     'status' => 'aprovado',
                     'usuario_id' => $usuario->id,
-                    'nivel' => $pedido->nivel,
-                    'alvo_chave' => $pedido->alvo_chave,
+                    'nivel' => $atual->nivel,
+                    'alvo_chave' => $atual->alvo_chave,
                 ],
             );
 
-            return $pedido->refresh();
+            return $atual->refresh();
         });
     }
 
@@ -87,8 +94,9 @@ final class AprovarPedido
     {
         // A conta nasce com senha aleatória e inutilizável, como no v2 (lá a
         // conta só nascia pelo OAuth): o ADMIN define a senha depois na tela de
-        // Usuários, pela Action `DefinirSenha`.
-        return app(CriarUsuario::class)->executar(
+        // Usuários, pela Action `DefinirSenha`. A criação passa pela Action
+        // injetada (B-11), com validação e autorização no mesmo caminho.
+        return $this->criarUsuario->executar(
             nome: $pedido->nome,
             email: mb_strtolower(trim($pedido->email)),
             senha: Str::password(64),

@@ -69,6 +69,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Token do /healthz
+    |--------------------------------------------------------------------------
+    |
+    | Quando SAUDE_TOKEN está definido (B-07), a sonda responde 401 sem o
+    | header `X-Saude-Token` igual ao valor e não expõe commit nem latência.
+    | Vazio mantém a sonda pública (o /up continua sendo o health check do
+    | Render e nunca depende deste token).
+    |
+    */
+
+    'saude_token' => env('SAUDE_TOKEN'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

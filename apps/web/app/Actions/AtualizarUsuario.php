@@ -5,11 +5,15 @@ namespace App\Actions;
 use App\Models\Auditoria;
 use App\Models\Usuario;
 use DomainException;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Corrigir nome e e-mail de um usuário existente. É por aqui que o admin
  * conserta um e-mail antes do primeiro login; papel, situação e senha têm
  * Actions próprias. O e-mail é normalizado em minúsculas, como no `AprovarPedido`.
+ *
+ * A autorização (só ADMIN ativo) é da Action (B-05), depois das validações —
+ * assim a mensagem de domínio chega a quem chama como antes.
  */
 final class AtualizarUsuario
 {
@@ -34,6 +38,8 @@ final class AtualizarUsuario
         if ($repetido) {
             throw new DomainException("Já existe um usuário com o e-mail {$email}.");
         }
+
+        Gate::forUser($ator)->authorize('update', $usuario);
 
         $antes = ['nome' => $usuario->nome, 'email' => $usuario->email];
 

@@ -8,19 +8,20 @@ use App\Http\Controllers\InicioController;
 use App\Http\Controllers\LocalController;
 use App\Http\Controllers\MunicipioController;
 use App\Http\Controllers\UteisController;
+use App\Http\Middleware\LimitarCep;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', InicioController::class)->name('inicio');
+Route::get('/', InicioController::class)->middleware(LimitarCep::class)->name('inicio');
 
 // Busca global (item 5, passo 4 da #75): o resultado agrupa por tipo e cada
 // linha abre a tela que já existe — comarca, local ou ficha. Não existe página
 // de resultado separada da busca.
-Route::get('/busca', BuscaController::class)->name('busca');
+Route::get('/busca', BuscaController::class)->middleware('throttle:consulta')->name('busca');
 
 // Modo balcão (backlog 07): a mesma busca, com o cursor no campo, atalho de
 // teclado numérico para ramal e cópia de telefone/e-mail direto no resultado.
 // É outro caminho de tela, não um filtro: os mesmos dados e a mesma API.
-Route::get('/balcao', [BuscaController::class, 'balcao'])->name('balcao');
+Route::get('/balcao', [BuscaController::class, 'balcao'])->middleware('throttle:consulta')->name('balcao');
 
 // Comarca e estrutura central no mesmo painel: a chave decide qual é, e o que
 // não existe no banco responde 404 (sem rota separada para a sede).
@@ -40,7 +41,7 @@ Route::get('/contato/{chave}', ContatoController::class)->name('contato');
 // Favoritos (fatia 3, passo 4 da #75): a lista vive no navegador e a página
 // resolve os códigos em `/favoritos/dados`. Nada é escrito no banco.
 Route::get('/favoritos', FavoritosController::class)->name('favoritos');
-Route::get('/favoritos/dados', [FavoritosController::class, 'dados'])->name('favoritos.dados');
+Route::get('/favoritos/dados', [FavoritosController::class, 'dados'])->middleware('throttle:consulta')->name('favoritos.dados');
 
 // Município por código IBGE (fatia 3, passo 5 da #75): comarca ativa responde
 // 302 para a página dela; os 9 sem comarca abrem o estado vazio, e o que não é

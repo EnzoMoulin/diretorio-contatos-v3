@@ -207,9 +207,11 @@ ficava sem Livewire — submit nativo GET com e-mail e senha na URL e o botão d
 mostrar senha (Alpine) sem funcionar. O job `imagem` do `testes.yml` busca esse
 script atravessando o nginx para não voltar. As variáveis obrigatórias são `APP_KEY`, `APP_URL` (a URL pública, com
 `https://`) e `DB_URL`. **Atrás do proxy do Render o app confia no
-`X-Forwarded-Proto`** (`trustProxies(at: '*')` em `bootstrap/app.php`) e força
-`https` com `APP_ENV=production` (`AppServiceProvider`): sem isso as URLs
-geradas saem em `http://` e o navegador bloqueia CSS e JS como mixed content.
+`X-Forwarded-Proto`** (proxies em `config/trustedproxy.php`: loopback e faixas privadas,
+sobrescreva com `TRUSTED_PROXIES`) e força `https` com `APP_ENV=production`
+(`AppServiceProvider`): sem isso as URLs geradas saem em `http://` e o navegador bloqueia
+CSS e JS como mixed content. Em produção o `render.yaml` liga `SESSION_SECURE_COOKIE` e
+`SESSION_ENCRYPT`; o `/healthz` pede `X-Saude-Token` quando `SAUDE_TOKEN` está definido.
 **Das sementes, só o léxico sobe no boot** — ele é código versionado e a busca
 depende dele; as tabelas de dado vêm do seed da v2, carregado uma vez do host,
 porque o seed mora no repositório irmão.

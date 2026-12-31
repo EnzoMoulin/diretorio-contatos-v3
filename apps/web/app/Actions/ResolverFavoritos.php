@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Models\Local;
 use App\Models\No;
 use App\Models\TelefoneUtil;
+use App\Support\CteArvore;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -34,6 +35,15 @@ use Illuminate\Support\Facades\DB;
 final class ResolverFavoritos
 {
     public const CHAVE_UTEIS = 'UTEIS';
+
+    /**
+     * Serviços de Telefones úteis agrupados por chave de grupo, carregados uma
+     * vez por resolução (B-04): antes, cada favorito `UTEIS-…` fazia uma
+     * consulta à tabela inteira. `null` = ainda não carregou; `[]` = tabela vazia.
+     *
+     * @var array<string, list<array{chave: string, nome: string}>>|null
+     */
+    private ?array $uteisPorGrupo = null;
 
     public function __construct(private readonly ListarNosDoLocal $nosDoLocal)
     {
@@ -120,26 +130,43 @@ final class ResolverFavoritos
      */
     private function linhaDoGrupoDeUteis(string $chave): ?array
     {
-        $doGrupo = TelefoneUtil::query()
-            ->orderBy('ordem_idx')
-            ->orderBy('chave')
-            ->get(['chave', 'nome'])
-            ->filter(static fn (TelefoneUtil $util): bool => TelefoneUtil::chaveDoGrupo((string) $util->nome) === $chave);
+        $doGrupo = $this->uteisPorGrupo()[$chave] ?? [];
 
-        $primeiro = $doGrupo->first();
-
-        if ($primeiro === null) {
+        if ($doGrupo === []) {
             return null;
         }
 
+        $primeiro = $doGrupo[0];
+
         return [
             'chave' => $chave,
-            'nome' => (string) $primeiro->nome,
+            'nome' => $primeiro['nome'],
             'tipo' => 'setor',
             'contexto' => 'Telefones úteis',
-            'contatos' => $doGrupo->count(),
-            'url' => route('uteis').'#'.$primeiro->chave,
+            'contatos' => count($doGrupo),
+            'url' => route('uteis').'#'.$primeiro['chave'],
         ];
+    }
+
+    /**
+     * @return array<string, list<array{chave: string, nome: string}>>
+     */
+    private function uteisPorGrupo(): array
+    {
+        if ($this->uteisPorGrupo !== null) {
+            return $this->uteisPorGrupo;
+        }
+
+        $grupos = [];
+
+        foreach (TelefoneUtil::query()->orderBy('ordem_idx')->orderBy('chave')->get(['chave', 'nome']) as $util) {
+            $grupos[TelefoneUtil::chaveDoGrupo((string) $util->nome)][] = [
+                'chave' => (string) $util->chave,
+                'nome' => (string) $util->nome,
+            ];
+        }
+
+        return $this->uteisPorGrupo = $grupos;
     }
 
     /**
@@ -208,12 +235,11 @@ final class ResolverFavoritos
     /** Conta a subárvore do nó inteira. */
     private function contatosDaSubarvore(int $noId): int
     {
-        $sql = <<<'SQL'
-            WITH RECURSIVE arvore AS (
-                SELECT id FROM nos WHERE id = ?
-                UNION ALL
-                SELECT f.id FROM nos f JOIN arvore a ON f.pai_id = a.id
-            )
+        $sql = CteArvore::sql(
+            'n.id',
+            'f.id',
+            'WHERE n.id = ?',
+        )."\n".<<<'SQL'
             SELECT count(*) AS total FROM contatos WHERE no_id IN (SELECT id FROM arvore)
             SQL;
 
