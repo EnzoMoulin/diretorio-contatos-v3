@@ -204,6 +204,9 @@ it('resume só os contatos das comarcas, sem somar os da Sede (14/12)', function
     // comarca. Aqui a comarca tem 4 contatos e a Sede, 3 — o painel mostra 4.
     // (31/12/2026: a linha do total que tentou mostrar a soma saiu; o resumo
     // volta a ser a única contagem do painel.)
+    // A meta description continua com "1.516 nas comarcas e 286 na Sede", por
+    // isso a ausência é medida pela linha do painel ("1.802 contatos:"), não
+    // pela frase.
     comarcas_fixture();
     $sede = Local::factory()->sede()->create(['nome' => 'Sede Administrativa']);
     Contato::factory()->count(3)->create(['local_id' => $sede->id, 'no_id' => null]);
@@ -214,8 +217,6 @@ it('resume só os contatos das comarcas, sem somar os da Sede (14/12)', function
         ->assertSee('4 contatos')
         ->assertDontSee('7 contatos')
         ->assertDontSee('1.802 contatos:', false);
-        // (a meta description continua com "1.516 nas comarcas e 286 na Sede" —
-        // por isso a ausência é medida pela linha do painel, não pela frase.)
 });
 
 it('entrega disco de densidade e amostra de legenda com a contagem do painel', function () {
