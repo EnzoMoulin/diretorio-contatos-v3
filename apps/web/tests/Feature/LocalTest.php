@@ -204,6 +204,9 @@ it('abre a sede como local, com as unidades dela', function () {
         ->assertSee('Mapa do Espírito Santo com a sede')
         // A Sede fala "sede", nunca "estrutura central" (19/12/2026).
         ->assertDontSee('estrutura central')
+        // O título já diz "Sede Administrativa": o rótulo em caixa alta
+        // abaixo dele repetia o próprio título (31/12/2026).
+        ->assertDontSee('class="local-meta"', false)
         ->assertSee('contatos da sede')
         ->assertSee('Presidência')
         // A Sede é órgão próprio, não comarca: não ganha trilha com "Comarcas"

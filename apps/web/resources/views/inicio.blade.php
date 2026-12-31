@@ -36,14 +36,6 @@
          "69 comarcas" e ela tem entrada própria na sidebar. Com `?cep=` (ou
          GPS), a lista vira os cinco fóruns mais próximos (ideia 20). --}}
     <aside class="painel-mapa painel-comarcas" id="painel-mapa" aria-labelledby="painel-titulo">
-        @php
-            // O resumo da lista conta só as comarcas: a Sede tem entrada
-            // própria no rail. A linha do total mostra as duas parcelas para
-            // o número de contatos não ler como a base inteira (31/12/2026).
-            $contatosDasComarcas = $lista['totais']['contatos'];
-            $contatosDaSede = array_sum(array_column($lista['sede'], 'contatos'));
-            $contatosTotal = $contatosDasComarcas + $contatosDaSede;
-        @endphp
         <header class="cabeca-lista cabeca-topo">
             <h1 id="painel-titulo">Comarcas</h1>
             <p class="painel-resumo">
@@ -53,12 +45,6 @@
                      no rail — o número não soma os contatos dela. --}}
                 <span>{{ number_format($lista['totais']['contatos'], 0, ',', '.') }} contatos</span>
             </p>
-            @if ($contatosTotal > 0)
-                <p class="painel-total">
-                    {{ number_format($contatosTotal, 0, ',', '.') }} contatos: {{ number_format($contatosDasComarcas, 0, ',', '.') }} nas comarcas e {{ number_format($contatosDaSede, 0, ',', '.') }} na Sede
-                </p>
-            @endif
-
             {{-- Perto de mim: um CEP, uma ordem. Sem JavaScript — é um GET, e o
                  resultado é a própria página —, e sem guardar o CEP em lugar
                  nenhum além do cache de coordenada (30 dias, por CEP). --}}

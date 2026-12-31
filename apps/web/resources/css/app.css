@@ -1724,18 +1724,6 @@ body.app {
     color: var(--text-muted);
 }
 
-/* A linha do total (31/12/2026) explica de onde vêm os contatos: as comarcas
-   e a Sede, separadas. Mesma medida do resumo e logo abaixo dele, para os
-   dois lerem como um bloco só. */
-.painel-total {
-    margin: 4px 0 0;
-    font-family: var(--fonte-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.03em;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-}
-
 .lista-comarcas,
 .lista-unidades {
     display: flex;
