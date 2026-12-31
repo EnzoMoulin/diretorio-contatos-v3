@@ -82,4 +82,4 @@ léxico para manter o conjunto idêntico ao canônico.
 
 A medição é reproduzível: `SinonimoSeeder::LEXICO` percorrido com `Buscar::executar($termo, 0, false)`
 e `Buscar::executar($termo, 0, true)`. O critério de aceite está descrito no
-[README](../README.md#busca-por-sinônimos-ideia-04).
+[README](historico.md#busca-por-sinônimos-ideia-04).

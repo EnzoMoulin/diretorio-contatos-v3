@@ -55,7 +55,10 @@ PULAR_DIR = {".git", "node_modules", "__pycache__", "backups", "dist", "build",
 # Lockfile de dependência carrega e-mail de mantenedor de pacote, não dado do
 # projeto; storage/framework guarda view compilada, artefato de execução.
 PULAR_ARQUIVO = {"composer.lock", "package-lock.json", "pnpm-lock.yaml",
-                 "yarn.lock"}
+                 "yarn.lock",
+                 # Credencial local (gitignored): não vai para o repositório e
+                 # carrega a connection string com usuário/senha do Neon.
+                 ".env", ".env.local"}
 PULAR_TRECHO = (
     os.path.join("storage", "framework"),
     # Asset publicado pelo `filament:upgrade` a partir do vendor (gitignored,

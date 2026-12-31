@@ -52,7 +52,7 @@ class AdminPanelProvider extends PanelProvider
             // O `brandName` fica para o `<title>` ("Visão geral - Ramal · gestão").
             ->brandLogo(new HtmlString(
                 '<span class="ramal-logo-nome">Ramal</span>'
-                .'<span class="ramal-logo-desc">Contatos do Judiciário do Espírito Santo</span>'
+                .'<span class="ramal-logo-desc">Diretório de contatos · Espírito Santo</span>'
             ))
             ->brandLogoHeight('1.625rem')
             // O hook é renderizado dentro de `.fi-topbar-end` em toda página do

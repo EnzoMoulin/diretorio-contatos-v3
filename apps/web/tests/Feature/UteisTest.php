@@ -94,7 +94,7 @@ it('imprime a folha de Telefones úteis na moldura do papel, não o painel', fun
         // A moldura do papel (19/12/2026): marca + data, olho em mono, título
         // e contagem, corpo em blocos; rodapé e cabeçalho por página via @page.
         ->toContain('class="ficha-topo"')
-        ->toContain('Contatos do Judiciário do Espírito Santo')
+        ->toContain('Diretório de contatos · Espírito Santo')
         ->toContain('Folha A4 · Telefones úteis')
         ->toContain('<h2 class="ficha-titulo">Telefones úteis</h2>')
         // A folha conta os serviços (o local de cada grupo) e os números.

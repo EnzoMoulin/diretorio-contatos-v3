@@ -55,10 +55,10 @@
     {{-- O visitante pode chegar com coordenadas na URL (`/?lat=&lon=`, do botão
          "Perto de mim"); o Referer não leva caminho para fora. --}}
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>@yield('titulo', 'Ramal · contatos do Judiciário do Espírito Santo')</title>
+    <title>@yield('titulo', 'Ramal · Diretório de contatos · Espírito Santo')</title>
     @php
         $ramalBase = rtrim((string) config('app.url'), '/');
-        $ramalDescricao = 'Ramal — contatos do Judiciário do Espírito Santo: 69 comarcas e 1.802 contatos, com busca por nome, CEP e mapa vetorial. Demo somente leitura, com dados fictícios.';
+        $ramalDescricao = 'Ramal — Diretório de contatos · Espírito Santo: 69 comarcas e 1.802 contatos (1.516 nas comarcas e 286 na Sede), com busca por nome, CEP e mapa vetorial. Demo somente leitura, com dados fictícios.';
     @endphp
     <meta name="description" content="{{ $ramalDescricao }}">
     {{-- Cartão de link (LinkedIn, WhatsApp, X): o crawler não resolve caminho
@@ -68,17 +68,17 @@
     <link rel="canonical" href="{{ url()->current() }}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Ramal">
-    <meta property="og:title" content="@yield('titulo', 'Ramal · contatos do Judiciário do Espírito Santo')">
+    <meta property="og:title" content="@yield('titulo', 'Ramal · Diretório de contatos · Espírito Santo')">
     <meta property="og:description" content="{{ $ramalDescricao }}">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:image" content="{{ $ramalBase }}/og.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Ramal: o mapa do Espírito Santo com as comarcas e a lista de contatos do Judiciário">
+    <meta property="og:image:alt" content="Ramal: o mapa do Espírito Santo com as comarcas e a lista de contatos">
     <meta property="og:locale" content="pt_BR">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="@yield('titulo', 'Ramal · contatos do Judiciário do Espírito Santo')">
+    <meta name="twitter:title" content="@yield('titulo', 'Ramal · Diretório de contatos · Espírito Santo')">
     <meta name="twitter:description" content="{{ $ramalDescricao }}">
     <meta name="twitter:image" content="{{ $ramalBase }}/og.png">
     {{-- Ícone da aba (16/12/2026): a marca da topbar (o R com o ponto do ramal)
@@ -134,7 +134,7 @@
                      linha centradas deixavam o texto pequeno 3 px alto. --}}
                 <span class="marca-texto">
                     <b>Ramal</b>
-                    <small>Contatos do Judiciário do Espírito Santo</small>
+                    <small>Diretório de contatos · Espírito Santo</small>
                 </span>
             </a>
         </div>
@@ -170,7 +170,7 @@
         </form>
 
         <div class="topo-acoes">
-            <span class="selo selo-demo">Demonstração</span>
+            <span class="selo selo-demo">Demonstração · dados fictícios</span>
 
             {{-- Alternador de tema (fatia 4). `aria-pressed` diz qual tema está
                  ligado: falso = escuro (o padrão), verdadeiro = claro. --}}

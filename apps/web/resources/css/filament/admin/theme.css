@@ -230,7 +230,7 @@ html.fi {
 }
 
 /* O descritor do produto entra no lockup do painel, como na consulta: o nome
-   oficial "Contatos do Judiciário do Espírito Santo" só aparece na topbar a
+   "Diretório de contatos · Espírito Santo" só aparece na topbar a
    partir de 1320 px, o mesmo corte em que `.marca-topo small` aparece; abaixo
    disso some para o wordmark e a área caberem. A medida é a do `small` da
    consulta: 12,5 px, peso 400, 0,01em, caixa de linha 1 e a cor suave do
