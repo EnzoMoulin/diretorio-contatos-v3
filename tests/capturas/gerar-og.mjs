@@ -118,18 +118,18 @@ body{font-family:"Space Grotesk",sans-serif;color:#eafbff;-webkit-font-smoothing
       </div>
       <div>
         <h1>Ramal</h1>
-        <p>Contatos do Judiciário do Espírito Santo</p>
+        <p>Diretório de contatos · Espírito Santo</p>
       </div>
     </div>
 
     <div class="headline">O contato certo,<br><em>na comarca certa.</em></div>
-    <div class="sub"><b>69 comarcas, 72 fóruns e a Sede</b> — 1.802 contatos.<br>Busca por nome, número, CEP e mapa vetorial.<br>Demo somente leitura, com dados fictícios.</div>
+    <div class="sub"><b>69 comarcas, 72 fóruns e a Sede</b> — 1.802 contatos:<br>1.516 nas comarcas e 286 na Sede.<br>Busca por nome, número, CEP e mapa vetorial.<br>Demo somente leitura, com dados fictícios.</div>
 
     <div class="pills">
       <span class="pill"><i></i>Laravel 13</span>
       <span class="pill"><i></i>PostgreSQL</span>
       <span class="pill"><i></i>Blade + Alpine</span>
-      <span class="pill"><i></i>231 testes</span>
+      <span class="pill"><i></i>432 testes</span>
     </div>
   </div>
 

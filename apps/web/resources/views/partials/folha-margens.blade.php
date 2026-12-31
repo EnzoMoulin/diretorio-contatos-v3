@@ -35,7 +35,7 @@
                 }
 
                 @bottom-left {
-                    content: "Ramal · Contatos do Judiciário do Espírito Santo · Demonstração — dados fictícios";
+                    content: "Ramal · Diretório de contatos · Espírito Santo · Demonstração — dados fictícios";
                     font-family: var(--fonte-texto);
                     font-size: 7pt;
                     color: #444;

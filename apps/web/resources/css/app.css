@@ -618,6 +618,19 @@ body.app {
         margin-left: auto;
     }
 
+    /* O selo ganhou a segunda parcela ("Demonstração · dados fictícios") e não
+       cabe em uma linha ao lado da marca no celular: quebra em duas, centrado,
+       mantendo os 20,5 px de altura do desktop só que agora com duas linhas.
+       Em 360 px: 12 + 44 + 12 + 84 + 12 + (118 + 12 + 44) + 12 = 350 px. */
+    .selo-demo {
+        max-width: 118px;
+        padding: 4px 7px;
+        white-space: normal;
+        line-height: 1.35;
+        letter-spacing: 0.04em;
+        text-align: center;
+    }
+
     .marca-topo small {
         display: none;
     }
@@ -1709,6 +1722,18 @@ body.app {
     font-size: 10.5px;
     letter-spacing: 0.03em;
     color: var(--text-muted);
+}
+
+/* A linha do total (31/12/2026) explica de onde vêm os contatos: as comarcas
+   e a Sede, separadas. Mesma medida do resumo e logo abaixo dele, para os
+   dois lerem como um bloco só. */
+.painel-total {
+    margin: 4px 0 0;
+    font-family: var(--fonte-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
 }
 
 .lista-comarcas,

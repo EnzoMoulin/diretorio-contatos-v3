@@ -135,7 +135,7 @@ it('usa a marca da consulta no painel, com o descritor e o selo gestão no canto
 
     // Topbar e cabeçalho da gaveta repetem o mesmo lockup (o da gaveta fica
     // no DOM mesmo escondido no desktop); o descritor é o da consulta.
-    expect(substr_count($html, '<span class="ramal-logo-nome">Ramal</span><span class="ramal-logo-desc">Contatos do Judiciário do Espírito Santo</span>'))->toBe(2)
+    expect(substr_count($html, '<span class="ramal-logo-nome">Ramal</span><span class="ramal-logo-desc">Diretório de contatos · Espírito Santo</span>'))->toBe(2)
         ->and(substr_count($html, 'style="height: 1.625rem;"'))->toBe(2)
         ->and($html)->not->toContain('ramal-logo-selo')
         ->and($html)->toContain('Ramal · gestão'); // o <title> mantém o nome da área

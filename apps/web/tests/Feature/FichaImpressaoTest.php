@@ -97,7 +97,7 @@ it('imprime a ficha da unidade inteira, com os setores abertos', function () {
         ->toContain('Ficha A4 · Unidade')
         // Cabeçalho de marca com a data, na moldura do papel (19/12/2026).
         ->toContain('class="ficha-topo"')
-        ->toContain('Contatos do Judiciário do Espírito Santo')
+        ->toContain('Diretório de contatos · Espírito Santo')
         ->toContain('aria-hidden="true"')
         // O contato da própria unidade e os dois do setor, mesmo recolhido.
         ->toContain('(27) 3333-0002')
@@ -144,7 +144,7 @@ it('imprime a ficha do fórum com os contatos e a árvore de unidades e setores'
         // O tipo do setor homogêneo sobe para o título; o vazio continua dito.
         ->toContain('<em>Ramal</em>')
         ->toContain('sem canal cadastrado')
-        ->toContain('Contatos do Judiciário do Espírito Santo')
+        ->toContain('Diretório de contatos · Espírito Santo')
         ->not->toContain('Ficha A4 · Unidade');
 });
 
