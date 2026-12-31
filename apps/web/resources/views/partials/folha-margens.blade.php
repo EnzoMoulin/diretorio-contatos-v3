@@ -5,8 +5,8 @@
     // local/canal é dinâmico e o Chromium não suporta `string()` nos margin
     // boxes, então o texto entra literal no `<style>`, escapado para CSS.
     $escaparCss = static fn (string $valor): string => str_replace(
-        ['\\', '"', "\n", "\r"],
-        ['\\\\', '\\"', ' ', ' '],
+        ['\\', '"', "\n", "\r", '<', '>'],
+        ['\\\\', '\\"', ' ', ' ', '\\3C ', '\\3E '],
         $valor,
     );
     $impressoEm = now()->timezone('America/Sao_Paulo')->format('d/m/Y H:i');

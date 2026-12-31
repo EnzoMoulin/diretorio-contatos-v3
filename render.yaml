@@ -49,10 +49,20 @@ services:
         value: require
       - key: SESSION_DRIVER
         value: database
+      # Sessão cifrada e cookie só https (B-01). O Sail local mantém os dois
+      # false no .env.example (http://localhost); aqui APP_URL é https.
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: SESSION_ENCRYPT
+        value: "true"
       - key: CACHE_STORE
         value: database
       - key: QUEUE_CONNECTION
         value: sync
+      # Token do /healthz (B-07). Definido no painel, a sonda exige
+      # `X-Saude-Token` e responde 401 sem ele; o /up segue aberto ao Render.
+      - key: SAUDE_TOKEN
+        sync: false
       # SMTP entra com o item 6 (pedido aprovado/recusado): o Filament ainda não
       # existe e nada envia e-mail hoje. Deixar as chaves ativas faria o painel
       # pedir quatro credenciais para um deploy que não envia nada — e o

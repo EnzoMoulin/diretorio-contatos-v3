@@ -27,9 +27,13 @@ return Application::configure(basePath: dirname(__DIR__))
         // confiar no X-Forwarded-Proto, o Laravel monta toda URL gerada em
         // `http://` — assets do @vite, links e formulários — e o navegador
         // bloqueia CSS e JS como mixed content: a página sobe sem estilo e sem
-        // JS. `at: '*'` vale aqui porque o container só recebe tráfego do proxy
-        // do Render (a origem não é exposta).
-        $middleware->trustProxies(at: '*');
+        // JS. Desde a B-06 não confiamos em `*`: a lista de proxies fica em
+        // `config/trustedproxy.php` (loopback + faixas privadas, sobrescreva com
+        // `TRUSTED_PROXIES`), e o header de um IP externo é ignorado.
+
+        // Limite por IP no grupo `api` (M-01), com o limiter `api` registrado no
+        // AppServiceProvider. `/healthz` segue fora do grupo e sem throttle.
+        $middleware->throttleApi('api');
 
         // Contagem diária por rota e status (#178). Roda no `terminate`, depois
         // da resposta; `/up` e `/healthz` ficam de fora (`RegistroDeEventos`).

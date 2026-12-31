@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Models\Contato;
 use App\Models\Local;
+use App\Support\CteArvore;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -58,16 +59,11 @@ final class ListarNosDoLocal
         // A raiz é o nó de primeiro nível; a recursão desce a subárvore para
         // contar os contatos dela. Profundidade hoje é 1 (nó → filho), mas a
         // consulta não depende disso.
-        $sql = <<<'SQL'
-            WITH RECURSIVE arvore AS (
-                SELECT n.id AS raiz_id, n.id
-                FROM nos n
-                WHERE n.local_id = ? AND n.pai_id IS NULL
-                UNION ALL
-                SELECT a.raiz_id, f.id
-                FROM nos f
-                JOIN arvore a ON f.pai_id = a.id
-            )
+        $sql = CteArvore::sql(
+            'n.id AS raiz_id, n.id',
+            'a.raiz_id, f.id',
+            'WHERE n.local_id = ? AND n.pai_id IS NULL',
+        )."\n".<<<'SQL'
             SELECT n.chave, n.tipo, n.nome,
                    (SELECT count(*) FROM nos f
                      WHERE f.pai_id = n.id) AS nos,

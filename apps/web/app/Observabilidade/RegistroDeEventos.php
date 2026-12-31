@@ -12,6 +12,13 @@ use Symfony\Component\HttpFoundation\Response;
  * nunca o caminho concreto: a cardinalidade fica limitada ao número de rotas
  * e nenhuma chave ou termo de busca vai parar no banco por causa da métrica.
  * O dia é o civil em UTC (timezone do app).
+ *
+ * Volume (B-12): o upsert é uma escrita por requisição e serializa no contador
+ * do dia. No Render free não há Redis e a fila é `sync`; mover para fila ou
+ * amostragem exigiria infra nova ou mudaria o contrato do `resumo diario`.
+ * O registro segue síncrono, com uma linha por (dia, método, rota, status) e
+ * `ON CONFLICT` atômico; se o tráfego justificar, o próximo passo é Redis/fila
+ * mantendo esta tabela.
  */
 class RegistroDeEventos
 {

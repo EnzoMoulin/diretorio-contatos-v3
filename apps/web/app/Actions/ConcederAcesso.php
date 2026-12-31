@@ -9,11 +9,17 @@ use App\Models\Local;
 use App\Models\No;
 use App\Models\Usuario;
 use DomainException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Conceder acesso é a única porta para `acessos`. A chave é validada contra a
  * tabela do nível: `MUN0000` passa como local (a Sede), não como comarca, e
  * chave órfã ou bem formada que não existe falha fechado.
+ *
+ * Conceder para outro é de ADMIN ativo, e a checagem vive aqui (B-05), não só
+ * na tela; a auto-concessão com ator nulo é o caminho que a preparação de
+ * testes usa e fica registrada assim mesmo.
  */
 final class ConcederAcesso
 {
@@ -30,35 +36,49 @@ final class ConcederAcesso
             throw new DomainException("A chave {$chave} não existe no nível {$nivel}.");
         }
 
-        $acesso = Acesso::firstOrNew([
-            'usuario_id' => $usuario->id,
-            'nivel' => $nivel,
-            'alvo_chave' => $chave,
-        ]);
-
-        $acesso->concedido_por = $ator?->id;
-
-        if ($acesso->exists && ! $acesso->isDirty()) {
-            return $acesso;
+        if ($ator !== null && ! $ator->is($usuario)) {
+            Gate::forUser($ator)->authorize('update', $usuario);
         }
 
-        $acesso->save();
+        return DB::transaction(function () use ($usuario, $nivel, $chave, $ator): Acesso {
+            // Serializa concessões do mesmo trio (usuário, nível, chave): duas
+            // chamadas concorrentes não chegam juntas ao INSERT, e a segunda
+            // reencontra a linha da primeira e sai idempotente.
+            DB::statement(
+                'SELECT pg_advisory_xact_lock(hashtext(?))',
+                ["acesso:{$usuario->id}:{$nivel}:{$chave}"],
+            );
 
-        Auditoria::registrar(
-            $ator?->id,
-            'acesso.concedido',
-            'acesso',
-            "{$nivel}:{$chave}",
-            null,
-            [
+            $acesso = Acesso::firstOrNew([
                 'usuario_id' => $usuario->id,
                 'nivel' => $nivel,
                 'alvo_chave' => $chave,
-                'concedido_por' => $ator?->id,
-            ],
-        );
+            ]);
 
-        return $acesso;
+            $acesso->concedido_por = $ator?->id;
+
+            if ($acesso->exists && ! $acesso->isDirty()) {
+                return $acesso;
+            }
+
+            $acesso->save();
+
+            Auditoria::registrar(
+                $ator?->id,
+                'acesso.concedido',
+                'acesso',
+                "{$nivel}:{$chave}",
+                null,
+                [
+                    'usuario_id' => $usuario->id,
+                    'nivel' => $nivel,
+                    'alvo_chave' => $chave,
+                    'concedido_por' => $ator?->id,
+                ],
+            );
+
+            return $acesso;
+        });
     }
 
     private function existe(string $nivel, string $chave): bool

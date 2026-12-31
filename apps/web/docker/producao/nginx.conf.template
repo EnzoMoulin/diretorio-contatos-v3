@@ -18,6 +18,13 @@ server {
     add_header X-Content-Type-Options "nosniff" always;
     add_header X-Frame-Options "SAMEORIGIN" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    # Cabeçalhos de blindagem (B-08). A CSP permite inline/eval porque o
+    # Alpine (Livewire/Filament) compila expressões no navegador e as telas
+    # usam estilos inline; imagens externas (mapas/favicon de terceiros, se
+    # houver) passam por https:, e todo o resto só sai da própria origem.
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
+    add_header Strict-Transport-Security "max-age=7776000; includeSubDomains" always;
+    add_header Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; img-src 'self' data: blob: https:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; connect-src 'self'" always;
 
     location / {
         try_files $uri $uri/ /index.php?$query_string;

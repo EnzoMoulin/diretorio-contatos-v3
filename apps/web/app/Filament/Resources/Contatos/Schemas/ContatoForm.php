@@ -178,7 +178,7 @@ class ContatoForm
             ->orderBy('chave')
             ->get()
             ->mapWithKeys(static fn (Local $local): array => [
-                $local->id => $local->comarca->nome.' — '.$local->nome,
+                $local->id => ($local->comarca_id === null ? 'Sede' : $local->comarca->nome).' — '.$local->nome,
             ])
             ->all();
     }

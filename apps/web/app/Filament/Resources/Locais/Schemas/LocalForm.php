@@ -36,6 +36,7 @@ class LocalForm
                             ->label('Nome')
                             ->required()
                             ->maxLength(120)
+                            ->regex('/^[^<>]+$/u')
                             ->dehydrateStateUsing(static fn (?string $state): string => trim((string) $state))
                             ->unique(
                                 ignoreRecord: true,

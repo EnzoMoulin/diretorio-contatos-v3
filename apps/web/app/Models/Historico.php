@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\AutoresDoHistorico;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 
@@ -151,7 +152,7 @@ class Historico extends Model
             return $autor;
         }
 
-        $nome = Usuario::query()->whereKey((int) $partes[1])->value('nome');
+        $nome = app(AutoresDoHistorico::class)->nome((int) $partes[1]);
 
         return $nome === null ? $autor : sprintf('%s (%s)', $nome, $partes[2]);
     }

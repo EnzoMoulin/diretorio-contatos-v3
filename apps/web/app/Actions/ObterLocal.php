@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Models\Contato;
 use App\Models\Local;
 use App\Models\No;
+use App\Support\CteArvore;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -99,6 +100,285 @@ final class ObterLocal
     }
 
     /**
+     * Vários locais numa lista só (painel da comarca): árvore+contatos dos
+     * nós, contatos diretos e contagem de fóruns da comarca em lote. Devolve o
+     * mesmo formato de `executar()` para locais, com uma consulta por bloco em
+     * vez de uma consulta por local.
+     *
+     * @param  array<int, Local>  $locais  locais com `comarca` já carregada
+     * @return array<string, array{tipo: 'local', chave: string, nome: string, rotulo: string, comarca: array{chave: string, nome: string, ibge: string|null, foruns: int}|null, forum: null, endereco: string, cep: string, email: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>, unidades: list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>, setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>}>, numeros: array{unidades: int, setores: int, contatos: int}, ficha: list<array{titulo: string, raiz: string|null, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>}>}>
+     */
+    public function paraVarios(array $locais): array
+    {
+        $porId = [];
+
+        foreach ($locais as $local) {
+            $porId[$local->id] = $local;
+        }
+
+        if ($porId === []) {
+            return [];
+        }
+
+        $ids = array_keys($porId);
+        $linhas = $this->linhasDosLocais($ids);
+        $contatos = $this->contatosDosLocais($ids);
+
+        $comarcaIds = [];
+
+        foreach ($porId as $local) {
+            if ($local->comarca_id !== null) {
+                $comarcaIds[$local->comarca_id] = (int) $local->comarca_id;
+            }
+        }
+
+        $forunsPorComarca = $this->forunsPorComarca(array_values($comarcaIds));
+        $detalhes = [];
+
+        foreach ($porId as $local) {
+            $linhasLocal = $linhas[$local->id] ?? [];
+            $contatosLocal = $contatos[$local->id] ?? [];
+            $unidades = $this->unidadesDasLinhas($linhasLocal);
+
+            $email = (string) $local->email;
+
+            foreach ($contatosLocal as $contato) {
+                if ($contato['tipo'] === 'E-mail' && $contato['valor'] === $email) {
+                    $email = '';
+                    break;
+                }
+            }
+
+            $contatosTotal = count($contatosLocal);
+
+            foreach ($unidades as $unidade) {
+                $contatosTotal += $unidade['contatos'];
+            }
+
+            $comarca = null;
+
+            if ($local->comarca !== null) {
+                $comarca = [
+                    'chave' => $local->comarca->chave,
+                    'nome' => $local->comarca->nome,
+                    'ibge' => $local->comarca->codigo_ibge,
+                    'foruns' => $forunsPorComarca[$local->comarca_id] ?? 0,
+                ];
+            }
+
+            $detalhes[$local->chave] = [
+                'tipo' => 'local',
+                'chave' => $local->chave,
+                'nome' => $local->nome,
+                'rotulo' => self::ROTULOS[$local->tipo] ?? 'local',
+                'comarca' => $comarca,
+                'forum' => null,
+                'endereco' => (string) $local->endereco,
+                'cep' => (string) $local->cep,
+                'email' => $email,
+                'contatos' => $contatosLocal,
+                'unidades' => $unidades,
+                'setores' => [],
+                'numeros' => [
+                    'unidades' => count($unidades),
+                    'setores' => 0,
+                    'contatos' => $contatosTotal,
+                ],
+                'ficha' => $this->blocosDaFicha($local, $contatosLocal, $linhasLocal),
+            ];
+        }
+
+        return $detalhes;
+    }
+
+    /**
+     * @param  list<int>  $localIds
+     * @return array<int, list<object>>
+     */
+    private function linhasDosLocais(array $localIds): array
+    {
+        if ($localIds === []) {
+            return [];
+        }
+
+        $marcadores = implode(', ', array_fill(0, count($localIds), '?'));
+
+        $sql = CteArvore::sql(
+            'n.id, n.local_id, n.pai_id, n.tipo, n.chave, n.nome, n.ordem_num, n.ordem_idx',
+            'f.id, f.local_id, f.pai_id, f.tipo, f.chave, f.nome, f.ordem_num, f.ordem_idx',
+            "WHERE n.local_id IN ({$marcadores}) AND n.pai_id IS NULL",
+        )."\n".<<<'SQL'
+            SELECT n.local_id, n.id, n.pai_id, n.tipo, n.chave, n.nome, n.ordem_num, n.ordem_idx,
+                   ct.chave AS contato_chave, ct.tipo AS contato_tipo,
+                   ct.valor, ct.descricao, ct.fonte, ct.vigente_desde
+            FROM arvore n
+            LEFT JOIN contatos ct ON ct.no_id = n.id
+            ORDER BY n.local_id, n.id,
+                     ct.ordem_num NULLS LAST, ct.ordem_idx, ct.chave
+            SQL;
+
+        /** @var list<object> $linhas */
+        $linhas = DB::select($sql, $localIds);
+
+        $porLocal = [];
+
+        foreach ($linhas as $linha) {
+            /** @var array<string, mixed> $campos */
+            $campos = (array) $linha;
+            $porLocal[(int) $campos['local_id']][] = $linha;
+        }
+
+        return $porLocal;
+    }
+
+    /**
+     * @param  list<int>  $localIds
+     * @return array<int, list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>>
+     */
+    private function contatosDosLocais(array $localIds): array
+    {
+        if ($localIds === []) {
+            return [];
+        }
+
+        $porLocal = [];
+
+        $contatos = Contato::query()
+            ->whereIn('local_id', $localIds)
+            ->whereNull('no_id')
+            ->naOrdemDoCatalogo()
+            ->get(['local_id', 'chave', 'tipo', 'valor', 'descricao', 'fonte', 'vigente_desde']);
+
+        foreach ($contatos as $contato) {
+            $porLocal[(int) $contato->local_id][] = [
+                'chave' => $contato->chave,
+                'tipo' => $contato->tipo,
+                'valor' => $contato->valor,
+                'descricao' => (string) $contato->descricao,
+                'fonte' => (string) $contato->fonte,
+                'vigente_desde' => $contato->vigente_desde?->toDateString(),
+            ];
+        }
+
+        return $porLocal;
+    }
+
+    /**
+     * @param  list<int>  $comarcaIds
+     * @return array<int, int>
+     */
+    private function forunsPorComarca(array $comarcaIds): array
+    {
+        if ($comarcaIds === []) {
+            return [];
+        }
+
+        /** @var list<object> $linhas */
+        $linhas = DB::table('locais')
+            ->whereIn('comarca_id', $comarcaIds)
+            ->where('tipo', 'FORUM')
+            ->selectRaw('comarca_id, count(*) AS total')
+            ->groupBy('comarca_id')
+            ->get()
+            ->all();
+
+        $contagens = [];
+
+        foreach ($linhas as $linha) {
+            /** @var array<string, mixed> $campos */
+            $campos = (array) $linha;
+            $contagens[(int) $campos['comarca_id']] = (int) $campos['total'];
+        }
+
+        return $contagens;
+    }
+
+    /**
+     * Unidades de primeiro nível no mesmo formato de `ListarNosDoLocal` —
+     * nós filhos diretos e contatos da subárvore —, derivadas das linhas que
+     * `linhasDosLocais` já trouxe.
+     *
+     * @param  list<object>  $linhas
+     * @return list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>
+     */
+    private function unidadesDasLinhas(array $linhas): array
+    {
+        /** @var array<int, array{id: int, pai_id: int|null, tipo: string, chave: string, nome: string, ordem_num: float|null, ordem_idx: int, filhos: list<int>, contatos: int}> $nos */
+        $nos = [];
+
+        foreach ($linhas as $linha) {
+            /** @var array<string, mixed> $campos */
+            $campos = (array) $linha;
+            $id = (int) $campos['id'];
+
+            if (! isset($nos[$id])) {
+                $nos[$id] = [
+                    'id' => $id,
+                    'pai_id' => $campos['pai_id'] === null ? null : (int) $campos['pai_id'],
+                    'tipo' => (string) $campos['tipo'],
+                    'chave' => (string) $campos['chave'],
+                    'nome' => (string) $campos['nome'],
+                    'ordem_num' => $campos['ordem_num'] === null ? null : (float) $campos['ordem_num'],
+                    'ordem_idx' => (int) $campos['ordem_idx'],
+                    'filhos' => [],
+                    'contatos' => 0,
+                ];
+            }
+
+            if ($campos['contato_chave'] !== null) {
+                $nos[$id]['contatos']++;
+            }
+        }
+
+        $raizes = [];
+
+        foreach ($nos as $id => $no) {
+            if ($no['pai_id'] === null) {
+                $raizes[] = $id;
+            } elseif (isset($nos[$no['pai_id']])) {
+                $nos[$no['pai_id']]['filhos'][] = $id;
+            }
+        }
+
+        $ordenar = static function (int $a, int $b) use ($nos): int {
+            $na = $nos[$a];
+            $nb = $nos[$b];
+
+            return [$na['ordem_num'] === null, $na['ordem_num'] ?? 0.0, $na['ordem_idx'], $na['chave']]
+                <=> [$nb['ordem_num'] === null, $nb['ordem_num'] ?? 0.0, $nb['ordem_idx'], $nb['chave']];
+        };
+
+        usort($raizes, $ordenar);
+
+        $unidades = [];
+
+        foreach ($raizes as $raiz) {
+            $total = 0;
+            $pilha = [$raiz];
+
+            while ($pilha !== []) {
+                /** @var int $atual */
+                $atual = array_pop($pilha);
+                $total += $nos[$atual]['contatos'];
+
+                foreach ($nos[$atual]['filhos'] as $filho) {
+                    $pilha[] = $filho;
+                }
+            }
+
+            $unidades[] = [
+                'chave' => $nos[$raiz]['chave'],
+                'tipo' => $nos[$raiz]['tipo'],
+                'nome' => $nos[$raiz]['nome'],
+                'nos' => count($nos[$raiz]['filhos']),
+                'contatos' => $total,
+            ];
+        }
+
+        return $unidades;
+    }
+
+    /**
      * @return array{tipo: 'local', chave: string, nome: string, rotulo: string, comarca: array{chave: string, nome: string, ibge: string|null, foruns: int}|null, forum: null, endereco: string, cep: string, email: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>, unidades: list<array{chave: string, tipo: string, nome: string, nos: int, contatos: int}>, setores: list<array{chave: string, tipo: string, nome: string, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>}>, numeros: array{unidades: int, setores: int, contatos: int}, ficha: list<array{titulo: string, raiz: string|null, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>}>}
      */
     private function daLocal(Local $local): array
@@ -160,16 +440,11 @@ final class ObterLocal
      */
     private function fichaDoLocal(Local $local, array $contatosLocais): array
     {
-        $sql = <<<'SQL'
-            WITH RECURSIVE arvore AS (
-                SELECT n.id, n.pai_id, n.chave, n.nome, n.ordem_num, n.ordem_idx
-                FROM nos n
-                WHERE n.local_id = ? AND n.pai_id IS NULL
-                UNION ALL
-                SELECT f.id, f.pai_id, f.chave, f.nome, f.ordem_num, f.ordem_idx
-                FROM nos f
-                JOIN arvore a ON f.pai_id = a.id
-            )
+        $sql = CteArvore::sql(
+            'n.id, n.pai_id, n.chave, n.nome, n.ordem_num, n.ordem_idx',
+            'f.id, f.pai_id, f.chave, f.nome, f.ordem_num, f.ordem_idx',
+            'WHERE n.local_id = ? AND n.pai_id IS NULL',
+        )."\n".<<<'SQL'
             SELECT n.id, n.pai_id, n.chave, n.nome, n.ordem_num, n.ordem_idx,
                    ct.chave AS contato_chave, ct.tipo AS contato_tipo,
                    ct.valor, ct.descricao, ct.fonte, ct.vigente_desde
@@ -182,6 +457,19 @@ final class ObterLocal
         /** @var list<object> $linhas */
         $linhas = DB::select($sql, [$local->id]);
 
+        return $this->blocosDaFicha($local, $contatosLocais, $linhas);
+    }
+
+    /**
+     * Monta os blocos da ficha a partir das linhas da árvore já carregadas —
+     * a parte pura que o lote (`paraVarios`) reaproveita sem nova consulta.
+     *
+     * @param  list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>  $contatosLocais
+     * @param  list<object>  $linhas
+     * @return list<array{titulo: string, raiz: string|null, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>}>
+     */
+    private function blocosDaFicha(Local $local, array $contatosLocais, array $linhas): array
+    {
         /** @var array<int, array{id: int, pai_id: int|null, chave: string, nome: string, ordem_num: float|null, ordem_idx: int, filhos: list<int>, contatos: list<array{chave: string, tipo: string, valor: string, descricao: string, fonte: string, vigente_desde: string|null}>}> $nos */
         $nos = [];
 
@@ -395,16 +683,11 @@ final class ObterLocal
      */
     private function setores(int $noId): array
     {
-        $sql = <<<'SQL'
-            WITH RECURSIVE arvore AS (
-                SELECT n.id AS raiz_id, n.id
-                FROM nos n
-                WHERE n.pai_id = ?
-                UNION ALL
-                SELECT a.raiz_id, f.id
-                FROM nos f
-                JOIN arvore a ON f.pai_id = a.id
-            )
+        $sql = CteArvore::sql(
+            'n.id AS raiz_id, n.id',
+            'a.raiz_id, f.id',
+            'WHERE n.pai_id = ?',
+        )."\n".<<<'SQL'
             SELECT r.chave AS setor_chave, r.tipo AS setor_tipo, r.nome AS setor_nome,
                    ct.chave AS contato_chave, ct.tipo AS contato_tipo,
                    ct.valor, ct.descricao, ct.fonte, ct.vigente_desde
