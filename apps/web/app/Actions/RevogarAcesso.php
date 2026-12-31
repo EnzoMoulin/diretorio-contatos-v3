@@ -6,10 +6,14 @@ use App\Models\Acesso;
 use App\Models\Auditoria;
 use App\Models\Usuario;
 use DomainException;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Revogar apaga a linha de `acessos`, mas deixa o retrato em `auditoria`.
  * Revogar chave já revogada (ou órfã) devolve `false`, sem exceção.
+ *
+ * Revogar de outro é de ADMIN ativo, checado na Action (B-05) depois de
+ * validado o nível e antes de tocar no banco.
  */
 final class RevogarAcesso
 {
@@ -20,6 +24,10 @@ final class RevogarAcesso
 
         if (! in_array($nivel, Acesso::NIVEIS, true)) {
             throw new DomainException("Nível de acesso inválido: {$nivel}.");
+        }
+
+        if ($ator !== null && ! $ator->is($usuario)) {
+            Gate::forUser($ator)->authorize('update', $usuario);
         }
 
         $acesso = Acesso::query()

@@ -2,8 +2,11 @@
 
 namespace App\Actions;
 
+use DomainException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use JsonException;
 
 /**
  * Listagem de contatos por canal (issue #43).
@@ -131,14 +134,14 @@ final class ListarContatos
         $totais = ['Telefone' => 0, 'WhatsApp' => 0, 'Ramal' => 0, 'E-mail' => 0];
 
         /** @var array<string, int|string> $porCanal */
-        $porCanal = json_decode((string) ($registro['totais'] ?? ''), true) ?: [];
+        $porCanal = self::jsonDoBanco($registro['totais'] ?? null, 'totais');
 
         foreach ($porCanal as $canal => $n) {
             $totais[(string) $canal] = (int) $n;
         }
 
         /** @var list<array<string, mixed>> $linhas */
-        $linhas = json_decode((string) ($registro['itens'] ?? ''), true) ?: [];
+        $linhas = self::jsonDoBanco($registro['itens'] ?? null, 'itens');
 
         $itens = [];
 
@@ -276,8 +279,10 @@ final class ListarContatos
                 $filtro[] = '('.implode(' OR ', $condicao).')';
             }
 
-            // Os termos já são só `[a-z0-9]`: o literal de array não precisa de escape.
-            array_unshift($parametros, '{'.implode(',', $termos).'}');
+            // Os termos já são só `[a-z0-9]` (sem espaço): um texto separado por
+            // espaço vira o array no banco via `string_to_array` (B-09), sem
+            // montar literal `{...}` na mão.
+            array_unshift($parametros, implode(' ', $termos));
 
             $where = "\n             WHERE ".implode(' AND ', $filtro);
 
@@ -290,7 +295,7 @@ final class ListarContatos
                 ),
                 casamentos AS MATERIALIZED (
                     SELECT tm.termo, n.nome
-                      FROM unnest(?::text[]) AS tm(termo)
+                      FROM unnest(string_to_array(?::text, ' ')) AS tm(termo)
                       JOIN nomes n ON n.normalizado LIKE '%' || tm.termo || '%'
                 ),
                 locais_casam AS MATERIALIZED (
@@ -353,5 +358,32 @@ final class ListarContatos
         }
 
         return [$sql, $parametros];
+    }
+
+    /**
+     * Decodifica o JSON que a consulta devolve em `totais`/`itens`. `null`
+     * (nenhuma linha) vira lista vazia; JSON malformado não pode virar lista
+     * vazia calada (B-10): registra no log e falha com erro de domínio.
+     *
+     * @return array<mixed>
+     */
+    public static function jsonDoBanco(mixed $valor, string $campo): array
+    {
+        if ($valor === null || $valor === '') {
+            return [];
+        }
+
+        try {
+            $decodificado = json_decode((string) $valor, true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException $excecao) {
+            Log::error('JSON inválido na listagem de contatos.', [
+                'campo' => $campo,
+                'erro' => $excecao->getMessage(),
+            ]);
+
+            throw new DomainException("Os dados de contatos estão corrompidos ({$campo}).", 0, $excecao);
+        }
+
+        return is_array($decodificado) ? $decodificado : [];
     }
 }

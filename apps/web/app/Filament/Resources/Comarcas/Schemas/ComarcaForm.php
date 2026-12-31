@@ -18,6 +18,7 @@ class ComarcaForm
                             ->label('Nome')
                             ->required()
                             ->maxLength(120)
+                            ->regex('/^[^<>]+$/u')
                             ->unique(ignoreRecord: true),
                         TextInput::make('codigo_ibge')
                             ->label('Código IBGE')

@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Models\Comarca;
 use App\Models\Local;
+use App\Support\CteArvore;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -18,23 +19,6 @@ use Illuminate\Support\Facades\DB;
  */
 final class ObterComarca
 {
-    /**
-     * Árvore de nós da comarca, com o local de cada um. A raiz é sempre de
-     * primeiro nível.
-     */
-    private const CTE_ARVORE = <<<'SQL'
-        WITH RECURSIVE arvore AS (
-            SELECT n.id, n.local_id
-              FROM nos n
-              JOIN locais l ON l.id = n.local_id
-             WHERE l.comarca_id = ? AND n.pai_id IS NULL
-            UNION ALL
-            SELECT f.id, f.local_id
-              FROM nos f
-              JOIN arvore a ON f.pai_id = a.id
-        )
-        SQL;
-
     public function __construct(
         private readonly ListarNosDoLocal $nosDoLocal,
         private readonly ObterLocal $obterLocal,
@@ -79,7 +63,11 @@ final class ObterComarca
      */
     private function daComarca(Comarca $comarca): array
     {
-        $sql = self::CTE_ARVORE."\n".<<<'SQL'
+        $sql = CteArvore::sql(
+            'n.id, n.local_id',
+            'f.id, f.local_id',
+            'JOIN locais l ON l.id = n.local_id WHERE l.comarca_id = ? AND n.pai_id IS NULL',
+        )."\n".<<<'SQL'
             SELECT l.chave, l.nome, l.endereco, l.email,
                    (SELECT count(*) FROM nos n
                      WHERE n.local_id = l.id AND n.pai_id IS NULL) AS unidades,
@@ -123,8 +111,17 @@ final class ObterComarca
         // nomes são longos e estourariam a coluna de 78 mm.
         $ficha = [];
 
+        /** @var array<int, Local> $locais */
+        $locais = Local::query()
+            ->with('comarca:id,chave,nome,codigo_ibge')
+            ->whereIn('chave', array_map(static fn (array $forum): string => $forum['chave'], $foruns))
+            ->get()
+            ->all();
+
+        $detalhes = $this->obterLocal->paraVarios($locais);
+
         foreach ($foruns as $forum) {
-            $detalhe = $this->obterLocal->executar($forum['chave']);
+            $detalhe = $detalhes[$forum['chave']] ?? null;
             $blocos = $detalhe === null ? [] : $detalhe['ficha'];
 
             if ($blocos === []) {

@@ -2,6 +2,8 @@
 
 namespace App\Actions;
 
+use App\Support\CteArvore;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -38,21 +40,14 @@ final class ListarComarcas
     ];
 
     /**
-     * Árvore de nós, com o local de cada um. É a regra de contagem de contato:
-     * todo nó do local entra.
+     * Chave e tempo do cache do menu (B-03). O retorno é o mesmo em toda tela
+     * enquanto os dados não mudam; a escrita nos modelos que o alimentam limpa
+     * a chave pelo `AppServiceProvider`, e o TTL cobre alteração feita fora do
+     * Eloquent (seed/SQL direto em `locais_geo`).
      */
-    private const CTE_ARVORE = <<<'SQL'
-        WITH RECURSIVE arvore AS (
-            SELECT n.id, n.local_id
-              FROM nos n
-              JOIN locais l ON l.id = n.local_id
-             WHERE n.pai_id IS NULL
-            UNION ALL
-            SELECT f.id, f.local_id
-              FROM nos f
-              JOIN arvore a ON f.pai_id = a.id
-        )
-        SQL;
+    public const CACHE_KEY = 'listar-comarcas:v1';
+
+    public const CACHE_SEGUNDOS = 300;
 
     /**
      * @return array{
@@ -65,6 +60,34 @@ final class ListarComarcas
      * }
      */
     public function executar(): array
+    {
+        /** @var array{sede: list<array{chave: string, nome: string, unidades: int, contatos: int, geo: array{lat: float, lon: float, precisao: string}|null}>, grupos: list<array{rotulo: string, comarcas: list<array{chave: string, nome: string, codigo_ibge: string, foruns: int, unidades: int, contatos: int}>}>, mapa: list<array{chave: string, nome: string, ibge: string, contatos: int}>, pinos: list<array{chave: string, nome: string, tipo: string, comarca: string|null, comarca_nome: string, lat: float, lon: float, aprox: bool}>, legenda: list<int>, totais: array{comarcas: int, contatos: int}} $listagem */
+        $listagem = Cache::remember(
+            self::CACHE_KEY,
+            self::CACHE_SEGUNDOS,
+            fn (): array => $this->montar(),
+        );
+
+        return $listagem;
+    }
+
+    /** Limpa o cache do menu — chamado pelas escritas nos modelos que o alimentam. */
+    public static function esquecerCache(): void
+    {
+        Cache::forget(self::CACHE_KEY);
+    }
+
+    /**
+     * @return array{
+     *     sede: list<array{chave: string, nome: string, unidades: int, contatos: int, geo: array{lat: float, lon: float, precisao: string}|null}>,
+     *     grupos: list<array{rotulo: string, comarcas: list<array{chave: string, nome: string, codigo_ibge: string, foruns: int, unidades: int, contatos: int}>}>,
+     *     mapa: list<array{chave: string, nome: string, ibge: string, contatos: int}>,
+     *     pinos: list<array{chave: string, nome: string, tipo: string, comarca: string|null, comarca_nome: string, lat: float, lon: float, aprox: bool}>,
+     *     legenda: list<int>,
+     *     totais: array{comarcas: int, contatos: int}
+     * }
+     */
+    private function montar(): array
     {
         $comarcas = $this->comarcas();
         $mapa = $this->mapa($comarcas);
@@ -114,7 +137,11 @@ final class ListarComarcas
      */
     private function comarcas(): array
     {
-        $sql = self::CTE_ARVORE."\n".<<<'SQL'
+        $sql = CteArvore::sql(
+            'n.id, n.local_id',
+            'f.id, f.local_id',
+            'JOIN locais l ON l.id = n.local_id WHERE n.pai_id IS NULL',
+        )."\n".<<<'SQL'
             , unidades_por_local AS (
                 SELECT n.local_id, count(*) AS unidades
                   FROM nos n
@@ -321,7 +348,11 @@ final class ListarComarcas
      */
     private function estruturaCentral(): array
     {
-        $sql = self::CTE_ARVORE."\n".<<<'SQL'
+        $sql = CteArvore::sql(
+            'n.id, n.local_id',
+            'f.id, f.local_id',
+            'JOIN locais l ON l.id = n.local_id WHERE n.pai_id IS NULL',
+        )."\n".<<<'SQL'
             SELECT l.chave, l.nome,
                    (SELECT count(*) FROM nos n
                      WHERE n.local_id = l.id AND n.pai_id IS NULL) AS unidades,
