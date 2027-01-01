@@ -3,7 +3,7 @@
 ## Fase 1: Auditoria e Revisão do Sistema
 
 - **Repositório:** `diretorio-contatos-v3` (monorepo: app Laravel em `apps/web`, DDL em `db/`, scripts em `scripts/`, testes de UI/medição em `tests/`)
-- **Commit auditado:** `3b5002a` — `docs: anota o menu de próximos passos e a aba de notificações (#235)` (30/12/2026), árvore de trabalho limpa
+- **Commit auditado:** marco `2c6c23c0` — `feat(ui): marca no eixo da sidebar e gaveta no celular (#232–#235)` (30/12/2026), árvore de trabalho limpa — a mesma árvore do topo auditado de 30/12; a cauda do histórico foi reescrita em 31/12/2026 e o marco preserva o conteúdo
 - **Data da auditoria:** 31/12/2026
 - **Stack observada:** PHP 8.6.0, Laravel 13.49.0, Filament 5.12.7, Livewire 4.4.13, PostgreSQL, Blade/Alpine.js/Tailwind/Vite; utilitários em Python e Node
 - **Escopo desta fase:** somente leitura e análise (4 eixos da Fase 1). Nenhum arquivo de código, teste ou configuração foi alterado. O único arquivo criado é este relatório.

@@ -120,7 +120,7 @@
              serviço, uma linha por número, a fonte à direita quando existe. --}}
         <section class="ficha-impressao ficha-uteis" aria-hidden="true">
             <header class="ficha-topo">
-                <span><b>Ramal</b> · Contatos do Judiciário do Espírito Santo</span>
+                <span><b>Ramal</b> · Diretório de contatos · Espírito Santo</span>
                 <span>{{ now()->timezone('America/Sao_Paulo')->format('d/m/Y') }}</span>
             </header>
 

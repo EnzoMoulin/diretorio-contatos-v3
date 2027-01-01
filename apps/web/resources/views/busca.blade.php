@@ -62,9 +62,11 @@
                 <button type="submit">Buscar</button>
             </div>
             {{-- O modo balcão é outro caminho de tela, não um filtro: fica
-                 logo abaixo do campo, para quem chega pela busca completa. --}}
+                 logo abaixo do campo, para quem chega pela busca completa.
+                 Com termo, o link leva a mesma consulta (`/balcao?q=...`), e
+                 não uma tela vazia à frente de quem já digitou (31/12/2026). --}}
             <p class="busca-modo">
-                <a href="{{ route('balcao') }}">
+                <a href="{{ route('balcao', $termo !== '' ? ['q' => $termo] : []) }}">
                     <span class="busca-modo-nome">modo balcão</span>
                     <span>buscar e copiar telefone ou e-mail em um toque</span>
                     <x-icone nome="chevron" />

@@ -103,7 +103,9 @@
             <div class="cabeca-titulo">
                 <h1 id="painel-titulo">{{ $local['nome'] }}</h1>
 
-                <p class="local-meta">{{ $meta }}</p>
+                @if ($meta !== 'sede')
+                    <p class="local-meta">{{ $meta }}</p>
+                @endif
             </div>
 
             <div class="cabeca-acoes">
@@ -494,7 +496,7 @@
             @endphp
 
             <header class="ficha-topo">
-                <span><b>Ramal</b> · Contatos do Judiciário do Espírito Santo</span>
+                <span><b>Ramal</b> · Diretório de contatos · Espírito Santo</span>
                 <span>{{ now()->timezone('America/Sao_Paulo')->format('d/m/Y') }}</span>
             </header>
 

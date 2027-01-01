@@ -77,8 +77,8 @@ it('mostra a capa com os totais do diretório', function () {
     $this->get('/')
         ->assertOk()
         // A marca agora é da moldura (topbar), não do conteúdo da capa.
-        ->assertSee('Contatos do Judiciário do Espírito Santo')
-        ->assertSee('Demonstração')
+        ->assertSee('Diretório de contatos · Espírito Santo')
+        ->assertSee('Demonstração · dados fictícios')
         ->assertSee('class="selo selo-demo"', false)
         // A lista de comarcas saiu da capa na fatia 2 (volta no passo 4); o que
         // a capa prova agora é o mapa: a malha desenha, e o código IBGE da

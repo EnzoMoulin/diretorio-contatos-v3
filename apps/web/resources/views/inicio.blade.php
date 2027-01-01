@@ -13,7 +13,7 @@
         : (($fonte ?? null) === 'gps' ? 'sua localização' : 'seu CEP');
 @endphp
 
-@section('titulo', 'Ramal · contatos do Judiciário do Espírito Santo')
+@section('titulo', 'Ramal · Diretório de contatos · Espírito Santo')
 @section('corpo-classe', 'rota-mapa')
 @section('area-classe', 'area-mapa')
 
@@ -45,7 +45,6 @@
                      no rail — o número não soma os contatos dela. --}}
                 <span>{{ number_format($lista['totais']['contatos'], 0, ',', '.') }} contatos</span>
             </p>
-
             {{-- Perto de mim: um CEP, uma ordem. Sem JavaScript — é um GET, e o
                  resultado é a própria página —, e sem guardar o CEP em lugar
                  nenhum além do cache de coordenada (30 dias, por CEP). --}}
