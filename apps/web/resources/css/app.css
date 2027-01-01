@@ -2389,7 +2389,13 @@ a.linha-comarca.espelho .linha-contagem {
    quando cabe ao lado — largura intrínseca do bloco + ações. Quando o nome
    é longo, o `flex-wrap` derruba as ações para a linha de baixo, abaixo do
    rótulo e alinhadas à direita. O `h1` perde as margens do bloco (o `gap`
-   do cabeçalho dá o respiro). */
+   do cabeçalho dá o respiro).
+   O `row-gap` é 12 px (31/12/2026): ele só age quando as ações caem para a
+   linha de baixo, e a 4 px os botões ficavam colados no título — na Sede,
+   que perdeu o rótulo `.local-meta`, esse vão era o único respiro entre
+   "Sede Administrativa" e os botões. É o mesmo respiro que Úteis já tinha
+   desde 15/12 (as ações sempre caem abaixo do rótulo de duas linhas, porque
+   título + rótulo + ações não cabem em 378 px), agora sem regra própria. */
 .cabeca-local,
 .cabeca-comarca,
 .cabeca-uteis {
@@ -2397,13 +2403,6 @@ a.linha-comarca.espelho .linha-contagem {
     flex-wrap: wrap;
     align-items: flex-start;
     column-gap: 8px;
-    row-gap: 4px;
-}
-
-/* Em Úteis as ações sempre caem abaixo do rótulo de duas linhas (título +
-   rótulo + ações não cabem em 378 px); o respiro de 4 px do cabeçalho comum
-   deixava os botões colados no texto (15/12/2026). */
-.cabeca-uteis {
     row-gap: 12px;
 }
 

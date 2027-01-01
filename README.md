@@ -40,7 +40,7 @@ JSON da API saem do mesmo processo e a API segue o contrato da
   no mesmo Laravel (ADR-011), com `composer audit` limpo.
 - **PostgreSQL 16 no Neon free** (o Postgres free do Render expira em 30 dias) e **um serviço
   Docker no Render free** (nginx + php-fpm); blueprint em `render.yaml`.
-- **Testes e régua:** Pest (432 testes, 3.087 asserções), Pint (PSR-12), Larastan nível 5,
+- **Testes e régua:** Pest (432 testes, 3.091 asserções), Pint (PSR-12), Larastan nível 5,
   Postgres real no CI e axe-core (WCAG 2.1 A/AA) como check obrigatório.
 
 ## Destaques de engenharia e auditoria
